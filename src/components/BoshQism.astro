@@ -57,3 +57,8 @@ const ogTil = /\/uz\/sat(\/|$)/.test(Astro.url.pathname) ? 'en_US' : 'uz_UZ';
     } catch (e) {}
   })();
 </script>
+<script>
+  // Mikro-harakatlar: silliq akkordeon, siljiydigan segment (data-siljish). src/lib/mikroHarakat.ts
+  import { mikroHarakatniBoshla } from '../lib/mikroHarakat';
+  mikroHarakatniBoshla();
+</script>

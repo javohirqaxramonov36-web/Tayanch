@@ -47,7 +47,7 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
     </div>
 
     <SatFiltr nomi="Filters" class="filtrlar">
-      <div class="segment" role="tablist" aria-label="Section">
+      <div class="segment" role="tablist" aria-label="Section" data-siljish>
         {BOLIMLAR.map((b, i) => (
           <button type="button" role="tab" id={`tab-${b.kalit}`} aria-controls={`panel-${b.kalit}`}
             aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-bolim={b.kalit}>{b.nomi}</button>
@@ -602,6 +602,9 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
     font: inherit; font-weight: var(--font-weight-bold); font-size: var(--text-small-size); cursor: pointer;
   }
   .segment button[aria-selected='true'] { background: var(--color-sat-text); color: var(--color-sat-surface); }
+  /* Siljiydigan pill (mikroHarakat.ts): JS ishlaganda fonni pill beradi */
+  .segment { --segment-pill-fon: var(--color-sat-text); }
+  .segment[data-siljish='tayyor'] button[aria-selected='true'] { background: transparent; }
   .filtr-qatorlar { display: flex; flex-direction: column; gap: var(--space-3); }
   fieldset.qator { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
   .qator-nom { float: left; font-size: var(--text-small-size); font-weight: var(--font-weight-bold); color: var(--color-sat-text-muted); margin-right: var(--space-2); min-width: 9ch; }

@@ -7,7 +7,11 @@ export const boshliq: SavolTuri = {
   type: 'gap-fill',
   render({ savol, javob, matnId, til }) {
     const kalit = String(savol.number);
-    const limit = typeof savol.wordLimit === 'number' ? `<span class="savol-izoh" lang="en" id="${qoch(matnId)}-izoh">${RM.sozLimit(savol.wordLimit)}</span>` : '';
+    const limitMatn = savol.allowNumber
+      ? `${RM.sozLimit(savol.wordLimit ?? 1)} and/or one number`
+      : RM.sozLimit(savol.wordLimit ?? 1);
+    const limit = typeof savol.wordLimit === 'number'
+      ? `<span class="savol-izoh" lang="en" id="${qoch(matnId)}-izoh">${limitMatn}</span>` : '';
     return `<div class="boshliq"><label class="ekranda-yoq" for="${qoch(matnId)}-javob" lang="en">${qoch(savol.prompt)}</label><input id="${qoch(matnId)}-javob" class="maydon" type="text" data-savol="${qoch(kalit)}" value="${qoch(
       typeof javob === 'string' ? javob : '',
     )}"${
