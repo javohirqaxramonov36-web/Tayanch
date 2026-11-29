@@ -32,7 +32,7 @@ export const IM = {
   joriy: 'Joriy',
   savol: (n: number) => `${n}-savol`,
   xotiraYoq: 'Brauzerda saqlash ishlamayapti. Sahifa ochiq turganida testni davom ettirishingiz mumkin.',
-  boshqaTab: 'Test boshqa varaqda ochiq.',
+  boshqaTab: 'Bu test boshqa tabda ochiq.',
   faqatOqish: 'Bu varaqda javoblarni o‘zgartirib bo‘lmaydi.',
   boshqaTabdaYakun: 'Test boshqa varaqda yakunlandi.',
   shuTabda: 'Shu varaqda davom etish',
