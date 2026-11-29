@@ -33,7 +33,8 @@ const { nomi, tur, vaqt, tavsif, href, holatKaliti, testId, jami, vaqtinchaYopiq
   import { KALIT_IELTS_IMLO } from '../../data/ielts/imloToplamlar';
   import { KALIT_IELTS_RAQAMLAR } from '../../data/ielts/raqamToplamlar';
   import { KALIT_QORALAMA, qoralamaniOqi } from '../../lib/ielts/writing/baho';
-  import { urinishOmbori, FAOL_KALIT, URINISHLAR_KALIT } from '../../lib/ielts/reading/ombor';
+  import { urinishOmbori, FAOL_KALIT, ESKI_URINISHLAR_KALIT, URINISHLAR_KALIT } from '../../lib/ielts/reading/ombor';
+  import { RN } from '../../data/ielts/readingNatijaMatn';
   import { qolganMs, vaqtMatn } from '../../lib/ielts/reading/taymer';
   import { READING_YOL } from '../../lib/ielts/reading/ekran/yollar';
   import { yol } from '../../lib/yol';
@@ -83,7 +84,7 @@ const { nomi, tur, vaqt, tavsif, href, holatKaliti, testId, jami, vaqtinchaYopiq
         if (oxirgi) {
           const jami = Object.values(oxirgi.perTypeStats).reduce((soni, s) => soni + (s && Number.isSafeInteger(s.jami) && s.jami > 0 ? s.jami : 0), 0)
             || Number(karta.dataset.jami);
-          holat = jami ? `Last result: ${oxirgi.raw}/${jami}` : `Last result: ${oxirgi.raw} correct`;
+          holat = oxirgi.raw === null ? RN.kalitYoq : jami ? `Last result: ${oxirgi.raw}/${jami}` : `Last result: ${oxirgi.raw} correct`;
           amal = 'Try again';
         }
         if (faol && (!id || faol.testId === id)) {
@@ -115,6 +116,7 @@ const { nomi, tur, vaqt, tavsif, href, holatKaliti, testId, jami, vaqtinchaYopiq
       }
 
       if (holatMatni.textContent !== holat) holatMatni.textContent = holat;
+      holatMatni.lang = holat === RN.kalitYoq ? 'uz' : 'en';
       if (amalMatni.textContent !== amal) amalMatni.textContent = amal;
       if (havola.getAttribute('href') !== manzil) havola.href = manzil;
       havola.hidden = boshqaFaol;
@@ -124,7 +126,7 @@ const { nomi, tur, vaqt, tavsif, href, holatKaliti, testId, jami, vaqtinchaYopiq
   }
 
   yangila();
-  const kalitlar = [FAOL_KALIT, URINISHLAR_KALIT, KALIT_QORALAMA, KALIT_IELTS_IMLO, KALIT_IELTS_RAQAMLAR, speakingKaliti];
+  const kalitlar = [FAOL_KALIT, ESKI_URINISHLAR_KALIT, URINISHLAR_KALIT, KALIT_QORALAMA, KALIT_IELTS_IMLO, KALIT_IELTS_RAQAMLAR, speakingKaliti];
   addEventListener('storage', (event) => { if (!event.key || kalitlar.includes(event.key)) yangila(); });
   addEventListener('pageshow', (event) => { if (event.persisted) yangila(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) yangila(); else window.clearTimeout(taymer); });

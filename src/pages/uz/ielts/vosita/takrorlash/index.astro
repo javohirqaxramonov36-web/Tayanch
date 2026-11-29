@@ -1,6 +1,6 @@
 ---
 // IELTS takrorlash: darslardagi xatolar (tayanch:ielts-xato-daftari) va Reading test urinishlaridagi
-// xato yoki javobsiz savollar (tayanch:ielts-reading-urinishlar:v1) Leitner qutilariga tushadi: tayanch:ielts-takrorlash.
+// xato yoki javobsiz savollar (tayanch:ielts-reading-urinishlar:v2) Leitner qutilariga tushadi: tayanch:ielts-takrorlash.
 // Ikkala manba faqat o'qiladi. Dars javobi darsSaqlash.javobniYoz orqali dars progressiga ham yoziladi.
 // Test savolining id si "<testId>#<birinchi raqam>", test JSON brauzerda yuklanadi (src/lib/ielts/reading/takrorlash.ts).
 // Oraliqlar (1, 3, 7, 14 kun) Tayanch tanlovi. Telefon: bitta ustun, tugmalar to'liq kenglikda.
@@ -401,7 +401,7 @@ const malumot = {
         else if (x.checked) l?.classList.add('xato');
       });
       sarlavha = togrimi ? 'Correct.' : `Wrong. Correct answer: ${togriJavob}`;
-      yechim = t.savol.explanation;
+      yechim = t.savol.explanation ?? '';
       dalil = t.savol.evidence?.quote ?? '';
       $('izoh-yechim').lang = t.test.explanationLang ?? 'en';
     }

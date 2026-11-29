@@ -5,7 +5,7 @@ import IeltsFokus from '../../../../../../layouts/IeltsFokus.astro';
 import ReadingYakunDialog from '../../../../../../components/ielts/ReadingYakunDialog.astro';
 import { IM } from '../../../../../../data/ielts/readingImtihonMatn';
 import '../../../../../../styles/ielts-reading.css';
-import { RM } from '../../../../../../data/ielts/readingMatn';
+import { RN } from '../../../../../../data/ielts/readingNatijaMatn';
 import { saytTestlari } from '../../../../../../lib/ielts/reading/saytTestlari';
 import { yol } from '../../../../../../lib/yol';
 
@@ -75,9 +75,9 @@ const testIdlar = (yuklangan.length > 0 ? yuklangan : testlar).map((test) => tes
       </nav>
     </div>
 
-    <div class="rt-natija" id="rt-natija" lang="en" hidden>
+    <div class="rt-natija" id="rt-natija" hidden>
       <div class="ichki rt-natija-ichki">
-        <h2 id="rt-natija-h" tabindex="-1">{RM.natijaSarlavha}</h2>
+        <h2 id="rt-natija-h" tabindex="-1">{RN.nomi}</h2>
         <div class="rn" id="rt-natija-ichi"></div>
       </div>
     </div>

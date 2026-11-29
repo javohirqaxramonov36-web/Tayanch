@@ -2,7 +2,7 @@
 // Pure functions only (no DOM, no storage). Attempts are read, never changed.
 // Item id: "<testId>#<question key>" (key = first number, so "Choose TWO" is one item).
 // The Leitner state itself lives in src/lib/takrorlash.ts (tayanch:ielts-takrorlash).
-import { baholash } from './ball.ts';
+import { readingBahosi } from './ball.ts';
 import { savolKaliti, type Guruh, type Passage, type ReadingTest, type Savol } from './sxema.ts';
 import { savolTuri } from './turlar/registr.ts';
 import type { Javob } from './turlar/tur.ts';
@@ -38,7 +38,9 @@ export function testXatolari(urinishlar: Urinish[], testlar: Map<string, Reading
     const sana = toshkentSana(u.finishedAt);
     if (!test || !sana) continue;
     const kalitTogri = new Map<string, boolean>();
-    for (const q of baholash(test, u.answers).qatorlar) {
+    const baho = readingBahosi(test, u.answers);
+    if (!baho) continue;
+    for (const q of baho.qatorlar) {
       kalitTogri.set(q.kalit, (kalitTogri.get(q.kalit) ?? true) && q.togri);
     }
     for (const [kalit, togri] of kalitTogri) {

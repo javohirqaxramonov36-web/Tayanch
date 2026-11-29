@@ -55,7 +55,7 @@ export function tekshirManbalar(manbalar: TestManba[]): YuklashNatija {
     const savollar = raqamSoni(test);
     if (test !== null) {
       // A fixture is deliberately short: it is checked against its own question count.
-      xatolar.push(...tekshirTest(test, { jamiSavol: fixture ? Math.max(savollar, 1) : JAMI_SAVOL }));
+      xatolar.push(...tekshirTest(test, { jamiSavol: fixture ? Math.max(savollar, 1) : JAMI_SAVOL, qismanKontent: true }));
     }
     const testId = test && typeof (test as ReadingTest).testId === 'string' ? (test as ReadingTest).testId : null;
     if (testId) {

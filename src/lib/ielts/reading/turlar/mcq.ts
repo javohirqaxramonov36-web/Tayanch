@@ -15,7 +15,8 @@ const yozuv = (s: Savol, id: string) => {
  * a chosen correct letter fills its own slot, a chosen wrong letter fills a slot that is left.
  */
 function ikkitaJoy(savol: Savol, javob: Javob | undefined): { tanlangan: string; togri: string; ball: boolean }[] {
-  const togri = (Array.isArray(savol.answer) ? savol.answer : [savol.answer]).slice().sort();
+  const a = savol.answer;
+  const togri = (Array.isArray(a) ? a.slice() : typeof a === 'string' ? [a] : []).sort();
   const tanlov = Array.isArray(javob) ? javob.filter((x) => idlar(savol).includes(x)).slice(0, togri.length) : [];
   const notogri = tanlov.filter((x) => !togri.includes(x));
   return togri.map((t) => {

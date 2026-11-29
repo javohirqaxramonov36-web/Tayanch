@@ -1,4 +1,5 @@
 // Start page controller: attempt count, "continue" state of an unfinished attempt and history.
+import { RN } from '../../../../data/ielts/readingNatijaMatn.ts';
 import { RM } from '../../../../data/ielts/readingMatn.ts';
 import { yol } from '../../../yol.ts';
 import { bandMatn } from '../band.ts';
@@ -17,6 +18,7 @@ export function ishgaTushirBoshlash(): void {
   const repo = urinishOmbori();
   const faol = repo.faol();
   const urinishlar = repo.urinishlar();
+  const eskilar = repo.eskiUrinishlar();
 
   const son = document.getElementById('rb-son');
   if (son) son.textContent = String(urinishlar.length);
@@ -51,8 +53,8 @@ export function ishgaTushirBoshlash(): void {
   const tarix = document.getElementById('rb-tarix');
   if (!tarix) return;
   const tarixOram = document.getElementById('rb-tarix-oram');
-  if (tarixOram) tarixOram.hidden = urinishlar.length === 0;
-  if (urinishlar.length === 0) {
+  if (tarixOram) tarixOram.hidden = urinishlar.length === 0 && eskilar.length === 0;
+  if (urinishlar.length === 0 && eskilar.length === 0) {
     tarix.innerHTML = `<p class="rn-bosh-xabar">${qoch(RM.tarixBosh)}</p>`;
     return;
   }
@@ -63,8 +65,10 @@ export function ishgaTushirBoshlash(): void {
     .map((u) => {
       const jami = Object.values(u.perTypeStats).reduce((n, x) => n + (x?.jami ?? 0), 0);
       return `<li><a href="${qoch(natija)}?urinish=${encodeURIComponent(u.id)}"><span class="ball">${qoch(
-        RM.tarixQator(u.raw, jami, bandMatn(u.band, RM.bandPast)),
+        u.raw === null ? RN.kalitYoq : u.band === null ? `${u.raw} / ${jami}` : RM.tarixQator(u.raw, jami, bandMatn(u.band, RM.bandPast)),
       )}</span><span class="sana">${qoch(sanaMatn(u.finishedAt))}</span>${ONG}</a></li>`;
     })
-    .join('')}</ol>`;
+    .join('')}${eskilar.slice(-TARIX_SONI).reverse().map((u) =>
+      `<li class="rn-eski" lang="uz"><span>${RN.eski}${u.testId ? ` · ${qoch(u.testId)}` : ''}</span>${u.finishedAt ? `<span class="sana">${qoch(sanaMatn(u.finishedAt))}</span>` : ''}</li>`,
+    ).join('')}</ol>`;
 }

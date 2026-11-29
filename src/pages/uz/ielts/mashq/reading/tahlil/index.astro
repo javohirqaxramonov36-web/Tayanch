@@ -1,0 +1,20 @@
+---
+import IeltsFokus from '../../../../../../layouts/IeltsFokus.astro';
+import ReadingSavolTahlili from '../../../../../../components/ielts/ReadingSavolTahlili.astro';
+import { RN } from '../../../../../../data/ielts/readingNatijaMatn';
+import { READING_YOL } from '../../../../../../lib/ielts/reading/ekran/yollar';
+import { yol } from '../../../../../../lib/yol';
+import '../../../../../../styles/ielts-reading.css';
+---
+<IeltsFokus
+  title="Reading savol tahlili · Tayanch"
+  description="Reading savolining javobi, izohi va matndagi dalili."
+  ustki={RN.tahlil}
+  nomi={RN.savol}
+  chiqish={yol(READING_YOL.natija)}
+  chiqishNomi={RN.natijaga}
+  rejim="tahlil"
+>
+  <span class="rn-tahlil-tur" id="rn-tahlil-tur" slot="amal" lang="en" hidden></span>
+  <ReadingSavolTahlili />
+</IeltsFokus>

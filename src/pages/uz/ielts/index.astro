@@ -118,7 +118,7 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
 <script>
   import { KALIT_IELTS_REJA } from '../../../data/ieltsSahifalar';
   import { darsKalitlari } from '../../../data/darsTurlar';
-  import { urinishOmbori, FAOL_KALIT, URINISHLAR_KALIT } from '../../../lib/ielts/reading/ombor';
+  import { urinishOmbori, FAOL_KALIT, ESKI_URINISHLAR_KALIT, URINISHLAR_KALIT } from '../../../lib/ielts/reading/ombor';
   import { qolganMs, vaqtMatn } from '../../../lib/ielts/reading/taymer';
   import { bandMatn } from '../../../lib/ielts/reading/band';
   import { READING_YOL } from '../../../lib/ielts/reading/ekran/yollar';
@@ -189,8 +189,8 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
         return soni + (stat && Number.isSafeInteger(stat.jami) && stat.jami > 0 ? stat.jami : 0);
       }, 0);
       const jami = saqlanganJami || M.testlar.find((t) => t.id === oxirgi.testId)?.jami;
-      const natija = jami ? `${oxirgi.raw}/${jami}` : `${oxirgi.raw} correct`;
-      const band = jami === 40 ? ` · estimated band ${bandMatn(oxirgi.band, 'below 2.0')}` : '';
+      const natija = oxirgi.raw === null ? 'Answer key unavailable' : jami ? `${oxirgi.raw}/${jami}` : `${oxirgi.raw} correct`;
+      const band = jami === 40 && oxirgi.band !== null ? ` · estimated band ${bandMatn(oxirgi.band, 'below 2.0')}` : '';
       qator('Latest Reading result', natija + band, `${yol(READING_YOL.natija)}?urinish=${encodeURIComponent(oxirgi.id)}`);
     }
     const progress = json(darsKalitlari('ielts').progress);
@@ -237,7 +237,7 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void yangila(); else window.clearTimeout(taymer); });
   addEventListener('pageshow', (event) => { if (event.persisted) void yangila(); });
   addEventListener('storage', (event) => {
-    if (event.key === null || [FAOL_KALIT, URINISHLAR_KALIT, KALIT_IELTS_REJA, darsKalitlari('ielts').progress, 'tayanch:ielts-takrorlash'].includes(event.key)) void yangila();
+    if (event.key === null || [FAOL_KALIT, ESKI_URINISHLAR_KALIT, URINISHLAR_KALIT, KALIT_IELTS_REJA, darsKalitlari('ielts').progress, 'tayanch:ielts-takrorlash'].includes(event.key)) void yangila();
   });
 </script>
 

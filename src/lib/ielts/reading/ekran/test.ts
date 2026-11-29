@@ -15,6 +15,7 @@ import { savolTuri } from '../turlar/registr.ts';
 import { qoch } from '../turlar/tur.ts';
 import { avtoYakunKerak, TAVSIYA_MUDDAT_KUN, tavsiyaTanla, yakunla, yangiId, yangiUrinish, type FaolUrinish } from '../urinish.ts';
 import { chizNatija } from './natija.ts';
+import { passageHtml } from './tahlil.ts';
 import { READING_YOL, yuklaTest } from './yollar.ts';
 
 interface Joy {
@@ -229,9 +230,7 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     part.textContent = `Part ${passage + 1} · ${oraliq}-savollar. Matnni o‘qing va savollarga javob bering.`;
     el('if-ustki').textContent = `Reading · Part ${passage + 1}`;
     tabSavol.textContent = `${IM.tabSavollar} ${oraliq}`;
-    matnPanel.innerHTML = `<div class="rt-matn-ichi"><h2 lang="en">${qoch(p.title)}</h2>${p.paragraphs
-      .map((g) => `<p class="rt-par" lang="en"><b class="rt-par-harf">${qoch(g.label)}</b><span>${qoch(g.text)}</span></p>`)
-      .join('')}</div>`;
+    matnPanel.innerHTML = passageHtml(p);
     skroll.clear();
     matnPanel.scrollTop = 0;
 
@@ -471,23 +470,25 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     if (avto) elonQil(IM.vaqtTugadi);
 
     const hozir = Date.now();
-    const { urinish } = yakunla(faol, test, hozir);
+    const { urinish, baho } = yakunla(faol, test, hozir);
     const saqlandi = repo.qoshUrinish(urinish);
     repo.tozalaFaol();
     qulfBoshat(ombor, tabId, hozir);
 
-    // Navigator "Keyingi qadam": the weakest question type's lesson, or a new test.
-    const tavsiya = tavsiyaTanla(urinish.perTypeStats);
-    ornatKeyingiQadam(
-      {
-        manba: 'ielts-reading',
-        sarlavha: tavsiya.sarlavha,
-        izoh: tavsiya.izoh,
-        manzil: tavsiya.manzil,
-        tugaydi: new Date(hozir + TAVSIYA_MUDDAT_KUN * 86_400_000).toISOString(),
-      },
-      ombor,
-    );
+    // Update the Navigator recommendation once a result can be scored.
+    if (baho) {
+      const tavsiya = tavsiyaTanla(urinish.perTypeStats);
+      ornatKeyingiQadam(
+        {
+          manba: 'ielts-reading',
+          sarlavha: tavsiya.sarlavha,
+          izoh: tavsiya.izoh,
+          manzil: tavsiya.manzil,
+          tugaydi: new Date(hozir + TAVSIYA_MUDDAT_KUN * 86_400_000).toISOString(),
+        },
+        ombor,
+      );
+    }
 
     if (saqlandi) {
       location.replace(`${yol(READING_YOL.natija)}?urinish=${encodeURIComponent(urinish.id)}&yakun=1${avto ? '&avto=1' : ''}`);
@@ -503,7 +504,7 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     xotiraOgoh.hidden = true;
     tabXabar(null);
     natijaOram.hidden = false;
-    chizNatija(el('rt-natija-ichi'), { urinish, test, avto, saqlanmagan: true });
+    chizNatija(el('rt-natija-ichi'), { urinish, test, baho, avto, saqlanmagan: true });
     el('rt-natija-h').focus();
   }
 

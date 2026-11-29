@@ -5,12 +5,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { xotiraOmbori, type Ombor } from '../../../navigator/ombor.ts';
 import { BAND_JADVALI } from '../../../../data/ielts/bandJadvali.ts';
-import { baholash, engZaifTur } from '../ball.ts';
+import { baholash, engZaifTur, readingBahosi } from '../ball.ts';
 import { bandMatn, bandTop, jadvalXatolari } from '../band.ts';
 import { boshliqTogri, normalMatn } from '../normallash.ts';
-import { FAOL_KALIT, URINISHLAR_KALIT, urinishOmbori } from '../ombor.ts';
+import { aniqDalil, filtrla, xabarManzili } from '../ekran/tahlil.ts';
+import { akademikBand, keyingiMashqlar } from '../ekran/natija.ts';
+import { FAOL_KALIT, ESKI_URINISHLAR_KALIT, URINISHLAR_KALIT, urinishOmbori } from '../ombor.ts';
 import { QULF_ESKIRADI_MS, QULF_KALIT, qulfBoshat, qulfEgasi, qulfOl } from '../qulf.ts';
-import { tekshirTest, type ReadingTest, type Savol } from '../sxema.ts';
+import { kalitTekshirilgan, tekshirTest, type ReadingTest, type Savol } from '../sxema.ts';
 import { tanlaTest } from '../tanlash.ts';
 import { elonDaqiqa, qolganMs, vaqtMatn, vaqtTugadi } from '../taymer.ts';
 import { savolTuri } from '../turlar/registr.ts';
@@ -217,7 +219,7 @@ test('attempt restored after the deadline is submitted with the saved answers', 
   assert.equal(urinish.finishedAt, new Date(tiklangan.deadline).toISOString());
   assert.equal(urinish.syncedAt, null);
   assert.deepEqual(Object.keys(urinish).sort(), [
-    'answers', 'band', 'finishedAt', 'id', 'perTypeStats', 'raw', 'schemaVersion', 'startedAt', 'syncedAt', 'testId',
+    'answers', 'band', 'finishedAt', 'id', 'perTypeStats', 'raw', 'schemaVersion', 'startedAt', 'syncedAt', 'testId', 'version',
   ]);
 });
 
@@ -374,4 +376,100 @@ test('Listening attempt keys keep Reading progress separate and preserve playbac
   listening.tozalaFaol();
   assert.equal(listening.faol(), null);
   assert.equal(reading.faol()?.id, 'reading-active');
+});
+
+test('Reading history migrates v1 to v2 once and preserves unconvertible attempts', () => {
+  const storage = xotiraOmbori();
+  const start = Date.parse('2026-11-10T10:00:00Z');
+  const good = yakunla(yangiUrinish(fixture, start, 'old'), fixture, start + 100).urinish;
+  const { version: _v, ...v1 } = good;
+  const broken = { id: 'broken', testId: good.testId, finishedAt: good.finishedAt };
+  const original = JSON.stringify([v1, broken]);
+  storage.yoz(ESKI_URINISHLAR_KALIT, original);
+  const repo = urinishOmbori(storage);
+  assert.deepEqual(repo.urinishlar(), [good]);
+  assert.equal(repo.topUrinish('old')?.version, 2);
+  assert.deepEqual(repo.eskiUrinishlar(), [broken]);
+  assert.equal(storage.oqi(ESKI_URINISHLAR_KALIT), original);
+  assert.deepEqual(JSON.parse(storage.oqi(URINISHLAR_KALIT)!), [good]);
+  assert.deepEqual(urinishOmbori(storage).urinishlar(), [good]);
+});
+
+test('invalid JSON history survives and valid saved results still load', () => {
+  const storage = xotiraOmbori();
+  const corrupt = '{"attempt":';
+  storage.yoz(ESKI_URINISHLAR_KALIT, corrupt);
+  const repo = urinishOmbori(storage);
+  assert.deepEqual(repo.urinishlar(), []);
+  assert.equal(repo.eskiUrinishlar().length, 1);
+  const attempt = yakunla(yangiUrinish(fixture, 0, 'new'), fixture, 1000).urinish;
+  repo.qoshUrinish(attempt);
+  assert.deepEqual(repo.topUrinish('new'), attempt);
+  assert.equal(storage.oqi(ESKI_URINISHLAR_KALIT), corrupt);
+
+  storage.yoz(URINISHLAR_KALIT, corrupt);
+  const fallback = urinishOmbori(storage);
+  assert.equal(fallback.qoshUrinish(attempt), false);
+  assert.deepEqual(fallback.topUrinish('new'), attempt);
+  assert.equal(storage.oqi(URINISHLAR_KALIT), corrupt);
+});
+
+test('a partial answer key has no score or band and the attempt keeps its answers', () => {
+  const test = structuredClone(fixture);
+  const question = test.passages[0].groups[0].questions[0];
+  question.answer = null;
+  assert.deepEqual(tekshirTest(test, { jamiSavol: 5, qismanKontent: true }), []);
+  assert.equal(readingBahosi(test, TOGRI), null);
+  const faol = { ...yangiUrinish(test, 0, 'no-key'), answers: TOGRI };
+  const result = yakunla(faol, test, 1000);
+  assert.equal(result.urinish.raw, null);
+  assert.equal(result.urinish.band, null);
+  assert.deepEqual(result.urinish.answers, TOGRI);
+});
+
+test('review flags stay independent and band applies only to full Academic Reading', () => {
+  const test = structuredClone(fixture);
+  test.reviewed = true;
+  const q = test.passages[0].groups[0].questions[0];
+  q.reviewed = false;
+  assert.equal(kalitTekshirilgan(test), true);
+  assert.equal(readingBahosi(test, TOGRI)?.qatorlar[0].izohTekshirilgan, false);
+  test.source = { kind: 'uploaded', file: 'mock.html', rights: 'user-authorized', answerKeyReviewed: false };
+  assert.equal(kalitTekshirilgan(test), false);
+  q.reviewed = true;
+  assert.equal(readingBahosi(test, TOGRI)?.qatorlar[0].izohTekshirilgan, true);
+  test.source.answerKeyReviewed = true;
+  assert.equal(kalitTekshirilgan(test), true);
+  const baho = readingBahosi(test, TOGRI)!;
+  assert.equal(akademikBand(test, baho), false);
+  assert.equal(akademikBand(test, { ...baho, jami: 40 }), true);
+  assert.equal(akademikBand({ ...test, readingType: 'general-training' } satisfies ReadingTest, { ...baho, jami: 40 }), false);
+});
+
+test('review uses exact evidence only and Telegram drafts have mock and question', () => {
+  const p = { ...fixture.passages[0], paragraphs: [{ label: 'A', text: 'Before, exact evidence. After.' }] };
+  assert.deepEqual(aniqDalil(p, { paragraph: 'A', quote: 'exact evidence' }), {
+    label: 'A', oldin: 'Before, ', quote: 'exact evidence', keyin: '. After.',
+  });
+  assert.equal(aniqDalil(p, { paragraph: 'A', quote: 'Exact evidence' }), null);
+  assert.equal(aniqDalil(p, { paragraph: 'B', quote: 'exact evidence' }), null);
+  assert.equal(aniqDalil(p, null), null);
+  const xabar = xabarManzili('Mock 01 & 02', 3);
+  const url = new URL(xabar.href);
+  assert.equal(url.pathname, '/tayanch_go');
+  assert.equal(url.searchParams.get('text'), 'Mock 01 & 02 · 3-savol');
+});
+
+test('wrong and unanswered filters are disjoint; recommendations require a matching exercise', () => {
+  const score = readingBahosi(fixture, { '1': 'TRUE' })!;
+  const wrong = filtrla(score.qatorlar, 'xato');
+  const blank = filtrla(score.qatorlar, 'javobsiz');
+  assert.ok(wrong.length > 0 && blank.length > 0);
+  assert.ok(wrong.every((q) => q.berilgan && !q.togri));
+  assert.ok(blank.every((q) => !q.berilgan));
+  assert.deepEqual(keyingiMashqlar({
+    'gap-fill': { togri: 0, jami: 5 }, tfng: { togri: 12, jami: 20 },
+    'matching-headings': { togri: 2, jami: 5 },
+  }).map((m) => m.type), ['matching-headings', 'tfng']);
+  assert.deepEqual(keyingiMashqlar({ tfng: { togri: 13, jami: 20 }, mcq: { togri: 0, jami: 3 } }), []);
 });

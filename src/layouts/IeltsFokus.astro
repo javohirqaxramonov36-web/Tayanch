@@ -16,20 +16,22 @@ export interface Props {
   /** where the close link goes (already passed through yol()) */
   chiqish: string;
   chiqishNomi: string;
+  rejim?: 'natija' | 'tahlil';
 }
-const { title, description, ustki, nomi, chiqish, chiqishNomi } = Astro.props;
+const { title, description, ustki, nomi, chiqish, chiqishNomi, rejim } = Astro.props;
 ---
 <!doctype html>
 <html lang="uz" data-floor="4">
   <head>
     <BoshQism title={title} description={description} holat="qoralama" />
   </head>
-  <body class="ielts-fokus">
+  <body class:list={['ielts-fokus', rejim && `if-${rejim}`]}>
     <a class="otish" href="#asosiy">{matn.uz.otish}</a>
     <header class="if-bosh">
       <div class="if-logo"><TayanchLogo /></div>
-      <a class="if-yopish" href={chiqish} aria-label={chiqishNomi}>
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      <a class="if-yopish" id="if-yopish" href={chiqish} aria-label={chiqishNomi}>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={rejim ? 'M14 6l-6 6 6 6' : 'M6 6l12 12M18 6L6 18'} /></svg>
+        {rejim && <span class="if-chiqish-matn">{chiqishNomi}</span>}
       </a>
       <div class="if-sarlavha">
         <span class="if-ustki" id="if-ustki">{ustki}</span>
@@ -83,7 +85,26 @@ const { title, description, ustki, nomi, chiqish, chiqishNomi } = Astro.props;
     background: var(--color-surface);
   }
 
+  :is(.if-natija, .if-tahlil) .if-bosh { background: var(--color-ielts-surface); }
+  :is(.if-natija, .if-tahlil) .if-sarlavha { order: 1; }
+  .if-chiqish-matn { display: none; }
+
+  @media (width >= 1024px) {
+    :is(.if-natija, .if-tahlil) .if-yopish {
+      order: 2; width: auto; padding-inline: var(--space-4); gap: var(--space-2);
+      border: var(--border-width-1) solid var(--color-ielts-line-strong);
+      background: var(--color-ielts-surface); font-weight: var(--font-weight-bold); text-decoration: none;
+    }
+    :is(.if-natija, .if-tahlil) .if-yopish > svg { display: none; }
+    .if-chiqish-matn { display: inline; }
+  }
+
   @media (width < 1024px) {
+    :is(.if-natija, .if-tahlil) .if-bosh { display: flex; gap: var(--space-3); }
+    :is(.if-natija, .if-tahlil) .if-yopish { background: transparent; }
+    :is(.if-natija, .if-tahlil) .if-sarlavha { order: 0; }
+    :is(.if-natija, .if-tahlil) .if-nomi { display: block; }
+
     .if-bosh { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; padding-inline: var(--space-4); gap: var(--space-2); }
     .if-logo { display: none; }
     .if-yopish { grid-column: 1; grid-row: 2; }
