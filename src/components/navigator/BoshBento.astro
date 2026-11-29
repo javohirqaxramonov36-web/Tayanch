@@ -1,0 +1,98 @@
+---
+// Bosh sahifa "Bino ichida nima bor" bentosi (2026-11-29, 21st.dev "Stats Bento" g'oyasi, kod o'zimizniki).
+// Raqamlar uydirma emas: build vaqtida o'sha sahifalar ko'rsatadigan yozuvlar sanaladi (filtrlar sahifalardagi bilan bir xil).
+// Har plitka butunligicha havola. Raqam plitka ko'ringanda bir marta aylanadi (raqamQoy, src/lib/mikroHarakat.ts);
+// JS'siz yoki reduced motion'da yakuniy son darhol turadi.
+import { getCollection } from 'astro:content';
+import { grantKorinadimi, type GrantKirish } from '../../lib/topAdmission/grantKatalog';
+import manbalarJson from '../../data/topAdmission/ochiqManbalar.json';
+import { yol } from '../../lib/yol';
+
+const refId = (r: unknown) => (r && typeof r === 'object' && 'id' in r ? String((r as { id: string }).id) : undefined);
+const grantSoni = (await getCollection('grantlar'))
+  .map((e) => ({ ...e.data, davlat: refId(e.data.davlat)!, universitet: refId(e.data.universitet) }) as unknown as GrantKirish)
+  .filter((g) => grantKorinadimi(g)).length;
+const davlatSoni = (await getCollection('davlatlar')).filter((e) => !e.data.kop_davlatli).length;
+const universitetSoni = (await getCollection('universitetlar')).length;
+const manbaSoni = (manbalarJson as unknown[]).length;
+
+const plitkalar = [
+  { tur: 'katta', son: grantSoni, nom: 'grant va stipendiya', tavsif: 'Muddat, daraja va nimani qoplashi bilan katalog', havola: yol('/uz/top-admission/grantlar/') },
+  { tur: 'oddiy', son: davlatSoni, nom: 'davlat', havola: yol('/uz/top-admission/davlatlar/') },
+  { tur: 'oddiy', son: universitetSoni, nom: 'universitet', havola: yol('/uz/top-admission/universitetlar/') },
+  { tur: 'keng', son: manbaSoni, nom: 'ochiq rasmiy manba', tavsif: 'Bepul: universitet va davlat tashkilotlarining oʻz sahifalari', havola: yol('/uz/top-admission/manbalar/') },
+] as const;
+---
+<section class="bento-blok nav-sahna" aria-labelledby="bento-h">
+  <p class="bento-yorliq">Bino ichida nima bor</p>
+  <h2 id="bento-h" class="nav-nom bento-sarlavha">Top Admission qavatida tayyor maʼlumot</h2>
+  <ul class="bento" role="list">
+    {plitkalar.map((p) => (
+      <li class={`plitka plitka--${p.tur}`}>
+        <a class="plitka-havola" href={p.havola}>
+          <span class="plitka-son" data-bento-son>{p.son}</span>
+          <span class="plitka-matn">
+            <span class="plitka-nom">{p.nom}</span>
+            {'tavsif' in p && <span class="plitka-tavsif">{p.tavsif}</span>}
+          </span>
+          <span class="plitka-strelka" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="bento-izoh">Sonlar sayt har yangilanganda sahifalardagi yozuvlardan qayta sanaladi.</p>
+</section>
+
+<script>
+  import { raqamQoy } from '../../lib/mikroHarakat';
+  document.querySelectorAll<HTMLElement>('[data-bento-son]').forEach((el) => {
+    const matn = el.textContent?.trim() ?? '';
+    el.textContent = '0';
+    raqamQoy(el, matn);
+  });
+</script>
+
+<style>
+  .bento-blok { display: grid; gap: var(--space-4); }
+  .bento-yorliq { margin: 0; font: var(--font-weight-medium) var(--text-nav-yorliq-size) / var(--text-nav-yorliq-lh) var(--font-mono); letter-spacing: var(--text-nav-yorliq-ls); text-transform: uppercase; color: var(--color-nav-lime); }
+  .bento-sarlavha { color: var(--color-nav-on-stage); }
+  .bento {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(calc(var(--space-16) * 2), auto); gap: var(--space-3);
+  }
+  .plitka { min-width: 0; display: grid; }
+  .plitka--katta { grid-column: span 2; grid-row: span 2; }
+  .plitka--keng { grid-column: span 2; }
+  .plitka-havola {
+    position: relative; display: grid; align-content: space-between; gap: var(--space-3);
+    padding: var(--space-5); border: var(--border-width-1) solid var(--color-nav-line-on-stage); border-radius: var(--radius-lg);
+    background: var(--color-nav-stage-raised); color: var(--color-nav-on-stage); text-decoration: none;
+    transition: transform var(--duration-fast) var(--ease-state);
+  }
+  .nav-sahna .plitka-havola { color: var(--color-nav-on-stage); text-decoration: none; }
+  .plitka--katta .plitka-havola { background: var(--color-nav-lime); border-color: transparent; }
+  .nav-sahna .plitka--katta .plitka-havola { color: var(--color-nav-on-lime); }
+  .plitka-son { font-family: var(--font-display); font-size: var(--text-h1-size); line-height: 1; font-weight: var(--font-weight-extrabold); font-variant-numeric: tabular-nums; letter-spacing: var(--text-h1-ls); }
+  .plitka--katta .plitka-son { font-size: var(--text-nav-hero-size); }
+  .plitka-matn { display: grid; gap: var(--space-1); }
+  .plitka-nom { font-weight: var(--font-weight-semibold); }
+  .plitka-tavsif { font-size: var(--text-small-size); line-height: var(--text-small-lh); color: var(--color-nav-on-stage-muted); }
+  .plitka--katta .plitka-tavsif { color: inherit; opacity: 0.8; }
+  .plitka-strelka {
+    position: absolute; inset-block-start: var(--space-4); inset-inline-end: var(--space-4);
+    display: grid; place-items: center; inline-size: var(--space-8); block-size: var(--space-8); border-radius: var(--radius-full);
+    background: var(--color-nav-lime); color: var(--color-nav-on-lime);
+  }
+  .plitka--katta .plitka-strelka { background: var(--color-nav-on-lime); color: var(--color-nav-lime); }
+  .plitka-strelka svg { inline-size: var(--size-icon-sm); block-size: var(--size-icon-sm); }
+  @media (hover: hover) and (pointer: fine) { .plitka-havola:hover { transform: translateY(var(--card-lift)); } }
+  .plitka-havola:active { transform: var(--bosilish); }
+  .bento-izoh { margin: 0; font-size: var(--text-caption-size); color: var(--color-nav-on-stage-muted); }
+  @media (width < 640px) {
+    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(calc(var(--space-12) * 2), auto); }
+    .plitka--katta { grid-row: auto; }
+    .plitka--katta .plitka-son { font-size: var(--text-display-size); }
+  }
+</style>

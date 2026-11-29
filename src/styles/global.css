@@ -298,6 +298,23 @@ details[data-ochildi][open]:not(.yon-orami) > :not(summary) {
 }
 .raqam-lenta > span, .raqam-belgi { display: block; height: 1em; line-height: 1; }
 
+/* Radial progress (halqa, 2026-11-29): halqaQoy() boshqaradi. Ranglar sahifada --halqa-iz va --halqa-yoy.
+   Yoy uzunligi darhol almashadi; faqat birinchi ko'rinishda rotate + opacity. */
+.halqa { position: relative; flex: none; inline-size: var(--halqa-olcham, 96px); block-size: var(--halqa-olcham, 96px); }
+.halqa svg { display: block; inline-size: 100%; block-size: 100%; }
+.halqa-iz { stroke: var(--halqa-iz, var(--color-surface-sunken)); }
+.halqa-yoy {
+  stroke: var(--halqa-yoy, var(--floor-ui));
+  transform-origin: 50% 50%;
+  transform: rotate(-90deg);
+  transition: transform var(--duration-base) var(--ease-enter), opacity var(--duration-base) var(--ease-enter);
+}
+.halqa--kutish .halqa-yoy { transform: rotate(calc(-90deg - 60deg * var(--motion-distance, 1))); opacity: 0; }
+.halqa-markaz { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.halqa-markaz b { font-size: var(--text-h2-size); line-height: 1; font-weight: var(--font-weight-extrabold); font-variant-numeric: tabular-nums; }
+.halqa-markaz small { margin-top: var(--space-1); font-size: var(--text-caption-size); color: var(--matn-ikkinchi); }
+@media (forced-colors: active) { .halqa-yoy { stroke: Highlight; } .halqa-iz { stroke: GrayText; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
