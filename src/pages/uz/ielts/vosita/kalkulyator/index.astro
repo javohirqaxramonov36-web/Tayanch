@@ -96,6 +96,7 @@ const konikmalar = ['Listening', 'Reading', 'Writing', 'Speaking'];
 
 <script>
   import { sonMatn, umumiyBand, xomBand, xomTekshir, type TestTuri } from '../../../../../lib/ielts/kalkulyator/hisob';
+  import { raqamQoy } from '../../../../../lib/mikroHarakat';
 
   // Tablar: ←/→, Home/End
   const tablar = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
@@ -135,7 +136,7 @@ const konikmalar = ['Listening', 'Reading', 'Writing', 'Speaking'];
         xato.textContent = t.xato;
         xato.hidden = false;
         input.setAttribute('aria-invalid', 'true');
-        bandEl.textContent = '—';
+        raqamQoy(bandEl, '—');
         yorliq.textContent = '';
         yorliq.className = 'yorliq';
         oraliq.textContent = '';
@@ -144,7 +145,7 @@ const konikmalar = ['Listening', 'Reading', 'Writing', 'Speaking'];
       xato.hidden = true;
       input.removeAttribute('aria-invalid');
       const n = xomBand(t.son, tur());
-      bandEl.textContent = n.band === null ? 'below 2.5' : sonMatn(n.band);
+      raqamQoy(bandEl, n.band === null ? 'below 2.5' : sonMatn(n.band));
       yorliq.textContent = n.rasmiy ? 'Official point' : 'Estimate';
       yorliq.className = n.rasmiy ? 'yorliq yorliq--rasmiy' : 'yorliq';
       oraliq.textContent = n.dan === n.gacha
@@ -173,13 +174,13 @@ const konikmalar = ['Listening', 'Reading', 'Writing', 'Speaking'];
   const qoidaMatn = { pastga: 'rounded down to the nearest half band', yarimga: 'rounded up to the next half band', butunga: 'rounded up to the next whole band' };
   function umumiy() {
     if (tanlovlar.some((s) => s.value === '')) {
-      uBand.textContent = '—';
+      raqamQoy(uBand, '—');
       const qolgan = tanlovlar.filter((s) => s.value === '').length;
       uIzoh.textContent = qolgan === 4 ? 'Choose all four skills.' : `Choose ${qolgan} more ${qolgan === 1 ? 'skill' : 'skills'}.`;
       return;
     }
     const n = umumiyBand(tanlovlar.map((s) => Number(s.value)));
-    uBand.textContent = sonMatn(n.band);
+    raqamQoy(uBand, sonMatn(n.band));
     uIzoh.textContent = n.ortacha === n.band
       ? `Average ${sonMatn(n.ortacha)}: no rounding needed.`
       : `Average ${sonMatn(n.ortacha)} → ${sonMatn(n.band)}: ${qoidaMatn[n.qoida]}.`;
