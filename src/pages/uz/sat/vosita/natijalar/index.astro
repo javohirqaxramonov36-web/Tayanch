@@ -210,6 +210,7 @@ const holatIzohi = [
   import { kursBogliqlar, tavsiyaKursYoli, type KursTavsiyaMavzu } from '../../../../../lib/sat/kursTavsiya';
   import { KALIT_JAVOBLAR, javobniMosla, type Javob } from '../../../../../data/satNamuna';
   import { holatOchir } from '../../../../../lib/holat';
+  import { raqamQoy } from '../../../../../lib/mikroHarakat';
 
   const namuna: Javob[] = JSON.parse(document.getElementById('namuna-data')!.textContent || '[]');
   const testUrl = (document.querySelector('.chiziq-blok a') as HTMLAnchorElement).href;
@@ -237,7 +238,7 @@ const holatIzohi = [
 
     const xatolar = hammasi.filter((q) => !q.togri);
     const togrilar = hammasi.filter((q) => q.togri);
-    document.getElementById('xato-soni')!.textContent = String(xatolar.length);
+    raqamQoy(document.getElementById('xato-soni')!, String(xatolar.length));
 
     document.querySelectorAll<HTMLElement>('.bolim-qator').forEach((q) => {
       const b = hammasi.filter((x) => x.bolim === q.dataset.bolim);
@@ -307,6 +308,7 @@ const holatIzohi = [
   import { hisobMijoz, hisobYoli } from '../../../../../lib/hisob';
   import { xatoTuri, SESSIYA_KALITI } from '../../../../../lib/savolBanki';
   import { SABABLAR } from '../../../../../lib/sat/sessiya';
+  import { raqamQoy } from '../../../../../lib/mikroHarakat';
   import {
     xulosaOqi, bolimJadvali, tavsiyalar, faollikXaritasi, foiz, sanaYozuv, soniyaYozuv, davomYozuv, kop,
     HOLAT_NOMI, BOLIM_NOMI, QIYINLIK_NOMI, type Xulosa, type SkillKorinish, type Holat,
@@ -441,11 +443,11 @@ const holatIzohi = [
   // ---------- Bloklar ----------
   function plitkalar(x: Xulosa) {
     const t = x.totals;
-    $('pl-urinish').textContent = String(t.attempts);
+    raqamQoy($('pl-urinish'), String(t.attempts));
     $('pl-urinish-izoh').textContent = `on ${kop(t.active_days, 'day')}`;
-    $('pl-aniqlik').textContent = `${foiz(t.correct, t.attempts)}%`;
+    raqamQoy($('pl-aniqlik'), `${foiz(t.correct, t.attempts)}%`);
     $('pl-aniqlik-izoh').textContent = `${t.correct} of ${t.attempts} correct`;
-    $('pl-saqlangan').textContent = String(t.bookmarks);
+    raqamQoy($('pl-saqlangan'), String(t.bookmarks));
     $('pl-streak').textContent = kop(t.streak, 'day');
     $('pl-streak-izoh').textContent = t.streak > 0 ? 'Days in a row with at least one answer' : 'Answer a question today to start a streak';
   }
