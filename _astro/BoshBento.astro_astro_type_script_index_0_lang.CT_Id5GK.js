@@ -1,0 +1,1 @@
+import{r as e}from"./mikroHarakat.BIWt-Gzi.js";document.querySelectorAll(`[data-bento-son]`).forEach(t=>{let n=t.textContent?.trim()??``;t.textContent=`0`,e(t,n)});
