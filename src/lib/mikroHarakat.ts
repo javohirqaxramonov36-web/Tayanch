@@ -175,6 +175,28 @@ export function raqamQoy(el: HTMLElement, matn: string): void {
   else korinishKuzat(el, aylantir);
 }
 
+/* ---------------------------------------------------------------------------
+   4. Radial progress (halqa). Belgilash: .halqa[role=progressbar] ichida svg .halqa-yoy
+   (pathLength=100) va [data-halqa-son]. halqaQoy() yoy uzunligini darhol qo'yadi (chizish
+   animatsiyasi yo'q), raqamni raqamQoy bilan aylantiradi. Birinchi marta ko'ringanda yoy
+   rotate + opacity bilan joyiga tushadi (.halqa--kutish olib tashlanadi).
+   --------------------------------------------------------------------------- */
+export function halqaQoy(el: HTMLElement, son: number, jami: number, matn?: string): void {
+  const ulush = jami > 0 ? Math.min(1, Math.max(0, son / jami)) : 0;
+  el.querySelector('.halqa-yoy')?.setAttribute('stroke-dasharray', `${(ulush * 100).toFixed(2)} 100`);
+  el.setAttribute('aria-valuenow', String(son));
+  el.setAttribute('aria-valuemax', String(jami));
+  if (matn) el.setAttribute('aria-valuetext', matn);
+  const sonEl = el.querySelector<HTMLElement>('[data-halqa-son]');
+  if (sonEl) raqamQoy(sonEl, String(son));
+  if (el.classList.contains('halqa--kutish') && !el.dataset.halqaKuzat) {
+    el.dataset.halqaKuzat = '';
+    const ochil = () => requestAnimationFrame(() => el.classList.remove('halqa--kutish'));
+    if (korinadimi(el)) ochil();
+    else korinishKuzat(el, ochil);
+  }
+}
+
 /** Hamma sahifada bir marta: BoshQism orqali ulanadi. */
 export function mikroHarakatniBoshla(): void {
   akkordeonKuzat();
