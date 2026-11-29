@@ -1,7 +1,7 @@
 // Attempt lifecycle (pure functions): start, restore, finish. No DOM and no storage access here.
-import { baholash, engZaifTur, type Baho, type TurStat } from './ball.ts';
+import { readingBahosi, engZaifTur, type Baho, type TurStat } from './ball.ts';
 import { bandTop } from './band.ts';
-import { SXEMA_VERSIYA, type ReadingTest, type SavolTuriNomi } from './sxema.ts';
+import { akademikReading, SXEMA_VERSIYA, type ReadingTest, type SavolTuriNomi } from './sxema.ts';
 import { tugashVaqti, vaqtTugadi } from './taymer.ts';
 import type { Javoblar } from './turlar/tur.ts';
 import { TAVSIYA } from '../../../data/ielts/readingMatn.ts';
@@ -20,17 +20,22 @@ export interface FaolUrinish {
   answers: Javoblar;
   /** keys of questions flagged for review */
   flags: string[];
+  /** Active question number, optional for attempts saved before the exam layout. */
+  currentQuestion?: number;
 }
 
 /** Finished attempt as kept in history. `syncedAt` stays null until a server sync exists. */
 export interface Urinish {
+  /** Version of the finished Reading record; legacy and Listening records may omit it. */
+  version?: 2;
   id: string;
   testId: string;
   schemaVersion: number;
   startedAt: string;
   finishedAt: string;
   answers: Javoblar;
-  raw: number;
+  /** null when the test has no complete answer key. */
+  raw: number | null;
   /** estimated band; null = below 2.0 */
   band: number | null;
   perTypeStats: TurStat;
@@ -61,18 +66,19 @@ export function avtoYakunKerak(faol: FaolUrinish, hozir: number): boolean {
  * Scores an attempt and turns it into a history record.
  * A late submit (page reopened after the deadline) is stamped with the deadline, not with "now".
  */
-export function yakunla(faol: FaolUrinish, test: ReadingTest, hozir: number): { urinish: Urinish; baho: Baho } {
-  const baho = baholash(test, faol.answers);
+export function yakunla(faol: FaolUrinish, test: ReadingTest, hozir: number): { urinish: Urinish; baho: Baho | null } {
+  const baho = readingBahosi(test, faol.answers);
   const urinish: Urinish = {
+    version: 2,
     id: faol.id,
     testId: faol.testId,
     schemaVersion: faol.schemaVersion,
     startedAt: faol.startedAt,
     finishedAt: new Date(Math.min(hozir, faol.deadline)).toISOString(),
     answers: faol.answers,
-    raw: baho.raw,
-    band: bandTop(baho.raw),
-    perTypeStats: baho.perTypeStats,
+    raw: baho?.raw ?? null,
+    band: baho?.jami === 40 && akademikReading(test) ? bandTop(baho.raw) : null,
+    perTypeStats: baho?.perTypeStats ?? {},
     syncedAt: null,
   };
   return { urinish, baho };

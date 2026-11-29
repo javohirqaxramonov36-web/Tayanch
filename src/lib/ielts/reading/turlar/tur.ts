@@ -13,6 +13,7 @@ export interface RenderKontekst {
   javob: Javob | undefined;
   /** id of the element holding the question text, for aria-labelledby */
   matnId: string;
+  til?: 'uz' | 'en';
 }
 
 export interface Korinish {

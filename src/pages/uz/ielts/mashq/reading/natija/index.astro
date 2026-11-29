@@ -1,56 +1,27 @@
 ---
-// IELTS Reading result page. The attempt is read from the browser (?urinish=<id>), so the page
-// itself is static. Renderer: src/lib/ielts/reading/ekran/natija.ts. Band table: IE04 + Tayanch estimate.
-import BolimQobiq from '../../../../../../layouts/BolimQobiq.astro';
-import ManbaBlok from '../../../../../../components/ManbaBlok.astro';
+import IeltsFokus from '../../../../../../layouts/IeltsFokus.astro';
+import { RN } from '../../../../../../data/ielts/readingNatijaMatn';
+import { yol } from '../../../../../../lib/yol';
 import '../../../../../../styles/ielts-reading.css';
-import { MM, RM } from '../../../../../../data/ielts/readingMatn';
 ---
-<BolimQobiq
-  title="Reading result · IELTS"
-  description="IELTS Reading practice test result: correct answers, estimated band, accuracy by question type and explanations."
-  turi="mashq"
-  yol={['Reading', 'Reading test']}
-  bolim="ielts"
-  holat="qoralama"
+<IeltsFokus
+  title="Reading natijasi · Tayanch"
+  description="IELTS Reading natijasi, taxminiy band va javoblar tahlili."
+  ustki="Reading"
+  nomi={RN.nomi}
+  chiqish={yol('/uz/ielts/mashq/')}
+  chiqishNomi={RN.katalog}
+  rejim="natija"
 >
-  <div class="ichki rn-sahifa">
-    <header class="bosh">
-      <p class="ustki-kok">Reading test</p>
-      <h1 id="rn-sarlavha" tabindex="-1">{RM.natijaSarlavha}</h1>
-      <p class="sust kichik">{RM.eslatma}</p>
-    </header>
-
-    <div class="rn" id="rn">
-      <p class="rn-bosh-xabar" role="status">{RM.natijaYuklanmoqda}</p>
-      <noscript><p class="rn-bosh-xabar">JavaScript must be turned on in your browser to see the result.</p></noscript>
+  <div class="rn-sahifa">
+    <h1 id="rn-sarlavha" class="ekranda-yoq" tabindex="-1">{RN.nomi}</h1>
+    <div id="rn" class="rn">
+      <p class="rn-bosh-xabar" role="status">{RN.yuklanmoqda}</p>
     </div>
-
-    <ManbaBlok
-      manbalar={['IE04', 'IE02']}
-      tekshirilgan="2026-11-10"
-      keyingiTekshiruv="2026-12-10"
-      tekshirilmagan={[
-        "The official source gives only four points in the band table (15 → 5, 23 → 6, 30 → 7, 35 → 8). The other boundaries are a Tayanch estimate.",
-        "The questions and passages are practice material written for Tayanch, not official IELTS material.",
-      ]}
-    />
   </div>
-</BolimQobiq>
+</IeltsFokus>
 
 <script>
-  import { ishgaTushirNatija } from '../../../../../../lib/ielts/reading/ekran/natijaSahifa.ts';
+  import { ishgaTushirNatija } from '../../../../../../lib/ielts/reading/ekran/natijaSahifa';
   void ishgaTushirNatija();
 </script>
-
-<style>
-  .rn-sahifa { padding-top: var(--space-10); padding-bottom: var(--space-14); display: flex; flex-direction: column; gap: var(--space-8); max-width: calc(912px + 2 * var(--space-10)) !important; }
-  .bosh { display: flex; flex-direction: column; gap: var(--space-3); }
-  .ustki-kok { margin: 0; font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-link); }
-  h1 { font-size: var(--text-display-size); line-height: 1.1; font-weight: var(--font-weight-extrabold); letter-spacing: -0.5px; }
-  .bosh p { margin: 0; }
-  @media (max-width: 640px) {
-    .rn-sahifa { padding-top: var(--space-6); }
-    h1 { font-size: var(--text-h1-size); }
-  }
-</style>

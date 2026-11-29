@@ -1,0 +1,12 @@
+---
+import { RN } from '../../data/ielts/readingNatijaMatn';
+---
+<h1 class="ekranda-yoq">Savol tahlili</h1>
+<div class="rn-tahlil-sahifa" id="rn-tahlil">
+  <p class="rn-bosh-xabar" role="status">{RN.tahlilYuklanmoqda}</p>
+</div>
+
+<script>
+  import { ishgaTushirNatija } from '../../lib/ielts/reading/ekran/natijaSahifa';
+  void ishgaTushirNatija(true);
+</script>

@@ -8,6 +8,7 @@ export const READING_YOL = {
   boshlash: ILDIZ,
   test: `${ILDIZ}test/`,
   natija: `${ILDIZ}natija/`,
+  tahlil: `${ILDIZ}tahlil/`,
   testJson: (testId: string) => `${ILDIZ}testlar/${encodeURIComponent(testId)}.json`,
 } as const;
 

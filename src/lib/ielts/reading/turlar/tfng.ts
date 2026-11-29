@@ -6,14 +6,14 @@ const tozala = (x: unknown) => (typeof x === 'string' ? x.trim().toUpperCase().r
 
 export const tfng: SavolTuri = {
   type: 'tfng',
-  render({ savol, javob, matnId }) {
+  render({ savol, javob }) {
     const kalit = String(savol.number);
-    return `<div class="variantlar qator" role="radiogroup" aria-labelledby="${qoch(matnId)}">${TFNG_JAVOBLAR.map(
+    return `<fieldset class="rt-javob-guruh"><legend class="ekranda-yoq" lang="en">${qoch(savol.prompt)}</legend><div class="variantlar qator">${TFNG_JAVOBLAR.map(
       (v) =>
         `<label class="variant"><input type="radio" name="s-${qoch(kalit)}" value="${v}" data-savol="${qoch(kalit)}"${
           javob === v ? ' checked' : ''
         } /><span lang="en">${v}</span></label>`,
-    ).join('')}</div>`;
+    ).join('')}</div></fieldset>`;
   },
   normalize(xom) {
     const t = tozala(xom);

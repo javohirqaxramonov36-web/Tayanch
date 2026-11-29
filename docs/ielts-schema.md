@@ -66,7 +66,7 @@ Telegram mocklari importidan oldin matn originalligi yoki ochiq litsenziyasi va 
 
 ## Savol turlari
 
-Hamma savolda majburiy: `prompt`, `answer`, `explanation`, `evidence`.
+Savol uchun `prompt` majburiy. To‘liq kontentda `answer`, `explanation` va `evidence` ham beriladi. Reading sahifasi qisman kontentni yuklay oladi.
 `evidence.paragraph` shu passage'dagi paragraf yorlig'i, `evidence.quote` o'sha paragrafdan
 so'zma-so'z olingan parcha (natijada matnda shu parcha belgilanadi).
 
@@ -110,7 +110,7 @@ so'zma-so'z olingan parcha (natijada matnda shu parcha belgilanadi).
 ## Tekshiruvchi nimani tekshiradi
 
 1. Savol raqamlari `1..40`: uzluksiz, takrorsiz va o'qish tartibida ("Choose TWO" ikki raqam).
-2. Har savolda `answer`, `explanation` va `evidence` bor.
+2. Qat’iy tekshiruv rejimida har savolda `answer`, `explanation` va `evidence` talab qilinadi.
 3. `evidence.paragraph` mavjud paragraf, `evidence.quote` o'sha paragrafda so'zma-so'z bor.
 4. Paragraf yorliqlari passage ichida, passage `id` lari test ichida takrorlanmaydi.
 5. `tfng` javobi uch qiymatdan biri; `mcq` javobi `options` ichida; `matching-headings` javobi `headings` ichida va takrorlanmaydi.
@@ -150,12 +150,12 @@ Yangi savol turi qo'shish: `turlar/` da modul, `registr.ts` ga yozuv, `SAVOL_TUR
 
 ## Urinish yozuvi (brauzerda)
 
-Tarix `localStorage` da, kalit `tayanch:ielts-reading-urinishlar:v1`, faqat
+Tarix `localStorage` da, kalit `tayanch:ielts-reading-urinishlar:v2`, faqat
 `src/lib/ielts/reading/ombor.ts` orqali o'qiladi va yoziladi:
 
 ```json
 {
-  "id": "…", "testId": "reading-01", "schemaVersion": 1,
+  "version": 2, "id": "…", "testId": "reading-01", "schemaVersion": 1,
   "startedAt": "2026-11-10T10:00:00.000Z", "finishedAt": "2026-11-10T10:52:10.000Z",
   "answers": { "1": "TRUE", "14": "iv", "20": ["A", "D"], "27": "solar power" },
   "raw": 27, "band": 6.5,
@@ -164,7 +164,7 @@ Tarix `localStorage` da, kalit `tayanch:ielts-reading-urinishlar:v1`, faqat
 }
 ```
 
-`answers` kaliti savolning birinchi raqami. `band: null` = "2.0 dan past". `syncedAt` server
+`answers` kaliti savolning birinchi raqami. Academic Readingda `band: null` xom ball mavjud va band 2.0 dan past bo‘lsa ishlatiladi. Boshqa Reading turida band hisoblanmaydi. `syncedAt` server
 sinxroni (Supabase) qo'shilguncha `null`. Davom etayotgan urinish alohida kalitda:
 `tayanch:ielts-reading-faol:v1`; bitta tab qulfi: `tayanch:ielts-reading-qulf:v1`.
 
@@ -175,4 +175,12 @@ sinxroni (Supabase) qo'shilguncha `null`. Davom etayotgan urinish alohida kalitd
 
 Import qilingan testda `source.kind=uploaded`, `source.file`, `source.rights=user-authorized` va `source.answerKeyReviewed=false` saqlanadi. Bu muallifning foydalanish ruxsati haqidagi tasdig‘ini qayd qiladi, ochiq litsenziya da’vosi emas. Savol matni va javob kaliti manbadan saqlanadi. Matching Information/Features paragraf yoki manba variantli MCQ, Note/Summary Completion gap-fill ko‘rinishida ishlaydi. Manbadagi qayta ishlatiladigan javoblar cheklanmaydi.
 
-Aniq dalil iqtibosi matnda topilmasa import qilingan savolda `evidence=null` beriladi. Natijada tekshirilmagan dalil deb ko‘rsatiladi, matnni belgilash tugmasi chiqmaydi. Qolgan testlarda evidence majburiyligicha qoladi. Javob kaliti va izohlarning mustaqil muallif ko‘rigi kutilmoqda. Katalogdagi AI va tasodifiy tanlov yorliqlari muallif so‘rovi bilan olib tashlandi, oldingi testlarning metadata va saqlangan urinishlari o‘qiladi.
+Aniq dalil iqtibosi matnda topilmasa, `evidence: null` beriladi. Tahlilda dalil bloki yashiriladi va to‘liq matnga havola chiqadi. Javob kaliti va izohlarning mustaqil muallif ko‘rigi kutilmoqda. Katalogdagi AI va tasodifiy tanlov yorliqlari muallif so‘rovi bilan olib tashlandi, oldingi testlarning metadata va saqlangan urinishlari o‘qiladi.
+
+## Reading natija va tahlili
+
+- Reading v1 mocklari odatda Academic. General Training fayli `readingType: "general-training"` deb belgilanadi. Academic band jadvali `src/data/ielts/bandJadvali.ts` da.
+- Reading savolidagi `answer: null` yoki yetishmayotgan `answer` sinovni boshlashga imkon beradi. To‘liq kalit paydo bo‘lguncha urinish baholanmaydi.
+- Import qilingan testda javob kalitining ko‘rigi `source.answerKeyReviewed` da. Mahalliy testda test darajasidagi `reviewed` ishlatiladi. Izohning ko‘rigi har bir savolning `reviewed` maydonida.
+- `explanation` bo‘sh yoki mavjud bo‘lmasa izoh yashiriladi. `evidence: null` bo‘lsa to‘liq passage havolasi ko‘rsatiladi. Dalil faqat ko‘rsatilgan paragrafdagi aniq va yagona iqtibosga qo‘yiladi.
+- Tugallangan Reading urinishlari `tayanch:ielts-reading-urinishlar:v2` da. Yozuvdagi `version: 2` urinish formatini, `schemaVersion` mock formatini bildiradi. Yaroqli `v1` urinishlar ID bo‘yicha birlashtiriladi. Asl qiymatlar, jumladan o‘qilmaydigan JSON, o‘chirilmaydi. `raw: null` to‘liq kalit yo‘qligini bildiradi.
