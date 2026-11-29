@@ -2,6 +2,7 @@
 // keeps the timer, the number panel, the single-tab lock and submits the attempt.
 // State lives in memory; the repository (ombor.ts) is persistence only, so the test keeps
 // working when localStorage is full or disabled.
+import { IM } from '../../../../data/ielts/readingImtihonMatn.ts';
 import { RM } from '../../../../data/ielts/readingMatn.ts';
 import { ornatKeyingiQadam } from '../../../navigator/keyingiQadam.ts';
 import { brauzerOmbori } from '../../../navigator/ombor.ts';
@@ -23,13 +24,12 @@ interface Joy {
   passage: number;
 }
 
-const BAYROQ =
-  '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>';
 const KAM_VAQT_MS = 5 * 60_000;
 
 export function ishgaTushirTest(): void {
-  const ildiz = document.getElementById('rt');
-  if (!ildiz) return;
+  const topilgan = document.getElementById('rt');
+  if (!topilgan) return;
+  const ildiz = topilgan;
   const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
   const holatEl = el('rt-holat');
@@ -44,7 +44,16 @@ export function ishgaTushirTest(): void {
   const vaqtOram = el('rt-vaqt-oram');
   const vaqtEl = el('rt-vaqt');
   const yakunTugma = el<HTMLButtonElement>('rt-yakunla');
-  const passageTugmalar = el('rt-passagelar');
+  const hisob = el('rt-hisob');
+  const aa = el<HTMLButtonElement>('rt-aa');
+  const ogohMatn = el('rt-vaqt-ogoh');
+  const part = el('rt-part');
+  const oldingi = el<HTMLButtonElement>('rt-oldingi');
+  const keyingi = el<HTMLButtonElement>('rt-keyingi');
+  const bayroq = el<HTMLButtonElement>('rt-belgila');
+  const navDialog = el<HTMLDialogElement>('rt-nav-dialog');
+  const javobsizga = el<HTMLButtonElement>('rt-yakun-javobsizga');
+  const baribir = el<HTMLButtonElement>('rt-yakun-ha');
   const tablar = el('rt-tablar');
   const tabMatn = el<HTMLButtonElement>('rt-tab-matn');
   const tabSavol = el<HTMLButtonElement>('rt-tab-savollar');
@@ -67,6 +76,11 @@ export function ishgaTushirTest(): void {
   const joylar = new Map<string, Joy>();
   const raqamKalit = new Map<number, string>();
   let passage = 0;
+  let joriy = 1;
+  let raqamlar: number[] = [];
+  let javobsizlar: number[] = [];
+  let belgilanganlar: number[] = [];
+  const skroll = new Map<HTMLElement, number>();
   let tab: 'matn' | 'savollar' = 'matn';
   /** another tab owns the attempt: this one is read-only */
   let passiv = false;
@@ -82,9 +96,9 @@ export function ishgaTushirTest(): void {
   function holatXabar(matn: string, turi: 'yoq' | 'boshlash' | 'qayta' = 'yoq'): void {
     const amal =
       turi === 'boshlash'
-        ? `<a class="t-tugma ielts-tugma--urgu" href="${qoch(yol(READING_YOL.boshlash))}">${RM.boshlashSahifasi}</a>`
+        ? `<a class="t-tugma ielts-tugma--urgu" href="${qoch(yol(READING_YOL.boshlash))}">${IM.boshlashSahifasi}</a>`
         : turi === 'qayta'
-          ? `<button type="button" class="t-tugma ielts-tugma--urgu" data-qayta>${RM.qaytaUrin}</button>`
+          ? `<button type="button" class="t-tugma ielts-tugma--urgu" data-qayta>${IM.qaytaUrin}</button>`
           : '';
     holatEl.innerHTML = `<p>${qoch(matn)}</p>${amal}`;
     holatEl.hidden = false;
@@ -102,7 +116,7 @@ export function ishgaTushirTest(): void {
 
   function xotiraOgohlantir(): void {
     if (!xotiraOgoh.hidden) return;
-    xotiraOgoh.innerHTML = `<p>${qoch(RM.xotiraYoq)}</p>`;
+    xotiraOgoh.innerHTML = `<p>${qoch(IM.xotiraYoq)}</p>`;
     xotiraOgoh.hidden = false;
   }
 
@@ -116,7 +130,10 @@ export function ishgaTushirTest(): void {
   // ---------- Persistence and the single-tab lock ----------
 
   function saqla(): void {
-    if (!repo.saqlaFaol(faol)) xotiraOgohlantir();
+    if (!repo.saqlaFaol(faol)) {
+      saqlanadi = false;
+      xotiraOgohlantir();
+    }
   }
 
   function qulf(): 'bosh' | 'meniki' | 'boshqa' {
@@ -127,9 +144,10 @@ export function ishgaTushirTest(): void {
     if (passiv || tugadi) return;
     passiv = true;
     if (yakunDialog.open) yakunDialog.close();
+    if (navDialog.open) navDialog.close();
     ish.toggleAttribute('inert', true);
     yakunTugma.disabled = true;
-    tabXabar(`${RM.boshqaTab} ${RM.faqatOqish}`, 'ol');
+    tabXabar(`${IM.boshqaTab} ${IM.faqatOqish}`, 'ol');
   }
 
   /** The attempt was submitted in another tab: nothing more can be done here. */
@@ -138,12 +156,15 @@ export function ishgaTushirTest(): void {
     tugadi = true;
     window.clearInterval(soat);
     if (yakunDialog.open) yakunDialog.close();
+    if (navDialog.open) navDialog.close();
     ish.toggleAttribute('inert', true);
     yakunTugma.hidden = true;
+    hisob.hidden = true;
+    aa.hidden = true;
     const bor = repo.topUrinish(faol.id) !== null;
     natijaHavola.href = bor ? `${yol(READING_YOL.natija)}?urinish=${encodeURIComponent(faol.id)}` : yol(READING_YOL.boshlash);
-    natijaHavola.textContent = bor ? RM.natijagaOt : RM.boshlashSahifasi;
-    tabXabar(RM.boshqaTabdaYakun, 'natija');
+    natijaHavola.textContent = bor ? IM.natijagaOt : IM.boshlashSahifasi;
+    tabXabar(IM.boshqaTabdaYakun, 'natija');
   }
 
   /** Heartbeat and cross-tab check: runs every two seconds and on storage / visibility events. */
@@ -182,8 +203,9 @@ export function ishgaTushirTest(): void {
     ish.removeAttribute('inert');
     yakunTugma.disabled = false;
     tabXabar(null);
+    joriyniTikla();
     chizPassage();
-    matnPanel.focus();
+    savolgaOt(joriy);
   }
 
   // ---------- Rendering ----------
@@ -192,20 +214,25 @@ export function ishgaTushirTest(): void {
     const kalit = savolKaliti(s);
     const yorliq = savolRaqamlari(s).join('–');
     const matnId = `s-${kalit}-matn`;
-    const belgili = faol.flags.includes(kalit);
     return `<div class="savol" id="savol-${qoch(kalit)}">
 <div class="savol-bosh"><span class="savol-raqam" aria-hidden="true">${qoch(yorliq)}</span>
 <p class="savol-matn" id="${qoch(matnId)}" lang="en"><span class="ekranda-yoq">${qoch(RM.savolNomi(yorliq))} </span>${qoch(s.prompt)}</p>
-<button type="button" class="belgi-tugma" data-belgi="${qoch(kalit)}" aria-pressed="${belgili}" aria-label="${qoch(RM.belgila(yorliq))}">${BAYROQ}</button></div>
-${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], matnId })}
+<span class="rt-savol-belgi" data-savol-belgi hidden>${IM.belgilangan}</span></div>
+${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], matnId, til: 'uz' })}
 </div>`;
   }
 
   function chizPassage(): void {
     const p = test.passages[passage];
-    matnPanel.innerHTML = `<div class="rt-matn-ichi"><p class="rt-daraja">${qoch(RM.passage(passage + 1))} · ${qoch(p.difficulty)}</p><h2 lang="en">${qoch(p.title)}</h2>${p.paragraphs
+    const partRaqamlar = p.groups.flatMap((g) => g.questions.flatMap(savolRaqamlari));
+    const oraliq = partRaqamlar.length > 1 ? `${partRaqamlar[0]}–${partRaqamlar.at(-1)}` : String(partRaqamlar[0]);
+    part.textContent = `Part ${passage + 1} · ${oraliq}-savollar. Matnni o‘qing va savollarga javob bering.`;
+    el('if-ustki').textContent = `Reading · Part ${passage + 1}`;
+    tabSavol.textContent = `${IM.tabSavollar} ${oraliq}`;
+    matnPanel.innerHTML = `<div class="rt-matn-ichi"><h2 lang="en">${qoch(p.title)}</h2>${p.paragraphs
       .map((g) => `<p class="rt-par" lang="en"><b class="rt-par-harf">${qoch(g.label)}</b><span>${qoch(g.text)}</span></p>`)
       .join('')}</div>`;
+    skroll.clear();
     matnPanel.scrollTop = 0;
 
     const guruhlar = p.groups
@@ -218,70 +245,81 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
                 .map((h) => `<li><b>${qoch(h.id)}</b><span>${qoch(h.text)}</span></li>`)
                 .join('')}</ul>`
             : '';
-        return `<section class="rt-guruh"><h3>${qoch(RM.guruhNomi(oraliq, raqamlar.length > 1))}</h3><p class="rt-korsatma" lang="en">${qoch(g.instructions)}</p>${sarlavhalar}${g.questions
+        return `<section class="rt-guruh"><h3 lang="en">${qoch(RM.guruhNomi(oraliq, raqamlar.length > 1))}</h3><p class="rt-korsatma" lang="en">${qoch(g.instructions)}</p>${sarlavhalar}${g.questions
           .map((s) => savolHtml(s, g))
           .join('')}</section>`;
       })
       .join('');
-    const oldingi = passage > 0 ? `<button type="button" class="t-tugma t-tugma--ikkinchi" data-passage-ot="${passage - 1}">${RM.oldingi}</button>` : '<span></span>';
-    const keyingi =
-      passage < test.passages.length - 1 ? `<button type="button" class="t-tugma t-tugma--ikkinchi" data-passage-ot="${passage + 1}">${RM.keyingi}</button>` : '';
-    savolPanel.innerHTML = `<div class="rt-savol-ichi">${guruhlar}${test.passages.length > 1 ? `<div class="rt-otish">${oldingi}${keyingi}</div>` : ''}</div>`;
+    savolPanel.innerHTML = `<div class="rt-savol-ichi">${guruhlar}</div>`;
     savolPanel.scrollTop = 0;
     yangilaNav();
   }
 
   function quriNav(): void {
-    passageTugmalar.innerHTML = test.passages
-      .map((_p, i) => `<button type="button" data-passage="${i}" aria-pressed="false">${qoch(RM.passage(i + 1))}</button>`)
-      .join('');
-    passageTugmalar.hidden = test.passages.length < 2;
     const guruhlar = test.passages
       .map((p, i) => {
         const raqamlar = p.groups.flatMap((g) => g.questions.flatMap(savolRaqamlari));
-        return `<div class="rt-nav-guruh" data-nav-passage="${i}"><span id="rt-nav-p${i}">${qoch(RM.passage(i + 1))}</span><ol aria-labelledby="rt-nav-p${i}">${raqamlar
+        return `<div class="rt-nav-guruh" data-nav-passage="${i}"><span id="rt-nav-p${i}">Part ${i + 1}</span><ol aria-labelledby="rt-nav-p${i}">${raqamlar
           .map((n) => `<li><button type="button" class="rt-raqam" data-raqam="${n}">${n}</button></li>`)
           .join('')}</ol></div>`;
       })
       .join('');
-    navIchi.innerHTML = `${guruhlar}<ul class="rt-afsona" aria-hidden="true"><li><i class="berilgan"></i>${RM.afsona.berilgan}</li><li><i></i>${RM.afsona.joriy}</li><li><i class="belgi"></i>${RM.afsona.belgi}</li></ul>`;
+    navIchi.innerHTML = guruhlar;
   }
 
-  /** Updates the number panel in place (buttons keep focus). */
+  /** Updates controls in place so the focused option or navigator button stays mounted. */
   function yangilaNav(): void {
-    let berilganSoni = 0;
-    let jami = 0;
+    javobsizlar = [];
+    belgilanganlar = [];
     for (const [kalit, joy] of joylar) {
       const berilgan = savolTuri(joy.guruh.type).berilgan(joy.savol, faol.answers[kalit]);
       const belgili = faol.flags.includes(kalit);
-      savolRaqamlari(joy.savol).forEach((n, i) => {
-        const tugma = navIchi.querySelector<HTMLElement>(`[data-raqam="${n}"]`);
+      const blok = document.getElementById(`savol-${kalit}`);
+      const joyRaqamlari = savolRaqamlari(joy.savol);
+      blok?.classList.toggle('joriy', joyRaqamlari.includes(joriy));
+      const belgi = blok?.querySelector<HTMLElement>('[data-savol-belgi]');
+      if (belgi) belgi.hidden = !belgili;
+      joyRaqamlari.forEach((n, i) => {
         const bor = berilgan[i] === true;
-        jami += 1;
-        if (bor) berilganSoni += 1;
+        if (!bor) javobsizlar.push(n);
+        if (belgili) belgilanganlar.push(n);
+        const tugma = navIchi.querySelector<HTMLElement>(`[data-raqam="${n}"]`);
         if (!tugma) return;
         tugma.classList.toggle('berilgan', bor);
         tugma.classList.toggle('belgi', belgili);
-        tugma.setAttribute('aria-label', RM.raqamHolat(n, bor, belgili));
+        if (n === joriy) tugma.setAttribute('aria-current', 'step');
+        else tugma.removeAttribute('aria-current');
+        const holatlar = [n === joriy ? IM.joriy : '', bor ? IM.javobBerilgan : IM.javobsiz, belgili ? IM.belgilangan : ''];
+        tugma.setAttribute('aria-label', [IM.savol(n), ...holatlar.filter(Boolean)].join(', '));
       });
     }
-    navSon.textContent = RM.panelTugma(berilganSoni, jami);
-    passageTugmalar.querySelectorAll<HTMLElement>('[data-passage]').forEach((t) => t.setAttribute('aria-pressed', String(Number(t.dataset.passage) === passage)));
+    hisob.textContent = `${IM.javobBerilgan}: ${raqamlar.length - javobsizlar.length} / ${raqamlar.length}`;
+    navSon.textContent = `${IM.savol(joriy)} / ${raqamlar.length}`;
     navIchi.querySelectorAll<HTMLElement>('[data-nav-passage]').forEach((g) => g.classList.toggle('joriy', Number(g.dataset.navPassage) === passage));
+    oldingi.disabled = joriy === raqamlar[0];
+    keyingi.disabled = joriy === raqamlar.at(-1);
+    const belgili = faol.flags.includes(raqamKalit.get(joriy) ?? '');
+    bayroq.setAttribute('aria-pressed', String(belgili));
+    bayroq.setAttribute('aria-label', belgili ? IM.belginiOl : IM.belgi);
+    el('rt-belgi-matn').textContent = belgili ? IM.belginiOl : IM.belgi;
   }
 
   /** Phone: one panel at a time behind "Matn / Savollar" tabs. Desktop: both panels, no tabs. */
   function yangilaKorinish(): void {
     const tel = telefon.matches;
     const juftlar: [HTMLButtonElement, HTMLElement, 'matn' | 'savollar', string][] = [
-      [tabMatn, matnPanel, 'matn', RM.tabMatn],
-      [tabSavol, savolPanel, 'savollar', RM.tabSavollar],
+      [tabMatn, matnPanel, 'matn', IM.tabMatn],
+      [tabSavol, savolPanel, 'savollar', IM.tabSavollar],
     ];
     for (const [tugma, panel, nom, yorliq] of juftlar) {
       const tanlangan = tab === nom;
       tugma.setAttribute('aria-selected', String(tanlangan));
-      tugma.tabIndex = tanlangan ? 0 : -1;
-      panel.hidden = tel && !tanlangan;
+      const yashirin = tel && !tanlangan;
+      if (!panel.hidden && yashirin) skroll.set(panel, panel.scrollTop);
+      const tikla = panel.hidden && !yashirin;
+      panel.hidden = yashirin;
+      panel.tabIndex = yashirin ? -1 : 0;
+      if (tikla) panel.scrollTop = skroll.get(panel) ?? 0;
       if (tel) {
         panel.setAttribute('role', 'tabpanel');
         panel.setAttribute('aria-labelledby', tugma.id);
@@ -294,9 +332,28 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     }
   }
 
-  function navOch(ochiq: boolean): void {
-    navTugma.setAttribute('aria-expanded', String(ochiq));
-    navIchi.hidden = !ochiq;
+  function navJoyla(): void {
+    if (navDialog.open) navDialog.close();
+    const joy = el(telefon.matches ? 'rt-nav-dialog-joy' : 'rt-nav-joy');
+    if (navIchi.parentElement !== joy) joy.append(navIchi);
+    if (telefon.matches) navTugma.after(bayroq);
+    else oldingi.before(bayroq);
+  }
+
+  function joriyniTikla(): void {
+    const saqlangan = faol.currentQuestion;
+    joriy = saqlangan !== undefined && raqamKalit.has(saqlangan) ? saqlangan : raqamlar[0];
+    passage = joylar.get(raqamKalit.get(joriy)!)!.passage;
+  }
+
+  function joriyQoy(n: number): void {
+    if (n === joriy) return;
+    joriy = n;
+    if (yozishMumkin()) {
+      faol.currentQuestion = n;
+      saqla();
+    }
+    yangilaNav();
   }
 
   // ---------- Answers and flags ----------
@@ -315,43 +372,35 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     yangilaNav();
   }
 
-  function belgiAlmashtir(kalit: string, tugma: HTMLElement): void {
-    if (!joylar.has(kalit) || !yozishMumkin()) return;
+  function belgiAlmashtir(): void {
+    const kalit = raqamKalit.get(joriy);
+    if (!kalit || !yozishMumkin()) return;
+    if (avtoYakunKerak(faol, Date.now())) {
+      yakun(true);
+      return;
+    }
     const bor = faol.flags.includes(kalit);
     faol.flags = bor ? faol.flags.filter((k) => k !== kalit) : [...faol.flags, kalit];
-    tugma.setAttribute('aria-pressed', String(!bor));
     saqla();
     yangilaNav();
   }
 
-  function passageQoy(i: number, fokus: boolean): void {
-    if (i < 0 || i >= test.passages.length) return;
-    passage = i;
-    chizPassage();
-    if (fokus) {
-      // A new passage starts with its text.
-      tab = 'matn';
-      yangilaKorinish();
-      matnPanel.focus();
-    }
-  }
-
-  function savolgaOt(n: number): void {
+  function savolgaOt(n: number, fokus = true): void {
     const kalit = raqamKalit.get(n);
     const joy = kalit ? joylar.get(kalit) : undefined;
     if (!kalit || !joy) return;
+    joriyQoy(n);
     if (joy.passage !== passage) {
       passage = joy.passage;
       chizPassage();
     }
-    if (telefon.matches) {
-      tab = 'savollar';
-      navOch(false);
-    }
+    if (fokus && telefon.matches) tab = 'savollar';
+    if (navDialog.open) navDialog.close();
     yangilaKorinish();
     const blok = document.getElementById(`savol-${kalit}`);
-    if (!blok) return;
-    blok.scrollIntoView({ block: 'start', behavior: kamHarakat.matches ? 'auto' : 'smooth' });
+    if (!blok || savolPanel.hidden) return;
+    savolPanel.scrollTo({ top: blok.offsetTop - (parseFloat(getComputedStyle(blok).scrollMarginTop) || 0), behavior: !fokus || kamHarakat.matches ? 'auto' : 'smooth' });
+    if (!fokus) return;
     const nazorat = blok.querySelector<HTMLElement>('input[data-savol]:checked') ?? blok.querySelector<HTMLElement>('[data-savol]');
     nazorat?.focus({ preventScroll: true });
   }
@@ -364,9 +413,12 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     const qoldi = qolganMs(faol.deadline, hozir);
     const matn = vaqtMatn(qoldi);
     if (vaqtEl.textContent !== matn) vaqtEl.textContent = matn;
-    vaqtOram.classList.toggle('kam', qoldi <= KAM_VAQT_MS);
+    const kam = qoldi > 0 && qoldi < KAM_VAQT_MS;
+    vaqtOram.classList.toggle('kam', kam);
+    ogohMatn.hidden = !kam;
+    if (yakunDialog.open) el('rt-yakun-vaqt').textContent = matn;
     const daqiqa = elonDaqiqa(oldingiMs, qoldi);
-    if (daqiqa !== null) elonQil(RM.vaqtElon(daqiqa));
+    if (daqiqa !== null) elonQil(IM.vaqtElon(daqiqa));
     oldingiMs = qoldi;
 
     if (hozir - oxirgiYurak >= QULF_YURAK_MS) {
@@ -391,13 +443,23 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
 
   function yakunSora(): void {
     if (tugadi || passiv) return;
-    let javobsiz = 0;
-    for (const [kalit, joy] of joylar) {
-      javobsiz += savolTuri(joy.guruh.type).berilgan(joy.savol, faol.answers[kalit]).filter((b) => !b).length;
-    }
-    el('rt-yakun-javobsiz').textContent = RM.yakunJavobsiz(javobsiz);
-    el('rt-yakun-belgi').textContent = RM.yakunBelgi(faol.flags.filter((k) => joylar.has(k)).length);
+    const jami = raqamlar.length;
+    el('rt-yakun-berilgan').textContent = `${jami - javobsizlar.length} / ${jami}`;
+    el('rt-yakun-vaqt').textContent = vaqtMatn(qolganMs(faol.deadline, Date.now()));
+    el('rt-yakun-javobsiz').textContent = String(javobsizlar.length);
+    el('rt-yakun-belgi').textContent = String(belgilanganlar.length);
+    const royxatMatni = (nom: string, sonlar: number[]) => {
+      const bosh = sonlar.slice(0, 5).join(', ');
+      return sonlar.length ? `${nom}: ${bosh}${sonlar.length > 5 ? ` va yana ${sonlar.length - 5} ta` : ''}.` : '';
+    };
+    el('rt-yakun-royxat').textContent = royxatMatni('Javobsiz savollar', javobsizlar);
+    el('rt-yakun-belgilar').textContent = royxatMatni(IM.belgilangan, belgilanganlar);
+    javobsizga.hidden = javobsizlar.length === 0;
+    baribir.textContent = javobsizlar.length ? IM.baribir : IM.topshirish;
+    baribir.classList.toggle('ielts-tugma--urgu', !javobsizlar.length);
+    baribir.classList.toggle('t-tugma--ikkinchi', javobsizlar.length > 0);
     yakunDialog.showModal();
+    (javobsizlar.length ? javobsizga : baribir).focus();
   }
 
   function yakun(avto: boolean): void {
@@ -405,7 +467,8 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     tugadi = true;
     window.clearInterval(soat);
     if (yakunDialog.open) yakunDialog.close();
-    if (avto) elonQil(RM.vaqtTugadi);
+    if (navDialog.open) navDialog.close();
+    if (avto) elonQil(IM.vaqtTugadi);
 
     const hozir = Date.now();
     const { urinish } = yakunla(faol, test, hozir);
@@ -434,6 +497,8 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     holatEl.hidden = true;
     ish.hidden = true;
     vaqtOram.hidden = true;
+    aa.hidden = true;
+    hisob.hidden = true;
     yakunTugma.hidden = true;
     xotiraOgoh.hidden = true;
     tabXabar(null);
@@ -460,13 +525,14 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
         const izoh = document.getElementById(`s-${kalit}-matn-izoh`);
         const ortiqcha = tanlangan.length > Number(guruh.dataset.chegara ?? '2');
         if (izoh) {
-          izoh.textContent = ortiqcha ? RM.ikkitadanKop : RM.ikkitaTanla;
+          izoh.textContent = ortiqcha ? IM.ikkitadanKop : RM.ikkitaTanla;
+          izoh.lang = ortiqcha ? 'uz' : 'en';
           izoh.classList.toggle('ogoh', ortiqcha);
         }
         if (ortiqcha) {
           // A third option is refused instead of silently replacing an earlier choice.
           t.checked = false;
-          elonQil(RM.ikkitadanKop);
+          elonQil(IM.ikkitadanKop);
           return;
         }
         javobQoy(kalit, tanlangan.map((i) => i.value));
@@ -482,27 +548,28 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
       javobQoy(t.dataset.savol, t.value);
     });
 
-    savolPanel.addEventListener('click', (e) => {
-      const nishon = e.target as HTMLElement;
-      const belgi = nishon.closest<HTMLElement>('[data-belgi]');
-      if (belgi?.dataset.belgi) {
-        belgiAlmashtir(belgi.dataset.belgi, belgi);
-        return;
-      }
-      const ot = nishon.closest<HTMLElement>('[data-passage-ot]');
-      if (ot) passageQoy(Number(ot.dataset.passageOt), true);
-    });
-
-    passageTugmalar.addEventListener('click', (e) => {
-      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-passage]');
-      if (t) passageQoy(Number(t.dataset.passage), false);
+    savolPanel.addEventListener('focusin', (event) => {
+      const blok = (event.target as HTMLElement).closest<HTMLElement>('.savol');
+      if (!blok) return;
+      const kalit = blok.id.slice('savol-'.length);
+      if (raqamKalit.get(joriy) !== kalit) joriyQoy(Number(kalit));
     });
 
     navIchi.addEventListener('click', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLElement>('[data-raqam]');
       if (t) savolgaOt(Number(t.dataset.raqam));
     });
-    navTugma.addEventListener('click', () => navOch(navTugma.getAttribute('aria-expanded') !== 'true'));
+    navTugma.addEventListener('click', () => {
+      if (!navDialog.open) navDialog.showModal();
+      navIchi.querySelector<HTMLElement>('[aria-current="step"]')?.focus();
+    });
+    el('rt-nav-yop').addEventListener('click', () => navDialog.close());
+    oldingi.addEventListener('click', () => savolgaOt(raqamlar[raqamlar.indexOf(joriy) - 1]));
+    keyingi.addEventListener('click', () => savolgaOt(raqamlar[raqamlar.indexOf(joriy) + 1]));
+    bayroq.addEventListener('click', belgiAlmashtir);
+    aa.addEventListener('click', () => {
+      aa.setAttribute('aria-pressed', String(ildiz.toggleAttribute('data-katta-matn')));
+    });
 
     // Tabs: click, arrows, Home and End (selection follows focus).
     const tabTanla = (nom: 'matn' | 'savollar', fokus: boolean) => {
@@ -521,14 +588,14 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     });
     telefon.addEventListener('change', () => {
       yangilaKorinish();
-      navOch(!telefon.matches);
+      navJoyla();
     });
 
     yakunTugma.addEventListener('click', yakunSora);
-    el('rt-yakun-ha').addEventListener('click', () => yakun(false));
-    el('rt-yakun-yoq').addEventListener('click', () => {
+    baribir.addEventListener('click', () => yakun(false));
+    javobsizga.addEventListener('click', () => {
       yakunDialog.close();
-      yakunTugma.focus();
+      savolgaOt(javobsizlar[0]);
     });
     shuTabTugma.addEventListener('click', shuTabdaDavom);
 
@@ -554,7 +621,7 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
   async function boshla(): Promise<void> {
     let idlar: string[] = [];
     try {
-      const xom: unknown = JSON.parse(ildiz!.dataset.testlar ?? '[]');
+      const xom: unknown = JSON.parse(ildiz.dataset.testlar ?? '[]');
       if (Array.isArray(xom)) idlar = xom.filter((x): x is string => typeof x === 'string');
     } catch {
       idlar = [];
@@ -566,14 +633,14 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     let f = repo.faol();
     let t: ReadingTest | null = null;
     if (!f) {
-      if (!boshlashSoralgan) return holatXabar(RM.faolYoq, 'boshlash');
-      if (idlar.length === 0) return holatXabar(RM.testYoq, 'boshlash');
+      if (!boshlashSoralgan) return holatXabar(IM.faolYoq, 'boshlash');
+      if (idlar.length === 0) return holatXabar(IM.testYoq, 'boshlash');
       if (soralganTest !== null && !idlar.includes(soralganTest)) {
-        return holatXabar(RM.mockYoq, 'boshlash');
+        return holatXabar(IM.mockYoq, 'boshlash');
       }
       const tanlangan = soralganTest ?? idlar[0];
       const yuklangan = tanlangan ? await yuklaTest(tanlangan) : 'yoq';
-      if (typeof yuklangan === 'string') return holatXabar(RM.yuklashXato, 'qayta');
+      if (typeof yuklangan === 'string') return holatXabar(IM.yuklashXato, 'qayta');
       t = yuklangan;
       // Another tab may have started an attempt while this one was loading.
       f = repo.faol();
@@ -585,10 +652,10 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     }
     if (!t || t.testId !== f.testId) {
       const yuklangan = await yuklaTest(f.testId);
-      if (yuklangan === 'xato') return holatXabar(RM.yuklashXato, 'qayta');
+      if (yuklangan === 'xato') return holatXabar(IM.yuklashXato, 'qayta');
       if (yuklangan === 'yoq') {
         repo.tozalaFaol();
-        return holatXabar(RM.faolTestYoq, 'boshlash');
+        return holatXabar(IM.faolTestYoq, 'boshlash');
       }
       t = yuklangan;
     }
@@ -622,14 +689,21 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
       return;
     }
 
+    raqamlar = [...raqamKalit.keys()].sort((a, b) => a - b);
+    joriyniTikla();
+    if (faol.currentQuestion !== undefined) tab = 'savollar';
+    el('if-nomi').textContent = `IELTS Academic · Reading · ${test.title}`;
     quriNav();
     chizPassage();
-    navOch(!telefon.matches);
+    navJoyla();
     yangilaKorinish();
     holatEl.hidden = true;
     ish.hidden = false;
     vaqtOram.hidden = false;
+    hisob.hidden = false;
+    aa.hidden = false;
     yakunTugma.hidden = false;
+    if (faol.currentQuestion !== undefined) savolgaOt(joriy, false);
     if (passiv) {
       passiv = false;
       passivQil();

@@ -329,3 +329,19 @@ test('only imported mocks may explicitly omit unverified source evidence', () =>
   const result = baholash(t, TOGRI);
   assert.equal(result.raw, 5);
 });
+
+test('active question survives reload while old and malformed positions remain readable', () => {
+  const xotira = xotiraOmbori();
+  const ombor = urinishOmbori(xotira);
+  const urinish = yangiUrinish(fixture, 0, 'position');
+  ombor.saqlaFaol(urinish);
+  assert.deepEqual(ombor.faol(), urinish);
+
+  ombor.saqlaFaol({ ...urinish, currentQuestion: 3 });
+  const tiklangan = urinishOmbori(xotira).faol();
+  assert.equal(tiklangan?.currentQuestion, 3);
+  assert.equal(tiklangan?.deadline, urinish.deadline);
+
+  xotira.yoz(FAOL_KALIT, JSON.stringify({ ...urinish, currentQuestion: '3' }));
+  assert.deepEqual(ombor.faol(), urinish);
+});

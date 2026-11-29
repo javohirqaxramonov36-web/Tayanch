@@ -67,6 +67,10 @@ export function urinishOmbori(ombor: Ombor = brauzerOmbori()): UrinishOmbori {
         ombor.ochir(FAOL_KALIT);
         return null;
       }
+      if (x.currentQuestion !== undefined && (!Number.isSafeInteger(x.currentQuestion) || x.currentQuestion < 1)) {
+        const { currentQuestion: _joriy, ...urinish } = x;
+        return urinish;
+      }
       return x;
     },
     saqlaFaol(u) {

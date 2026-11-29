@@ -18,6 +18,8 @@ export interface FaolUrinish {
   answers: Javoblar;
   /** keys of questions flagged for review */
   flags: string[];
+  /** Active question number, optional for attempts saved before the exam layout. */
+  currentQuestion?: number;
 }
 
 /** Finished attempt as kept in history. `syncedAt` stays null until a server sync exists. */

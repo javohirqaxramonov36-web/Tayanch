@@ -1,0 +1,21 @@
+---
+import { IM } from '../../data/ielts/readingImtihonMatn';
+---
+<dialog class="rt-dialog rt-yakun" id="rt-yakun" aria-labelledby="rt-yakun-h" aria-describedby="rt-yakun-izoh">
+  <div class="rt-dialog-ichi">
+    <h2 id="rt-yakun-h">{IM.yakunSarlavha}</h2>
+    <p id="rt-yakun-izoh">{IM.yakunIzoh}</p>
+    <dl class="rt-yakun-hisob">
+      <div><dt>{IM.javobBerilgan}</dt><dd id="rt-yakun-berilgan"></dd></div>
+      <div><dt>{IM.qolganVaqt}</dt><dd id="rt-yakun-vaqt"></dd></div>
+      <div><dt>{IM.javobsiz}</dt><dd id="rt-yakun-javobsiz"></dd></div>
+      <div><dt>{IM.belgilangan}</dt><dd id="rt-yakun-belgi"></dd></div>
+    </dl>
+    <p id="rt-yakun-royxat"></p>
+    <p id="rt-yakun-belgilar"></p>
+    <div class="rt-dialog-amal">
+      <button type="button" class="t-tugma ielts-tugma--urgu" id="rt-yakun-javobsizga">{IM.javobsizgaOt}</button>
+      <button type="button" class="t-tugma t-tugma--ikkinchi" id="rt-yakun-ha">{IM.baribir}</button>
+    </div>
+  </div>
+</dialog>

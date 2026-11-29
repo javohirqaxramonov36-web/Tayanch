@@ -40,10 +40,11 @@ export const mcq: SavolTuri = {
           )}. </span>${qoch(o.text)}</span></label>`,
       )
       .join('');
-    const izoh = kop ? `<p class="savol-izoh" id="${qoch(matnId)}-izoh">${RM.ikkitaTanla}</p>` : '';
-    return `${izoh}<div class="variantlar" role="${kop ? 'group' : 'radiogroup'}" aria-labelledby="${qoch(matnId)}"${
-      kop ? ` aria-describedby="${qoch(matnId)}-izoh" data-chegara="2"` : ''
-    }>${variantlar}</div>`;
+    const izoh = kop ? `<p class="savol-izoh" lang="en" id="${qoch(matnId)}-izoh">${RM.ikkitaTanla}</p>` : '';
+    return `${izoh}<fieldset class="rt-javob-guruh"${kop ? ` aria-describedby="${qoch(matnId)}-izoh"` : ''}>
+      <legend class="ekranda-yoq" lang="en">${qoch(savol.prompt)}</legend>
+      <div class="variantlar"${kop ? ' data-chegara="2"' : ''}>${variantlar}</div>
+    </fieldset>`;
   },
   normalize(xom, savol) {
     const bor = idlar(savol);
