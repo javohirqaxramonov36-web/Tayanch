@@ -13,6 +13,7 @@ import NavRaqam from '../../components/navigator/NavRaqam.astro';
 import NavYorliq from '../../components/navigator/NavYorliq.astro';
 import QavatTanlash from '../../components/navigator/QavatTanlash.astro';
 import BoshBepul from '../../components/navigator/BoshBepul.astro';
+import BoshBento from '../../components/navigator/BoshBento.astro';
 import BoshYakun from '../../components/navigator/BoshYakun.astro';
 import BinoChiroqlari from '../../components/navigator/BinoChiroqlari.astro';
 import RaqamShrifti from '../../components/navigator/RaqamShrifti.astro';
@@ -49,6 +50,7 @@ const qavat = (slug: string) => qavatlar.find((q) => q.slug === slug);
     </section>
     <BinoChiroqlari />
     <BoshBepul />
+    <BoshBento />
     <section class="home-deadlines" aria-labelledby="home-muddat">
       <h2 id="home-muddat" class="nav-nom">Yaqin muddatlar</h2>
       <DeadlineRoyxati faqatKelajak limit={3} />

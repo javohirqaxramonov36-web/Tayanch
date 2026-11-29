@@ -65,8 +65,13 @@ const ikonkalar = {
           <p class="izoh" id="qisqa" hidden>Your test is in less than 30 days: use the last days for official samples.</p>
         </div>
         <div class="x-ong">
-          <span class="b-soni" id="b-soni">Ticked: 0 / 30 days</span>
-          <div class="iz" aria-hidden="true"><div class="toldirish" id="b-toldirish"></div></div>
+          <div class="b-halqa-qator">
+            <div class="halqa halqa--kutish" id="b-halqa" role="progressbar" aria-label="Ticked days" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" aria-valuetext="0 of 30 days ticked">
+              <svg viewBox="0 0 112 112" aria-hidden="true"><circle class="halqa-iz" cx="56" cy="56" r="48" fill="none" stroke-width="10" /><circle class="halqa-yoy" cx="56" cy="56" r="48" fill="none" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" /></svg>
+              <span class="halqa-markaz" aria-hidden="true"><b data-halqa-son>0</b><small>of 30</small></span>
+            </div>
+            <span class="b-soni" id="b-soni">Ticked days</span>
+          </div>
           <button type="button" class="t-tugma t-tugma--ikkinchi" id="qayta">Rebuild</button>
         </div>
       </div>
@@ -77,6 +82,7 @@ const ikonkalar = {
 </BolimQobiq>
 
 <script>
+  import { halqaQoy } from '../../../../../lib/mikroHarakat';
   const { kalit, ikonkalar } = JSON.parse(document.getElementById('reja-sozlama')!.textContent!) as { kalit: string; ikonkalar: Record<string, string> };
   type Javob = { hafta: string | null; soat: string | null; qiyin: string | null };
   type Holat = { javob: Javob; bajarilgan: Record<string, boolean> };
@@ -168,8 +174,7 @@ const ikonkalar = {
     $('p-qiyin').textContent = `Hardest: ${javob.qiyin} · 12 days`;
     $('qisqa').hidden = javob.hafta !== '1–2 weeks';
     const soni = Object.values(bajarilgan).filter(Boolean).length;
-    $('b-soni').textContent = `Ticked: ${soni} / 30 days`;
-    $('b-toldirish').style.width = Math.round((soni / 30) * 100) + '%';
+    halqaQoy($('b-halqa'), soni, 30, `${soni} of 30 days ticked`);
 
     const h = $('haftalar');
     h.replaceChildren();
@@ -200,8 +205,7 @@ const ikonkalar = {
           saqla({ javob, bajarilgan });
           label.classList.toggle('bajarildi', bajarilgan[k]);
           const s = Object.values(bajarilgan).filter(Boolean).length;
-          $('b-soni').textContent = `Ticked: ${s} / 30 days`;
-          $('b-toldirish').style.width = Math.round((s / 30) * 100) + '%';
+          halqaQoy($('b-halqa'), s, 30, `${s} of 30 days ticked`);
         });
         tor.append(label);
       }
@@ -285,7 +289,8 @@ const ikonkalar = {
   .pill { padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); background: var(--color-ielts-tile); font-size: var(--text-small-size); font-weight: var(--font-weight-bold); }
   .pill-kok { background: var(--color-ielts-tile); color: var(--color-link); }
   .b-soni { font-size: var(--text-small-size); font-weight: var(--font-weight-bold); }
-  .x-ong .iz { flex: none; }
+  /* Radial progress (global.css .halqa): IELTS ranglari */
+  .b-halqa-qator { display: flex; align-items: center; gap: var(--space-4); --halqa-iz: var(--color-ielts-tile); --halqa-yoy: var(--color-ielts-accent-text); }
   .x-ong .t-tugma--ikkinchi { margin-top: var(--space-2); }
 
   .haftalar { display: flex; flex-direction: column; gap: var(--space-4); }
