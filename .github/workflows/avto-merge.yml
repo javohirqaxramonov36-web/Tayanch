@@ -1,0 +1,120 @@
+# Yorliqli PR'larni avtomatik merge qilib saytga joylaydi (docs/avto-sinxron.md).
+# PR'ga `avto-merge` yorlig'i qo'yilsa va u qoralama emas, main'ga, shu repodan, konfliktsiz, CI yashil bo'lsa:
+# PR main bilan birlashgan holda repo tekshiruvi, test va build'dan o'tkaziladi, keyin merge qilinadi
+# va deploy.yml ishga tushiriladi. Bir ishga tushishda faqat bitta PR, deploy tugaguncha keyingisi kutadi
+# (loyiha qoidasi: bittadan, har biridan keyin deploy).
+# GITHUB_TOKEN bilan qilingan merge push hodisasini bermaydi, shuning uchun deploy workflow_dispatch bilan chaqiriladi.
+# Eslatma: main'ga har deploy A1 kursni saytdan chiqaradi, uni tiklash qo'lda (HANDOFF "Nashr holati").
+name: Avto-merge
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  pull_request_target:
+    types: [labeled, ready_for_review]
+  workflow_run:
+    workflows: ['SAT kursini tekshirish', 'Saytni joylash']
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: avto-merge
+  cancel-in-progress: false
+
+env:
+  YORLIQ: avto-merge
+
+jobs:
+  tanla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+      checks: read
+      statuses: read
+    outputs:
+      pr: ${{ steps.tanla.outputs.pr }}
+      sha: ${{ steps.tanla.outputs.sha }}
+    steps:
+      - id: tanla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          holat=$(gh run list --workflow deploy.yml --branch main --limit 1 --json status --jq '.[0].status // "completed"')
+          if [ "$holat" != "completed" ]; then echo "Deploy davom etmoqda: keyingi ishga tushishda."; exit 0; fi
+          for n in $(gh pr list --label "$YORLIQ" --base main --state open --json number,isDraft,isCrossRepository \
+                       --jq 'sort_by(.number) | .[] | select(.isDraft == false and .isCrossRepository == false) | .number'); do
+            pr=$(gh pr view "$n" --json mergeable,headRefOid,statusCheckRollup)
+            mergeable=$(jq -r .mergeable <<<"$pr")
+            if [ "$mergeable" != "MERGEABLE" ]; then echo "#$n: mergeable=$mergeable, o'tkazildi"; continue; fi
+            # Avto-merge'ning o'zidan tashqari hamma tekshiruv tugagan va yashil bo'lishi kerak.
+            yomon=$(jq -r '[.statusCheckRollup[]
+                | select((.workflowName // "") != "Avto-merge")
+                | (if .__typename == "StatusContext" then .state
+                   elif .status == "COMPLETED" then .conclusion
+                   else "PENDING" end)
+                | select(. != "SUCCESS" and . != "SKIPPED" and . != "NEUTRAL")] | length' <<<"$pr")
+            if [ "$yomon" != "0" ]; then echo "#$n: $yomon ta tekshiruv yashil emas yoki tugamagan, o'tkazildi"; continue; fi
+            echo "pr=$n" >> "$GITHUB_OUTPUT"
+            echo "sha=$(jq -r .headRefOid <<<"$pr")" >> "$GITHUB_OUTPUT"
+            echo "Tanlandi: #$n"
+            exit 0
+          done
+          echo "Merge qilinadigan PR yo'q."
+
+  tekshir:
+    needs: tanla
+    if: needs.tanla.outputs.pr != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/pull/${{ needs.tanla.outputs.pr }}/merge
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Birlashgan holat tanlangan commitdanmi
+        env:
+          SHA: ${{ needs.tanla.outputs.sha }}
+        run: test "$(git rev-parse HEAD^2)" = "$SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: npm ci
+      - run: node scripts/repo-tekshir.mjs
+      - run: npm test
+      - run: npm run build
+        env:
+          TAYANCH_KURS_NASHR: '0'
+
+  birlashtir:
+    needs: [tanla, tekshir]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ needs.tanla.outputs.pr }}
+          SHA: ${{ needs.tanla.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Tekshiruvdan keyin PR'ga yangi commit tushgan bo'lsa, --match-head-commit merge'ni to'xtatadi.
+          gh pr merge "$PR" --merge --match-head-commit "$SHA"
+          gh workflow run deploy.yml --ref main
+          gh pr comment "$PR" --body "Avto-merge: CI, repo tekshiruvi, test va build o'tdi; merge qilindi, saytga joylash ishga tushirildi. A1 kurs bu deploy'dan keyin saytdan chiqadi: tiklash kerak (HANDOFF \"Nashr holati\")."
