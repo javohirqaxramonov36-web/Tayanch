@@ -1,0 +1,606 @@
+---
+interface Props {
+  fokus?: boolean;
+}
+const { fokus = false } = Astro.props;
+const Tag = fokus ? 'h1' : 'h2';
+const Tekshiruv = fokus ? 'details' : 'div';
+const KALIT = 'tayanch:ielts-speaking';
+// Namuna savollar: Tayanch uchun yozilgan, rasmiy IELTS savoli emas.
+const part1 = [
+  'Do you prefer studying in the morning or in the evening? Why?',
+  'How often do you use public transport in your city?',
+  'What kind of music do you enjoy listening to?',
+  'Is there a skill you would like to learn in the future?',
+];
+const kartochkalar = [
+  {
+    id: 'joy', nomi: 'A favourite place',
+    mavzu: 'Describe a place in your city where you like to spend time.',
+    bandlar: ['where it is', 'how often you go there', 'what you do there'],
+    explain: 'and explain why you like this place.',
+    part3: ['Why do some people prefer quiet places to busy ones?', 'How have public places in cities changed in recent years?', 'Should cities spend more money on parks or on roads? Why?'],
+  },
+  {
+    id: 'konikma', nomi: 'A skill learned from an older person',
+    mavzu: 'Describe a useful skill you learned from an older person.',
+    bandlar: ['what the skill is', 'who taught you', 'how you learned it'],
+    explain: 'and explain why this skill is useful to you.',
+    part3: ['What skills do young people today learn from their grandparents?', 'Is it better to learn a practical skill from a person or from a video?', 'Which skills will be more important in the future?'],
+  },
+  {
+    id: 'kutish', nomi: 'Waiting',
+    mavzu: 'Describe a time when you had to wait for something.',
+    bandlar: ['what you were waiting for', 'how long you waited', 'what you did while waiting'],
+    explain: 'and explain how you felt about it.',
+    part3: ['Why do many people find waiting difficult?', 'Has technology made people less patient?', 'In which situations is it important to be patient?'],
+  },
+];
+// O'zini tekshirish: IE06 dagi mezon ta'riflari asosida Tayanch tuzgan.
+const tekshiruv = [
+  { mezon: 'Fluency and coherence', savollar: [
+    ['fc1', 'I spoke at a normal speed without long pauses.'],
+    ['fc2', 'My ideas were in order: main idea first, then a reason and an example.'],
+    ['fc3', 'Linking words (because, so, for example) were appropriate, and I didn\'t repeat one again and again.'],
+  ] },
+  { mezon: 'Lexical resource', savollar: [
+    ['lr1', 'When I didn\'t know a word, I didn\'t stop; I explained it another way.'],
+    ['lr2', 'I used specific words for the topic, not only "good" and "nice".'],
+    ['lr3', 'I didn\'t repeat the same word again and again.'],
+  ] },
+  { mezon: 'Grammatical range and accuracy', savollar: [
+    ['gr1', 'I talked about past events in the past tense.'],
+    ['gr2', 'I mixed simple and complex sentences (because, which, when).'],
+    ['gr3', 'I made few mistakes with subject–verb agreement (he goes) and articles.'],
+  ] },
+  { mezon: 'Pronunciation', savollar: [
+    ['pr1', 'When I listen to the recording, every word is clear.'],
+    ['pr2', 'I stressed the important words; my voice was not flat.'],
+    ['pr3', 'When I spoke fast, I didn\'t swallow the ends of words.'],
+  ] },
+];
+const sozlama = { kalit: KALIT, kartochkalar: kartochkalar.map((k) => ({ id: k.id, part3: k.part3 })) };
+const IKON_MIK = '<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/>';
+---
+<section id="mashq" class:list={['mashq', fokus && 'sp-fokus']} aria-labelledby="mashq-h" data-sozlama={JSON.stringify(sozlama)}>
+  <div class="m-bosh">
+    <Tag id="mashq-h">Speaking practice</Tag>
+    <span class="izoh">Not scored</span>
+  </div>
+  <p class="maxfiy">Recordings stay in this tab while it is open. Use Download to keep a copy.</p>
+  <p class="ogoh" id="mik-xabar" role="status" hidden></p>
+  <p class="ogoh" id="faol-yozuv" role="status" hidden></p>
+
+  <div class="tablar" role="tablist" aria-label="Speaking parts">
+    <button type="button" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true">Part 1</button>
+    <button type="button" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">Part 2</button>
+    <button type="button" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1">Part 3</button>
+  </div>
+
+  <div class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1" tabindex="0">
+    <p class="izoh-m panel-izoh">Answer each question in 2–3 sentences. <span class="pill-namuna">Sample</span></p>
+    <ol class="savollar" lang="en">{part1.map((s) => <li>{s}</li>)}</ol>
+    <div class="yozgich" data-yozgich="part1">
+      <div class="y-qator">
+        <button type="button" class="t-tugma ielts-tugma--urgu" data-amal="boshla"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={IKON_MIK} />Start recording</button>
+        <button type="button" class="t-tugma t-tugma--ikkinchi toxtat-q" data-amal="toxtat" hidden>Stop</button>
+        <span class="y-vaqt" role="timer" aria-label="Recording length">00:00</span>
+        <span class="y-belgi" hidden>Recording</span>
+      </div>
+      <div class="y-natija" hidden>
+        <audio controls preload="metadata" aria-label="Part 1 recording"></audio>
+        <div class="y-tugmalar">
+          <a class="t-tugma t-tugma--ikkinchi" data-amal="yuklab" download>Download</a>
+          <button type="button" class="t-tugma t-tugma--ikkinchi" data-amal="ochir">Delete recording</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" tabindex="0" hidden>
+    <div class="karta-panel">
+      <p class="ustki-yorliq" id="kartochka-h">Choose a card <span class="pill-namuna">Sample</span></p>
+      <div class="kartochkalar" role="group" aria-labelledby="kartochka-h">
+        {kartochkalar.map((k, i) => <button type="button" class="k-tanlov" aria-pressed={i === 0 ? 'true' : 'false'} data-karta={k.id}>{k.nomi}</button>)}
+      </div>
+      {kartochkalar.map((k, i) => (
+        <div class="kartochka" lang="en" data-karta-matn={k.id} hidden={i !== 0}>
+          <p class="k-mavzu">{k.mavzu}</p>
+          <p>You should say:</p>
+          <ul>{k.bandlar.map((b) => <li>{b}</li>)}</ul>
+          <p>{k.explain}</p>
+        </div>
+      ))}
+      <label class="ustki-yorliq" for="eslatma">Notes (key words)</label>
+      <textarea id="eslatma" rows="4" lang="en" spellcheck="false" placeholder="2–3 words for each point…"></textarea>
+    </div>
+    <div class="yozuv-panel">
+      <div class="bosqich-qator">
+        <div class="b-taymer">
+          <span class="ustki-yorliq" id="p2-bosqich">Preparation</span>
+          <span class="katta-vaqt" id="p2-vaqt" role="timer" aria-labelledby="p2-bosqich">01:00</span>
+        </div>
+        <div class="y-tugmalar">
+          <button type="button" class="t-tugma t-tugma--ikkinchi" id="tayyor-boshla">Start preparation</button>
+          <button type="button" class="t-tugma ielts-tugma--urgu" id="gapir-boshla"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={IKON_MIK} />Start speaking</button>
+        </div>
+      </div>
+      <div class="yozgich" data-yozgich="part2" data-chegara="120000">
+        <div class="y-qator">
+          <button type="button" class="t-tugma t-tugma--ikkinchi toxtat-q" data-amal="toxtat" hidden>Stop</button>
+          <span class="y-vaqt" role="timer" aria-label="Speaking time">00:00</span>
+          <span class="y-belgi" hidden>Recording</span>
+        </div>
+        <div class="y-natija" hidden>
+          <audio controls preload="metadata" aria-label="Part 2 recording"></audio>
+          <div class="y-tugmalar">
+            <a class="t-tugma t-tugma--ikkinchi" data-amal="yuklab" download>Download</a>
+            <button type="button" class="t-tugma t-tugma--ikkinchi" data-amal="ochir">Delete recording</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" tabindex="0" hidden>
+    <p class="izoh-m panel-izoh">Give an opinion, a reason and an example. <span class="pill-namuna">Sample</span></p>
+    <ol class="savollar" id="part3-savollar" lang="en">{kartochkalar[0].part3.map((s) => <li>{s}</li>)}</ol>
+    <div class="yozgich" data-yozgich="part3">
+      <div class="y-qator">
+        <button type="button" class="t-tugma ielts-tugma--urgu" data-amal="boshla"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={IKON_MIK} />Start recording</button>
+        <button type="button" class="t-tugma t-tugma--ikkinchi toxtat-q" data-amal="toxtat" hidden>Stop</button>
+        <span class="y-vaqt" role="timer" aria-label="Recording length">00:00</span>
+        <span class="y-belgi" hidden>Recording</span>
+      </div>
+      <div class="y-natija" hidden>
+        <audio controls preload="metadata" aria-label="Part 3 recording"></audio>
+        <div class="y-tugmalar">
+          <a class="t-tugma t-tugma--ikkinchi" data-amal="yuklab" download>Download</a>
+          <button type="button" class="t-tugma t-tugma--ikkinchi" data-amal="ochir">Delete recording</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="sr" id="elon" aria-live="polite"></p>
+
+  <Tekshiruv class="tekshiruv">
+    {fokus ? <summary>Self-check after listening</summary> : <h3>Listen to the recording and check yourself</h3>}
+    <div class="tekshiruv-ichi">
+      {tekshiruv.map((g) => (
+        <fieldset class="t-guruh">
+          <legend lang="en">{g.mezon}</legend>
+          {g.savollar.map(([id, m]) => (
+            <button type="button" class="t-band" aria-pressed="false" data-band={id}>
+              <span class="katakcha" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg></span>
+              <span>{m}</span>
+            </button>
+          ))}
+        </fieldset>
+      ))}
+      <p class="t-xulosa" id="t-xulosa" aria-live="polite"></p>
+    </div>
+  </Tekshiruv>
+
+  <div class="tozalash">
+    <button type="button" class="t-tugma t-tugma--ikkinchi" id="tozala">Delete notes and ticks</button>
+    <span class="tasdiq" id="tasdiq" hidden>Delete the notes and ticks? The recordings will be deleted too.
+      <button type="button" class="t-tugma t-tugma--ikkinchi" id="tasdiq-ha">Yes, delete</button>
+      <button type="button" class="t-tugma t-tugma--ikkinchi" id="tasdiq-yoq">Cancel</button>
+    </span>
+  </div>
+</section>
+
+<script>
+  interface Sozlama { kalit: string; kartochkalar: { id: string; part3: string[] }[] }
+  interface Holat { v: 1; karta: string; eslatma: string; belgilar: string[] }
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const root = $('mashq');
+  const S = JSON.parse(root.dataset.sozlama || '{}') as Sozlama;
+  const bosh = (): Holat => ({ v: 1, karta: S.kartochkalar[0].id, eslatma: '', belgilar: [] });
+  const mmss = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  const elon = (t: string) => { $('elon').textContent = t; };
+
+  // ---------- Saqlash (audio emas) ----------
+  function oqi(): Holat {
+    try {
+      const x = JSON.parse(localStorage.getItem(S.kalit) ?? 'null') as Holat | null;
+      if (!x || x.v !== 1) return bosh();
+      return {
+        v: 1,
+        karta: S.kartochkalar.some((k) => k.id === x.karta) ? x.karta : S.kartochkalar[0].id,
+        eslatma: typeof x.eslatma === 'string' ? x.eslatma.slice(0, 2000) : '',
+        belgilar: Array.isArray(x.belgilar) ? x.belgilar.filter((b) => typeof b === 'string') : [],
+      };
+    } catch { return bosh(); }
+  }
+  let h = oqi();
+  const saqla = () => { try { localStorage.setItem(S.kalit, JSON.stringify(h)); } catch { /* ruxsat yo'q: sahifa ichida ishlayveradi */ } };
+
+  // ---------- Yorliqlar (WAI-ARIA tabs: strelka, Home, End) ----------
+  const tablar = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  function tabTanla(i: number, fokus: boolean) {
+    tablar.forEach((t, j) => {
+      const tanlangan = i === j;
+      t.setAttribute('aria-selected', String(tanlangan));
+      t.tabIndex = tanlangan ? 0 : -1;
+      $(t.getAttribute('aria-controls')!).hidden = !tanlangan;
+    });
+    faolYozuvniKorsat();
+    if (fokus) tablar[i].focus();
+  }
+  tablar.forEach((t, i) => {
+    t.addEventListener('click', () => tabTanla(i, false));
+    t.addEventListener('keydown', (e) => {
+      const n = tablar.length;
+      const yangi = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+      if (yangi < 0) return;
+      e.preventDefault();
+      tabTanla(yangi, true);
+    });
+  });
+
+  // ---------- Yozib olish ----------
+  const MIME = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  const qollaydimi = typeof window.MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
+  const mikXabar = (t: string) => { const el = $('mik-xabar'); el.textContent = t; el.hidden = !t; };
+  if (!qollaydimi) mikXabar("This browser does not support voice recording. You can continue the practice silently with the timer.");
+
+  interface Yozgich {
+    el: HTMLElement; nom: string; chegara: number;
+    rec: MediaRecorder | null; oqim: MediaStream | null; boshlandi: number; tik?: number; url: string | null;
+  }
+  let faol: Yozgich | null = null;
+  let mikrofonSoralyapti = false;
+  let sahifaOchiq = true;
+  const yozgichlar = new Map<string, Yozgich>();
+  root.querySelectorAll<HTMLElement>('[data-yozgich]').forEach((el) => {
+    yozgichlar.set(el.dataset.yozgich!, { el, nom: el.dataset.yozgich!, chegara: Number(el.dataset.chegara || 0), rec: null, oqim: null, boshlandi: 0, url: null });
+  });
+  const q = <T extends HTMLElement>(y: Yozgich, s: string) => y.el.querySelector<T>(s)!;
+
+  function faolYozuvniKorsat() {
+    const notice = $('faol-yozuv');
+    const boshqaQism = faol?.el.closest('[hidden]');
+    notice.hidden = !boshqaQism;
+    notice.textContent = boshqaQism ? `Part ${faol!.nom.slice(-1)} is still recording.` : '';
+  }
+
+  function yozgichChiz(y: Yozgich) {
+    const ishlayapti = y.rec?.state === 'recording';
+    const boshla = y.el.querySelector<HTMLButtonElement>('[data-amal=boshla]');
+    if (boshla) { boshla.hidden = ishlayapti; boshla.disabled = !qollaydimi; }
+    q<HTMLButtonElement>(y, '[data-amal=toxtat]').hidden = !ishlayapti;
+    q(y, '.y-belgi').hidden = !ishlayapti;
+    q(y, '.y-natija').hidden = !y.url || ishlayapti;
+  }
+  function vaqtChiz(y: Yozgich) {
+    const otdi = Date.now() - y.boshlandi;
+    q(y, '.y-vaqt').textContent = y.chegara ? mmss(y.chegara - otdi) : mmss(otdi);
+    if (y.chegara && y.rec?.state === 'recording') {
+      const qoldi = y.chegara - otdi;
+      if (qoldi <= 10000 && qoldi > 9500) elon('10 seconds left.');
+      if (qoldi <= 0) { toxtat(y); elon("Time is up. The examiner would stop you here."); }
+    }
+  }
+
+  async function boshla(y: Yozgich): Promise<boolean> {
+    if (!qollaydimi || !sahifaOchiq || mikrofonSoralyapti || y.rec?.state === 'recording' || y.el.closest('[hidden]')) return false;
+    if (faol && faol !== y) toxtat(faol);
+    mikrofonSoralyapti = true;
+    let oqim: MediaStream;
+    try {
+      oqim = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      const nom = (e as DOMException)?.name;
+      mikXabar(nom === 'NotAllowedError' || nom === 'SecurityError'
+        ? "Microphone access was not allowed. Allow it in your browser settings and try again, or practise silently with the timer."
+        : "No microphone was found, or it is in use. Check it and try again.");
+      return false;
+    } finally {
+      mikrofonSoralyapti = false;
+    }
+    if (!sahifaOchiq || y.el.closest('[hidden]')) {
+      oqim.getTracks().forEach((t) => t.stop());
+      return false;
+    }
+    mikXabar('');
+    const mime = MIME.find((m) => MediaRecorder.isTypeSupported?.(m));
+    let rec: MediaRecorder;
+    try {
+      rec = new MediaRecorder(oqim, mime ? { mimeType: mime } : undefined);
+    } catch {
+      oqim.getTracks().forEach((t) => t.stop());
+      mikXabar("Couldn't start recording. Refresh the page and try again, or practise silently with the timer.");
+      return false;
+    }
+    const bolaklar: Blob[] = [];
+    rec.addEventListener('dataavailable', (e) => { if (e.data.size) bolaklar.push(e.data); });
+    rec.addEventListener('stop', () => {
+      oqim.getTracks().forEach((t) => t.stop());
+      if (y.rec !== rec) return;
+      const turi = rec.mimeType || mime || 'audio/webm';
+      if (y.url) URL.revokeObjectURL(y.url);
+      y.url = bolaklar.length ? URL.createObjectURL(new Blob(bolaklar, { type: turi })) : null;
+      if (y.url) {
+        q<HTMLAudioElement>(y, 'audio').src = y.url;
+        const a = q<HTMLAnchorElement>(y, '[data-amal=yuklab]');
+        a.href = y.url;
+        a.download = `tayanch-speaking-${y.nom}.${turi.includes('mp4') ? 'm4a' : turi.includes('ogg') ? 'ogg' : 'webm'}`;
+      }
+      yozgichChiz(y);
+      if (y.url) {
+        if (!y.el.closest('[hidden]') && document.activeElement === document.body) q<HTMLAudioElement>(y, 'audio').focus();
+        elon('Recording ready. Listen back when you are ready.');
+      }
+    });
+    try {
+      rec.start(1000);
+    } catch {
+      oqim.getTracks().forEach((t) => t.stop());
+      mikXabar("Couldn't start recording. Refresh the page and try again, or practise silently with the timer.");
+      return false;
+    }
+    y.rec = rec; y.oqim = oqim; y.boshlandi = Date.now();
+    faol = y;
+    faolYozuvniKorsat();
+    clearInterval(y.tik);
+    y.tik = window.setInterval(() => vaqtChiz(y), 250);
+    vaqtChiz(y);
+    yozgichChiz(y);
+    q<HTMLButtonElement>(y, '[data-amal=toxtat]').focus();
+    elon('Recording started.');
+    return true;
+  }
+  function toxtat(y: Yozgich) {
+    clearInterval(y.tik);
+    if (y.rec && y.rec.state !== 'inactive') y.rec.stop();
+    if (faol === y) faol = null;
+    yozgichChiz(y);
+    faolYozuvniKorsat();
+  }
+  function ochir(y: Yozgich) {
+    clearInterval(y.tik);
+    if (y.url) URL.revokeObjectURL(y.url);
+    y.url = null;
+    y.rec = null;
+    q<HTMLAudioElement>(y, 'audio').removeAttribute('src');
+    q(y, '.y-vaqt').textContent = y.chegara ? mmss(y.chegara) : '00:00';
+    yozgichChiz(y);
+  }
+  yozgichlar.forEach((y) => {
+    y.el.querySelector('[data-amal=boshla]')?.addEventListener('click', () => { void boshla(y); });
+    q(y, '[data-amal=toxtat]').addEventListener('click', () => { toxtat(y); if (y.nom === 'part2') p2Holat('tugadi'); });
+    q(y, '[data-amal=ochir]').addEventListener('click', () => { ochir(y); if (y.nom === 'part2') p2Holat('boshlanmagan'); });
+    if (y.chegara) q(y, '.y-vaqt').textContent = mmss(y.chegara);
+    yozgichChiz(y);
+  });
+  addEventListener('pagehide', () => { sahifaOchiq = false; if (faol) toxtat(faol); });
+  addEventListener('pageshow', () => { sahifaOchiq = true; });
+
+  // ---------- Part 2: kartochka, tayyorgarlik, gapirish ----------
+  const p2 = yozgichlar.get('part2')!;
+  const TAYYOR_MS = 60000;
+  let tayyorTik: number | undefined;
+  let tayyorTugash = 0;
+  type P2 = 'boshlanmagan' | 'tayyorgarlik' | 'gapirish' | 'tugadi';
+  function p2Holat(x: P2) {
+    $('p2-bosqich').textContent = x === 'gapirish' ? 'Speaking' : x === 'tugadi' ? 'Finished' : 'Preparation';
+    $<HTMLButtonElement>('tayyor-boshla').hidden = x !== 'boshlanmagan';
+    $<HTMLButtonElement>('gapir-boshla').hidden = x === 'gapirish' || x === 'tugadi';
+    if (x === 'boshlanmagan') $('p2-vaqt').textContent = mmss(TAYYOR_MS);
+    if (x !== 'tayyorgarlik') { clearInterval(tayyorTik); tayyorTik = undefined; }
+    if (x === 'tugadi') $('p2-vaqt').textContent = mmss(Math.min(Date.now() - p2.boshlandi, p2.chegara));
+  }
+  function tayyorChiz() {
+    const qoldi = tayyorTugash - Date.now();
+    $('p2-vaqt').textContent = mmss(qoldi);
+    if (qoldi <= 10000 && qoldi > 9750) elon('10 seconds of preparation left.');
+    if (qoldi <= 0) { elon('Preparation is over. Start speaking.'); void gapir(); }
+  }
+  $('tayyor-boshla').addEventListener('click', () => {
+    tayyorTugash = Date.now() + TAYYOR_MS;
+    p2Holat('tayyorgarlik');
+    tayyorTik = window.setInterval(tayyorChiz, 250);
+    tayyorChiz();
+    $('eslatma').focus();
+    elon("Preparation started: 1 minute. Write your notes.");
+  });
+  async function gapir() {
+    if (mikrofonSoralyapti) return;
+    clearInterval(tayyorTik); tayyorTik = undefined;
+    if (p2.url) ochir(p2);
+    p2Holat('gapirish');
+    const ok = await boshla(p2);
+    if (!ok) {
+      // Mikrofonsiz: faqat 2 daqiqalik taymer
+      p2.boshlandi = Date.now();
+      clearInterval(p2.tik);
+      p2.tik = window.setInterval(() => {
+        const qoldi = p2.chegara - (Date.now() - p2.boshlandi);
+        $('p2-vaqt').textContent = mmss(qoldi);
+        if (qoldi <= 0) { clearInterval(p2.tik); p2Holat('tugadi'); elon("Time is up. The examiner would stop you here."); }
+      }, 250);
+      return;
+    }
+    // Yozish davomida katta taymer ham gapirish vaqtini ko'rsatadi
+    const rec = p2.rec;
+    const ichki = window.setInterval(() => {
+      if (p2.rec !== rec) { clearInterval(ichki); return; }
+      if (rec?.state !== 'recording') { clearInterval(ichki); p2Holat('tugadi'); return; }
+      $('p2-vaqt').textContent = mmss(p2.chegara - (Date.now() - p2.boshlandi));
+    }, 250);
+  }
+  $('gapir-boshla').addEventListener('click', () => { void gapir(); });
+
+  const kartaTugmalar = [...root.querySelectorAll<HTMLButtonElement>('.k-tanlov')];
+  function kartaQoy(id: string) {
+    h.karta = id;
+    kartaTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.karta === id)));
+    root.querySelectorAll<HTMLElement>('[data-karta-matn]').forEach((el) => { el.hidden = el.dataset.kartaMatn !== id; });
+    const k = S.kartochkalar.find((x) => x.id === id)!;
+    $('part3-savollar').replaceChildren(...k.part3.map((s) => { const li = document.createElement('li'); li.textContent = s; return li; }));
+  }
+  kartaTugmalar.forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.karta === h.karta) return;
+    if (faol === p2) toxtat(p2);
+    ochir(p2);
+    p2Holat('boshlanmagan');
+    kartaQoy(b.dataset.karta!);
+    saqla();
+  }));
+
+  const eslatma = $<HTMLTextAreaElement>('eslatma');
+  let eTaymer: number | undefined;
+  function eslatmaSaqla() {
+    eTaymer = undefined;
+    h.eslatma = eslatma.value;
+    saqla();
+  }
+  eslatma.addEventListener('input', () => { clearTimeout(eTaymer); eTaymer = window.setTimeout(eslatmaSaqla, 400); });
+  addEventListener('pagehide', () => { if (eTaymer !== undefined) { clearTimeout(eTaymer); eslatmaSaqla(); } });
+
+  // ---------- O'zini tekshirish ----------
+  const bandlar = [...root.querySelectorAll<HTMLButtonElement>('.t-band')];
+  function xulosa() {
+    bandlar.forEach((b) => b.setAttribute('aria-pressed', String(h.belgilar.includes(b.dataset.band!))));
+    const n = bandlar.filter((b) => h.belgilar.includes(b.dataset.band!)).length;
+    $('t-xulosa').textContent = n === 0 ? '' : `${n} of ${bandlar.length} points ticked. The unticked ones are what to focus on in your next recording.`;
+  }
+  bandlar.forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.band!;
+    h.belgilar = h.belgilar.includes(id) ? h.belgilar.filter((x) => x !== id) : [...h.belgilar, id];
+    xulosa();
+    saqla();
+  }));
+
+  // ---------- O'chirish: sahifa ichidagi tasdiq ----------
+  const tozala = $<HTMLButtonElement>('tozala');
+  tozala.addEventListener('click', () => { $('tasdiq').hidden = false; tozala.hidden = true; $('tasdiq-yoq').focus(); });
+  $('tasdiq-yoq').addEventListener('click', () => { $('tasdiq').hidden = true; tozala.hidden = false; tozala.focus(); });
+  $('tasdiq-ha').addEventListener('click', () => {
+    clearTimeout(eTaymer);
+    eTaymer = undefined;
+    if (faol) toxtat(faol);
+    yozgichlar.forEach(ochir);
+    h = bosh();
+    try { localStorage.removeItem(S.kalit); } catch { /* ruxsat yo'q */ }
+    eslatma.value = '';
+    kartaQoy(h.karta);
+    p2Holat('boshlanmagan');
+    xulosa();
+    $('tasdiq').hidden = true; tozala.hidden = false; tozala.focus();
+  });
+
+  eslatma.value = h.eslatma;
+  kartaQoy(h.karta);
+  p2Holat('boshlanmagan');
+  xulosa();
+</script>
+
+<style>
+  .ustki-yorliq { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ielts-text-muted); }
+  .izoh { font-size: var(--text-small-size); font-weight: var(--font-weight-medium); color: var(--color-ielts-text-muted); }
+  .izoh-m { line-height: 1.6; color: var(--color-ielts-text-muted); }
+  h2 { font-size: var(--text-h1-size); font-weight: var(--font-weight-extrabold); line-height: 1.2; }
+  h3 { font-size: var(--text-h3-size); font-weight: var(--font-weight-extrabold); }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pill-namuna { display: inline-block; padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); background: var(--color-ielts-tile); color: var(--color-ielts-text); font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); letter-spacing: 0; text-transform: none; }
+    h2 { font-size: var(--text-h2-size); }
+
+  /* Gapirish mashqi: sahifadagi yagona soya */
+  .mashq { background: var(--color-ielts-bg); border: 1.5px solid var(--color-ielts-text); border-radius: var(--radius-lg); box-shadow: var(--shadow-glass); padding: var(--space-7); display: flex; flex-direction: column; gap: var(--space-5); }
+  .m-bosh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+  .maxfiy { line-height: 1.5; font-size: var(--text-small-size); color: var(--color-ielts-text-muted); }
+  .ogoh { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-warning-subtle); color: var(--color-warning-text); font-weight: var(--font-weight-bold); line-height: 1.5; }
+
+  .tablar { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--color-ielts-tile); border-radius: var(--radius-full); align-self: flex-start; }
+  .tablar button { min-height: 44px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-ielts-text-muted); font: inherit; font-weight: var(--font-weight-extrabold); cursor: pointer; }
+  .tablar button:hover { color: var(--color-ielts-text); }
+  .tablar button[aria-selected='true'] { background: var(--color-ielts-text); color: var(--color-ielts-bg); }
+  .panel { display: flex; flex-direction: column; gap: var(--space-4); }
+  .karta-panel, .yozuv-panel { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+  .panel:focus-visible, .tablar button:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+  .savollar { margin: 0; padding-left: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); line-height: 1.55; font-weight: var(--font-weight-semibold); }
+
+  .kartochkalar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .k-tanlov { min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-full); border: 1.5px solid var(--color-ielts-line); background: var(--color-ielts-bg); color: var(--color-ielts-text); font: inherit; font-weight: var(--font-weight-bold); cursor: pointer; }
+  .k-tanlov:hover { border-color: var(--color-ielts-accent-text); }
+  .k-tanlov[aria-pressed='true'] { border-color: var(--color-ielts-accent-text); background: var(--color-ielts-tile); }
+  .kartochka { padding: var(--space-5); border: 1.5px dashed var(--color-ielts-text); border-radius: var(--radius-md); display: flex; flex-direction: column; gap: var(--space-2); line-height: 1.55; }
+  .kartochka ul { margin: 0; padding-left: var(--space-6); }
+  .k-mavzu { font-weight: var(--font-weight-extrabold); font-size: var(--text-h3-size); }
+  .bosqich-qator { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+  .b-taymer { display: flex; flex-direction: column; gap: var(--space-1); }
+  .katta-vaqt { font-size: var(--text-h1-size); font-weight: var(--font-weight-extrabold); line-height: 1; font-variant-numeric: tabular-nums; }
+  textarea {
+    width: 100%; resize: vertical; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+    border: 1.5px solid var(--color-ielts-line); background: var(--color-ielts-bg); color: var(--color-ielts-text); font: inherit; line-height: 1.6;
+  }
+  textarea:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; border-color: var(--color-ielts-accent-text); }
+  textarea::placeholder { color: var(--color-ielts-text-muted); opacity: 1; }
+
+  .yozgich { display: flex; flex-direction: column; gap: var(--space-3); }
+  .y-qator { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .y-vaqt { font-size: var(--text-h3-size); font-weight: var(--font-weight-extrabold); font-variant-numeric: tabular-nums; }
+  .y-belgi { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); background: var(--color-warning-subtle); color: var(--color-warning-text); font-size: var(--text-caption-size); font-weight: var(--font-weight-extrabold); }
+  .y-belgi::before { content: ''; width: 8px; height: 8px; border-radius: var(--radius-full); background: currentColor; }
+  .y-natija { display: flex; flex-direction: column; gap: var(--space-3); }
+  audio { width: 100%; }
+  .y-tugmalar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+
+  .tekshiruv { display: flex; flex-direction: column; gap: var(--space-3); border-top: 1px solid var(--color-ielts-line); padding-top: var(--space-5); }
+  .tekshiruv summary { min-height: var(--size-touch-min); padding-block: var(--space-2); cursor: pointer; font-weight: var(--font-weight-bold); }
+  .tekshiruv-ichi { display: flex; flex-direction: column; gap: var(--space-3); }
+  .t-guruh { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+  .t-guruh legend { padding: 0; margin: var(--space-2) 0; font-weight: var(--font-weight-extrabold); font-size: var(--text-h3-size); }
+  .t-band {
+    display: flex; align-items: center; gap: var(--space-3); text-align: left; min-height: 48px; padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md); border: 1.5px solid var(--color-ielts-line); background: var(--color-ielts-bg); color: var(--color-ielts-text); font: inherit; line-height: 1.45; cursor: pointer;
+  }
+  .t-band:hover { border-color: var(--color-ielts-accent-text); }
+  .katakcha { width: 24px; height: 24px; flex: none; border-radius: var(--radius-sm); border: 2px solid var(--color-ielts-text-muted); display: grid; place-items: center; color: transparent; }
+  .t-band[aria-pressed='true'] { border-color: var(--color-ielts-accent-text); background: var(--color-ielts-tile); }
+  .t-band[aria-pressed='true'] .katakcha { background: var(--color-ielts-accent-text); border-color: var(--color-ielts-accent-text); color: var(--color-ielts-on-accent); }
+  .t-xulosa { font-weight: var(--font-weight-bold); line-height: 1.5; }
+  .t-xulosa:empty { display: none; }
+  .toxtat-q { background: var(--color-ielts-text); color: var(--color-ielts-bg); }
+  .k-tanlov:focus-visible, .t-band:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+  .tozalash { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); border-top: 1px solid var(--color-ielts-line); padding-top: var(--space-3); }
+  .tasdiq { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-weight: var(--font-weight-bold); }
+
+  .mashq.sp-fokus {
+    width: 100%; max-width: var(--size-content-max); margin-inline: auto; gap: var(--space-4);
+    padding: var(--space-3) var(--space-5) var(--space-8); border: 0; border-radius: 0; box-shadow: none;
+  }
+  .sp-fokus .m-bosh { padding: var(--space-3) var(--space-4); border: var(--border-width-1) solid var(--color-ielts-line); background: var(--color-ielts-tile); }
+  .sp-fokus .m-bosh h1 { font: inherit; font-weight: var(--font-weight-bold); }
+  .sp-fokus .tablar { align-self: stretch; border-radius: 0; padding: 0; border-block-end: var(--border-width-1) solid var(--color-ielts-line); background: transparent; }
+  .sp-fokus .tablar button { flex: 1; border-radius: 0; border-block-end: var(--border-width-2) solid transparent; }
+  .sp-fokus .tablar button[aria-selected='true'] { background: var(--exam-reading-chosen); color: var(--color-ielts-text); border-block-end-color: var(--color-ielts-accent-text); }
+  .sp-fokus .kartochka, .sp-fokus .k-tanlov { border-radius: var(--radius-sm); border-style: solid; }
+  .sp-fokus .yozgich { min-width: 0; }
+  .sp-fokus [data-yozgich='part2'] .y-vaqt { display: none; }
+  .sp-fokus :is(.yozuv-panel, .panel > .yozgich) {
+    background: var(--color-ielts-bg); border: var(--border-width-1) solid var(--color-ielts-line); padding: var(--space-4);
+  }
+  .sp-fokus .t-tugma {
+    border-radius: var(--radius-sm); background: var(--color-ielts-bg); color: var(--color-ielts-text);
+    border-color: var(--color-ielts-line-strong); box-shadow: none;
+  }
+  .sp-fokus .t-tugma.ielts-tugma--urgu { background: var(--color-ielts-accent); color: var(--color-ielts-on-accent); border-color: transparent; }
+  .sp-fokus :is(.tekshiruv, .tozalash) { padding-block-start: var(--space-2); }
+
+  @media (min-width: 800px) {
+    .sp-fokus .panel { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+    .sp-fokus .panel-izoh { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 640px) {
+    .mashq { padding: var(--space-5); }
+    .mashq.sp-fokus { padding-inline: var(--space-3); }
+    .tablar { align-self: stretch; }
+    .tablar button { flex: 1; padding-inline: var(--space-2); }
+    .y-tugmalar .t-tugma { width: 100%; }
+  }
+</style>

@@ -21,5 +21,5 @@ export const mashqKartalar: MashqKarta[] = [
   { konikma: 'Listening', nomi: 'Letters and numbers dictation', vaqt: '', tarkib: 'Short drill', tavsif: 'Listen and write names, phone numbers, dates and prices.', qism: 'mashq/listening-raqamlar/', ikonka: IKONKA.listening },
   { konikma: 'Listening', nomi: 'Listening mock', vaqt: 'about 30 minutes', tarkib: '40 questions', tavsif: 'A full Listening test.', ikonka: IKONKA.listening },
   { konikma: 'Writing', nomi: 'Writing Task 2', vaqt: 'suggested: 40 minutes', tarkib: 'Writing section: 60 minutes in total', tavsif: 'Write and save a Task 2 essay.', qism: 'mashq/writing/', ikonka: IKONKA.writing },
-  { konikma: 'Speaking', nomi: 'Speaking', vaqt: '11–14 minutes', tarkib: '3 parts', tavsif: 'Timed spoken answers to Part 1–3 questions, then listen to your recording.', qism: 'qollanma/speaking/#mashq', ikonka: IKONKA.speaking },
+  { konikma: 'Speaking', nomi: 'Speaking', vaqt: 'Self-paced', tarkib: '3 parts', tavsif: 'Practise with Tayanch sample questions and listen to your recording.', qism: 'mashq/speaking/', ikonka: IKONKA.speaking },
 ];

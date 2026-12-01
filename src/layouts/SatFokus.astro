@@ -29,8 +29,9 @@ export interface Props {
   /** false: telefondagi pastki lift paneli chiqmaydi (mashq sessiyasi, P08) */
   liftPastki?: boolean;
   indeks?: boolean;
+  imtihonStandarti?: boolean;
 }
-const { title, description, ustki, nomi, progressNomi, yol: bandlar = [], yopish, indeks = false } = Astro.props;
+const { title, description, ustki, nomi, progressNomi, yol: bandlar = [], yopish, indeks = false, imtihonStandarti = false } = Astro.props;
 const qisqaMashq = Astro.url.pathname === yol('/uz/sat/mashq/test/');
 const kursSahifasi = (kursPreview || kursOchiq) && Astro.url.pathname.startsWith(kursHavola());
 const joriyMavzu = kursSahifasi
@@ -50,16 +51,16 @@ const mavzuBandlari = joriyMavzu ? kursMavzulari.filter((mavzu) => mavzu.domainS
   <head>
     <BoshQism title={title} description={description} holat={indeks ? "chop-etilgan" : "qoralama"} />
   </head>
-  <body class="fokus sat">
+  <body class:list={['fokus sat', imtihonStandarti && 'sat-imtihon-standart']}>
     <a class="otish" href="#asosiy">{M.otish}</a>
-    <BolimYon bolim="sat" />
+    {!imtihonStandarti && <BolimYon bolim="sat" />}
     <section class:list={['fokus-bosh', { 'fokus-qisqa': qisqaMashq }]} aria-labelledby="fokus-nomi">
       <a class="yopish" href={yopish?.href ?? yol('/uz/sat/')} aria-label={yopish?.yorliq ?? M.fokus.qaytish}>
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </a>
       <div class="sarlavha">
         <span class="ustki" id="fokus-ustki">{ustki}</span>
-        <span class="nomi" id="fokus-nomi">{nomi}</span>
+        {imtihonStandarti ? <h1 class="nomi" id="fokus-nomi">{nomi}</h1> : <span class="nomi" id="fokus-nomi">{nomi}</span>}
       </div>
       {progressNomi ? (
         <div class="jarayon">
@@ -71,8 +72,8 @@ const mavzuBandlari = joriyMavzu ? kursMavzulari.filter((mavzu) => mavzu.domainS
       ) : <span class="fokus-oraliq" aria-hidden="true"></span>}
       <slot name="amal" />
     </section>
-    <main id="asosiy" class="fokus-asosiy sat t-fon">
-      <div class="fokus-yol"><QavatYoli bandlar={bandlar} sahifaNomi={title.split(' · ')[0]} ota={yopish?.href} /></div>
+    <main id="asosiy" class:list={['fokus-asosiy sat', !imtihonStandarti && 't-fon']}>
+      {!imtihonStandarti && <div class="fokus-yol"><QavatYoli bandlar={bandlar} sahifaNomi={title.split(' · ')[0]} ota={yopish?.href} /></div>}
       {joriyMavzu ? (
         <div class="fokus-kurs">
           <div class="fokus-kurs-ichki">
@@ -91,7 +92,7 @@ const mavzuBandlari = joriyMavzu ? kursMavzulari.filter((mavzu) => mavzu.domainS
       ) : <slot />}
     </main>
     <SatEslatma />
-    <SatSinxron />
+    {!imtihonStandarti && <SatSinxron />}
   </body>
 </html>
 
@@ -149,6 +150,27 @@ const mavzuBandlari = joriyMavzu ? kursMavzulari.filter((mavzu) => mavzu.domainS
   .fokus-kurs-yopiq { color: var(--color-sat-text-muted); }
   .fokus-kurs-yopiq small { font-size: var(--font-size-caption); }
   .fokus-kurs-keng { display: none; }
+
+  body.sat-imtihon-standart {
+    --color-focus-ring: var(--color-sat-blue-text);
+    --color-focus-gap: var(--color-sat-surface);
+    background: var(--color-sat-surface);
+    font-family: Inter, var(--font-family-sans);
+  }
+  body.sat-imtihon-standart::before { content: none; }
+  .sat-imtihon-standart .fokus-bosh {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-4); min-height: calc(var(--space-8) * 2);
+    background: var(--color-sat-bg); border-bottom: var(--border-width-2) solid var(--color-sat-line-strong);
+    padding-block: var(--space-2);
+  }
+  .sat-imtihon-standart .fokus-bosh .nomi { font-family: inherit; line-height: var(--text-small-lh); overflow-wrap: anywhere; }
+  .sat-imtihon-standart .fokus-bosh .yopish { border-color: transparent; }
+  @media (hover: hover) and (pointer: fine) {
+    .sat-imtihon-standart .fokus-bosh .desmos-havola:hover { background: var(--color-sat-blue-subtle); }
+  }
+  .sat-imtihon-standart .fokus-oraliq { display: none; }
+  .sat-imtihon-standart .fokus-asosiy { padding: 0; background: var(--color-sat-surface); }
   .fokus-kurs-nav [aria-current] {
     background: var(--color-surface-sunken); border-radius: var(--radius-md); font-weight: var(--font-weight-bold);
   }

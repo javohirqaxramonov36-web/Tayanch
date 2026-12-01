@@ -49,6 +49,7 @@ export function ishgaTushirTest(): void {
   const aa = el<HTMLButtonElement>('rt-aa');
   const ogohMatn = el('rt-vaqt-ogoh');
   const part = el('rt-part');
+  const partNomi = el('rt-part-nomi');
   const oldingi = el<HTMLButtonElement>('rt-oldingi');
   const keyingi = el<HTMLButtonElement>('rt-keyingi');
   const bayroq = el<HTMLButtonElement>('rt-belgila');
@@ -219,7 +220,7 @@ export function ishgaTushirTest(): void {
 <div class="savol-bosh"><span class="savol-raqam" aria-hidden="true">${qoch(yorliq)}</span>
 <p class="savol-matn" id="${qoch(matnId)}" lang="en"><span class="ekranda-yoq">${qoch(RM.savolNomi(yorliq))} </span>${qoch(s.prompt)}</p>
 <span class="rt-savol-belgi" data-savol-belgi hidden>${IM.belgilangan}</span></div>
-${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], matnId, til: 'uz' })}
+${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], matnId, til: 'en' })}
 </div>`;
   }
 
@@ -227,7 +228,8 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     const p = test.passages[passage];
     const partRaqamlar = p.groups.flatMap((g) => g.questions.flatMap(savolRaqamlari));
     const oraliq = partRaqamlar.length > 1 ? `${partRaqamlar[0]}–${partRaqamlar.at(-1)}` : String(partRaqamlar[0]);
-    part.textContent = `Part ${passage + 1} · ${oraliq}-savollar. Matnni o‘qing va savollarga javob bering.`;
+    partNomi.textContent = `Part ${passage + 1}`;
+    part.textContent = `Read the passage and answer questions ${oraliq}.`;
     el('if-ustki').textContent = `Reading · Part ${passage + 1}`;
     tabSavol.textContent = `${IM.tabSavollar} ${oraliq}`;
     matnPanel.innerHTML = passageHtml(p);
@@ -258,7 +260,10 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     const guruhlar = test.passages
       .map((p, i) => {
         const raqamlar = p.groups.flatMap((g) => g.questions.flatMap(savolRaqamlari));
-        return `<div class="rt-nav-guruh" data-nav-passage="${i}"><span id="rt-nav-p${i}">Part ${i + 1}</span><ol aria-labelledby="rt-nav-p${i}">${raqamlar
+        return `<div class="rt-nav-guruh" data-nav-passage="${i}">
+          <span id="rt-nav-p${i}">Part ${i + 1}</span>
+          <button type="button" class="rt-nav-part-button" data-part-raqam="${raqamlar[0]}">Part ${i + 1} <span></span></button>
+          <ol aria-labelledby="rt-nav-p${i}">${raqamlar
           .map((n) => `<li><button type="button" class="rt-raqam" data-raqam="${n}">${n}</button></li>`)
           .join('')}</ol></div>`;
       })
@@ -294,7 +299,16 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     }
     hisob.textContent = `${IM.javobBerilgan}: ${raqamlar.length - javobsizlar.length} / ${raqamlar.length}`;
     navSon.textContent = `${IM.savol(joriy)} / ${raqamlar.length}`;
-    navIchi.querySelectorAll<HTMLElement>('[data-nav-passage]').forEach((g) => g.classList.toggle('joriy', Number(g.dataset.navPassage) === passage));
+    navIchi.querySelectorAll<HTMLElement>('[data-nav-passage]').forEach((g) => {
+      g.classList.toggle('joriy', Number(g.dataset.navPassage) === passage);
+      const tugmalar = g.querySelectorAll('[data-raqam]');
+      const qismHisobi = g.querySelector('.rt-nav-part-button span');
+      if (qismHisobi) qismHisobi.textContent = `${g.querySelectorAll('.rt-raqam.berilgan').length} of ${tugmalar.length}`;
+    });
+    if (!telefon.matches) {
+      const tugma = navIchi.querySelector<HTMLElement>('[aria-current="step"]');
+      tugma?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
     oldingi.disabled = joriy === raqamlar[0];
     keyingi.disabled = joriy === raqamlar.at(-1);
     const belgili = faol.flags.includes(raqamKalit.get(joriy) ?? '');
@@ -303,7 +317,7 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     el('rt-belgi-matn').textContent = belgili ? IM.belginiOl : IM.belgi;
   }
 
-  /** Phone: one panel at a time behind "Matn / Savollar" tabs. Desktop: both panels, no tabs. */
+  /** Phone: one panel at a time behind Passage / Questions tabs. Desktop: both panels. */
   function yangilaKorinish(): void {
     const tel = telefon.matches;
     const juftlar: [HTMLButtonElement, HTMLElement, 'matn' | 'savollar', string][] = [
@@ -313,6 +327,7 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     for (const [tugma, panel, nom, yorliq] of juftlar) {
       const tanlangan = tab === nom;
       tugma.setAttribute('aria-selected', String(tanlangan));
+      tugma.tabIndex = tanlangan ? 0 : -1;
       const yashirin = tel && !tanlangan;
       if (!panel.hidden && yashirin) skroll.set(panel, panel.scrollTop);
       const tikla = panel.hidden && !yashirin;
@@ -449,9 +464,9 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     el('rt-yakun-belgi').textContent = String(belgilanganlar.length);
     const royxatMatni = (nom: string, sonlar: number[]) => {
       const bosh = sonlar.slice(0, 5).join(', ');
-      return sonlar.length ? `${nom}: ${bosh}${sonlar.length > 5 ? ` va yana ${sonlar.length - 5} ta` : ''}.` : '';
+      return sonlar.length ? `${nom}: ${bosh}${sonlar.length > 5 ? ` and ${sonlar.length - 5} more` : ''}.` : '';
     };
-    el('rt-yakun-royxat').textContent = royxatMatni('Javobsiz savollar', javobsizlar);
+    el('rt-yakun-royxat').textContent = royxatMatni('Unanswered questions', javobsizlar);
     el('rt-yakun-belgilar').textContent = royxatMatni(IM.belgilangan, belgilanganlar);
     javobsizga.hidden = javobsizlar.length === 0;
     baribir.textContent = javobsizlar.length ? IM.baribir : IM.topshirish;
@@ -527,7 +542,6 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
         const ortiqcha = tanlangan.length > Number(guruh.dataset.chegara ?? '2');
         if (izoh) {
           izoh.textContent = ortiqcha ? IM.ikkitadanKop : RM.ikkitaTanla;
-          izoh.lang = ortiqcha ? 'uz' : 'en';
           izoh.classList.toggle('ogoh', ortiqcha);
         }
         if (ortiqcha) {
@@ -557,8 +571,8 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     });
 
     navIchi.addEventListener('click', (e) => {
-      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-raqam]');
-      if (t) savolgaOt(Number(t.dataset.raqam));
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-raqam], [data-part-raqam]');
+      if (t) savolgaOt(Number(t.dataset.raqam ?? t.dataset.partRaqam));
     });
     navTugma.addEventListener('click', () => {
       if (!navDialog.open) navDialog.showModal();
@@ -693,7 +707,8 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     raqamlar = [...raqamKalit.keys()].sort((a, b) => a - b);
     joriyniTikla();
     if (faol.currentQuestion !== undefined) tab = 'savollar';
-    el('if-nomi').textContent = `IELTS Academic · Reading · ${test.title}`;
+    el('if-nomi').textContent = test.title;
+    el('rt-namuna').hidden = Boolean(test.source) || test.reviewed === true;
     quriNav();
     chizPassage();
     navJoyla();

@@ -1,0 +1,239 @@
+/* Exam tokens from the Tayanch IELTS handoff. Scoped to focused test screens. */
+.ielts-imtihon-standart {
+  --exam-reading-font: Arial, Helvetica, sans-serif;
+  --exam-reading-panel: #f2f2f0;
+  --exam-reading-chosen: #e3ecfb;
+  --color-ielts-bg: var(--color-neutral-0);
+  --color-ielts-surface: var(--color-neutral-0);
+  --color-ielts-text: #1a1a1a;
+  --color-ielts-text-muted: #555;
+  --color-ielts-line: #cfcfcf;
+  --color-ielts-line-strong: var(--color-ielts-text-muted);
+  --color-ielts-tile: var(--exam-reading-panel);
+  --color-ielts-accent: #1d5fd0;
+  --color-ielts-accent-text: var(--color-ielts-accent);
+  --color-ielts-on-accent: var(--color-neutral-0);
+  --color-bg: var(--color-ielts-bg);
+  --color-surface: var(--color-ielts-surface);
+  --color-surface-sunken: var(--exam-reading-panel);
+  --color-text-primary: var(--color-ielts-text);
+  --color-text-secondary: var(--color-ielts-text-muted);
+  --color-link: var(--color-ielts-accent-text);
+  --color-focus-ring: var(--color-ielts-accent-text);
+  background: var(--color-ielts-bg);
+  color: var(--color-ielts-text);
+  font-family: var(--exam-reading-font);
+}
+
+:root[data-mavzu='qorongi'] .ielts-imtihon-standart {
+  --exam-reading-panel: var(--color-neutral-850);
+  --exam-reading-chosen: #1b304f;
+  --color-ielts-bg: var(--color-neutral-925);
+  --color-ielts-surface: var(--color-neutral-925);
+  --color-ielts-text: var(--color-neutral-50);
+  --color-ielts-text-muted: var(--color-neutral-300);
+  --color-ielts-line: var(--color-neutral-700);
+  --color-ielts-accent-text: #9cbcff;
+}
+
+.ielts-imtihon-standart .if-bosh {
+  min-block-size: calc(var(--size-touch-min) + var(--space-3));
+  padding: var(--space-1) var(--space-5);
+  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+.ielts-imtihon-standart .if-yopish {
+  grid-column: 1;
+  grid-row: 1;
+  background: transparent;
+  border-radius: var(--space-1);
+}
+.ielts-imtihon-standart .if-logo {
+  grid-column: 2;
+  grid-row: 1;
+  inline-size: calc(var(--space-10) * 2);
+}
+.ielts-imtihon-standart .if-sarlavha {
+  grid-column: 3;
+  grid-row: 1;
+  border-inline-start: var(--border-width-1) solid var(--color-ielts-line);
+  padding-inline-start: var(--space-3);
+  gap: 0;
+}
+.ielts-imtihon-standart .if-sarlavha .if-ustki {
+  text-transform: none;
+  letter-spacing: normal;
+}
+.ielts-imtihon-standart .if-sarlavha .if-nomi { font-weight: var(--font-weight-bold); }
+
+.ielts-imtihon-standart .if-bosh .rt-vaqt {
+  grid-column: 4;
+  grid-row: 1;
+  margin: 0;
+  border-radius: var(--space-1);
+}
+.ielts-imtihon-standart .if-bosh .rt-vaqt:not(.kam) { background: transparent; }
+.ielts-imtihon-standart .if-bosh .rt-hisob {
+  grid-column: 5;
+  grid-row: 1;
+  padding: 0;
+  justify-self: end;
+  margin: 0;
+}
+.ielts-imtihon-standart .if-bosh .rt-aa {
+  grid-column: 6;
+  grid-row: 1;
+  min-height: var(--size-touch-min);
+}
+
+.ielts-imtihon-standart #rt .rt-ust {
+  padding: var(--space-3) var(--space-5) 0;
+  border: 0;
+  background: var(--color-ielts-bg);
+  align-items: stretch;
+}
+.ielts-imtihon-standart #rt .rt-part {
+  flex: 1;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  background: var(--exam-reading-panel);
+  color: var(--color-ielts-text);
+  border: var(--border-width-1) solid var(--color-ielts-line);
+}
+.ielts-imtihon-standart #rt-part { margin: 0; }
+.rt-part-tepa {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.rt-namuna {
+  padding-inline: var(--space-1);
+  border: var(--border-width-1) solid currentColor;
+  color: var(--color-ielts-text-muted);
+  font-size: var(--text-caption-size);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+}
+.ielts-imtihon-standart #rt .rt-panel { padding: var(--space-5) var(--space-5) var(--space-10); }
+.ielts-imtihon-standart #rt :is(.rt-matn-ichi h2, .rt-guruh h3) { font-family: inherit; }
+.ielts-imtihon-standart #rt .rt-matn-ichi h2 { font-size: var(--text-h3-size); }
+.ielts-imtihon-standart #rt .rt-guruh h3 { font-size: var(--text-body-size); }
+.ielts-imtihon-standart #rt .rt-guruh { gap: var(--space-2); }
+.ielts-imtihon-standart #rt .savol {
+  border: 0;
+  border-block-start: var(--border-width-1) solid var(--color-ielts-line);
+  border-radius: 0;
+  padding: var(--space-3) var(--space-2);
+}
+.ielts-imtihon-standart #rt .savol.joriy {
+  outline: none;
+}
+.ielts-imtihon-standart #rt .savol-raqam {
+  background: transparent;
+  color: var(--color-ielts-text);
+  border: var(--border-width-2) solid transparent;
+  border-radius: var(--space-1);
+}
+.ielts-imtihon-standart #rt .joriy .savol-raqam { border-color: var(--color-ielts-accent-text); }
+.ielts-imtihon-standart #rt .variant {
+  min-block-size: var(--size-touch-min);
+  border: var(--border-width-1) solid transparent;
+  border-radius: var(--space-1);
+}
+.ielts-imtihon-standart #rt .variant:has(input:checked) {
+  background: var(--exam-reading-chosen);
+  box-shadow: none;
+  border-color: var(--color-ielts-accent-text);
+}
+.ielts-imtihon-standart #rt :is(.maydon, .tanlov, .rt-sarlavhalar, .belgi-tugma) { border-radius: var(--space-1); }
+
+.ielts-imtihon-standart .rt-nav { padding-inline: var(--space-5); }
+.ielts-imtihon-standart .rt-nav-amal { justify-content: end; }
+.ielts-imtihon-standart .rt-nav-amal .t-tugma { min-height: var(--size-touch-min); }
+.ielts-imtihon-standart :is(.if-bosh, .rt-nav, .rt-dialog) .t-tugma {
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.ielts-imtihon-standart .rt-nav :is(.t-tugma, .rt-nav-tugma, .rt-raqam),
+.ielts-imtihon-standart .rt-aa,
+.ielts-imtihon-standart .rt-raqam { border-radius: var(--space-1); }
+.ielts-imtihon-standart .rt-nav .rt-keyingi {
+  color: var(--color-ielts-bg);
+  background: var(--color-ielts-text);
+}
+.ielts-imtihon-standart .rt-nav .rt-keyingi:disabled { opacity: 0.5; }
+.ielts-imtihon-standart .rt-nav .rt-oldingi { background: var(--exam-reading-panel); }
+.ielts-imtihon-standart .rt-raqam.berilgan::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-1) var(--space-2) auto;
+  border-block-start: var(--border-width-2) solid currentColor;
+}
+.ielts-imtihon-standart .rt-dialog { box-shadow: var(--shadow-2); }
+.rt-nav-part-button { display: none; }
+
+@media (min-width: 1024px) {
+  .ielts-imtihon-standart .rt-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .ielts-imtihon-standart .rt-nav-ichi {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--space-3);
+    overflow: visible;
+    max-height: none;
+    padding-block: 0;
+  }
+  .ielts-imtihon-standart .rt-nav-guruh { flex: none; }
+  .ielts-imtihon-standart .rt-nav-guruh.joriy { flex: 1 1 auto; min-width: 0; }
+  .ielts-imtihon-standart .rt-nav-guruh.joriy ol {
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow-x: auto;
+    padding: var(--space-1);
+  }
+  .ielts-imtihon-standart .rt-nav-guruh:not(.joriy) > :is(ol, span) { display: none; }
+  .ielts-imtihon-standart .rt-nav-guruh:not(.joriy) .rt-nav-part-button {
+    display: block;
+    min-height: var(--size-touch-min);
+    padding-inline: var(--space-2);
+    border: 0;
+    background: transparent;
+    color: var(--color-ielts-text);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .rt-nav-part-button span { color: var(--color-ielts-text-muted); font-weight: var(--font-weight-regular); }
+}
+
+@media (max-width: 1023px) {
+  .ielts-imtihon-standart .if-bosh {
+    min-block-size: calc(var(--size-touch-min) + var(--space-2));
+    padding-inline: var(--space-3);
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+  .ielts-imtihon-standart .if-logo { display: block; }
+  .ielts-imtihon-standart .if-sarlavha,
+  .ielts-imtihon-standart .rt-hisob { position: absolute; clip-path: inset(50%); }
+  .ielts-imtihon-standart .if-bosh .rt-vaqt { grid-column: 3; }
+  .ielts-imtihon-standart .if-bosh .rt-aa { grid-column: 4; }
+  .ielts-imtihon-standart #rt .rt-ust { padding: 0 var(--space-4); }
+  .ielts-imtihon-standart #rt .rt-tablar { margin-block-end: var(--space-3); }
+  .ielts-imtihon-standart #rt .rt-panel { padding-inline: var(--space-4); }
+  .ielts-imtihon-standart .rt-nav { padding-inline: var(--space-2); }
+  .ielts-imtihon-standart #rt-nav-joy:empty { display: none; }
+  .ielts-imtihon-standart .rt-nav-amal {
+    gap: var(--space-1);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  }
+  .ielts-imtihon-standart .rt-nav-tugma { font-size: var(--text-small-size); }
+  .ielts-imtihon-standart .rt-nav-amal .rt-yakunla { padding-inline: var(--space-2); }
+}

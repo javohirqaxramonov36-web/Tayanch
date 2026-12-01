@@ -3,7 +3,7 @@ import { yol } from '../../yol';
 import { baholash } from '../reading/ball';
 import { urinishOmbori } from '../reading/ombor';
 import { qulfEgasi } from '../reading/qulf';
-import { tekshirTest, savolKaliti } from '../reading/sxema';
+import { tekshirTest, savolKaliti, savolRaqamlari } from '../reading/sxema';
 import { vaqtMatn } from '../reading/taymer';
 import { savolTuri } from '../reading/turlar/registr';
 import { qoch } from '../reading/turlar/tur';
@@ -17,9 +17,11 @@ export function ishgaTushirListening(): void {
   const catalogue = element('ls-katalog');
   const select = element<HTMLSelectElement>('ls-tanlov');
   const start = element<HTMLButtonElement>('ls-boshla');
-  const work = element('ls-ish');
+  const work = element<HTMLDialogElement>('ls-ish');
   const questions = element('ls-savollar');
   const parts = element('ls-qismlar');
+  const partHeading = element('ls-qism-nomi');
+  const messages = element('ls-xabarlar');
   const result = element('ls-natija');
   const status = element('ls-holat');
   const storageStatus = element('ls-xotira');
@@ -42,6 +44,13 @@ export function ishgaTushirListening(): void {
   let restoringAudio = true;
   let lastHeartbeat = 0;
   const allowed = new Set(Array.from(select.options, (option) => option.value));
+
+  function showWork(show: boolean): void {
+    if (show === work.open) return;
+    element(show ? 'ls-imtihon-xabar' : 'ls-katalog-xabar').append(messages);
+    if (show) work.showModal();
+    else work.close();
+  }
 
   function persist(): void {
     if (active && !repository.saqlaFaol(active)) {
@@ -93,6 +102,9 @@ export function ishgaTushirListening(): void {
   function renderPart(focus = false): void {
     if (!active) return;
     const passage = test.passages[part];
+    const numbers = passage.groups.flatMap((group) => group.questions.flatMap(savolRaqamlari));
+    partHeading.textContent = `Part ${part + 1}`;
+    element('ls-qism-izoh').textContent = `Listen and answer questions ${Math.min(...numbers)}–${Math.max(...numbers)}.`;
     parts.innerHTML = test.passages.map((_, index) =>
       `<button type="button" data-part="${index}" aria-pressed="${index === part}">Part ${index + 1}</button>`,
     ).join('');
@@ -106,7 +118,7 @@ export function ishgaTushirListening(): void {
         return `<fieldset class="ls-savol"${passive ? ' disabled' : ''}><legend id="${textId}" lang="en">${qoch(String(number))}. ${qoch(question.prompt)}</legend>${savolTuri(group.type).render({ savol: question, guruh: group, javob: active!.answers[key], matnId: textId })}</fieldset>`;
       }).join('')}</section>`;
     }).join('');
-    if (focus) questions.focus();
+    if (focus) partHeading.focus();
   }
 
   function answer(target: HTMLInputElement): void {
@@ -136,12 +148,20 @@ export function ishgaTushirListening(): void {
     persist();
   }
 
+  function startPlayback(): void {
+    void audio.play().catch((error: unknown) => {
+      if (work.open && !audio.error && error instanceof DOMException && error.name === 'NotAllowedError') {
+        audioStatus.textContent = 'Press Play to start the audio.';
+      }
+    });
+  }
+
   function renderResult(attempt: Urinish, automatic = false): void {
     const score = baholash(test, attempt.answers);
     result.innerHTML = `<h2 tabindex="-1">${automatic ? 'Time is up · ' : ''}${attempt.raw}/40</h2><ol class="ls-javoblar">${score.qatorlar.map((q) =>
       `<li><details><summary>${q.number}. ${q.togri ? 'Correct' : q.berilgan ? 'Incorrect' : 'Unanswered'}</summary><p lang="en">${qoch(q.prompt)}</p><p>Your answer <span lang="en">${qoch(q.sizning || '—')}</span></p><p>Answer key <span lang="en">${qoch(q.togriJavob)}</span></p><p lang="en">${qoch(q.explanation)}</p></details></li>`,
     ).join('')}</ol><details class="ls-transkript"><summary>Transcript</summary><div lang="en">${test.passages[0].paragraphs.map((p) => `<p>${qoch(p.text)}</p>`).join('')}</div></details>`;
-    work.hidden = true;
+    showWork(false);
     catalogue.hidden = false;
     result.hidden = false;
     start.textContent = 'Start a new test';
@@ -201,7 +221,6 @@ export function ishgaTushirListening(): void {
       if (force || !repository.doimiy || qulfEgasi(store.oqi(LISTENING_QULF), tabId, Date.now()) !== 'boshqa') claim();
       catalogue.hidden = true;
       result.hidden = true;
-      work.hidden = false;
       audio.controls = true;
       finishButton.disabled = false;
       retry.disabled = false;
@@ -210,15 +229,19 @@ export function ishgaTushirListening(): void {
       element('ls-nomi').textContent = test.title;
       element('ls-javob-son').textContent = `${baholash(test, active.answers).qatorlar.filter((q) => q.berilgan).length}/40`;
       renderPart();
+      showWork(true);
       if (!writable()) return;
       persist();
       if (Date.now() >= active.deadline) { finish(true); return; }
       restoringAudio = true;
+      audioStatus.textContent = '';
+      retry.hidden = true;
       audio.src = yol(test.audio.url);
       audio.load();
-      void audio.play().catch(() => { audioStatus.textContent = 'Press Play to start the audio.'; });
+      startPlayback();
       clock();
     } catch (error) {
+      showWork(false);
       status.textContent = error instanceof Error ? error.message : 'Could not load the mock.';
       catalogue.hidden = false;
     } finally {
@@ -249,15 +272,20 @@ export function ishgaTushirListening(): void {
   });
   element('ls-yakun-ha').addEventListener('click', () => finish());
   element('ls-yakun-yoq').addEventListener('click', () => { dialog.close(); finishButton.focus(); });
-  element('ls-chiqish').addEventListener('click', () => {
-    playbackSave(); audio.pause(); work.hidden = true; catalogue.hidden = false;
+  function saveAndExit(): void {
+    playbackSave(); audio.pause(); showWork(false); catalogue.hidden = false;
     start.textContent = active ? 'Continue' : 'Start';
+    start.focus();
+  }
+  element('ls-chiqish').addEventListener('click', saveAndExit);
+  work.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    saveAndExit();
   });
   audio.addEventListener('loadedmetadata', () => {
     const position = active?.audioPosition;
     if (typeof position === 'number' && Number.isFinite(position) && Number.isFinite(audio.duration)) audio.currentTime = Math.max(0, Math.min(position, audio.duration));
     restoringAudio = false;
-    audioStatus.textContent = '';
     retry.hidden = true;
   });
   audio.addEventListener('timeupdate', () => {
@@ -265,15 +293,20 @@ export function ishgaTushirListening(): void {
     if (second !== lastAudioSave) { lastAudioSave = second; playbackSave(); }
   });
   audio.addEventListener('pause', playbackSave);
+  audio.addEventListener('playing', () => { audioStatus.textContent = ''; });
   audio.addEventListener('seeked', playbackSave);
   audio.addEventListener('error', () => { audioStatus.textContent = 'Could not load audio. Your answers are saved.'; retry.hidden = false; });
-  retry.addEventListener('click', () => { playbackSave(); restoringAudio = true; audio.load(); void audio.play().catch(() => {}); });
+  retry.addEventListener('click', () => {
+    playbackSave(); restoringAudio = true; audioStatus.textContent = ''; audio.load(); startPlayback();
+  });
   window.addEventListener('pagehide', () => { playbackSave(); release(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') clock(); else playbackSave(); });
   window.addEventListener('storage', () => {
     if (!active || finished) return;
     if (!repository.faol()) {
-      audio.pause(); active = null; select.disabled = false; work.hidden = true; catalogue.hidden = false; history();
+      audio.pause(); active = null; select.disabled = false;
+      if (dialog.open) dialog.close();
+      showWork(false); catalogue.hidden = false; history();
       status.textContent = 'This test was finished in another tab.';
     } else writable();
   });
