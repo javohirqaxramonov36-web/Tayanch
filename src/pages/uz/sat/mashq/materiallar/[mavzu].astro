@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
+import SatFokus from '../../../../../layouts/SatFokus.astro';
+import DesmosHavola from '../../../../../components/sat/DesmosHavola.astro';
 import SatSavol from '../../../../../components/sat/SatSavol.astro';
 import { saytMashqVaraglari, type MashqMavzusi } from '../../../../../lib/sat/saytMashqVaraglari';
 import { yol } from '../../../../../lib/yol';
@@ -19,18 +20,18 @@ export const getStaticPaths: GetStaticPaths = async () => {
 };
 
 const { mavzu, boshqalar } = Astro.props;
+const katalog = yol('/uz/sat/#math-worksheets');
 ---
-<BolimQobiq title={`${mavzu.name} · SAT Math`} description={`Practise ${mavzu.name.toLowerCase()} with SAT Math questions.`} turi="mashq" holat="qoralama" yol={['Practice']}>
+<SatFokus title={`${mavzu.name} · SAT Math`} description={`Practise ${mavzu.name.toLowerCase()} with SAT Math questions.`}
+  ustki="Tayanch · SAT Math" nomi={mavzu.name} yopish={{ href: katalog, yorliq: 'Back to SAT Math worksheets' }} imtihonStandarti>
+  <DesmosHavola slot="amal" />
   <SatSavol />
-  <div class="ichki worksheet sk" data-worksheet={mavzu.id}>
-    <header>
-      <a href={yol('/uz/sat/#math-worksheets')}>All SAT Math worksheets</a>
-      <h1>{mavzu.name}</h1>
-      <p>{mavzu.items.length} SAT Math practice questions</p>
-    </header>
-    <ol aria-label="Practice questions">
+  <div class="worksheet sk" data-worksheet={mavzu.id}>
+    <p class="practice-strip">{mavzu.items.length} practice questions</p>
+    <ol class="worksheet-content" aria-label="Practice questions">
       {mavzu.items.map((item, index) => (
         <li class="question" data-question>
+          <div class="question-number" aria-hidden="true"><span>{index + 1}</span></div>
           <div class="sk-matn" id={`stem-${index}`} data-stem>{item.stem}</div>
           {item.format === 'mcq' ? (
             <fieldset class="choices" aria-describedby={`stem-${index} feedback-${index}`}>
@@ -41,15 +42,15 @@ const { mavzu, boshqalar } = Astro.props;
                     <input type="radio" name={`answer-${index}`} value={option.key} />
                     <span data-choice-caption><strong>{option.key}.</strong> <span data-option-text>{option.text}</span></span>
                   </label>
-                  <button type="button" data-eliminate aria-label={`Question ${index + 1}: eliminate choice ${option.key}`} aria-pressed="false">Eliminate</button>
+                  <button type="button" data-eliminate aria-label={`Eliminate choice ${option.key}, question ${index + 1}`} aria-pressed="false">Eliminate</button>
                 </div>
               ))}
             </fieldset>
           ) : (
-            <>
-              <label class="answer-label" for={`answer-${index}`}><span class="sk-sr">Question {index + 1}. </span>Your answer</label>
-              <input class="written-answer" id={`answer-${index}`} data-answer type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby={`feedback-${index}`} />
-            </>
+            <label class="written">
+              <span class="answer-label"><span class="sk-sr">Question {index + 1}. </span>Your answer</span>
+              <input class="written-answer" id={`answer-${index}`} data-answer type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby={`stem-${index} feedback-${index}`} />
+            </label>
           )}
           <p id={`feedback-${index}`} data-feedback hidden></p>
           <div class="solution sk-matn" data-solution hidden>
@@ -59,23 +60,27 @@ const { mavzu, boshqalar } = Astro.props;
         </li>
       ))}
     </ol>
-    <div class="actions">
-      <button class="t-tugma sat-tugma--kok" type="button" data-check disabled>Check answers</button>
-      <button class="t-tugma t-tugma--ikkinchi" type="button" data-reset disabled>Reset</button>
-    </div>
-    <div class="results">
-      <p data-first-result role="status"></p>
-      <p data-practice-result role="status"></p>
-      <p data-storage role="status"></p>
+    <div class="worksheet-footer">
+      <div class="worksheet-content footer-content">
+        <div class="actions">
+          <button class="worksheet-button worksheet-button--primary" type="button" data-check disabled>Check answers</button>
+          <button class="worksheet-button" type="button" data-reset disabled>Reset</button>
+        </div>
+        <div class="results">
+          <p data-first-result role="status"></p>
+          <p data-practice-result role="status"></p>
+          <p data-storage role="status"></p>
+        </div>
+      </div>
     </div>
     {boshqalar.length > 0 && (
-      <nav aria-label="More SAT Math practice">
+      <nav class="worksheet-content" aria-label="More SAT Math practice">
         {boshqalar.map(({ id, name }) => <a href={yol(`/uz/sat/mashq/materiallar/${id}/`)}>{name}</a>)}
       </nav>
     )}
     <script type="application/json" data-questions set:html={JSON.stringify(mavzu.items).replace(/</g, '\\u003c')} />
   </div>
-</BolimQobiq>
+</SatFokus>
 
 <script>
   import { brauzerOmbori } from '../../../../../lib/navigator/ombor';
@@ -251,29 +256,72 @@ const { mavzu, boshqalar } = Astro.props;
 </script>
 
 <style>
-  .worksheet { display: grid; gap: var(--space-5); padding-block: var(--space-6); }
-  .worksheet.sk { max-width: 49rem; }
-  .worksheet h1 { font-size: var(--text-h1-size); line-height: var(--text-h1-lh); }
-  header p { margin: var(--space-2) 0 0; color: var(--color-sat-text-muted); }
-  ol { margin: 0; padding-inline-start: var(--space-6); }
-  .question { padding-block: var(--space-5); border-block-end: var(--border-width-1) solid var(--color-sat-line-strong); overflow-wrap: anywhere; }
-  .question::marker { font-weight: var(--font-weight-bold); }
-  .answer-label { display: block; margin-block: var(--space-3) var(--space-1); font-weight: var(--font-weight-semibold); }
-  .written-answer { width: min(100%, 12rem); min-height: var(--size-touch-min); padding: var(--space-2) var(--space-3); border: var(--border-width-1) solid var(--color-sat-line-strong); border-radius: var(--radius-md); background: var(--color-sat-surface); color: var(--color-sat-text); font: inherit; }
+  :global(html:has(.sat-imtihon-standart)) { scroll-padding-block-end: calc(2 * var(--space-16) + env(safe-area-inset-bottom)); }
+  .worksheet { --worksheet-matn: 'Source Serif 4', Georgia, serif; }
+  .practice-strip {
+    background: var(--color-sat-navy-high); color: var(--color-sat-on-navy); padding: var(--space-1) var(--space-4);
+    text-align: center; font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold);
+  }
+  .worksheet-content { max-width: 48rem; margin-inline: auto; padding-inline: var(--space-5); }
+  ol { margin-block: 0; padding-block: var(--space-6); }
+  .question { padding-block-end: var(--space-8); overflow-wrap: anywhere; }
+  .question::marker { content: ''; }
+  .question-number {
+    display: flex; align-items: center; margin-block-end: var(--space-4);
+    background: var(--color-sat-bg); border-block-end: var(--border-width-2) solid var(--color-sat-line-strong);
+  }
+  .question-number span {
+    display: grid; place-items: center; min-inline-size: var(--space-8); min-block-size: var(--space-8);
+    background: var(--color-sat-text); color: var(--color-sat-surface); font-weight: var(--font-weight-bold);
+  }
+  .question .sk-matn, .choice label { font-family: var(--worksheet-matn); }
+  .written { display: block; width: fit-content; max-width: 100%; margin-block-start: var(--space-3); }
+  .answer-label { display: block; margin-block-end: var(--space-1); font-weight: var(--font-weight-semibold); }
+  .written-answer {
+    width: min(100%, 12rem); min-height: var(--size-touch-min); padding: var(--space-2) var(--space-3);
+    border: 0; border-block-end: var(--border-width-2) solid var(--color-sat-line-strong);
+    background: var(--color-sat-bg); color: var(--color-sat-text); font: inherit; font-family: var(--worksheet-matn);
+  }
   .written-answer[aria-invalid='true'] { border-style: dashed; }
   .choices { display: grid; gap: var(--space-2); min-inline-size: 0; margin-block-start: var(--space-3); padding: 0; border: 0; }
   .choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: stretch; }
   .choice label, .choice button { min-height: var(--size-touch-min); border: var(--border-width-1) solid var(--color-sat-line-strong); border-radius: var(--radius-md); background: var(--color-sat-surface); color: var(--color-sat-text); cursor: pointer; }
   .choice label { display: flex; gap: var(--space-2); align-items: center; padding: var(--space-2) var(--space-3); }
   .choice input { flex: none; margin: 0; accent-color: var(--color-sat-blue-text); }
+  .choice label:has(input:checked) {
+    border-color: var(--color-sat-blue-text); box-shadow: inset 0 0 0 var(--border-width-1) var(--color-sat-blue-text);
+    background: var(--color-sat-blue-subtle);
+  }
   .choice button { padding: var(--space-2) var(--space-3); font: inherit; font-size: var(--text-small-size); }
   .choice button[aria-pressed='true'] { border-style: dashed; font-weight: var(--font-weight-semibold); }
   .choice[data-eliminated] [data-choice-caption] { text-decoration: line-through; }
   .choice label:has(input:focus-visible), .choice button:focus-visible, .written-answer:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-gap); }
   [data-feedback] { margin-block: var(--space-2); font-weight: var(--font-weight-semibold); }
   .solution { padding-block-start: var(--space-2); }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-  .results p { margin: 0; }
+  .worksheet-footer {
+    position: sticky; inset-block-end: 0; z-index: 1;
+    background: var(--color-sat-bg); border-block-start: var(--border-width-2) solid var(--color-sat-line-strong);
+    padding-block: var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
+  }
+  .footer-content { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .worksheet-button {
+    min-height: var(--size-touch-min); padding: var(--space-2) var(--space-4); border: var(--border-width-1) solid var(--color-sat-line-strong);
+    border-radius: var(--radius-full); background: var(--color-sat-surface); color: var(--color-sat-text);
+    font: inherit; font-size: var(--text-small-size); font-weight: var(--font-weight-semibold); cursor: pointer;
+  }
+  .worksheet-button--primary { background: var(--color-accent-700); color: var(--color-neutral-0); border-color: transparent; }
+  .worksheet-button:disabled { opacity: .65; cursor: default; }
+  .results p { margin: 0; font-size: var(--text-small-size); }
   [data-first-result] { font-weight: var(--font-weight-bold); }
-  nav { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); padding-block-end: var(--space-4); }
+  nav a { display: inline-flex; align-items: center; min-height: var(--size-touch-min); color: var(--color-sat-blue-text); }
+  @media (max-width: 420px) {
+    .worksheet-content { padding-inline: var(--space-4); }
+    .choice button { padding-inline: var(--space-2); }
+  }
+  @media (max-height: 480px) {
+    .worksheet-footer { position: static; }
+    :global(html:has(.sat-imtihon-standart)) { scroll-padding-block-end: 0; }
+  }
 </style>

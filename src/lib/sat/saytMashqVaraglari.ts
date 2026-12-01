@@ -19,6 +19,11 @@ export async function saytMashqVaraglari(): Promise<MashqMavzusi[]> {
     parabola: 'Parabolas',
     'parabola-models': 'Quadratic models',
     'projectile-motion': 'Projectile motion',
+    'functions-geometry': 'Functions and geometry',
+    'equations-and-geometry': 'Equations and geometry',
+    'mixed-math-practice': 'Mixed math practice',
+    'geometry-shapes': 'Geometry: angles, area and volume',
+    'triangles-circles-solids': 'Triangles, circles and solids',
   };
   const files = await readdir(folder);
   const sets: MashqMavzusi[] = [];

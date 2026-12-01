@@ -5,6 +5,7 @@ import IeltsFokus from '../../../../../../layouts/IeltsFokus.astro';
 import ReadingYakunDialog from '../../../../../../components/ielts/ReadingYakunDialog.astro';
 import { IM } from '../../../../../../data/ielts/readingImtihonMatn';
 import '../../../../../../styles/ielts-reading.css';
+import '../../../../../../styles/ielts-imtihon-standart.css';
 import { RN } from '../../../../../../data/ielts/readingNatijaMatn';
 import { saytTestlari } from '../../../../../../lib/ielts/reading/saytTestlari';
 import { yol } from '../../../../../../lib/yol';
@@ -15,11 +16,12 @@ const testIdlar = (yuklangan.length > 0 ? yuklangan : testlar).map((test) => tes
 ---
 <IeltsFokus
   title={IM.nomi}
-  description="IELTS formatidagi Reading mashq imtihoni."
-  ustki="Reading"
+  description="Take an academic reading practice test in Tayanch."
+  ustki="Academic Reading"
   nomi={IM.nomi}
   chiqish={yol('/uz/ielts/mashq/reading/')}
   chiqishNomi={IM.chiqish}
+  imtihonStandarti
 >
   <div class="rt-vaqt" id="rt-vaqt-oram" slot="amal" role="timer" aria-label={IM.qolganVaqt} aria-live="off" hidden>
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7v5l3 2" /></svg>
@@ -27,7 +29,6 @@ const testIdlar = (yuklangan.length > 0 ? yuklangan : testlar).map((test) => tes
   </div>
   <p class="rt-hisob" id="rt-hisob" slot="amal" hidden></p>
   <button type="button" class="t-tugma t-tugma--ikkinchi rt-aa" id="rt-aa" slot="amal" aria-pressed="false" aria-label={IM.matnOlchami} hidden>Aa</button>
-  <button type="button" class="t-tugma ielts-tugma--urgu rt-yakunla" id="rt-yakunla" slot="amal" hidden>{IM.topshirish}</button>
 
   <div id="rt" data-testlar={JSON.stringify(testIdlar)}>
     <h1 class="ekranda-yoq">{IM.nomi}</h1>
@@ -49,10 +50,16 @@ const testIdlar = (yuklangan.length > 0 ? yuklangan : testlar).map((test) => tes
 
     <div class="rt-ish" id="rt-ish" hidden>
       <div class="rt-ust">
-        <p class="rt-part" id="rt-part"></p>
         <div class="rt-tablar" id="rt-tablar" role="tablist" aria-label={IM.tablar}>
           <button type="button" role="tab" id="rt-tab-matn" aria-controls="rt-matn" aria-selected="true">{IM.tabMatn}</button>
           <button type="button" role="tab" id="rt-tab-savollar" aria-controls="rt-savollar" aria-selected="false">{IM.tabSavollar}</button>
+        </div>
+        <div class="rt-part">
+          <div class="rt-part-tepa">
+            <strong id="rt-part-nomi"></strong>
+            <span class="rt-namuna" id="rt-namuna" hidden>Sample</span>
+          </div>
+          <p id="rt-part"></p>
         </div>
       </div>
       <div class="rt-panellar">
@@ -71,11 +78,12 @@ const testIdlar = (yuklangan.length > 0 ? yuklangan : testlar).map((test) => tes
             <span id="rt-belgi-matn">{IM.belgi}</span>
           </button>
           <button class="t-tugma ielts-tugma--urgu rt-keyingi" type="button" id="rt-keyingi" aria-label={IM.keyingi}>›</button>
+          <button type="button" class="t-tugma t-tugma--ikkinchi rt-yakunla" id="rt-yakunla" hidden>{IM.topshirish}</button>
         </div>
       </nav>
     </div>
 
-    <div class="rt-natija" id="rt-natija" hidden>
+    <div class="rt-natija" id="rt-natija" lang="uz" hidden>
       <div class="ichki rt-natija-ichki">
         <h2 id="rt-natija-h" tabindex="-1">{RN.nomi}</h2>
         <div class="rn" id="rt-natija-ichi"></div>

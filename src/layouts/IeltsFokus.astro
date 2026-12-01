@@ -17,16 +17,19 @@ export interface Props {
   chiqish: string;
   chiqishNomi: string;
   rejim?: 'natija' | 'tahlil';
+  imtihonStandarti?: boolean;
+  holat?: 'qoralama' | 'chop-etilgan';
+  qaytishMatni?: string;
 }
-const { title, description, ustki, nomi, chiqish, chiqishNomi, rejim } = Astro.props;
+const { title, description, ustki, nomi, chiqish, chiqishNomi, rejim, imtihonStandarti = false, holat = 'qoralama', qaytishMatni = IM.boshlashSahifasi } = Astro.props;
 ---
 <!doctype html>
-<html lang="uz" data-floor="4">
+<html lang={imtihonStandarti ? 'en' : 'uz'} data-floor="4">
   <head>
-    <BoshQism title={title} description={description} holat="qoralama" />
+    <BoshQism title={title} description={description} holat={holat} />
   </head>
-  <body class:list={['ielts-fokus', rejim && `if-${rejim}`]}>
-    <a class="otish" href="#asosiy">{matn.uz.otish}</a>
+  <body class:list={['ielts-fokus', rejim && `if-${rejim}`, imtihonStandarti && 'ielts-imtihon-standart']}>
+    <a class="otish" href="#asosiy">{imtihonStandarti ? 'Skip to the test' : matn.uz.otish}</a>
     <header class="if-bosh">
       <div class="if-logo"><TayanchLogo /></div>
       <a class="if-yopish" id="if-yopish" href={chiqish} aria-label={chiqishNomi}>
@@ -43,8 +46,8 @@ const { title, description, ustki, nomi, chiqish, chiqishNomi, rejim } = Astro.p
     <main id="asosiy" class="if-asosiy">
       <noscript>
         <section class="if-bosh-holat ds-karta">
-          <p>Testni boshlash uchun brauzerda JavaScript yoqilgan bo‘lishi kerak.</p>
-          <a class="t-tugma ielts-tugma--urgu" href={chiqish}>{IM.boshlashSahifasi}</a>
+          <p>{imtihonStandarti ? 'Enable JavaScript in your browser to start the test.' : 'Testni boshlash uchun brauzerda JavaScript yoqilgan bo‘lishi kerak.'}</p>
+          <a class="t-tugma ielts-tugma--urgu" href={chiqish}>{imtihonStandarti ? qaytishMatni : 'Reading katalogiga qaytish'}</a>
         </section>
       </noscript>
       <slot />
