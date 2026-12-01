@@ -19,8 +19,8 @@ fi
 
 MANBA="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$UY" "$HOME/Library/LaunchAgents"
-cp "$MANBA/sinxron.sh" "$UY/sinxron.sh"
-chmod +x "$UY/sinxron.sh"
+cp "$MANBA/sinxron.sh" "$MANBA/a1-dist-tekshir.mjs" "$UY/"
+chmod +x "$UY/sinxron.sh" "$UY/a1-dist-tekshir.mjs"
 
 cat > "$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>

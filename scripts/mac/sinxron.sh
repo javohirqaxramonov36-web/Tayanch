@@ -8,8 +8,11 @@
 #   2. package-lock.json o'zgargan bo'lsa: npm ci.
 #   3. Sayt tekshiruvi: oxirgi deploy main'dagi commit uchun muvaffaqiyatlimi, A1 kurs saytdami,
 #      avto-merge workflow xato bermadimi. Muammo bo'lsa macOS bildirishnomasi (holat o'zgarganda bir marta).
-#   4. Kuniga bir marta: saytga chiqmagan ishlar hisoboti (00-ai/saytga-chiqmagan.md).
-# Hech narsani o'chirmaydi, push qilmaydi, branch almashtirmaydi.
+#   4. A1 kurs saytdan chiqqan bo'lsa (main'ga har push uni o'chiradi): xususiy paket bilan qurib,
+#      tekshirib, pages-a1-<main SHA> ga push qiladi va deploy.yml ni ishga tushiradi (HANDOFF "Nashr holati").
+#   5. Kuniga bir marta: saytga chiqmagan ishlar hisoboti (00-ai/saytga-chiqmagan.md).
+# Hech narsani o'chirmaydi, branch almashtirmaydi; push faqat pages-a1-* asset branch'iga.
+# Sinov: TAYANCH_A1_MAJBURIY=1 A1 saytda bo'lsa ham qayta chiqaradi; TAYANCH_SINXRON_MANBA=1 o'zini yangilamaydi.
 
 set -u
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -45,6 +48,15 @@ APPLESCRIPT
   fi
 }
 tozala() { rm -f "$HOLAT/ogohlantirish-$1"; }
+# Holatdan qat'i nazar bildirishnoma (muvaffaqiyat xabarlari uchun).
+xabar() {
+  log "XABAR $1"
+  osascript - "$1" >/dev/null 2>&1 <<'APPLESCRIPT'
+on run argv
+  display notification (item 1 of argv) with title "Tayanch sinxron"
+end run
+APPLESCRIPT
+}
 
 # Bir vaqtda ikkita nusxa ishlamasin (30 daqiqadan eski qulf eskirgan hisoblanadi).
 QULF="$HOLAT/qulf"
@@ -111,11 +123,19 @@ if [ "$MAIN_YANGI" = 1 ] && [ -f package-lock.json ]; then
   fi
 fi
 
-# Skriptning o'zi ham eng yangi bo'lsin: main'dagi nusxa o'zgarsa, keyingi ishga tushishda u ishlaydi.
-if [ "$MAIN_YANGI" = 1 ] && [ -f scripts/mac/sinxron.sh ] && ! cmp -s scripts/mac/sinxron.sh "$UY/sinxron.sh"; then
-  cp scripts/mac/sinxron.sh "$UY/sinxron.sh.yangi" && chmod +x "$UY/sinxron.sh.yangi" && mv -f "$UY/sinxron.sh.yangi" "$UY/sinxron.sh"
-  log "sinxron.sh main'dagi nusxaga yangilandi"
+# Skriptlarning o'zi ham eng yangi bo'lsin: main'dagi nusxa o'zgarsa almashtiriladi; sinxron.sh o'zgargan bo'lsa,
+# darhol yangisi ishga tushadi (yangisi o'zi bilan bir xil bo'lgani uchun qayta almashtirmaydi).
+if [ "$MAIN_YANGI" = 1 ] && [ -z "${TAYANCH_SINXRON_MANBA:-}" ]; then
+  for f in a1-dist-tekshir.mjs sinxron.sh; do
+    if [ -f "scripts/mac/$f" ] && ! cmp -s "scripts/mac/$f" "$UY/$f"; then
+      cp "scripts/mac/$f" "$UY/$f.yangi" && chmod +x "$UY/$f.yangi" && mv -f "$UY/$f.yangi" "$UY/$f"
+      log "$f main'dagi nusxaga yangilandi"
+      if [ "$f" = sinxron.sh ]; then rm -rf "$QULF"; trap - EXIT; exec /bin/bash "$UY/sinxron.sh"; fi
+    fi
+  done
 fi
+# Tekshiruvchi skript shu skript yonida (o'rnatilganda 00-ai/sinxron/, sinovda scripts/mac/).
+SKRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ---------- 3. Sayt tekshiruvi ----------
 # Ochiq repo: GitHub API kalitsiz (soatiga 60 so'rov; bu skript soatiga ~12 ishlatadi).
@@ -137,12 +157,96 @@ if [ -n "$deploy" ]; then
   fi
 fi
 
+# ---------- 4. A1 kursni avtomatik qayta chiqarish ----------
+# deploy.yml push'da kursni flagsiz quradi (xususiy paket CI'da yo'q), shuning uchun main'ga har push A1 ni o'chiradi.
+# Tartib HANDOFF "Nashr holati" bilan bir xil. Bitta main commit uchun bitta urinish (holat/a1-urinish);
+# qayta urinish uchun shu faylni o'chiring.
+A1_QUR="$HOLAT/a1-qurish"
+A1_SAH="$HOLAT/a1-sahifa"
+a1_tozala() {
+  git -C "$REPO" worktree remove --force "$A1_QUR" >/dev/null 2>&1
+  rm -rf "$A1_QUR" "$A1_SAH"
+  git -C "$REPO" worktree prune >/dev/null 2>&1
+}
+a1_xato() {
+  bildir a1 "A1 kursni qayta chiqarib bo'lmadi: $1. Log: 00-ai/sinxron/sinxron.log"
+  a1_tozala
+}
+a1_tikla() {
+  local savollar="${TAYANCH_SAVOLLAR_DIR:-$HOME/Tayanch-savollar}"
+  local muallif="${TAYANCH_MUALLIF:-$(git -C "$REPO" config user.name)}"
+  local email venv req rh supa_url supa_key uzoq asset
+  [ -d "$savollar/content" ] || { a1_xato "xususiy paket topilmadi ($savollar/content)"; return; }
+  [ -n "$muallif" ] || { a1_xato "TAYANCH_MUALLIF yoki git user.name yo'q"; return; }
+  echo "$MAIN_SHA" > "$HOLAT/a1-urinish"
+  log "A1: qayta chiqarish boshlandi (main ${MAIN_SHA:0:8})"
+  a1_tozala
+  git -C "$REPO" worktree add --detach --quiet "$A1_QUR" "$MAIN_SHA" >>"$LOG" 2>&1 || { a1_xato "worktree ochilmadi"; return; }
+
+  # Kurs validatori uchun Python + sympy (bir marta yaratiladi, requirements o'zgarsa qayta).
+  venv="$UY/a1-venv"; req="$A1_QUR/scripts/kurs/requirements.txt"
+  rh="$(shasum -a 256 "$req" | cut -d' ' -f1)"
+  if [ ! -x "$venv/bin/python" ] || [ "$rh" != "$(cat "$HOLAT/a1-venv-req" 2>/dev/null)" ]; then
+    rm -rf "$venv"
+    { python3 -m venv "$venv" && "$venv/bin/pip" install -q -r "$req"; } >>"$LOG" 2>&1 || { a1_xato "Python paketlari o'rnatilmadi"; return; }
+    echo "$rh" > "$HOLAT/a1-venv-req"
+  fi
+
+  (cd "$A1_QUR" && npm ci --no-audit --no-fund --loglevel=error) >>"$LOG" 2>&1 || { a1_xato "npm ci xato"; return; }
+  # Faqat ochiq (publishable) qiymatlar, deploy.yml dagi bilan bir xil; hech qayerga yozilmaydi.
+  supa_url="$(gh variable get PUBLIC_SUPABASE_URL --repo "$SLUG" 2>>"$LOG")"
+  supa_key="$(gh variable get PUBLIC_SUPABASE_ANON_KEY --repo "$SLUG" 2>>"$LOG")"
+  [ -n "$supa_url" ] && [ -n "$supa_key" ] || { a1_xato "gh variable o'qilmadi (gh auth?)"; return; }
+  (cd "$A1_QUR" && TAYANCH_MUALLIF="$muallif" TAYANCH_KURS_NASHR=1 TAYANCH_KURS_PYTHON="$venv/bin/python" \
+    TAYANCH_SAVOLLAR_DIR="$savollar" PUBLIC_SUPABASE_URL="$supa_url" PUBLIC_SUPABASE_ANON_KEY="$supa_key" \
+    npm run build) >>"$LOG" 2>&1 || { a1_xato "build xato"; return; }
+
+  # Tekshiruv: A1 sahifasi bor, xususiy fayl yo'q, savol matni chiqmagan.
+  [ -f "$A1_QUR/dist${A1_YOL}index.html" ] || { a1_xato "build'da A1 sahifasi yo'q (verified_by va TAYANCH_MUALLIF mosmi?)"; return; }
+  if find "$A1_QUR/dist" -type f \( -name '*.sql' -o -name 'questions.json' -o -name 'import-receipt.json' -o -name 'lesson.md' \
+       -o -name 'REVIEW.md' -o -name 'tasdiqlash.txt' -o -name '.env*' \) -print | grep -q .; then
+    a1_xato "dist ichida xususiy fayl bor"; return
+  fi
+  node "$SKRIPT_DIR/a1-dist-tekshir.mjs" "$savollar/content" "$A1_QUR/dist" >>"$LOG" 2>&1 || { a1_xato "dist'da savol matni topildi yoki tekshiruv ishlamadi"; return; }
+
+  # Oraliqda main o'zgargan bo'lsa, eski build chiqmaydi: keyingi ishga tushishda yangi commit uchun.
+  uzoq="$(git -C "$REPO" ls-remote origin refs/heads/main 2>/dev/null | cut -f1)"
+  if [ "$uzoq" != "$MAIN_SHA" ]; then
+    log "A1: main o'zgardi (${uzoq:0:8}), keyingi safar"; rm -f "$HOLAT/a1-urinish"; a1_tozala; return
+  fi
+  email="$(git -C "$REPO" config user.email)"
+  cp -R "$A1_QUR/dist" "$A1_SAH"
+  (cd "$A1_SAH" && git init -q -b pages && git add -A && \
+    git -c user.name="$muallif" -c user.email="$email" commit -q -m "A1 statik build: main $MAIN_SHA") >>"$LOG" 2>&1 \
+    || { a1_xato "asset commit qilinmadi"; return; }
+  asset="$(git -C "$A1_SAH" rev-parse HEAD)"
+  git -C "$A1_SAH" push -q --force "$(git -C "$REPO" remote get-url origin)" "HEAD:refs/heads/pages-a1-$MAIN_SHA" >>"$LOG" 2>&1 \
+    || { a1_xato "pages-a1 branch push qilinmadi"; return; }
+  gh workflow run deploy.yml --repo "$SLUG" --ref main -f pages_asset_sha="$asset" >>"$LOG" 2>&1 \
+    || { a1_xato "deploy.yml ishga tushmadi"; return; }
+  a1_tozala; tozala a1
+  xabar "A1 kurs qayta chiqarilmoqda (main ${MAIN_SHA:0:8}), bir necha daqiqada saytda"
+}
+
 a1_kod="$(curl -s -o /dev/null -w '%{http_code}' -m 20 "$SAYT$A1_YOL" 2>/dev/null)"
-case "$a1_kod" in
-  200) tozala a1 ;;
-  404) bildir a1 "A1 kurs saytda yo'q: tiklash kerak (HANDOFF \"Nashr holati\")" ;;
-  *) log "A1 tekshiruvi: javob $a1_kod (internet?)" ;;
-esac
+deploy_tayyor=0
+[ "${d_status:-}" = "completed" ] && [ "${d_natija:-}" = "success" ] && [ "${d_sha:-}" = "$MAIN_SHA" ] && deploy_tayyor=1
+if [ "${TAYANCH_A1_MAJBURIY:-}" = 1 ]; then
+  a1_tikla
+else
+  case "$a1_kod" in
+    200) tozala a1 ;;
+    404)
+      if [ "$deploy_tayyor" != 1 ]; then
+        log "A1 saytda yo'q, main deploy'i tugashi kutilmoqda"
+      elif [ "$(cat "$HOLAT/a1-urinish" 2>/dev/null)" = "$MAIN_SHA" ]; then
+        log "A1 saytda yo'q, shu commit uchun urinish qilingan (qayta: holat/a1-urinish ni o'chiring)"
+      else
+        a1_tikla
+      fi ;;
+    *) log "A1 tekshiruvi: javob $a1_kod (internet?)" ;;
+  esac
+fi
 
 am="$(curl -fsS -m 20 "$API/actions/workflows/avto-merge.yml/runs?per_page=1" 2>/dev/null)"
 if [ -n "$am" ]; then
@@ -151,7 +255,7 @@ if [ -n "$am" ]; then
   if [ "$am_natija" = "failure" ]; then bildir avtomerge "Avto-merge xato berdi: $am_url"; else tozala avtomerge; fi
 fi
 
-# ---------- 4. Kunlik hisobot: saytga chiqmagan ishlar ----------
+# ---------- 5. Kunlik hisobot: saytga chiqmagan ishlar ----------
 bugun="$(date +%Y-%m-%d)"
 if [ "$(cat "$HOLAT/hisobot-sana" 2>/dev/null)" != "$bugun" ]; then
   vaqt="$HOLAT/hisobot.tmp"

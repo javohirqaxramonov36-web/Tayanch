@@ -38,7 +38,7 @@ Yangi sessiya shu fayldan boshlaydi. Ish qoidalari: `CLAUDE.md`. Dizayn tizimi: 
   2. `dist/` da xususiy fayl yo'qligini va savol matni chiqmaganini tekshir.
   3. `dist/` ni alohida repo qilib commit qil va `pages-a1-<origin/main to'liq SHA>` branch'iga push qil.
   4. `gh workflow run deploy.yml --ref main -f pages_asset_sha=<o'sha commit SHA>`. Oraliqda `main` o'zgarsa, workflow branch'ni topmaydi va to'xtaydi (xavfsiz): 1-qadamdan qaytar.
-  Doimiy yechim (kurs sahifalarini xususiy paketsiz qurish yoki CI'ga xavfsiz yetkazish) hali tanlanmagan.
+  2026-12-01 dan bu tartibni Mac'dagi sinxron (`scripts/mac/sinxron.sh`, `docs/avto-sinxron.md`) har `main` deploy'idan keyin o'zi bajaradi; qo'lda faqat u xato bersa. Doimiy yechim (kurs sahifalarini xususiy paketsiz qurish yoki CI'ga xavfsiz yetkazish) hali tanlanmagan.
 - Asosiy papka (`Tayanch-SAT prep`) 2026-11-17 da `codex/tayanch-qavat-navigatsiya` branch'ida, `origin/main` dan 126 commit orqada va commit qilinmagan WIP bilan (boshqa agent ishi). Shu papkadan ochilgan lokal dev eski holatni ko'rsatadi. Yangi ishni `origin/main` dan alohida worktree'da boshla.
 
 Muhim: lokal papka nomi `Tayanch-SAT prep`, lekin unda **butun sayt** turibdi (5 qavatning hammasi). Boshqa `Tayanch-*-prep` papkalarida faqat dizayn fayllari bor.
