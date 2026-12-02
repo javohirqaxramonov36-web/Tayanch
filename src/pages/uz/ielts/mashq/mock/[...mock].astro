@@ -9,7 +9,7 @@ export function getStaticPaths() {
   if (!mocklar.length) return [];
   return [
     { params: { mock: undefined }, props: { test: null } },
-    ...mocklar.map((test) => ({ params: { mock: test.slug }, props: { test } })),
+    ...mocklar.filter((test) => test.sections.length).map((test) => ({ params: { mock: test.slug }, props: { test } })),
   ];
 }
 
@@ -55,12 +55,13 @@ const groups = collections.map(([id, label]) => ({ id, label, tests: mocklar.fil
           <ol class="mock-royxat">
             {tests.map((m) => (
               <li class="t-shisha t-shisha--zich">
-                <h3><a href={yol(`${mockKatalogYoli}${m.slug}/`)}>{m.title}</a></h3>
+                <h3>{m.unavailable ? m.title : <a href={yol(`${mockKatalogYoli}${m.slug}/`)}>{m.title}</a>}</h3>
                 <ul>
+                  {m.unavailable && <li>{m.unavailable}</li>}
                   {m.sections.map((s) => (
                     <li>
                       {nomlar[s.id]} · {s.questions} {s.id === 'writing' ? 'tasks' : 'questions'}
-                      {s.partial ? ' · Partial set' : s.id !== 'writing' && s.questions !== 40 ? ' · Nonstandard length' : ''}{s.review && ' · Answer key under review'}
+                      {s.partial ? ' · Partial set' : s.id !== 'writing' && !m.slug.includes('-passage-') && s.questions !== 40 ? ' · Nonstandard length' : ''}{s.review && ' · Answer key under review'}
                     </li>
                   ))}
                 </ul>

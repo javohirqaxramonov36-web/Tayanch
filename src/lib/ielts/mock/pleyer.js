@@ -168,7 +168,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
       } else {
         acts = '<a class="btn pri" href="#begin/' + sec + '">Start</a>';
       }
-      return '<div class="secrow"><div><h2>' + SEC[sec].name + '</h2><div class="meta">' + esc(sectionMeta(sec)) + (partial(sec) ? ' · Partial set' : sec !== 'writing' && allNums(sec).length !== 40 ? ' · Nonstandard length' : '') + (review(sec) ? ' · Answer key under review' : '') + status + '</div></div><div class="act">' + acts + '</div></div>';
+      return '<div class="secrow"><div><h2>' + SEC[sec].name + '</h2><div class="meta">' + esc(sectionMeta(sec)) + (partial(sec) ? ' · Partial set' : sec !== 'writing' && !D.passagePractice && allNums(sec).length !== 40 ? ' · Nonstandard length' : '') + (review(sec) ? ' · Answer key under review' : '') + status + '</div></div><div class="act">' + acts + '</div></div>';
     }).join('');
     var missing = (D.missing || []).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
     app.innerHTML = header('', D.title) +
@@ -763,7 +763,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
     var types = Object.keys(sc.byType).map(function (k) { var v = sc.byType[k]; return { k: k, c: v[0], t: v[1], r: v[1] ? v[0] / v[1] : 1 }; });
     var weak = types.slice().sort(function (a, b) { return a.r - b.r; })[0];
     var left = '<div class="big"><div><small>Correct</small><strong>' + sc.correct + '<span>/' + total + '</span></strong></div>' + (showBand ? '<div><small>Estimated band</small><strong>' + band(sec, sc.correct) + '</strong></div>' : '') + '</div>' +
-      '<p class="note">' + (showBand ? 'Estimated practice band. ' : review(sec) ? 'This answer key is under review. The result is provisional. ' : (partial(sec) ? 'Partial practice set. ' : 'Nonstandard test length. ')) + 'Time used: ' + used + ' min' + (st.deadline ? ' of ' + Math.round((st.deadline - st.startedAt) / 60000) : '') + '.</p>' +
+      '<p class="note">' + (showBand ? 'Estimated practice band. ' : review(sec) ? 'This answer key is under review. The result is provisional. ' : (partial(sec) ? 'Partial practice set. ' : D.passagePractice ? 'Single passage practice. ' : 'Nonstandard test length. ')) + 'Time used: ' + used + ' min' + (st.deadline ? ' of ' + Math.round((st.deadline - st.startedAt) / 60000) : '') + '.</p>' +
       '<b style="font-size:14px">By question type</b><div style="margin-top:8px">' + types.map(function (t) { return '<div class="tbar"><div class="tl"><span>' + esc(t.k) + '</span><span>' + t.c + ' / ' + t.t + '</span></div><div class="tr"><i style="width:' + Math.round(t.r * 100) + '%"></i></div></div>'; }).join('') + '</div>' +
       (weak && weak.r < 1 ? '<div class="nextbox"><b>Next step</b><br>' + esc(weak.k) + ' is your weakest type in this test. Practise it before the next mock.</div>' : '');
     var expl = D[sec].explain || {};

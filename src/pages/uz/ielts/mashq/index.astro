@@ -45,7 +45,7 @@ const mashqTurlari: Record<string, string> = {
         <div class="kartalar">
           <IeltsMashqKarta
             nomi="IELTS mock collections"
-            tur={`${mocklar.length} practice sets · Free`}
+            tur={`${mocklar.filter((test) => test.sections.length).length} practice sets · Free`}
             vaqt=""
             tavsif="Practise Reading, Listening and Writing in the test player."
             href={yol(mockKatalogYoli)}

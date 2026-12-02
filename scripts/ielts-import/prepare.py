@@ -178,6 +178,7 @@ def main():
     ap.add_argument('--ocr', type=Path, help='Folder of OCR results from local scans')
     ap.add_argument('--keys', type=Path, help='Local answer transcriptions, named by set slug')
     ap.add_argument('--only', choices=COLLECTIONS, help='Refresh one collection in an existing output folder')
+    ap.add_argument('--extra-passages', action='store_true', help='Include standalone Reading passages from collection 02')
     args = ap.parse_args()
     root, out = args.source_root.resolve(), args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -290,7 +291,7 @@ def main():
                     source = f.read_text(errors='replace')
                     rendered = convert({'src': str(f), 'dom': source, 'globals': {}})
                     normalizatsiya(rendered)
-                    if c == '06':
+                    if c in {'03', '06'}:
                         groups = rendered.get('groups', [])
                         changed_layout |= restore_html_groups(groups, source)
                         out_of_order = [i for i, g in enumerate(groups) if question_numbers(g) != sorted(question_numbers(g))]
@@ -394,9 +395,51 @@ def main():
                 export.write_text(json.dumps(data,ensure_ascii=False))
             else:
                 export.unlink(missing_ok=True)
+    if args.extra_passages:
+        source_dir = root / "02.ielts tests/Qo'shimcha passage'lar"
+        index = json.loads((helpers/'xom/index.json').read_text())
+        sources = sorted(source_dir.glob('*.html'))
+        for number, source_file in enumerate(sources, 1):
+            slug = f'02-passage-{number:02}'
+            source = source_file.read_text(errors='replace')
+            cached_path = index.get(str(source_file))
+            if cached_path:
+                raw = json.loads((helpers/cached_path).read_text())
+            else:
+                raw = {'src': str(source_file), 'dom': source, 'globals': {}}
+            rendered = convert(raw)
+            normalizatsiya(rendered)
+            restore_html_groups(rendered.get('groups', []), source)
+            all_groups = rendered.get('groups', [])
+            groups, answers = validated_groups(all_groups, rendered.get('answers', {}))
+            partial = len(groups) != len(all_groups) or bool(rendered.get('xato'))
+            if not groups or not rendered.get('paragraphs'):
+                reports[slug] = {'shortfalls': [['reading', 1, 'no usable questions and answer key']], 'sections': {}}
+                (out/f'{slug}.json').unlink(missing_ok=True)
+                continue
+            title = re.sub(r'^P[1-3]\s*-\s*', '', source_file.stem)
+            title = re.sub(r'\s*\(boshqa versiya\)$', '', title)
+            passage = {'title':title, 'paragraphs':rendered['paragraphs'], 'groups':groups}
+            mapping = renumber(passage, 0)
+            data = {
+                'id': slug, 'passagePractice': True,
+                'missing': ['Some questions are unavailable in this practice set.'] if partial else [],
+                'reviewSections': ['reading'] if partial else [],
+                'reading': {
+                    'minutes':20, 'passages':[passage],
+                    'answers':{str(new):answers[old] for old,new in mapping.items()},
+                    'explain':{str(new):rendered['explain'][old] for old,new in mapping.items() if old in rendered.get('explain', {})},
+                },
+            }
+            reports[slug] = {
+                'shortfalls': [['reading',1,'some questions unavailable']] if partial else [],
+                'sections': {'reading':len(mapping)},
+            }
+            (out/f'{slug}.json').write_text(json.dumps(data, ensure_ascii=False))
+        print('Standalone passages', len(sources), 'from collection 02', flush=True)
     report_path.write_text(json.dumps(reports,ensure_ascii=False,indent=2)+'\n')
     for collection in selected_collections:
-        subset = [x for slug,x in reports.items() if slug.startswith(collection)]
+        subset = [x for slug,x in reports.items() if slug.startswith(f'{collection}-mock-')]
         print(collection, 'sets', sum(bool(x['sections']) for x in subset), '/', len(subset),
               dict(Counter(s for x in subset for s in x['sections'])), flush=True)
 

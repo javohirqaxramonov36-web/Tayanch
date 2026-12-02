@@ -14,6 +14,7 @@ interface Mock {
   collection: '01' | '02' | '03' | '04' | '05' | '06';
   title: string;
   sections: MockBolim[];
+  unavailable?: string;
 }
 
 const katalogYoli = resolve('public/ielts-mock/katalog.json');
