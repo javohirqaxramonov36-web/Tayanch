@@ -16,6 +16,11 @@ export function getStaticPaths() {
 const { test } = Astro.props;
 const katalog = yol(mockKatalogYoli);
 const nomlar = { reading: 'Reading', listening: 'Listening', writing: 'Writing' };
+const collections = [
+  ['01', 'Mixed practice'], ['02', 'Reading practice'], ['03', 'Mixed practice'],
+  ['04', 'Reading practice'], ['05', 'Listening practice'], ['06', 'Reading practice'],
+] as const;
+const groups = collections.map(([id, label]) => ({ id, label, tests: mocklar.filter((mock) => mock.collection === id) })).filter((group) => group.tests.length);
 ---
 {test ? (
   <html lang="en" class="ielts-mock-player" data-floor="4">
@@ -44,11 +49,11 @@ const nomlar = { reading: 'Reading', listening: 'Listening', writing: 'Writing' 
         <h1>IELTS mock tests</h1>
         <p>Free practice. Choose a set and start any available section. Answers are saved in this browser.</p>
       </header>
-      {(['01', '02'] as const).map((collection) => (
-        <section aria-labelledby={`collection-${collection}`}>
-          <h2 id={`collection-${collection}`}>{collection === '01' ? 'Collection 1 · Mixed practice' : 'Collection 2 · Reading practice'}</h2>
+      {groups.map(({ id, label, tests }) => (
+        <section aria-labelledby={`collection-${id}`}>
+          <h2 id={`collection-${id}`}>Collection {Number(id)} · {label}</h2>
           <ol class="mock-royxat">
-            {mocklar.filter((m) => m.collection === collection).map((m) => (
+            {tests.map((m) => (
               <li class="t-shisha t-shisha--zich">
                 <h3><a href={yol(`${mockKatalogYoli}${m.slug}/`)}>{m.title}</a></h3>
                 <ul>

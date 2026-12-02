@@ -11,7 +11,7 @@ export interface MockBolim {
 }
 interface Mock {
   slug: string;
-  collection: '01' | '02';
+  collection: '01' | '02' | '03' | '04' | '05' | '06';
   title: string;
   sections: MockBolim[];
 }
