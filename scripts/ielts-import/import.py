@@ -11,6 +11,10 @@ OUT = REPO / 'public/ielts-mock'
 REVIEW = {'01-mock-12': ['listening'], '01-mock-13': ['listening'],
           '01-mock-18': ['reading'], '01-mock-19': ['reading'], '01-mock-20': ['reading']}
 TYPES = {'gap', 'choice', 'multi', 'match', 'tfng', 'ynng'}
+SOURCE_RESULT_LABELS = {
+    'Answer Comparison',
+    'Your answers are marked below. Correct answers are green, incorrect are red.',
+}
 # Known diagram images with an identifying watermark. Keep the original files outside the preview.
 WITHHELD_MAPS = {'01-mock-14': 'xarita-15-20.png', '01-mock-15': 'xarita-16-20.png'}
 
@@ -166,6 +170,10 @@ def main():
             return private.sub('', value) if private else value
 
         data = clean(data)
+        for passage in data.get('reading', {}).get('passages', []):
+            for group in passage['groups']:
+                if group['type'] == 'gap':
+                    group['lines'] = [line for line in group['lines'] if line.strip() not in SOURCE_RESULT_LABELS]
         if 'listening' in data and 'audioSources' in data['listening']:
             data['listening']['audio'] = import_media(data['listening'].pop('audioSources'), '.m4a')
         sections = validate(data)
