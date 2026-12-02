@@ -1,0 +1,24 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+export interface MockBolim {
+  id: 'reading' | 'listening' | 'writing';
+  questions: number;
+  parts: number;
+  minutes: number;
+  partial: boolean;
+  review: boolean;
+}
+interface Mock {
+  slug: string;
+  collection: '01' | '02';
+  title: string;
+  sections: MockBolim[];
+}
+
+const katalogYoli = resolve('public/ielts-mock/katalog.json');
+export const mocklar: Mock[] = existsSync(katalogYoli)
+  ? JSON.parse(readFileSync(katalogYoli, 'utf8'))
+  : [];
+
+export const mockKatalogYoli = '/uz/ielts/mashq/mock/';
