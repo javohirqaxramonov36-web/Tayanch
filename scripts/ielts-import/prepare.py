@@ -2,6 +2,7 @@
 import argparse
 import contextlib
 import hashlib
+from html import unescape
 import json
 import os
 from pathlib import Path
@@ -59,6 +60,63 @@ def keys_from_text(text):
         for x in nums:
             keys.setdefault(x, [v.strip() for v in variants if v.strip()])
     return keys
+
+
+
+def restore_html_groups(groups, source):
+    """Recover option text and in-sentence controls lost in the flattened HTML."""
+    blanks = {}
+    for para in re.findall(r'<p(?:\s[^>]*)?>(.*?)</p>', source, re.S | re.I):
+        with_slots = re.sub(
+            r'<select\b[^>]*\b(?:name|id)=["\']q(\d+)["\'][^>]*>.*?</select>',
+            r'[[\1]]', para, flags=re.I | re.S,
+        )
+        if with_slots == para:
+            continue
+        text = ' '.join(unescape(re.sub(r'<[^>]+>', '', with_slots)).split())
+        numbers = re.findall(r'\[\[(\d+)\]\]', text)
+        if len(numbers) == 1:
+            blanks[int(numbers[0])] = text
+
+    changed = False
+    for index, group in enumerate(groups):
+        if group['type'] != 'match':
+            continue
+        options = group.get('options', [])
+        lines = group.get('instr', '').splitlines()
+        missing = {label for label, value in options if label == value}
+        found = {}
+        instructions = []
+        for line in lines:
+            label, _, value = line.partition(' ')
+            if label in missing and value.strip():
+                found[label] = value.strip()
+            else:
+                instructions.append(line)
+        if missing and set(found) == missing:
+            options = [[label, found.get(label, value)] for label, value in options]
+            group['options'] = options
+            group['instr'] = '\n'.join(instructions)
+            changed = True
+        if not options or any(label == value for label, value in options):
+            continue
+        numbers = question_numbers(group)
+        instruction = group.get('instr', '')
+        if re.search(r'complete the summary', instruction, re.I) and all(n in blanks for n in numbers):
+            groups[index] = {k: v for k, v in group.items() if k != 'items'}
+            groups[index].update(type='gap', lines=[blanks[n] for n in numbers], optionsFirst=True)
+            changed = True
+        elif re.search(r'choose\s+(?:two|three)\s+letters', instruction, re.I) and all(
+            re.fullmatch(r'Reason \d+', item['q']) for item in group['items']
+        ):
+            prompt = next((line for line in instruction.splitlines() if line.endswith('?')), '')
+            if prompt:
+                groups[index] = {
+                    'type': 'multi', 'title': group['title'], 'nums': numbers, 'q': prompt, 'o': options,
+                    'instr': '\n'.join(line for line in instruction.splitlines() if line != prompt),
+                }
+                changed = True
+    return changed
 
 
 def permitted(group, number, key):
@@ -119,6 +177,7 @@ def main():
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--ocr', type=Path, help='Folder of OCR results from local scans')
     ap.add_argument('--keys', type=Path, help='Local answer transcriptions, named by set slug')
+    ap.add_argument('--only', choices=COLLECTIONS, help='Refresh one collection in an existing output folder')
     args = ap.parse_args()
     root, out = args.source_root.resolve(), args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -154,7 +213,8 @@ def main():
 
     pdfL01.pdf_text = prefer_pdf_text
     pdfR01.sahifalar = lambda path, ocr=False: prefer_pdf_text(path) if path in ocr_pages else original_reading_pages(path, ocr)
-    catalog = [(c, d) for c in COLLECTIONS for d in sorted((root / f'{c}.ielts tests').glob('*Mock *'))]
+    selected_collections = [args.only] if args.only else COLLECTIONS
+    catalog = [(c, d) for c in selected_collections for d in sorted((root / f'{c}.ielts tests').glob('*Mock *'))]
 
     def title_key(name):
         title = re.sub(r'^P[1-3]\s*-\s*', '', name, flags=re.I)
@@ -222,12 +282,27 @@ def main():
                 files[p.suffix] = p
             blocks = re.findall(r'```\s*\n(.*?)```', md.split('## Reading',1)[-1].split('## Writing',1)[0], re.S)
             passages, answers, explain = [], {}, {}
+            changed_layout = False
             for i, (title, files) in enumerate(by_title.items()):
                 rendered = {}
                 if '.html' in files:
                     f = files['.html']
-                    rendered = convert({'src': str(f), 'dom': f.read_text(errors='replace'), 'globals': {}})
+                    source = f.read_text(errors='replace')
+                    rendered = convert({'src': str(f), 'dom': source, 'globals': {}})
                     normalizatsiya(rendered)
+                    if c == '06':
+                        groups = rendered.get('groups', [])
+                        changed_layout |= restore_html_groups(groups, source)
+                        out_of_order = [i for i, g in enumerate(groups) if question_numbers(g) != sorted(question_numbers(g))]
+                        if out_of_order and '.pdf' in files:
+                            pdf_groups = pdfR01.pdf_passage(str(files['.pdf']))['groups']
+                            for i in out_of_order:
+                                old_group = groups[i]
+                                numbers = sorted(question_numbers(old_group))
+                                candidates = [g for g in pdf_groups if g['type'] == old_group['type'] and question_numbers(g) == numbers]
+                                if len(candidates) == 1:
+                                    groups[i] = candidates[0]
+                                    changed_layout = True
                 elif c == '04':
                     rendered = pdfR01.pdf_passage(str(files['.pdf']))
                     declared = keys_from_text(blocks[i]) if i < len(blocks) else {}
@@ -255,6 +330,11 @@ def main():
             if passages:
                 data['reading'] = {'minutes':20*len(passages), 'passages':passages, 'answers':answers, 'explain':explain}
                 if c == '04': data['reviewSections'].append('reading')
+                if changed_layout:
+                    # Old answer positions belonged to the incomplete set.
+                    data['id'] = f'{slug}-v2'
+                if c == '06' and len(passages) < 3:
+                    shortfalls.append(['reading', 0, 'source collection has fewer than three passages'])
         if COLLECTIONS[c] in {'listening','mixed'}:
             p = d/'1-Listening'
             audios = sorted(p.glob('Audio*'))
@@ -304,7 +384,8 @@ def main():
             data['missing'].append('Some sections or questions are unavailable in this practice set.')
         return slug, data, shortfalls
 
-    reports = {}
+    report_path = out / 'report.json'
+    reports = json.loads(report_path.read_text()) if args.only and report_path.is_file() else {}
     with ThreadPoolExecutor(5) as pool:
         for slug, data, shortfalls in pool.map(one,catalog):
             reports[slug] = {'shortfalls':shortfalls, 'sections': {s:len(data[s]['answers']) for s in ('reading','listening') if s in data}}
@@ -313,8 +394,8 @@ def main():
                 export.write_text(json.dumps(data,ensure_ascii=False))
             else:
                 export.unlink(missing_ok=True)
-    (out/'report.json').write_text(json.dumps(reports,ensure_ascii=False,indent=2)+'\n')
-    for collection in COLLECTIONS:
+    report_path.write_text(json.dumps(reports,ensure_ascii=False,indent=2)+'\n')
+    for collection in selected_collections:
         subset = [x for slug,x in reports.items() if slug.startswith(collection)]
         print(collection, 'sets', sum(bool(x['sections']) for x in subset), '/', len(subset),
               dict(Counter(s for x in subset for s in x['sections'])), flush=True)

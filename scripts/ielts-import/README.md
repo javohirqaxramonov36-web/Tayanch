@@ -9,6 +9,8 @@ npm run build
 npm run preview -- --host 127.0.0.1 --port 4356
 ```
 
+`prepare.py --only 06` refreshes Collection 6 in an existing prepared folder. Restored questions can change the answer positions, so updated mocks start a new attempt.
+
 `prepare.py` also accepts `--ocr` for local scan results of the form `{ "file": "/absolute/path", "result": [{ "text": "…", "confidence": 90 }] }`, and `--keys` for manual transcriptions named by set slug. `--redact` removes a supplied name from test text and can be repeated. Media conversion drops source metadata. Diagrams that are needed for a question must be checked against the source. Two known watermarked maps in collection 01 are excluded with their question groups in the preview. Scoring for automatically converted PDF and OCR sections is provisional.
 
 Open `/uz/ielts/mashq/mock/`. The generated `public/ielts-mock/` directory is ignored by Git and belongs in a local worktree. An ordinary checkout with no export has no mock routes or catalogue link. A local preview export does not establish public distribution rights.
