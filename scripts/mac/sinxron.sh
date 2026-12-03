@@ -193,6 +193,7 @@ a1_tikla() {
   fi
 
   (cd "$A1_QUR" && npm ci --no-audit --no-fund --loglevel=error) >>"$LOG" 2>&1 || { a1_xato "npm ci xato"; return; }
+  (cd "$A1_QUR" && python3 scripts/ielts-import/pages-package.py) >>"$LOG" 2>&1 || { a1_xato "IELTS nashr paketi olinmadi"; return; }
   # Faqat ochiq (publishable) qiymatlar, deploy.yml dagi bilan bir xil; hech qayerga yozilmaydi.
   supa_url="$(gh variable get PUBLIC_SUPABASE_URL --repo "$SLUG" 2>>"$LOG")"
   supa_key="$(gh variable get PUBLIC_SUPABASE_ANON_KEY --repo "$SLUG" 2>>"$LOG")"

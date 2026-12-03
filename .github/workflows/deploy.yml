@@ -47,6 +47,9 @@ jobs:
         run: node scripts/repo-tekshir.mjs
       # Hisob (Supabase): faqat ochiq qiymatlar, repo Settings → Secrets and variables → Actions → Variables.
       # Berilmasa sayt baribir quriladi, hisob sahifalari "hali ishlamaydi" deydi (docs/lokal-ish-tartibi.md).
+      - name: IELTS nashr paketini olish
+        if: ${{ github.event_name == 'push' || inputs.pages_asset_sha == '' }}
+        run: python3 scripts/ielts-import/pages-package.py
       - uses: withastro/action@v6
         if: ${{ github.event_name == 'push' || inputs.pages_asset_sha == '' }}
         env:

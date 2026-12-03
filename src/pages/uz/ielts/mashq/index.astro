@@ -4,6 +4,7 @@ import ManbaBlok from '../../../../components/ManbaBlok.astro';
 import { mashqKartalar } from '../../../../data/ielts/mashqKartalar';
 import { MM, RM } from '../../../../data/ielts/readingMatn';
 import IeltsMashqKarta from '../../../../components/ielts/IeltsMashqKarta.astro';
+import { mocklar, mockKatalogYoli } from '../../../../lib/ielts/mock/katalog';
 import { yol } from '../../../../lib/yol';
 
 const konikmalar = ['Listening', 'Reading', 'Writing', 'Speaking', 'Full Mock Test'];
@@ -37,6 +38,21 @@ const mashqTurlari: Record<string, string> = {
         {RM.eslatma}
       </p>
     </header>
+
+    {mocklar.length > 0 && (
+      <section class="guruh" aria-labelledby="mock-katalog">
+        <h2 id="mock-katalog">Interactive mock tests</h2>
+        <div class="kartalar">
+          <IeltsMashqKarta
+            nomi="IELTS mock collections"
+            tur={`${mocklar.filter((test) => test.sections.length).length} practice sets · Free`}
+            vaqt=""
+            tavsif="Practise Reading, Listening and Writing in the test player."
+            href={yol(mockKatalogYoli)}
+          />
+        </div>
+      </section>
+    )}
 
     {konikmalar.map((nom, i) => (
       <section class="guruh" aria-labelledby={`konikma-${i}`}>

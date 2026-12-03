@@ -1,0 +1,103 @@
+---
+import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
+import BoshQism from '../../../../../components/BoshQism.astro';
+import { mocklar, mockKatalogYoli } from '../../../../../lib/ielts/mock/katalog';
+import { yol } from '../../../../../lib/yol';
+import pleyerUslubi from '../../../../../styles/ielts-mock.css?url';
+
+export function getStaticPaths() {
+  if (!mocklar.length) return [];
+  return [
+    { params: { mock: undefined }, props: { test: null } },
+    ...mocklar.filter((test) => test.sections.length).map((test) => ({ params: { mock: test.slug }, props: { test } })),
+  ];
+}
+
+const { test } = Astro.props;
+const katalog = yol(mockKatalogYoli);
+const nomlar = { reading: 'Reading', listening: 'Listening', writing: 'Writing' };
+const collections = [
+  ['01', 'Mixed practice'], ['02', 'Reading practice'], ['03', 'Mixed practice'],
+  ['04', 'Reading practice'], ['05', 'Listening practice'], ['06', 'Reading practice'],
+] as const;
+const groups = collections.map(([id, label]) => ({ id, label, tests: mocklar.filter((mock) => mock.collection === id) })).filter((group) => group.tests.length);
+---
+{test ? (
+  <html lang="en" class="ielts-mock-player" data-floor="4">
+    <head>
+      <link rel="stylesheet" href={pleyerUslubi} />
+      <BoshQism title={`${test.title} · IELTS`} description="Interactive IELTS practice test." holat="qoralama" />
+    </head>
+    <body>
+      <div id="app" data-test={yol(`/ielts-mock/tests/${test.slug}.json`)} data-katalog={katalog}>
+        <main class="page">
+          <div class="wrap">
+            <h1>{test.title}</h1>
+            <p data-mock-holat role="status">Loading test…</p>
+            <noscript><p>Enable JavaScript in your browser to start the test.</p></noscript>
+            <a href={katalog}>Back to mock tests</a>
+          </div>
+        </main>
+      </div>
+    </body>
+  </html>
+) : (
+  <BolimQobiq title="IELTS mock tests" description="Free interactive IELTS Reading, Listening and Writing practice." turi="mashq" bolim="ielts" holat="qoralama">
+    <div class="ichki mock-katalog">
+      <header>
+        <a href={yol('/uz/ielts/mashq/')}>Practice catalogue</a>
+        <h1>IELTS mock tests</h1>
+        <p>Free practice. Choose a set and start any available section. Answers are saved in this browser.</p>
+      </header>
+      {groups.map(({ id, label, tests }) => (
+        <section aria-labelledby={`collection-${id}`}>
+          <h2 id={`collection-${id}`}>Collection {Number(id)} · {label}</h2>
+          <ol class="mock-royxat">
+            {tests.map((m) => (
+              <li class="t-shisha t-shisha--zich">
+                <h3>{m.unavailable ? m.title : <a href={yol(`${mockKatalogYoli}${m.slug}/`)}>{m.title}</a>}</h3>
+                <ul>
+                  {m.unavailable && <li>{m.unavailable}</li>}
+                  {m.sections.map((s) => (
+                    <li>
+                      {nomlar[s.id]} · {s.questions} {s.id === 'writing' ? 'tasks' : 'questions'}
+                      {s.partial ? ' · Partial set' : s.id !== 'writing' && !m.slug.includes('-passage-') && s.questions !== 40 ? ' · Nonstandard length' : ''}{s.review && ' · Answer key under review'}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  </BolimQobiq>
+)}
+
+<script>
+  import { pleyerniBoshla } from '../../../../../lib/ielts/mock/pleyer.js';
+  const app = document.querySelector<HTMLElement>('#app[data-test]');
+  if (app?.dataset.test && app.dataset.katalog) {
+    const katalog = app.dataset.katalog;
+    const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+    fetch(app.dataset.test)
+      .then((response) => {
+        if (!response.ok) throw new Error('Test unavailable');
+        return response.json();
+      })
+      .then((data) => pleyerniBoshla(app, data, katalog, base))
+      .catch(() => {
+        const status = app.querySelector('[data-mock-holat]');
+        if (status) status.textContent = 'This test could not load. Reload the page to try again.';
+      });
+  }
+</script>
+
+<style>
+  .mock-katalog { display: grid; gap: var(--space-8); padding-block: var(--space-8); }
+  .mock-katalog header, .mock-katalog section { display: grid; gap: var(--space-3); }
+  .mock-katalog p, .mock-royxat ul { color: var(--color-text-secondary); }
+  .mock-royxat { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); padding: 0; list-style: none; }
+  .mock-royxat > li { padding: var(--space-4); border-radius: var(--radius-md); }
+  .mock-royxat ul { padding: 0; margin-block-start: var(--space-2); list-style: none; font-size: var(--text-small-size); }
+</style>
