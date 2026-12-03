@@ -25,3 +25,10 @@ directory for the checkout's `public/` folder. It performs no upload or deploy.
 python3 scripts/ielts-import/release.py --source /path/to/preview/public/ielts-mock \
   --selection /path/to/approved.json --output /path/to/clean-checkout/public/ielts-mock
 ```
+
+### Pages
+
+The standard Pages build and the Mac A1 rebuild both load the release archive
+pinned in `pages-package.json`. To verify a local copy in a clean checkout,
+run `python3 scripts/ielts-import/pages-package.py --archive /path/to/ielts-mock.zip`.
+The original source folders stay outside the repository.
