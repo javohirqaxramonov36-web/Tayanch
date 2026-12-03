@@ -17,7 +17,9 @@ Open `/uz/ielts/mashq/mock/`. The generated `public/ielts-mock/` directory is ig
 
 For a public release, stage the approved sections into a clean checkout. The
 selection is a JSON object such as `{"01-mock-01":["listening"]}`. Only include
-sections cleared for online publication. The script rejects provisional keys and
+sections cleared for online publication. Use `--include-provisional` to retain the existing answer-key warning for
+provisional sections. An empty array includes a catalogue entry with no
+playable sections when the source records why it is unavailable. The script
 copies only media referenced by the selection. It writes an `ielts-mock`
 directory for the checkout's `public/` folder. It performs no upload or deploy.
 
