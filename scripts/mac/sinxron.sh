@@ -217,7 +217,8 @@ a1_tikla() {
   fi
   email="$(git -C "$REPO" config user.email)"
   cp -R "$A1_QUR/dist" "$A1_SAH"
-  (cd "$A1_SAH" && git init -q -b pages && git add -A && \
+  # Pages downloads the IELTS package pinned by this source revision.
+  (cd "$A1_SAH" && git init -q -b pages && git add -A -- . ':(exclude)ielts-mock' && \
     git -c user.name="$muallif" -c user.email="$email" commit -q -m "A1 statik build: main $MAIN_SHA") >>"$LOG" 2>&1 \
     || { a1_xato "asset commit qilinmadi"; return; }
   asset="$(git -C "$A1_SAH" rev-parse HEAD)"
