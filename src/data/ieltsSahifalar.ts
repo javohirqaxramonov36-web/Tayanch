@@ -43,9 +43,9 @@ export const darslar: IeltsBand[] = [
   { nomi: 'Matching headings', tavsif: "Choose a heading for each paragraph's main idea", qism: 'qollanma/reading/sarlavhalar/', ikonka: IKONKA.namuna },
 ];
 
-/** Mavjud mashqlar. To'liq Listening va Speaking testlari keyingi bosqichda. */
+/** Mavjud mashqlar. To'liq Listening va Reading mocklari katalogda (mashq/mock/). */
 export const mashqlar: IeltsBand[] = [
-  { nomi: 'Practice tests', tavsif: 'Reading, short Listening drills and Writing Task 2', qism: 'mashq/', ikonka: IKONKA.namuna },
+  { nomi: 'Practice tests', tavsif: 'Reading and Listening mocks, short drills and Writing Task 2', qism: 'mashq/', ikonka: IKONKA.namuna },
   { nomi: 'Reading test', tavsif: '60 minutes, 40 questions, estimated band', qism: 'mashq/reading/', ikonka: IKONKA.reading },
   { nomi: 'Writing Task 2 practice', tavsif: 'Write an essay and continue saved work', qism: 'mashq/writing/', ikonka: IKONKA.writing },
   { nomi: 'Listening spelling', tavsif: 'Listen to a word and spell it correctly', qism: 'mashq/listening-imlo/', ikonka: IKONKA.listening },
@@ -75,23 +75,22 @@ export interface Konikma {
   natijalar: IeltsBand[];
 }
 
+/** Mock katalogi (`src/lib/ielts/mock/katalog.ts` dagi mockKatalogYoli bilan bir xil, bu fayl brauzerda ham ishlatiladi). */
+export const MOCK_KATALOG = 'mashq/mock/';
+/** Katalogga olib boradigan band: bosh sahifada "drill" emas, mock sifatida sanaladi. */
+export const mockBandmi = (qism?: string) => !!qism?.startsWith(MOCK_KATALOG);
 const band = (nomi: string, tavsif: string, ikonka: string, qism?: string): IeltsBand => ({ nomi, tavsif, ikonka, qism });
 
 export const konikmalar: Konikma[] = [
   {
     id: 'listening', nomi: 'Listening', ikonka: IKONKA.listening, vaqt: 'About 30 minutes',
-    tavsif: 'Question types and spelling traps, then listen-and-write drills.',
+    tavsif: 'Question types and spelling traps, listen-and-write drills, then full mock tests.',
     qollanma: band('Listening guide', qollanmalar[0].tavsif, IKONKA.listening, 'qollanma/listening/'),
     darslar: [],
     mashqlar: [
       band('Listening spelling', 'Listen to a word and spell it correctly', IKONKA.listening, 'mashq/listening-imlo/'),
       band('Letters and numbers dictation', 'Listen and write names, phone numbers, dates and prices', IKONKA.listening, 'mashq/listening-raqamlar/'),
-      band(
-        'Listening mock',
-        'A full Listening test',
-        IKONKA.namuna,
-        import.meta.env.SSR && process.env.TAYANCH_IELTS_LISTENING_DIR ? 'mashq/listening/' : undefined,
-      ),
+      band('Listening mock tests', 'Full Listening tests with audio, in the exam player', IKONKA.namuna, `${MOCK_KATALOG}?skill=listening`),
     ],
     natijalar: [],
   },
@@ -102,6 +101,7 @@ export const konikmalar: Konikma[] = [
     darslar,
     mashqlar: [
       band('Reading test', '60 minutes, 40 questions, estimated band', IKONKA.reading, 'mashq/reading/'),
+      band('Reading mock tests', 'Full tests and single passages, in the exam player', IKONKA.namuna, `${MOCK_KATALOG}?skill=reading`),
       band('True / False / Not Given', 'Swipe a card to answer, with an explanation after each statement', IKONKA.tahlil, 'mashq/tfng/'),
     ],
     natijalar: [
