@@ -43,7 +43,7 @@ Qo'lda hozir ishga tushirish: `launchctl kickstart gui/$(id -u)/uz.tayanch.sinxr
 
 PR'ga `avto-merge` yorlig'ini qo'yish = muallif tasdig'i. Shart: qoralama emas, `main` ga, shu repodan, konfliktsiz, boshqa hamma tekshiruv yashil. Keyin workflow PR'ni `main` bilan birlashgan holda `repo-tekshir`, `npm test`, `npm run build` dan o'tkazadi, merge qiladi (`--match-head-commit`: tekshiruvdan keyin yangi commit tushsa merge bo'lmaydi), `deploy.yml` ni ishga tushiradi va PR'ga izoh yozadi.
 
-- Bir ishga tushishda bitta PR; `deploy.yml` ishlayotgan bo'lsa kutadi. Ishga tushish: har 15 daqiqada, yorliq qo'yilganda, CI yoki deploy tugaganda, qo'lda.
+- Bir ishga tushishda bitta PR; `deploy.yml` ishlayotgan bo'lsa kutadi. Ishga tushish: har 15 daqiqada, CI yoki deploy tugaganda, qo'lda. Yorliq qo'yilishi o'zi ishga tushirmaydi: `pull_request_target` ochiq repoda GitHub tomonidan bloklangan (startup_failure, 2026-12-05 da olib tashlandi). CI yashil bo'lgach yorliq qo'yilsa, PR ko'pi bilan 15 daqiqada jadval bilan olinadi; tezroq kerak bo'lsa: `gh workflow run avto-merge.yml`.
 - Yorliqsiz PR'larga tegmaydi. Lokal, push qilinmagan ish saytga hech qachon o'zi chiqmaydi.
 - Har merge A1 kursni saytdan chiqaradi (oddiy build `TAYANCH_KURS_NASHR=0`); Mac'dagi sinxron 15–30 daqiqa ichida uni qayta chiqaradi (yuqoridagi bo'lim).
 
