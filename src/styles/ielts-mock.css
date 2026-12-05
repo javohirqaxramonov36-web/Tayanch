@@ -270,3 +270,36 @@ html.t-bw, html.t-yb { color-scheme: dark; --review: #ffb86b; }
 }
 
 .exam-main { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+
+/* Passage ichida ko'rib chiqish (#check/<bo'lim>): faqat o'qish, rang + matn yorlig'i (rang yolg'iz ma'no tashimaydi). */
+.ckbtn { display: inline-block; margin: 14px 0 4px; text-decoration: none; }
+.maqsad { margin: 8px 0 0; font-weight: 700; }
+.ckbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 16px; }
+.cklegend { margin: 0; font-size: 14px; display: flex; gap: 12px; }
+.cklegend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: middle; }
+.cklegend .lg-ok::before { background: var(--ok); } .cklegend .lg-wrong::before { background: var(--wrong); } .cklegend .lg-empty::before { background: var(--review); }
+.lg-ok { color: var(--ok); } .lg-wrong { color: var(--wrong); } .lg-empty { color: var(--review); }
+.cklegend span { color: var(--ink); } .cklegend span::before { color: inherit; }
+.ck .q, .ck .mrow { border-left: 4px solid transparent; padding-left: 10px; }
+.ck .q.ck-ok, .ck .mrow.ck-ok { border-left-color: var(--ok); }
+.ck .q.ck-wrong, .ck .mrow.ck-wrong { border-left-color: var(--wrong); }
+.ck .q.ck-empty, .ck .mrow.ck-empty { border-left-color: var(--review); }
+.ck .gapw.ck-ok .gap, .ck .gapw.ck-ok .gsel { border-color: var(--ok); border-width: 2px; }
+.ck .gapw.ck-wrong .gap, .ck .gapw.ck-wrong .gsel { border-color: var(--wrong); border-width: 2px; text-decoration: line-through; }
+.ck .gapw.ck-empty .gap, .ck .gapw.ck-empty .gsel { border-color: var(--review); border-width: 2px; border-style: dashed; }
+.ck input:disabled, .ck select:disabled { color: var(--ink); opacity: 1; cursor: default; }
+.ckinfo { display: block; font-size: 14px; margin: 6px 0 2px; }
+td > .ckinfo, th > .ckinfo { font-weight: 400; }
+.ckn { display: inline-block; min-width: 22px; padding: 0 4px; border: 1px solid var(--ink); text-align: center; font-size: 13px; }
+.ckinfo .ck-t { font-weight: 700; }
+.ckinfo .ck-t:first-child { color: inherit; }
+.ckinfo.i-ok .ck-t { color: var(--ok); } .ckinfo.i-wrong .ck-t { color: var(--wrong); } .ckinfo.i-empty .ck-t { color: var(--review); }
+.mrow + .ckinfo { margin: -4px 0 10px 14px; }
+.ckwhy[hidden] { display: none; }
+.ckwhy { display: block; border-left: 3px solid var(--ink); padding: 4px 0 4px 10px; margin-top: 6px; }
+.ck-xira { opacity: .35; }
+.cell.ck-ok { box-shadow: inset 0 -3px 0 var(--ok); }
+.cell.ck-wrong { box-shadow: inset 0 -3px 0 var(--wrong); }
+.cell.ck-empty { box-shadow: inset 0 -3px 0 var(--review); }
+mark.loc { background: transparent; color: inherit; }
+mark.loc.on { background: var(--hl); text-decoration: none; outline: 2px solid var(--focus); outline-offset: 1px; }

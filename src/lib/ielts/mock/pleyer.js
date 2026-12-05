@@ -52,6 +52,19 @@ export function pleyerniBoshla(app, D, katalog, base) {
     const jadval = sec === 'listening' ? LISTENING_JADVALI : BAND_JADVALI;
     return jadval.find((qator) => n >= qator.dan)?.band?.toFixed(1) ?? '–';
   }
+  // Natija qutisi: past ballda "–" o'rniga eng past band chegarasi, keyingi band uchun nechta to'g'ri javob kerakligi.
+  function bandMatn(sec, n) {
+    var b = band(sec, n);
+    if (b !== '–') return b;
+    var jadval = sec === 'listening' ? LISTENING_JADVALI : BAND_JADVALI;
+    var eng = jadval.filter(function (q) { return q.band != null; }).pop();
+    return eng ? '<' + eng.band.toFixed(1) : '–';
+  }
+  function keyingiBand(sec, n) {
+    var jadval = sec === 'listening' ? LISTENING_JADVALI : BAND_JADVALI;
+    var keyin = jadval.filter(function (q) { return q.band != null && q.dan > n; }).pop();
+    return keyin ? { band: keyin.band.toFixed(1), kerak: keyin.dan - n } : null;
+  }
 
   // ---------- bo'lim indeksi ----------
   function parts(sec) { return sec === 'listening' ? D.listening.parts : D.reading.passages; }
@@ -89,7 +102,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
   var S = null; // { sec, answers:{}, flags:{}, part, cur, startedAt, deadline, submittedAt, practice, words }
   var timerId = null;
   function load(sec) { return store.get(key(sec)); }
-  function save() { if (S) store.set(key(S.sec), S); }
+  function save() { if (S && !S._check) store.set(key(S.sec), S); }
   function now() { return Date.now(); }
 
   // ---------- marshrut ----------
@@ -104,6 +117,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
     if (m[0] === 'test' && D[m[1]]) return openSection(m[1]);
     if (m[0] === 'review' && D[m[1]]) return renderReview(m[1]);
     if (m[0] === 'result' && D[m[1]]) return renderResult(m[1]);
+    if (m[0] === 'check' && D[m[1]] && m[1] !== 'writing') return renderCheck(m[1]);
     renderStart();
   }
 
@@ -739,6 +753,147 @@ export function pleyerniBoshla(app, D, katalog, base) {
   }
 
   // ---------- natija ----------
+  // ---------- passage ichida ko'rib chiqish (faqat o'qish) ----------
+  // Javob joyi faqat ikki holatda ko'rsatiladi: izohda dalil jumlasi (explain.r) bor yoki to'ldirish
+  // savolining javobi shu passage'da bitta joyda aniq uchraydi. Topilmasa tugma chiqmaydi.
+  function yassi(s) { return String(s || '').toLowerCase().replace(/[‘’`´]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-'); }
+  function matnTugunlari(root) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], pos = 0, t;
+    while ((t = w.nextNode())) { list.push({ node: t, from: pos }); pos += t.nodeValue.length; }
+    return { list: list, text: yassi(list.map(function (x) { return x.node.nodeValue; }).join('')) };
+  }
+  function harfmi(c) { return !!c && /[\p{L}\p{N}]/u.test(c); }
+  function topJoy(text, needle, chegara) {
+    needle = yassi(needle).trim(); if (needle.length < 3) return null;
+    var at = [], i = text.indexOf(needle);
+    while (i > -1) {
+      if (!chegara || (!harfmi(text[i - 1]) && !harfmi(text[i + needle.length]))) at.push(i);
+      i = text.indexOf(needle, i + 1);
+    }
+    return at.length === 1 ? [at[0], at[0] + needle.length] : null;
+  }
+  function belgila(root, tt, oraliq, n) {
+    var bor = false;
+    tt.list.forEach(function (x) {
+      var a = Math.max(oraliq[0], x.from), b = Math.min(oraliq[1], x.from + x.node.nodeValue.length);
+      if (a >= b) return;
+      var node = x.node, start = a - x.from, end = b - x.from;
+      if (end < node.nodeValue.length) node.splitText(end);
+      var mid = start > 0 ? node.splitText(start) : node;
+      var m = document.createElement('mark'); m.className = 'loc'; m.dataset.loc = n;
+      if (!bor) { m.id = 'loc-' + n; m.tabIndex = -1; bor = true; }
+      mid.parentNode.insertBefore(m, mid); m.appendChild(mid);
+    });
+  }
+  function joylarniTop(sec, pi, root, sc) {
+    var topildi = {}, expl = D[sec].explain || {};
+    parts(sec)[pi]._nums.forEach(function (n) {
+      var e = expl[n], it = index(sec).byNum[n], oraliq = null, tt = matnTugunlari(root);
+      if (e && e.r) oraliq = topJoy(tt.text, String(e.r).replace(/\*/g, ''), false);
+      if (!oraliq && it && it.g.type === 'gap' && !(it.g.options && it.g.options.length)) {
+        var ks = keyOf(sec, n);
+        for (var i = 0; i < ks.length && !oraliq; i++) oraliq = topJoy(tt.text, ks[i], true);
+      }
+      if (oraliq) { belgila(root, tt, oraliq, n); topildi[n] = true; }
+    });
+    return topildi;
+  }
+  function renderCheck(sec) {
+    var st = load(sec);
+    if (!st || !st.submittedAt) return go('result/' + sec);
+    var sc = score(sec, st), ps = parts(sec);
+    var pi = Math.min(Math.max(0, +(ckQism[sec] || 0)), ps.length - 1);
+    S = { sec: sec, answers: st.answers || {}, flags: {}, part: pi, cur: null, _check: true };
+    index(sec);
+    var p = ps[pi], f = app.dataset.ckFilter || 'all';
+    var holat = function (n) { var r = sc.res[n]; return r.ok ? 'ok' : r.user ? 'wrong' : 'empty'; };
+    var top = '<header class="hdr" style="grid-template-columns:1fr auto"><div class="hdr-l"><span class="brand">Tayanch</span><span class="vbar"></span><div class="who"><b>' + esc(SEC[sec].name + ' · ' + D.title + ' · Review') + '</b></div></div>' +
+      '<div class="hdr-r" style="display:flex;gap:8px"><a class="btn" href="#result/' + sec + '">Back to results</a></div></header>';
+    var filt = '<div class="ckbar"><div class="filt" role="group" aria-label="Show questions">' + [['all', 'All'], ['wrong', 'Wrong'], ['empty', 'Not answered']].map(function (x) {
+      return '<button type="button" data-ckf="' + x[0] + '" class="' + (f === x[0] ? 'on' : '') + '" aria-pressed="' + (f === x[0]) + '">' + x[1] + '</button>';
+    }).join('') + '</div><p class="cklegend"><span class="lg-ok">Correct</span> <span class="lg-wrong">Wrong</span> <span class="lg-empty">Not answered</span></p></div>';
+    var qs = p.groups.map(renderGroup).join('');
+    var body;
+    if (sec === 'reading') {
+      var lw = Number(profil.lw) || 50;
+      body = '<div class="mtabs" role="group" aria-label="Reading panels"><button type="button" data-tab="p" class="on" aria-pressed="true">Passage</button><button type="button" data-tab="q" aria-pressed="false">Questions</button></div>' +
+        '<div class="body split show-p" style="--lw:' + lw + '%"><div class="col left" id="pane-p" tabindex="0">' + renderPassage(p) + '</div>' +
+        '<div class="divider" aria-hidden="true"></div><div class="col right" id="pane-q">' + filt + qs + '</div></div>';
+    } else {
+      body = '<div class="body"><div class="single" id="pane-q"><div class="inner">' + filt + qs + '</div></div></div>';
+    }
+    var bar = '<nav class="bar" aria-label="Parts"><div class="parts">' + ps.map(function (pp, i) {
+      var label = sec === 'listening' ? (pp.title || 'Part ' + (i + 1)) : 'Part ' + (i + 1);
+      if (i !== pi) {
+        var ok = pp._nums.filter(function (n) { return sc.res[n].ok; }).length;
+        return '<button type="button" class="pother" data-ckpart="' + i + '"><b>' + esc(label) + '</b>' + ok + ' of ' + pp._nums.length + ' correct</button>';
+      }
+      return '<div class="pcur"><b>' + esc(label) + '</b>' + pp._nums.map(function (n) {
+        return '<button type="button" class="cell ck-' + holat(n) + '" data-ckgo="' + n + '" aria-label="Question ' + n + ', ' + ({ ok: 'correct', wrong: 'wrong', empty: 'not answered' })[holat(n)] + '">' + n + '</button>';
+      }).join('') + '</div>';
+    }).join('') + '</div></nav>';
+    app.innerHTML = top + '<main class="exam-main ck"><h1 class="sr">' + SEC[sec].name + ' review</h1>' +
+      '<div class="banner"><b>' + esc(sec === 'listening' ? (p.title || 'Part ' + (pi + 1)) : 'Part ' + (pi + 1)) + '</b><span>' + sc.correct + ' of ' + sc.total + ' correct in this test. Answers cannot be changed here.</span></div>' + body + bar + '</main>';
+    // savollarni faqat o'qish holatiga o'tkazish va natijani yozish
+    app.querySelectorAll('#pane-q input, #pane-q select').forEach(function (el) { el.disabled = true; });
+    var joy = sec === 'reading' ? joylarniTop(sec, pi, app.querySelector('#pane-p .passage'), sc) : {};
+    var expl = D[sec].explain || {}, qilingan = {};
+    p._nums.forEach(function (n) {
+      var it = index(sec).byNum[n], blok = document.getElementById('q-' + it.nums[0]);
+      if (!blok || qilingan[n]) return;
+      var h = holat(n), r = sc.res[n];
+      blok.classList.add('ck-' + h); blok.dataset.ck = h;
+      var izoh = document.createElement('span'); izoh.className = 'ckinfo i-' + h;
+      var ichi = (blok.classList.contains('gapw') ? '<b class="ckn">' + n + '</b> ' : '') + '<span class="ck-t">' + ({ ok: 'Correct', wrong: 'Wrong', empty: 'Not answered' })[h] + '</span>';
+      if (it.g.type === 'multi') {
+        it.nums.forEach(function (k) { qilingan[k] = true; });
+        if (it.nums.some(function (k) { return !sc.res[k].ok; })) ichi += ' · Answer: <b>' + esc(r.key2 || r.key) + '</b>';
+      } else if (!r.ok) {
+        ichi += ' · Answer: <b>' + esc(r.key) + '</b>' + (r.alt && r.alt.length ? ' <span class="note">(also: ' + r.alt.map(esc).join(', ') + ')</span>' : '');
+      }
+      if (joy[n]) ichi += ' <button type="button" class="why" data-loc="' + n + '">Show in passage</button>';
+      if (expl[n] && expl[n].t) ichi += ' <button type="button" class="why" data-ckwhy="' + n + '" aria-expanded="false">Why?</button><span class="ckwhy" hidden>' + rich(expl[n].t) + '</span>';
+      izoh.innerHTML = ichi;
+      izoh.dataset.ck = h;
+      if (blok.classList.contains('gapw')) {
+        // Natija yozuvi jumlani bo'lmasin: jadval katagida katak ichida, boshqa qatorda qator ostida.
+        var qator = blok.closest('td, th, .gl, .frow, .grp-h, .grp-h3') || blok;
+        if (qator.matches('td, th')) qator.appendChild(izoh);
+        else { var oxirgi = qator; while (oxirgi.nextElementSibling && oxirgi.nextElementSibling.classList.contains('ckinfo')) oxirgi = oxirgi.nextElementSibling; oxirgi.insertAdjacentElement('afterend', izoh); }
+      } else if (blok.classList.contains('mrow')) blok.insertAdjacentElement('afterend', izoh);
+      else blok.appendChild(izoh);
+    });
+    var filtrla = function (v) {
+      app.dataset.ckFilter = v;
+      app.querySelectorAll('[data-ckf]').forEach(function (b) { b.classList.toggle('on', b.dataset.ckf === v); b.setAttribute('aria-pressed', String(b.dataset.ckf === v)); });
+      app.querySelectorAll('#pane-q [data-ck]').forEach(function (el) { el.classList.toggle('ck-xira', v !== 'all' && el.dataset.ck !== v); });
+    };
+    filtrla(f);
+    app.querySelectorAll('[data-ckf]').forEach(function (b) { b.onclick = function () { filtrla(b.dataset.ckf); }; });
+    app.querySelectorAll('[data-ckpart]').forEach(function (b) { b.onclick = function () { renderCheckAt(sec, +b.dataset.ckpart); }; });
+    app.querySelectorAll('[data-ckgo]').forEach(function (b) {
+      b.onclick = function () {
+        var el = document.getElementById('q-' + b.dataset.ckgo); if (!el) return;
+        if (window.innerWidth < 768 && sec === 'reading') showTab('q');
+        el.scrollIntoView({ block: 'center' });
+      };
+    });
+    app.querySelectorAll('[data-loc]').forEach(function (b) {
+      b.onclick = function () {
+        var m = document.getElementById('loc-' + b.dataset.loc); if (!m) return;
+        if (window.innerWidth < 768) showTab('p');
+        app.querySelectorAll('mark.loc.on').forEach(function (x) { x.classList.remove('on'); });
+        app.querySelectorAll('mark.loc[data-loc="' + b.dataset.loc + '"]').forEach(function (x) { x.classList.add('on'); });
+        m.scrollIntoView({ block: 'center' }); m.focus({ preventScroll: true });
+      };
+    });
+    app.querySelectorAll('[data-ckwhy]').forEach(function (b) {
+      b.onclick = function () { var w = b.nextElementSibling; w.hidden = !w.hidden; b.textContent = w.hidden ? 'Why?' : 'Hide'; b.setAttribute('aria-expanded', String(!w.hidden)); };
+    });
+    app.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
+  }
+  var ckQism = {};
+  function renderCheckAt(sec, pi) { ckQism[sec] = pi; renderCheck(sec); }
   function renderResult(sec) {
     var st = load(sec);
     if (!st || !st.submittedAt) return go(st && st.startedAt ? 'test/' + sec : 'begin/' + sec);
@@ -764,7 +919,9 @@ export function pleyerniBoshla(app, D, katalog, base) {
     var showBand = total === 40 && !partial(sec) && !review(sec);
     var types = Object.keys(sc.byType).map(function (k) { var v = sc.byType[k]; return { k: k, c: v[0], t: v[1], r: v[1] ? v[0] / v[1] : 1 }; });
     var weak = types.slice().sort(function (a, b) { return a.r - b.r; })[0];
-    var left = '<div class="big"><div><small>Correct</small><strong>' + sc.correct + '<span>/' + total + '</span></strong></div>' + (showBand ? '<div><small>Estimated band</small><strong>' + band(sec, sc.correct) + '</strong></div>' : '') + '</div>' +
+    var left = '<div class="big"><div><small>Correct</small><strong>' + sc.correct + '<span>/' + total + '</span></strong></div>' + (showBand ? '<div><small>Estimated band</small><strong>' + bandMatn(sec, sc.correct) + '</strong></div>' : '') + '</div>' +
+      (showBand && keyingiBand(sec, sc.correct) ? '<p class="maqsad">Next band ' + keyingiBand(sec, sc.correct).band + ': ' + keyingiBand(sec, sc.correct).kerak + ' more correct ' + (keyingiBand(sec, sc.correct).kerak === 1 ? 'answer' : 'answers') + '.</p>' : '') +
+      '<a class="btn pri ckbtn" href="#check/' + sec + '">' + (sec === 'reading' ? 'Review in passage' : 'Review question by question') + '</a>' +
       '<p class="note">' + (showBand ? 'Estimated practice band. ' : review(sec) ? 'This answer key is under review. The result is provisional. ' : (partial(sec) ? 'Partial practice set. ' : D.passagePractice ? 'Single passage practice. ' : 'Nonstandard test length. ')) + 'Time used: ' + used + ' min' + (st.deadline ? ' of ' + Math.round((st.deadline - st.startedAt) / 60000) : '') + '.</p>' +
       '<b style="font-size:14px">By question type</b><div style="margin-top:8px">' + types.map(function (t) { return '<div class="tbar"><div class="tl"><span>' + esc(t.k) + '</span><span>' + t.c + ' / ' + t.t + '</span></div><div class="tr"><i style="width:' + Math.round(t.r * 100) + '%"></i></div></div>'; }).join('') + '</div>' +
       (weak && weak.r < 1 ? '<div class="nextbox"><b>Next step</b><br>' + esc(weak.k) + ' is your weakest type in this test. Practise it before the next mock.</div>' : '');
