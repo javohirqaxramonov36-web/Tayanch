@@ -99,7 +99,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
   function allNums(sec) { var a = []; index(sec).list.forEach(function (it) { a = a.concat(it.nums); }); return a; }
 
   // ---------- holat ----------
-  var S = null; // { sec, answers:{}, flags:{}, part, cur, startedAt, deadline, submittedAt, practice, words }
+  var S = null; // { sec, answers:{}, flags:{}, part, cur, startedAt, deadline, submittedAt, practice, words, pauseMs, pausedAt, rate }
   var timerId = null;
   function load(sec) { return store.get(key(sec)); }
   function save() { if (S && !S._check) store.set(key(S.sec), S); }
@@ -129,7 +129,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
     right += '<button class="ibtn" type="button" data-act="help" aria-label="Help">' + ICON.help + '</button>';
     right += '<button class="ibtn" type="button" data-act="menu" aria-label="Options">' + ICON.menu + '</button>';
     return '<header class="hdr"><div class="hdr-l"><span class="brand">Tayanch</span><span class="vbar"></span><div class="who">' + who + '</div></div>' +
-      '<div class="timer" id="timer" aria-live="off"></div><div class="hdr-r">' + right + '</div></header>';
+      '<div class="timer-w"><div class="timer" id="timer" aria-live="off"></div>' + (S && S.practice && !S.submittedAt && S.sec === sec ? '<button class="btn pausebtn" type="button" data-pause aria-pressed="false">Pause</button>' : '') + '</div><div class="hdr-r">' + right + '</div></header>';
   }
   function bindHeader() {
     app.querySelectorAll('[data-act="help"]').forEach(function (b) { b.onclick = showHelp; });
@@ -225,10 +225,13 @@ export function pleyerniBoshla(app, D, katalog, base) {
     var mins = sec === 'reading' ? (D.reading.minutes || 60) + ' minutes' : sec === 'writing' ? (D.writing.minutes || 60) + ' minutes' : 'approximately ' + (D.listening.minutes || 30) + ' minutes';
     var sound = sec === 'listening' ? '<div class="sound">' + ICON.head + '<div><b>Check your sound</b><p>Put on your headphones and play the sample. Adjust the volume before you start.</p></div>' +
       '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn" type="button" data-sample>Play sample</button><label class="vol">Volume <input type="range" min="0" max="1" step="0.05" value="' + (Number.isFinite(profil.vol) ? profil.vol : 0.8) + '" data-act="vol"></label></div></div>' +
-      '<label class="chk"><input type="checkbox" id="practice"> <span><b>Practice mode</b>: show audio controls (pause and replay). The timer then counts up and does not end the test.</span></label>' : '';
+      '' : '';
+    var mode = '<fieldset class="mode"><legend>Mode</legend>' +
+      '<label class="chk"><input type="radio" name="mode" value="exam" checked> <span><b>Exam</b>: timed like the real test. ' + (sec === 'listening' ? 'The recording plays once. ' : '') + 'The test ends when the time is up.</span></label>' +
+      '<label class="chk"><input type="radio" name="mode" value="practice"> <span><b>Practice</b>: you can pause. When the time is up, you can keep working.' + (sec === 'listening' ? ' You can pause, replay and slow down the recording.' : '') + '</span></label></fieldset>';
     app.innerHTML = header(sec, D.title) + '<main class="page"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h1 class="pt">IELTS ' + SEC[sec].name + '</h1><span class="note">Time: ' + mins + ' · ' + (sec === 'writing' ? '2 tasks' : allNums(sec).length + ' questions') + '</span></div>' +
       '<div class="box"><h2>Instructions to candidates</h2><ul>' + instr.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="info"><h2>Information for candidates</h2><ul>' + info.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' + sound +
+      '<div class="info"><h2>Information for candidates</h2><ul>' + info.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' + sound + mode +
       '<div class="startfoot"><a href="#start">Back to the mock</a><button class="btn pri" type="button" data-go>Start test</button></div></div></main>';
     bindHeader();
     var smp = app.querySelector('[data-sample]');
@@ -244,14 +247,14 @@ export function pleyerniBoshla(app, D, katalog, base) {
       app.querySelector('[data-act="vol"]').oninput = function (e) { profil.vol = +e.target.value; store.set(PROFIL, profil); if (a) a.volume = profil.vol; };
     }
     app.querySelector('[data-go]').onclick = function () {
-      var practice = !!(app.querySelector('#practice') && app.querySelector('#practice').checked);
+      var m = app.querySelector('input[name="mode"]:checked'), practice = !!(m && m.value === 'practice');
       if (smp && smp.textContent === 'Stop sample') smp.click();
       startSection(sec, practice);
     };
   }
 
   function startSection(sec, practice) {
-    var st = { sec: sec, answers: {}, flags: {}, part: 0, cur: null, startedAt: now(), practice: !!practice, words: {} };
+    var st = { sec: sec, answers: {}, flags: {}, part: 0, cur: null, startedAt: now(), practice: !!practice, words: {}, pauseMs: 0, pausedAt: null };
     if (sec === 'listening') {
       // davomiylik audio metama'lumotidan aniqlanadi; topilmasa 40 daqiqa
       var a = new Audio(); a.preload = 'metadata'; a.src = media(D.listening.audio);
@@ -259,7 +262,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
       var fin = function (dur) {
         if (done) return; done = true;
         st.audioDur = dur || 0;
-        st.deadline = practice ? null : st.startedAt + ((dur || 38 * 60) + 120) * 1000;
+        st.deadline = st.startedAt + ((dur || 38 * 60) + 120) * 1000;
         store.set(key(sec), st); go('test/' + sec);
       };
       a.onloadedmetadata = function () { fin(isFinite(a.duration) ? a.duration : 0); };
@@ -274,9 +277,30 @@ export function pleyerniBoshla(app, D, katalog, base) {
 
   // ---------- taymer ----------
   function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+  // pauzalarsiz o'tgan vaqt (ms)
+  function faolVaqt(st, t) {
+    t = t || now();
+    return Math.max(0, t - st.startedAt - (st.pauseMs || 0) - (st.pausedAt ? t - st.pausedAt : 0));
+  }
   function tick() {
     var el = document.getElementById('timer');
     if (!S || !el) return;
+    if (S.practice) {
+      if (S.pausedAt) { el.className = 'timer'; el.innerHTML = '<strong>Paused</strong>'; return; }
+      var used = faolVaqt(S);
+      if (!S.deadline) { el.className = 'timer'; el.innerHTML = '<strong>' + Math.floor(used / 60000) + '</strong> minutes'; return; }
+      var lim = S.deadline - S.startedAt, rest = lim - used;
+      if (rest <= 0) {
+        el.className = 'timer low';
+        el.innerHTML = 'Time is up · <strong>+' + Math.floor(-rest / 60000) + '</strong> min';
+        if (!vaqtXabari) { vaqtXabari = true; showNotice('Time is up. Keep working or submit.'); }
+        return;
+      }
+      var pm = Math.ceil(rest / 60000);
+      el.className = 'timer' + (rest < 5 * 60000 ? ' low' : '');
+      el.innerHTML = rest < 60000 ? '<strong>' + Math.ceil(rest / 1000) + '</strong> seconds left' : '<strong>' + pm + '</strong> minute' + (pm === 1 ? '' : 's') + ' left';
+      return;
+    }
     if (!S.deadline) {
       var up = Math.floor((now() - S.startedAt) / 60000);
       el.innerHTML = '<strong>' + up + '</strong> minutes';
@@ -288,7 +312,51 @@ export function pleyerniBoshla(app, D, katalog, base) {
     el.className = 'timer' + (left < 5 * 60000 ? ' low' : '');
     el.innerHTML = left < 60000 ? '<strong>' + Math.ceil(left / 1000) + '</strong> seconds left' : '<strong>' + mins + '</strong> minute' + (mins === 1 ? '' : 's') + ' left';
   }
-  function startTimer() { stopTimer(); timerId = setInterval(tick, 1000); tick(); }
+  var vaqtXabari = false;
+  function startTimer() { stopTimer(); vaqtXabari = false; timerId = setInterval(tick, 1000); tick(); bindPause(); }
+
+  // ---------- pauza (faqat Practice) ----------
+  function bindPause() {
+    var b = app.querySelector('[data-pause]');
+    if (!b || !S || !S.practice) return;
+    b.onclick = function () { if (S.pausedAt) resume(); else pause(); };
+    if (S.pausedAt) showPause(false);
+  }
+  function pause() {
+    if (!S || !S.practice || S.pausedAt || S.submittedAt) return;
+    S.pausedAt = now();
+    S.pauseAudio = !!(audio && !audio.paused && !audio.ended);
+    if (audio) { S.audioPos = audio.currentTime; audio.pause(); }
+    save(); closePop(); showPause(true);
+  }
+  function showPause(focus) {
+    var b = app.querySelector('[data-pause]');
+    if (b) { b.textContent = 'Resume'; b.setAttribute('aria-pressed', 'true'); }
+    var main = app.querySelector('.exam-main');
+    if (main && !main.querySelector('.pauseov')) {
+      var ov = document.createElement('div');
+      ov.className = 'pauseov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'pause-h');
+      ov.innerHTML = '<div><h2 id="pause-h">Paused</h2><p>The timer is stopped. Your answers are saved.</p><button class="btn pri" type="button" data-resume>Resume</button></div>';
+      main.appendChild(ov);
+      Array.prototype.forEach.call(main.children, function (c) { if (c !== ov) c.inert = true; });
+      ov.querySelector('[data-resume]').onclick = resume;
+      ov.addEventListener('keydown', function (e) { if (e.key === 'Tab') { e.preventDefault(); ov.querySelector('[data-resume]').focus(); } });
+      if (focus !== false) ov.querySelector('[data-resume]').focus();
+    }
+    tick();
+  }
+  function resume() {
+    if (!S || !S.pausedAt) return;
+    S.pauseMs = (S.pauseMs || 0) + (now() - S.pausedAt);
+    S.pausedAt = null; save();
+    var main = app.querySelector('.exam-main'), ov = main && main.querySelector('.pauseov');
+    if (ov) { ov.remove(); Array.prototype.forEach.call(main.children, function (c) { c.inert = false; }); }
+    var b = app.querySelector('[data-pause]');
+    if (b) { b.textContent = 'Pause'; b.setAttribute('aria-pressed', 'false'); b.focus(); }
+    if (audio && S.pauseAudio && !audio.ended) audio.play().catch(function () { /* foydalanuvchi o'zi bosadi */ });
+    S.pauseAudio = false;
+    tick();
+  }
 
   // ---------- audio ----------
   var audio = null;
@@ -310,13 +378,13 @@ export function pleyerniBoshla(app, D, katalog, base) {
     audio.addEventListener('playing', function () { setStatus('Audio is playing'); });
     audio.addEventListener('pause', function () { if (!el.ended) setStatus('Audio paused'); });
     if (S.practice) {
-      audio.controls = true;
-      audio.style.cssText = 'width:calc(100% - 40px);max-width:520px;display:block;margin:8px 20px 0';
-      var b = app.querySelector('.banner'); b.parentNode.insertBefore(audio, b.nextSibling);
+      audio.playbackRate = S.rate || 1;
       audio.addEventListener('timeupdate', function () { if (!S || audio !== el) return; S.audioPos = el.currentTime; if (Math.floor(el.currentTime) % 5 === 0) save(); });
+      audioUI();
     }
     var begin = function () {
       if (el !== audio) return;
+      if (S.practice && S.pausedAt) { if (startAt > 0) { try { el.currentTime = startAt; } catch (e) { /* */ } } return; }
       if (startAt > 0) { try { el.currentTime = startAt; } catch (e) { /* */ } }
       audio.play().then(function () { hideNotice(); }).catch(function () {
         showNotice('<button class="btn pri" type="button" data-play>' + (startAt > 1 ? 'Continue the recording' : 'Play the recording') + '</button>');
@@ -332,6 +400,39 @@ export function pleyerniBoshla(app, D, katalog, base) {
       showNotice('<button class="btn pri" type="button" data-play>' + (startAt > 1 ? 'Continue the recording' : 'Play the recording') + '</button>');
       var p = app.querySelector('[data-play]'); if (p) p.onclick = function () { el.play().then(hideNotice).catch(function () { showNotice('The recording could not play. Reload the page to try again.'); }); };
     }, 3000);
+  }
+  function vaqtMatn(x) { x = Math.max(0, Math.floor(x || 0)); return Math.floor(x / 60) + ':' + ('0' + (x % 60)).slice(-2); }
+  // Practice Listening: ijro, surish, tezlik
+  function audioUI() {
+    if (!audio || !S || !S.practice) return;
+    var old = app.querySelector('.aplay'); if (old) old.remove();
+    var el = audio, rate = S.rate || 1;
+    var w = document.createElement('div');
+    w.className = 'aplay'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Recording controls');
+    w.innerHTML = '<button class="btn" type="button" data-ap aria-label="Play">Play</button>' +
+      '<button class="btn" type="button" data-back aria-label="Back 10 seconds">−10 s</button>' +
+      '<input type="range" min="0" max="1" step="1" value="0" data-seek aria-label="Recording position">' +
+      '<span class="atime" data-at>0:00 / 0:00</span>' +
+      '<label class="arate">Speed <select data-rate>' + [0.75, 1, 1.25].map(function (v) { return '<option value="' + v + '"' + (v === rate ? ' selected' : '') + '>' + v + '×</option>'; }).join('') + '</select></label>';
+    var b = app.querySelector('.banner'); if (b) b.parentNode.insertBefore(w, b.nextSibling);
+    var ap = w.querySelector('[data-ap]'), sk = w.querySelector('[data-seek]'), at = w.querySelector('[data-at]'), surilmoqda = false;
+    function yangila() {
+      if (audio !== el) return;
+      var d = isFinite(el.duration) ? el.duration : (S && S.audioDur) || 0;
+      sk.max = Math.max(1, Math.floor(d));
+      if (!surilmoqda) sk.value = Math.floor(el.currentTime);
+      sk.setAttribute('aria-valuetext', vaqtMatn(el.currentTime) + ' of ' + vaqtMatn(d));
+      at.textContent = vaqtMatn(el.currentTime) + ' / ' + vaqtMatn(d);
+      var pl = !el.paused && !el.ended;
+      ap.textContent = pl ? 'Pause' : 'Play'; ap.setAttribute('aria-label', pl ? 'Pause recording' : 'Play recording');
+    }
+    ['timeupdate', 'play', 'pause', 'ended', 'loadedmetadata'].forEach(function (ev) { el.addEventListener(ev, yangila); });
+    ap.onclick = function () { if (el.paused || el.ended) el.play().then(hideNotice).catch(function () { showNotice('The recording could not play. Reload the page to try again.'); }); else el.pause(); };
+    w.querySelector('[data-back]').onclick = function () { el.currentTime = Math.max(0, el.currentTime - 10); yangila(); };
+    sk.oninput = function () { surilmoqda = true; at.textContent = vaqtMatn(+sk.value) + ' / ' + vaqtMatn(+sk.max); };
+    sk.onchange = function () { surilmoqda = false; el.currentTime = +sk.value; S.audioPos = el.currentTime; save(); yangila(); };
+    w.querySelector('[data-rate]').onchange = function (e) { S.rate = +e.target.value; el.playbackRate = S.rate; save(); };
+    yangila();
   }
   function showNotice(html) { var n = app.querySelector('.notice'); if (!n) { n = document.createElement('div'); n.className = 'notice'; var b = app.querySelector('.banner'); if (b) b.parentNode.insertBefore(n, b.nextSibling); } n.innerHTML = html; }
   function hideNotice() { var n = app.querySelector('.notice'); if (n) n.remove(); }
@@ -492,7 +593,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
     app.innerHTML = header(sec) + '<main class="exam-main"><h1 class="sr">' + SEC[sec].name + ' practice</h1>' + banner + body + bottomBar(sec) + '</main>';
     bindHeader(); bindQA(); startTimer();
     if (sec === 'listening' && !audio) setupAudio();
-    else if (sec === 'listening' && audio && S.practice) { var b = app.querySelector('.banner'); b.parentNode.insertBefore(audio, b.nextSibling); }
+    else if (sec === 'listening' && audio && S.practice) audioUI();
   }
   function arrows() {
     var it = index(S.sec), pos = curPos();
@@ -710,6 +811,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
   }
   function submit(auto) {
     if (!S || S.submittedAt) return;
+    if (S.pausedAt) { S.pauseMs = (S.pauseMs || 0) + (now() - S.pausedAt); S.pausedAt = null; }
     S.submittedAt = now(); save(); stopTimer(); stopAudio();
     var flow = store.get(key('flow')), sec = S.sec;
     var next = flow && flow.full ? ORDER[ORDER.indexOf(sec) + 1] : null;
@@ -898,7 +1000,11 @@ export function pleyerniBoshla(app, D, katalog, base) {
     var st = load(sec);
     if (!st || !st.submittedAt) return go(st && st.startedAt ? 'test/' + sec : 'begin/' + sec);
     S = null;
-    var used = Math.max(1, Math.round((st.submittedAt - st.startedAt) / 60000));
+    var faolMs = faolVaqt(st, st.submittedAt), used = Math.max(1, Math.round(faolMs / 60000));
+    var limMs = st.deadline ? st.deadline - st.startedAt : 0, ortiq = st.practice && limMs ? Math.round((faolMs - limMs) / 60000) : 0;
+    var rejim = st.practice ? '<p class="modetag">Practice mode</p>' : '';
+    var ortiqMatn = ortiq > 0 ? ' Over time by ' + ortiq + ' min.' : '';
+    var pauzaMatn = st.practice && st.pauseMs >= 60000 ? ' Pauses not counted.' : '';
     var top = '<header class="hdr" style="grid-template-columns:1fr auto"><div class="hdr-l"><span class="brand">Tayanch</span><span class="vbar"></span><div class="who"><b>' + esc(SEC[sec].full + ' · ' + D.title + ' · Result') + '</b></div></div>' +
       '<div class="hdr-r" style="display:flex;gap:8px"><a class="btn" href="#start">Back to mock</a>' + (ORDER[ORDER.indexOf(sec) + 1] ? '<a class="btn pri" href="#begin/' + ORDER[ORDER.indexOf(sec) + 1] + '">Next: ' + SEC[ORDER[ORDER.indexOf(sec) + 1]].name + '</a>' : '') + '</div></header>';
     if (sec === 'writing') {
@@ -906,7 +1012,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
         var txt = st.answers['w' + (i + 1)] || '', w = words(txt);
         return '<h2 style="font-size:18px;margin:18px 0 4px">Task ' + (i + 1) + ' · ' + w + ' words' + (t.min && w < t.min ? ' <span style="color:var(--wrong);font-size:14px">(fewer than ' + t.min + ')</span>' : '') + '</h2><div class="wres">' + (txt ? esc(txt) : '<i>No answer</i>') + '</div>';
       }).join('');
-      app.innerHTML = top + '<main class="page"><div class="wrap"><h1 class="pt">Writing: your answers</h1><p class="note">Writing is not scored automatically. Time used: ' + used + ' min of ' + (D.writing.minutes || 60) + '. Save a copy to show your teacher.</p>' +
+      app.innerHTML = top + '<main class="page"><div class="wrap"><h1 class="pt">Writing: your answers</h1>' + rejim + '<p class="note">Writing is not scored automatically. Time used: ' + used + ' min of ' + (D.writing.minutes || 60) + '.' + ortiqMatn + pauzaMatn + ' Save a copy to show your teacher.</p>' +
         '<button class="btn" type="button" data-dl>Download as .txt</button>' + body + '</div></main>';
       app.querySelector('[data-dl]').onclick = function () {
         var txt = D.writing.tasks.map(function (t, i) { var a = st.answers['w' + (i + 1)] || ''; return 'TASK ' + (i + 1) + ' (' + words(a) + ' words)\n\n' + (t.prompt || []).join('\n') + '\n\n---\n\n' + a; }).join('\n\n==========\n\n');
@@ -919,10 +1025,10 @@ export function pleyerniBoshla(app, D, katalog, base) {
     var showBand = total === 40 && !partial(sec) && !review(sec);
     var types = Object.keys(sc.byType).map(function (k) { var v = sc.byType[k]; return { k: k, c: v[0], t: v[1], r: v[1] ? v[0] / v[1] : 1 }; });
     var weak = types.slice().sort(function (a, b) { return a.r - b.r; })[0];
-    var left = '<div class="big"><div><small>Correct</small><strong>' + sc.correct + '<span>/' + total + '</span></strong></div>' + (showBand ? '<div><small>Estimated band</small><strong>' + bandMatn(sec, sc.correct) + '</strong></div>' : '') + '</div>' +
+    var left = rejim + '<div class="big"><div><small>Correct</small><strong>' + sc.correct + '<span>/' + total + '</span></strong></div>' + (showBand ? '<div><small>Estimated band</small><strong>' + bandMatn(sec, sc.correct) + '</strong></div>' : '') + '</div>' +
       (showBand && keyingiBand(sec, sc.correct) ? '<p class="maqsad">Next band ' + keyingiBand(sec, sc.correct).band + ': ' + keyingiBand(sec, sc.correct).kerak + ' more correct ' + (keyingiBand(sec, sc.correct).kerak === 1 ? 'answer' : 'answers') + '.</p>' : '') +
       '<a class="btn pri ckbtn" href="#check/' + sec + '">' + (sec === 'reading' ? 'Review in passage' : 'Review question by question') + '</a>' +
-      '<p class="note">' + (showBand ? 'Estimated practice band. ' : review(sec) ? 'This answer key is under review. The result is provisional. ' : (partial(sec) ? 'Partial practice set. ' : D.passagePractice ? 'Single passage practice. ' : 'Nonstandard test length. ')) + 'Time used: ' + used + ' min' + (st.deadline ? ' of ' + Math.round((st.deadline - st.startedAt) / 60000) : '') + '.</p>' +
+      '<p class="note">' + (showBand ? 'Estimated practice band. ' : review(sec) ? 'This answer key is under review. The result is provisional. ' : (partial(sec) ? 'Partial practice set. ' : D.passagePractice ? 'Single passage practice. ' : 'Nonstandard test length. ')) + 'Time used: ' + used + ' min' + (st.deadline ? ' of ' + Math.round((st.deadline - st.startedAt) / 60000) : '') + '.' + ortiqMatn + pauzaMatn + '</p>' +
       '<b style="font-size:14px">By question type</b><div style="margin-top:8px">' + types.map(function (t) { return '<div class="tbar"><div class="tl"><span>' + esc(t.k) + '</span><span>' + t.c + ' / ' + t.t + '</span></div><div class="tr"><i style="width:' + Math.round(t.r * 100) + '%"></i></div></div>'; }).join('') + '</div>' +
       (weak && weak.r < 1 ? '<div class="nextbox"><b>Next step</b><br>' + esc(weak.k) + ' is your weakest type in this test. Practise it before the next mock.</div>' : '');
     var expl = D[sec].explain || {};
