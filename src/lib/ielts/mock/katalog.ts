@@ -8,9 +8,11 @@ export interface MockBolim {
   minutes: number;
   partial: boolean;
   review: boolean;
+  attemptId?: string;
 }
 interface Mock {
   slug: string;
+  id?: string;
   collection: '01' | '02' | '03' | '04' | '05' | '06';
   title: string;
   number?: number;

@@ -32,6 +32,7 @@ def unpack(pin, archive, temporary, stage, *, supplement=False):
         if 'katalog.json' not in names or len(names) != len(set(names)) or any(not ALLOWED_PATH.fullmatch(n) for n in names):
             raise ValueError(f'Unexpected files in IELTS content archive: {tag}')
         catalogue_path = stage / 'katalog.json'
+        replaced_paths = set()
         if supplement:
             base = json.loads(catalogue_path.read_text(encoding='utf-8'))
             additions = json.loads(bundle.read('katalog.json'))
@@ -39,34 +40,44 @@ def unpack(pin, archive, temporary, stage, *, supplement=False):
                 raise ValueError('Invalid IELTS supplement catalogue')
             if {f'tests/{row["slug"]}.json' for row in additions} != {n for n in names if n.startswith('tests/')}:
                 raise ValueError('IELTS supplement catalogue and test files differ')
-            combined = base + additions
-            for key in ('slug', 'id'):
-                if len({row[key] for row in combined}) != len(combined):
-                    raise ValueError(f'Duplicate IELTS catalogue {key}')
+            base_by_slug = {row['slug']: row for row in base}
+            proposed = {row['slug']: row for row in additions}
+            if len(base_by_slug) != len(base) or len(proposed) != len(additions):
+                raise ValueError('Duplicate IELTS catalogue slug')
+            replacements = set(pin.get('replaces', []))
+            if replacements != base_by_slug.keys() & proposed.keys():
+                raise ValueError('IELTS catalogue replacements do not match the pin')
+            replaced_paths = {f'tests/{slug}.json' for slug in replacements}
+            base_by_slug.update(proposed)
+            combined = list(base_by_slug.values())
+            if len({row['id'] for row in combined}) != len(combined):
+                raise ValueError('Duplicate IELTS catalogue id')
             catalogue_path.write_text(json.dumps(combined, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
             names.remove('katalog.json')
         for name in names:
             target = stage / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            with bundle.open(name) as source, target.open('xb') as file:
+            mode = 'wb' if name in replaced_paths else 'xb'
+            with bundle.open(name) as source, target.open(mode) as file:
                 shutil.copyfileobj(source, file)
     return f'{tag}: {len(names)} files verified'
 
 
-def load(archive, out, supplement_archive=None):
+def load(archive, out, supplement_archives=()):
     if out.exists():
         raise ValueError('A local mock export already exists. Use a clean checkout for Pages.')
     pinned = json.loads(PIN.read_text(encoding='utf-8'))
-    supplement = pinned.get('supplement')
-    if supplement_archive is not None and supplement is None:
-        raise ValueError('No IELTS supplement is pinned')
+    supplements = pinned.get('supplements', [])
+    if len(supplement_archives) > len(supplements):
+        raise ValueError('More local IELTS supplement archives than pins')
     with tempfile.TemporaryDirectory(prefix='.ielts-pages-', dir=out.parent) as temporary:
         dest = Path(temporary)
         stage = dest / 'ielts-mock'
         stage.mkdir()
         verified = [unpack(pinned, archive, dest, stage)]
-        if supplement is not None:
-            verified.append(unpack(supplement, supplement_archive, dest, stage, supplement=True))
+        for index, supplement in enumerate(supplements):
+            local = supplement_archives[index] if index < len(supplement_archives) else None
+            verified.append(unpack(supplement, local, dest, stage, supplement=True))
         if out.exists():
             raise ValueError('A local mock export appeared during staging')
         stage.rename(out)
@@ -76,7 +87,8 @@ def load(archive, out, supplement_archive=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--archive', type=Path, help='Local copy of the pinned archive for staging checks')
-    parser.add_argument('--supplement-archive', type=Path, help='Local copy of the pinned supplement for staging checks')
+    parser.add_argument('--supplement-archive', type=Path, action='append', default=[],
+                        help='Local copy of a pinned supplement, in pin order (repeatable)')
     parser.add_argument('--output', type=Path, default=ROOT / 'public/ielts-mock', help='Clean checkout public export directory')
     args = parser.parse_args()
     if PIN.exists():

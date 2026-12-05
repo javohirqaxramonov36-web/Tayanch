@@ -140,7 +140,7 @@ const SAHIFA = 30;
           return (
             <li
               class="mk-qator"
-              data-id={m.slug}
+              data-id={m.id ?? m.slug}
               data-c={m.collection}
               data-tur={passagemi(m.slug) ? 'passage' : 'full'}
               data-skills={m.unavailable ? '' : m.sections.map((s) => s.id).join(' ')}
@@ -163,7 +163,7 @@ const SAHIFA = 30;
                 <ul class="mk-bolimlar" aria-label={`Sections of ${qisqaNom(m.title)}`}>
                   {m.sections.map((sec) => (
                     <li>
-                      <a class="mk-bolim" href={yol(`${mockKatalogYoli}${m.slug}/#begin/${sec.id}`)} data-bolim={sec.id}>
+                      <a class="mk-bolim" href={yol(`${mockKatalogYoli}${m.slug}/#begin/${sec.id}`)} data-bolim={sec.id} data-attempt-id={sec.attemptId}>
                         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                           {sec.id === 'reading' && <path d="M3 5.5C5.5 4.5 9 4.5 12 6.5v13c-3-2-6.5-2-9-1zM21 5.5c-2.5-1-6-1-9 1v13c3-2 6.5-2 9-1z" />}
                           {sec.id === 'listening' && <path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z" />}
@@ -240,7 +240,7 @@ const SAHIFA = 30;
       const bolimlar = [...li.querySelectorAll<HTMLElement>('[data-bolim]')];
       let tugagan = 0; let boshlangan = 0;
       bolimlar.forEach((a) => {
-        const st = oqi(`tayanch:imtihon:${li.dataset.id}:${a.dataset.bolim}`);
+        const st = oqi(`tayanch:imtihon:${a.dataset.attemptId ?? li.dataset.id}:${a.dataset.bolim}`);
         const h = st?.submittedAt ? 'done' : st?.startedAt ? 'progress' : '';
         if (h === 'done') tugagan += 1;
         if (h) boshlangan += 1;
