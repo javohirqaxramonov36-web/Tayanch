@@ -30,7 +30,14 @@ python3 scripts/ielts-import/release.py --source /path/to/preview/public/ielts-m
 
 ### Pages
 
-The standard Pages build and the Mac A1 rebuild both load the release archive
-pinned in `pages-package.json`. To verify a local copy in a clean checkout,
-run `python3 scripts/ielts-import/pages-package.py --archive /path/to/ielts-mock.zip`.
-The original source folders stay outside the repository.
+The standard Pages build and the Mac A1 rebuild both load the archives pinned
+in `pages-package.json`. The optional supplement adds new catalogue entries and
+test files. To verify local copies in a clean checkout, run:
+
+```sh
+python3 scripts/ielts-import/pages-package.py --archive /path/to/base/ielts-mock.zip \
+  --supplement-archive /path/to/supplement/ielts-mock.zip
+```
+
+Omit the supplement argument when the pin includes only a base archive. The
+original source folders stay outside the repository.
