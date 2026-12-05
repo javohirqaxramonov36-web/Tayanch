@@ -16,7 +16,9 @@ export function pleyerniBoshla(app, D, katalog, base) {
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* xotira yo'q */ } },
     del: function (k) { try { localStorage.removeItem(k); } catch (e) { /* */ } }
   };
-  function key(sec) { return 'tayanch:imtihon:' + D.id + ':' + sec; }
+  function key(sec) {
+    return 'tayanch:imtihon:' + (D[sec]?.attemptId || D.id) + ':' + sec;
+  }
   var PROFIL = 'tayanch:imtihon:profil';
   var profil = store.get(PROFIL) || { size: '' };
   function saveProfil() { store.set(PROFIL, profil); applyProfil(); }

@@ -1,8 +1,69 @@
 {
   "tag": "ielts-mock-v3",
   "sha256": "99559f20ab7aa8880cdfa956688e78b90d280c6f607696631e53241a25661e66",
-  "supplement": {
-    "tag": "ielts-mock-v4",
-    "sha256": "de78582ad340f674f5a0937db9fa58763cc6f03ffc79ada4c89d76449ee6d75c"
-  }
+  "supplements": [
+    {
+      "tag": "ielts-mock-v4",
+      "sha256": "de78582ad340f674f5a0937db9fa58763cc6f03ffc79ada4c89d76449ee6d75c"
+    },
+    {
+      "tag": "ielts-mock-v5",
+      "sha256": "200f203cc4397bcc52c115cd4c3502947785c63b6866a5e1443ee85a41d994d0",
+      "replaces": [
+        "03-mock-01",
+        "03-mock-04",
+        "03-mock-05",
+        "03-mock-06",
+        "03-mock-07",
+        "03-mock-08",
+        "03-mock-09",
+        "03-mock-11",
+        "03-mock-12",
+        "03-mock-13",
+        "03-mock-14",
+        "03-mock-15",
+        "03-mock-16",
+        "03-mock-17",
+        "03-mock-18",
+        "03-mock-19",
+        "03-mock-20",
+        "03-mock-21",
+        "03-mock-22",
+        "03-mock-23",
+        "03-mock-24",
+        "03-mock-25",
+        "03-mock-26",
+        "03-mock-27",
+        "03-mock-28",
+        "03-mock-29",
+        "03-mock-30",
+        "03-mock-31",
+        "03-mock-32",
+        "04-mock-01",
+        "04-mock-02",
+        "04-mock-03",
+        "04-mock-04",
+        "04-mock-05",
+        "04-mock-06",
+        "04-mock-07",
+        "04-mock-08",
+        "04-mock-09",
+        "04-mock-10",
+        "04-mock-11",
+        "04-mock-12",
+        "04-mock-13",
+        "04-mock-14",
+        "05-mock-01",
+        "05-mock-02",
+        "05-mock-07",
+        "05-mock-08",
+        "05-mock-10",
+        "05-mock-12",
+        "05-mock-14",
+        "05-mock-15",
+        "05-mock-16",
+        "05-mock-17"
+      ]
+    }
+  ]
 }

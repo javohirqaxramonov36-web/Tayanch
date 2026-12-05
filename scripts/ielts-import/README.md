@@ -31,13 +31,17 @@ python3 scripts/ielts-import/release.py --source /path/to/preview/public/ielts-m
 ### Pages
 
 The standard Pages build and the Mac A1 rebuild both load the archives pinned
-in `pages-package.json`. The optional supplement adds new catalogue entries and
-test files. To verify local copies in a clean checkout, run:
+in `pages-package.json`. Supplements can add new tests or update existing tests
+listed under their `replaces` key. For changed question numbering or answer
+keys, give only the updated section a new `attemptId` in both the catalogue and
+test JSON. To verify local copies in a clean checkout,
+pass the supplement archives in pin order:
 
 ```sh
 python3 scripts/ielts-import/pages-package.py --archive /path/to/base/ielts-mock.zip \
-  --supplement-archive /path/to/supplement/ielts-mock.zip
+  --supplement-archive /path/to/first/ielts-mock.zip \
+  --supplement-archive /path/to/second/ielts-mock.zip
 ```
 
-Omit the supplement argument when the pin includes only a base archive. The
-original source folders stay outside the repository.
+The loader downloads any remaining archives. The original source folders stay
+outside the repository.
