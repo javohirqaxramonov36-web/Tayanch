@@ -15,12 +15,30 @@ export function getStaticPaths() {
 
 const { test } = Astro.props;
 const katalog = yol(mockKatalogYoli);
-const nomlar = { reading: 'Reading', listening: 'Listening', writing: 'Writing' };
-const collections = [
-  ['01', 'Mixed practice'], ['02', 'Reading practice'], ['03', 'Mixed practice'],
-  ['04', 'Reading practice'], ['05', 'Listening practice'], ['06', 'Reading practice'],
-] as const;
-const groups = collections.map(([id, label]) => ({ id, label, tests: mocklar.filter((mock) => mock.collection === id) })).filter((group) => group.tests.length);
+type Konikma = 'reading' | 'listening' | 'writing';
+const nomlar: Record<Konikma, string> = { reading: 'Reading', listening: 'Listening', writing: 'Writing' };
+const konikmalar: Konikma[] = ['reading', 'listening', 'writing'];
+const toplamNomlari: Record<string, string> = {
+  '01': 'Mixed practice', '02': 'Reading practice', '03': 'Mixed practice',
+  '04': 'Reading practice', '05': 'Listening practice', '06': 'Reading practice',
+};
+const toplamlar = Object.entries(toplamNomlari)
+  .map(([id, label]) => ({ id, label, soni: mocklar.filter((m) => m.collection === id).length }))
+  .filter((t) => t.soni);
+const konikmaSoni = (k: Konikma) => mocklar.filter((m) => m.sections.some((s) => s.id === k)).length;
+const passagemi = (slug: string) => slug.includes('-passage-');
+const qisqaNom = (title: string) => title.replace(/^Collection \d+ · /, '');
+const izohlar = (m: (typeof mocklar)[number]) => [
+  m.unavailable,
+  ...m.sections.map((s) =>
+    s.partial ? `${nomlar[s.id]}: partial set`
+      : s.id !== 'writing' && !passagemi(m.slug) && s.questions !== 40 ? `${nomlar[s.id]}: nonstandard length` : '',
+  ),
+  ...m.sections.map((s) => (s.review ? `${nomlar[s.id]}: answer key under review` : '')),
+].filter(Boolean);
+const bolimMatn = (s: (typeof mocklar)[number]['sections'][number]) =>
+  `${s.questions} ${s.id === 'writing' ? 'tasks' : 'questions'} · ${s.minutes} min`;
+const SAHIFA = 30;
 ---
 {test ? (
   <html lang="en" class="ielts-mock-player" data-floor="4">
@@ -43,33 +61,134 @@ const groups = collections.map(([id, label]) => ({ id, label, tests: mocklar.fil
   </html>
 ) : (
   <BolimQobiq title="IELTS mock tests" description="Free interactive IELTS Reading, Listening and Writing practice." turi="mashq" bolim="ielts" holat="qoralama">
-    <div class="ichki mock-katalog">
-      <header>
-        <a href={yol('/uz/ielts/mashq/')}>Practice catalogue</a>
+    <div class="ichki mock-katalog" data-mk>
+      <header class="mk-bosh">
+        <a class="mk-orqaga" href={yol('/uz/ielts/mashq/')}>Practice catalogue</a>
         <h1>IELTS mock tests</h1>
-        <p>Free practice. Choose a set and start any available section. Answers are saved in this browser.</p>
+        <p>Free practice in the exam player. Start a whole set or one section. Your answers and progress are saved in this browser.</p>
+        <dl class="mk-raqamlar">
+          <div><dt>Practice sets</dt><dd>{mocklar.length}</dd></div>
+          {konikmalar.map((k) => <div><dt>{nomlar[k]}</dt><dd>{konikmaSoni(k)}</dd></div>)}
+        </dl>
       </header>
-      {groups.map(({ id, label, tests }) => (
-        <section aria-labelledby={`collection-${id}`}>
-          <h2 id={`collection-${id}`}>Collection {Number(id)} · {label}</h2>
-          <ol class="mock-royxat">
-            {tests.map((m) => (
-              <li class="t-shisha t-shisha--zich">
-                <h3>{m.unavailable ? m.title : <a href={yol(`${mockKatalogYoli}${m.slug}/`)}>{m.title}</a>}</h3>
-                <ul>
-                  {m.unavailable && <li>{m.unavailable}</li>}
-                  {m.sections.map((s) => (
+
+      <section class="mk-toplam-qism" aria-labelledby="mk-toplamlar" data-faqat-js hidden>
+        <h2 id="mk-toplamlar">Collections</h2>
+        <ul class="mk-toplamlar">
+          {toplamlar.map((t) => (
+            <li>
+              <button class="mk-toplam t-shisha t-shisha--zich" type="button" data-toplam={t.id} aria-pressed="false">
+                <span class="mk-toplam-raqam" aria-hidden="true">{Number(t.id)}</span>
+                <span class="mk-toplam-matn">
+                  <span class="mk-toplam-nom">Collection {Number(t.id)}</span>
+                  <span>{t.label}</span>
+                  <span class="mk-toplam-son">{t.soni} {t.soni === 1 ? 'set' : 'sets'}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <form class="mk-panel t-shisha t-shisha--zich" role="search" aria-label="Filter mock tests" data-faqat-js hidden>
+        <div class="segment mk-segment" role="group" aria-label="Skill" data-siljish>
+          <button type="button" data-skill="" aria-pressed="true">All skills <span class="mk-son">{mocklar.length}</span></button>
+          {konikmalar.map((k) => (
+            <button type="button" data-skill={k} aria-pressed="false">{nomlar[k]} <span class="mk-son">{konikmaSoni(k)}</span></button>
+          ))}
+        </div>
+        <div class="mk-maydonlar">
+          <label class="mk-maydon mk-qidiruv">
+            <span>Search</span>
+            <input type="search" name="q" placeholder="Mock 06, passage 12…" autocomplete="off" data-q />
+          </label>
+          <label class="mk-maydon">
+            <span>Collection</span>
+            <select name="c" data-c>
+              <option value="">All collections</option>
+              {toplamlar.map((t) => <option value={t.id}>Collection {Number(t.id)} · {t.label}</option>)}
+            </select>
+          </label>
+          <label class="mk-maydon">
+            <span>Length</span>
+            <select name="type" data-tur>
+              <option value="">All lengths</option>
+              <option value="full">Full tests</option>
+              <option value="passage">Single passages</option>
+            </select>
+          </label>
+          <label class="mk-maydon">
+            <span>Status</span>
+            <select name="status" data-holat-filtr>
+              <option value="">Any status</option>
+              <option value="new">Not started</option>
+              <option value="progress">In progress</option>
+              <option value="done">Completed</option>
+            </select>
+          </label>
+        </div>
+      </form>
+
+      <div class="mk-natija-qator" data-faqat-js hidden>
+        <p role="status" data-natija>Showing {mocklar.length} of {mocklar.length} sets</p>
+        <button class="tugma tugma-matn" type="button" data-tozala hidden>Clear filters</button>
+      </div>
+
+      <ol class="mk-royxat" data-royxat>
+        {mocklar.map((m) => {
+          const izoh = izohlar(m);
+          return (
+            <li
+              class="mk-qator"
+              data-id={m.slug}
+              data-c={m.collection}
+              data-tur={passagemi(m.slug) ? 'passage' : 'full'}
+              data-skills={m.unavailable ? '' : m.sections.map((s) => s.id).join(' ')}
+              data-nom={`${m.title} ${toplamNomlari[m.collection] ?? ''}`.toLowerCase()}
+              data-yopiq={m.unavailable ? '' : undefined}
+            >
+              <span class="mk-belgi" aria-hidden="true">
+                <span>{String(m.number ?? '').padStart(2, '0')}</span>
+                <small>C{Number(m.collection)}</small>
+              </span>
+              <div class="mk-asosiy">
+                <h3>{m.unavailable ? qisqaNom(m.title) : <a href={yol(`${mockKatalogYoli}${m.slug}/`)}>{qisqaNom(m.title)}</a>}</h3>
+                <p class="mk-meta">
+                  Collection {Number(m.collection)}{passagemi(m.slug) ? ' · Single passage' : ''}
+                  <span class="mk-holat" data-holat hidden></span>
+                </p>
+                {izoh.length > 0 && <p class="mk-izoh">{izoh.join(' · ')}</p>}
+              </div>
+              {!m.unavailable && (
+                <ul class="mk-bolimlar" aria-label={`Sections of ${qisqaNom(m.title)}`}>
+                  {m.sections.map((sec) => (
                     <li>
-                      {nomlar[s.id]} · {s.questions} {s.id === 'writing' ? 'tasks' : 'questions'}
-                      {s.partial ? ' · Partial set' : s.id !== 'writing' && !m.slug.includes('-passage-') && s.questions !== 40 ? ' · Nonstandard length' : ''}{s.review && ' · Answer key under review'}
+                      <a class="mk-bolim" href={yol(`${mockKatalogYoli}${m.slug}/#begin/${sec.id}`)} data-bolim={sec.id}>
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          {sec.id === 'reading' && <path d="M3 5.5C5.5 4.5 9 4.5 12 6.5v13c-3-2-6.5-2-9-1zM21 5.5c-2.5-1-6-1-9 1v13c3-2 6.5-2 9-1z" />}
+                          {sec.id === 'listening' && <path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z" />}
+                          {sec.id === 'writing' && <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4" />}
+                        </svg>
+                        <span class="mk-bolim-nom">{nomlar[sec.id]}</span>
+                        <span class="mk-bolim-izoh">{bolimMatn(sec)}</span>
+                        <span class="mk-bolim-holat" data-bolim-holat></span>
+                      </a>
                     </li>
                   ))}
                 </ul>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      <div class="mk-bosh-holat t-shisha t-shisha--zich" data-bosh hidden>
+        <h2>No sets match these filters</h2>
+        <p>Try another skill or collection, or clear the search.</p>
+        <button class="tugma tugma-ikkinchi" type="button" data-tozala>Clear filters</button>
+      </div>
+
+      <button class="tugma tugma-ikkinchi mk-yana" type="button" data-yana data-sahifa={SAHIFA} hidden>Show more sets</button>
     </div>
   </BolimQobiq>
 )}
@@ -91,13 +210,236 @@ const groups = collections.map(([id, label]) => ({ id, label, tests: mocklar.fil
         if (status) status.textContent = 'This test could not load. Reload the page to try again.';
       });
   }
+
+  // ---------- Katalog: qidiruv, filtrlar, holat (faqat katalog sahifasida) ----------
+  const mk = document.querySelector<HTMLElement>('[data-mk]');
+  if (mk) {
+    const qatorlar = [...mk.querySelectorAll<HTMLLIElement>('.mk-qator')];
+    const q = mk.querySelector<HTMLInputElement>('[data-q]')!;
+    const c = mk.querySelector<HTMLSelectElement>('[data-c]')!;
+    const tur = mk.querySelector<HTMLSelectElement>('[data-tur]')!;
+    const holatF = mk.querySelector<HTMLSelectElement>('[data-holat-filtr]')!;
+    const skillTugmalar = [...mk.querySelectorAll<HTMLButtonElement>('[data-skill]')];
+    const toplamTugmalar = [...mk.querySelectorAll<HTMLButtonElement>('[data-toplam]')];
+    const natija = mk.querySelector<HTMLElement>('[data-natija]')!;
+    const tozalaTugmalar = [...mk.querySelectorAll<HTMLButtonElement>('[data-tozala]')];
+    const bosh = mk.querySelector<HTMLElement>('[data-bosh]')!;
+    const yana = mk.querySelector<HTMLButtonElement>('[data-yana]')!;
+    const royxat = mk.querySelector<HTMLElement>('[data-royxat]')!;
+    const qadam = Number(yana.dataset.sahifa) || 30;
+    let chegara = qadam;
+    let skill = '';
+
+    mk.querySelectorAll<HTMLElement>('[data-faqat-js]').forEach((el) => { el.hidden = false; });
+    mk.querySelector('form')?.addEventListener('submit', (e) => e.preventDefault());
+
+    // Holat: pleyer kaliti tayanch:imtihon:<id>:<bo'lim>; startedAt = boshlangan, submittedAt = tugagan
+    const oqi = (k: string) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+    const BELGI = { done: 'Completed', progress: 'In progress' } as const;
+    qatorlar.forEach((li) => {
+      const bolimlar = [...li.querySelectorAll<HTMLElement>('[data-bolim]')];
+      let tugagan = 0; let boshlangan = 0;
+      bolimlar.forEach((a) => {
+        const st = oqi(`tayanch:imtihon:${li.dataset.id}:${a.dataset.bolim}`);
+        const h = st?.submittedAt ? 'done' : st?.startedAt ? 'progress' : '';
+        if (h === 'done') tugagan += 1;
+        if (h) boshlangan += 1;
+        const yorliq = a.querySelector<HTMLElement>('[data-bolim-holat]');
+        if (yorliq && h) { yorliq.textContent = h === 'done' ? 'Done' : 'In progress'; yorliq.dataset.h = h; }
+      });
+      const h = bolimlar.length && tugagan === bolimlar.length ? 'done' : boshlangan ? 'progress' : 'new';
+      li.dataset.holat = h;
+      const belgi = li.querySelector<HTMLElement>('[data-holat]');
+      if (belgi && h !== 'new') { belgi.textContent = BELGI[h]; belgi.dataset.h = h; belgi.hidden = false; }
+    });
+
+    const holatOl = () => ({ q: q.value.trim(), skill, c: c.value, type: tur.value, status: holatF.value });
+    const asosiymi = () => Object.values(holatOl()).every((v) => !v);
+
+    function chiz(yangiChegara = false) {
+      if (yangiChegara) chegara = qadam;
+      const h = holatOl();
+      const sozlar = h.q.toLowerCase().split(/\s+/).filter(Boolean);
+      const mos = qatorlar.filter((li) => {
+        const d = li.dataset;
+        if (h.skill && !(d.skills || '').split(' ').includes(h.skill)) return false;
+        if (h.c && d.c !== h.c) return false;
+        if (h.type && d.tur !== h.type) return false;
+        if (h.status && d.holat !== h.status) return false;
+        return sozlar.every((s) => (d.nom || '').includes(s));
+      });
+      qatorlar.forEach((li) => { li.hidden = true; });
+      mos.forEach((li, i) => { li.hidden = i >= chegara; });
+      const korinadi = Math.min(mos.length, chegara);
+      natija.textContent = mos.length
+        ? `Showing ${korinadi} of ${mos.length} ${mos.length === 1 ? 'set' : 'sets'}`
+        : 'No sets match these filters';
+      bosh.hidden = mos.length > 0;
+      royxat.hidden = mos.length === 0;
+      const qolgan = mos.length - korinadi;
+      yana.hidden = qolgan <= 0;
+      yana.textContent = `Show ${Math.min(qolgan, qadam)} more`;
+      tozalaTugmalar.forEach((t) => { t.hidden = asosiymi(); });
+      bosh.querySelector<HTMLButtonElement>('[data-tozala]')!.hidden = false;
+      skillTugmalar.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.skill || '') === h.skill)));
+      toplamTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.toplam === h.c)));
+      // URL: ulashish uchun, tarixga yozmaydi
+      const url = new URL(location.href);
+      Object.entries(h).forEach(([k, v]) => { if (v) url.searchParams.set(k, v); else url.searchParams.delete(k); });
+      history.replaceState(null, '', url);
+    }
+
+    // URL'dan boshlang'ich holat
+    const p = new URLSearchParams(location.search);
+    const tanla = (el: HTMLSelectElement, v: string | null) => { if (v && [...el.options].some((o) => o.value === v)) el.value = v; };
+    q.value = p.get('q') || '';
+    tanla(c, p.get('c')); tanla(tur, p.get('type')); tanla(holatF, p.get('status'));
+    const ps = p.get('skill');
+    if (ps && skillTugmalar.some((b) => b.dataset.skill === ps)) skill = ps;
+
+    let kutish = 0;
+    q.addEventListener('input', () => { clearTimeout(kutish); kutish = window.setTimeout(() => chiz(true), 120); });
+    [c, tur, holatF].forEach((el) => el.addEventListener('change', () => chiz(true)));
+    skillTugmalar.forEach((b) => b.addEventListener('click', () => { skill = b.dataset.skill || ''; chiz(true); }));
+    toplamTugmalar.forEach((b) => b.addEventListener('click', () => {
+      c.value = c.value === b.dataset.toplam ? '' : b.dataset.toplam || '';
+      chiz(true);
+    }));
+    tozalaTugmalar.forEach((t) => t.addEventListener('click', () => {
+      q.value = ''; c.value = ''; tur.value = ''; holatF.value = ''; skill = '';
+      chiz(true);
+      q.focus();
+    }));
+    yana.addEventListener('click', () => {
+      const oldingi = qatorlar.filter((li) => !li.hidden).length;
+      chegara += qadam;
+      chiz();
+      // fokus yangi ochilgan birinchi qatorga
+      const birinchi = qatorlar.filter((li) => !li.hidden)[oldingi];
+      birinchi?.querySelector<HTMLAnchorElement>('h3 a, .mk-bolim')?.focus();
+    });
+    chiz();
+  }
 </script>
 
 <style>
-  .mock-katalog { display: grid; gap: var(--space-8); padding-block: var(--space-8); }
-  .mock-katalog header, .mock-katalog section { display: grid; gap: var(--space-3); }
-  .mock-katalog p, .mock-royxat ul { color: var(--color-text-secondary); }
-  .mock-royxat { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); padding: 0; list-style: none; }
-  .mock-royxat > li { padding: var(--space-4); border-radius: var(--radius-md); }
-  .mock-royxat ul { padding: 0; margin-block-start: var(--space-2); list-style: none; font-size: var(--text-small-size); }
+  .mock-katalog { display: grid; gap: var(--space-6); padding-block: var(--space-8); }
+  /* hidden atributi komponent display qoidalaridan ustun (JS'siz panel, bo'sh holat, "Show more") */
+  .mock-katalog [hidden] { display: none !important; }
+  .mk-bosh { display: grid; gap: var(--space-3); }
+  .mk-bosh > p { color: var(--color-text-secondary); max-width: 60ch; }
+  .mk-orqaga { justify-self: start; }
+  .mk-bosh h1 { font-size: var(--text-ielts-hero-size); line-height: var(--text-ielts-hero-lh); letter-spacing: var(--text-ielts-hero-ls); }
+  .mk-raqamlar { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-2) 0 0; }
+  .mk-raqamlar div { display: flex; flex-direction: column-reverse; }
+  .mk-raqamlar dt { font-size: var(--text-ielts-birlik-size); line-height: var(--text-ielts-birlik-lh); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); }
+  .mk-raqamlar dd { margin: 0; font-family: var(--font-ielts); font-weight: var(--font-weight-semibold); font-size: var(--text-ielts-raqam-size); line-height: var(--text-ielts-raqam-lh); font-variant-numeric: tabular-nums; }
+
+  .mk-toplam-qism { display: grid; gap: var(--space-3); }
+  .mk-toplam-qism h2, .mk-bosh-holat h2 { font-size: var(--text-ielts-h2-size); line-height: var(--text-ielts-h2-lh); }
+  .mk-toplamlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: var(--space-3); padding: 0; margin: 0; list-style: none; }
+  .mk-toplam {
+    display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--space-16); padding: var(--space-3);
+    border-radius: var(--radius-lg); color: var(--color-text-primary); font: inherit; text-align: start; cursor: pointer;
+    transition: transform var(--duration-fast) var(--ease-state);
+  }
+  .mk-toplam:active { transform: scale(0.97); }
+  .mk-toplam[aria-pressed='true'] { outline: 2px solid var(--color-ielts-accent); outline-offset: -2px; }
+  .mk-toplam:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+  .mk-toplam-raqam {
+    display: grid; place-items: center; flex: none; width: var(--size-touch-min); height: var(--size-touch-min); border-radius: var(--radius-md);
+    background: var(--color-ielts-tile); color: var(--color-ielts-accent-display);
+    font-family: var(--font-ielts); font-weight: var(--font-weight-semibold); font-size: var(--text-ielts-h2-size);
+  }
+  .mk-toplam[aria-pressed='true'] .mk-toplam-raqam { background: var(--color-ielts-accent); color: var(--color-ielts-on-accent); }
+  .mk-toplam-matn { display: grid; font-size: var(--text-small-size); color: var(--color-text-secondary); }
+  .mk-toplam-nom { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
+  .mk-toplam-nom, .mk-toplam-son { white-space: nowrap; }
+  .mk-toplam-son { font-variant-numeric: tabular-nums; }
+
+  .mk-panel { display: grid; gap: var(--space-4); padding: var(--space-4); }
+  .segment { display: flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1); background: var(--color-ielts-tile); border-radius: var(--radius-full); justify-self: start; --segment-pill-fon: var(--color-ielts-accent); }
+  .segment button {
+    min-height: var(--size-touch-min); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-full);
+    background: transparent; color: var(--color-text-secondary); font: inherit; font-weight: var(--font-weight-semibold); font-size: var(--text-small-size); cursor: pointer;
+  }
+  .segment button[aria-pressed='true'] { background: var(--color-ielts-accent); color: var(--color-ielts-on-accent); }
+  .segment[data-siljish='tayyor'] button[aria-pressed='true'] { background: transparent; }
+  .mk-son { font-variant-numeric: tabular-nums; font-weight: var(--font-weight-regular); }
+  .mk-maydonlar { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: var(--space-3); }
+  .mk-maydon { display: grid; gap: var(--space-1); font-size: var(--text-small-size); font-weight: var(--font-weight-semibold); }
+  .mk-maydon input, .mk-maydon select {
+    min-height: var(--control-height-md); padding: 0 var(--space-3); width: 100%; min-width: 0;
+    border: 2px solid var(--chiziq-maydon); border-radius: var(--radius-md);
+    background: var(--color-surface); color: var(--color-text-primary); font: inherit; font-weight: var(--font-weight-regular); font-size: var(--text-body-size);
+  }
+
+  .mk-natija-qator { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; min-height: var(--size-touch-min); }
+  .mk-natija-qator p { color: var(--color-text-secondary); font-size: var(--text-small-size); }
+
+  /* Uzun ro'yxat: zich shisha rangida, lekin blursiz (3000px+ elementda backdrop-filter og'ir) */
+  .mk-royxat {
+    padding: var(--space-2) var(--space-4); margin: 0; list-style: none;
+    background: var(--color-glass-bg-strong); border: var(--border-width-1) solid var(--color-glass-border);
+    border-radius: var(--radius-xl); box-shadow: var(--shadow-glass);
+  }
+  .mk-qator { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-4); }
+  .mk-qator + .mk-qator:not([hidden]), .mk-qator:not([hidden]) ~ .mk-qator:not([hidden]) { border-top: 1px solid var(--color-ielts-line); }
+  .mk-belgi {
+    display: grid; place-items: center; align-content: center; width: var(--space-12); height: var(--space-12); border-radius: var(--radius-md);
+    background: var(--color-ielts-tile); color: var(--color-ielts-accent-text); font-family: var(--font-ielts); font-weight: var(--font-weight-semibold); line-height: 1.1;
+  }
+  .mk-belgi small { font-size: var(--text-caption-size); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); }
+  .mk-asosiy { display: grid; gap: var(--space-1); min-width: 0; }
+  .mk-asosiy h3 { font-size: var(--text-body-size); line-height: var(--text-body-lh); }
+  .mk-asosiy h3 a { color: var(--color-text-primary); text-decoration: none; }
+  .mk-asosiy h3 a:hover { text-decoration: underline; }
+  .mk-meta, .mk-izoh { font-size: var(--text-small-size); color: var(--color-text-secondary); display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+  .mk-holat, .mk-bolim-holat:not(:empty) {
+    display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); min-height: var(--space-6); border-radius: var(--radius-full);
+    border: 1px solid var(--color-ielts-line-strong); color: var(--color-ielts-accent-text); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold);
+  }
+  .mk-holat[data-h='done']::before, .mk-bolim-holat[data-h='done']::before { content: '✓'; }
+  .mk-holat[data-h='progress']::before, .mk-bolim-holat[data-h='progress']::before { content: ''; width: var(--space-2); height: var(--space-2); border-radius: 50%; background: currentColor; }
+  .mk-bolimlar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); padding: 0; margin: 0; list-style: none; }
+  .mk-bolim {
+    display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--size-touch-min); padding: 0 var(--space-3);
+    border: 1px solid var(--color-ielts-line-strong); border-radius: var(--radius-full);
+    color: var(--color-text-primary); text-decoration: none; font-size: var(--text-small-size); white-space: nowrap;
+    transition: transform var(--duration-fast) var(--ease-state);
+  }
+  .mk-bolim svg { color: var(--color-ielts-accent-text); flex: none; }
+  .mk-bolim-nom { font-weight: var(--font-weight-semibold); }
+  .mk-bolim-izoh { color: var(--color-text-secondary); }
+  .mk-bolim:active { transform: scale(0.97); }
+  @media (hover: hover) { .mk-bolim:hover { background: var(--color-ielts-tile); } }
+
+  .mk-bosh-holat { display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-6); }
+  .mk-bosh-holat p { color: var(--color-text-secondary); }
+  .mk-yana { justify-self: center; }
+
+  @media (max-width: 760px) {
+    .mk-maydonlar { grid-template-columns: 1fr 1fr; }
+    .mk-qidiruv { grid-column: 1 / -1; }
+    .mk-qator { grid-template-columns: auto minmax(0, 1fr); }
+    .mk-bolimlar { grid-column: 1 / -1; justify-content: flex-start; }
+    .mk-toplamlar { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(12rem, 1fr); overflow-x: auto; padding-bottom: var(--space-2); scroll-snap-type: x mandatory; scrollbar-width: thin; }
+    .mk-toplamlar li { scroll-snap-align: start; }
+    .mk-toplam { height: 100%; }
+    .mk-toplam-matn > span { white-space: nowrap; }
+  }
+  @media (max-width: 480px) {
+    /* Telefonda sonlar yuqoridagi raqamlar qatorida bor: segment bir qatorga sig'adi */
+    .segment { justify-self: stretch; flex-wrap: nowrap; }
+    .segment button { flex: 1 1 auto; padding-inline: var(--space-2); }
+    .segment .mk-son { display: none; }
+  }
+  @media (max-width: 420px) {
+    .mk-maydonlar > :nth-child(2) { grid-column: 1 / -1; }
+    .mk-bolimlar { display: grid; }
+    .mk-bolim { display: flex; width: 100%; white-space: normal; flex-wrap: wrap; padding-block: var(--space-2); border-radius: var(--radius-md); }
+    .mk-bolim-holat:not(:empty) { margin-inline-start: auto; }
+    .mk-royxat { padding-inline: var(--space-3); }
+  }
+  @media (prefers-reduced-motion: reduce) { .mk-toplam, .mk-bolim { transition: none; } }
 </style>

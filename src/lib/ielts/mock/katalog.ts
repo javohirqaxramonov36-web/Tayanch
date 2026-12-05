@@ -13,6 +13,7 @@ interface Mock {
   slug: string;
   collection: '01' | '02' | '03' | '04' | '05' | '06';
   title: string;
+  number?: number;
   sections: MockBolim[];
   unavailable?: string;
 }
