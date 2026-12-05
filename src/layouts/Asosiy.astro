@@ -22,19 +22,21 @@ export interface Props {
   tekshirilmagan?: string[];
   sahifaOxiri?: boolean;
   canonical?: boolean;
+  /** To'liq <title> (BoshQism). Berilmasa title'dan */
+  qidiruvSarlavha?: string;
   /** Qavat yo'lidagi oraliq bandlar */
   yol?: string[];
 }
 
 const {
   title, description, til = 'uz', holat, tekshirilgan, keyingiTekshiruv,
-  manbalar = [], tekshirilmagan = [], sahifaOxiri = true, canonical, yol: bandlar = [],
+  manbalar = [], tekshirilmagan = [], sahifaOxiri = true, canonical, yol: bandlar = [], qidiruvSarlavha,
 } = Astro.props;
 ---
 <!doctype html>
 <html lang={til} data-floor={joriyQavat(Astro.url.pathname)}>
   <head>
-    <BoshQism title={title} description={description} holat={holat} canonical={canonical} />
+    <BoshQism title={title} description={description} holat={holat} canonical={canonical} qidiruvSarlavha={qidiruvSarlavha} />
     <slot name="bosh" />
   </head>
   <body>
