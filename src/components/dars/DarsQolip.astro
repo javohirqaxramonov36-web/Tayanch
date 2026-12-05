@@ -287,10 +287,13 @@ const urgu = bolim === 'sat' ? 'sat-tugma--kok' : bolim === 'top-admission' ? 'a
   import { javobniYoz, progressniOqi, xatolarniOqi, modulniTozala } from '../../lib/darsSaqlash';
   import { belgilashGuruhi, type Guruh } from '../../lib/belgilashGuruh';
   import { matn } from '../../data/umumiyMatn';
+  import { markDone, registerItems } from '../../lib/progress';
+  import { SAT_DARS_BANDLARI, satDarsBandi } from '../../data/satDarsBandlari';
   const M = matn[document.documentElement.lang === 'en' ? 'en' : 'uz'].dars;
 
   const data = JSON.parse(document.getElementById('dars-data')!.textContent || '{}') as { bolim: DarsBolim; modul: string; savollar: DarsSavol[] };
   const { bolim, modul, savollar } = data;
+  if (bolim === 'sat') registerItems(3, SAT_DARS_BANDLARI);
   const ildiz = document.querySelector<HTMLElement>('.dars')!;
 
   // ---------- Qadamlar (tablist) ----------
@@ -340,6 +343,9 @@ const urgu = bolim === 'sat' ? 'sat-tugma--kok' : bolim === 'top-admission' ? 'a
     });
     document.getElementById('progress-son')!.textContent = String(togri);
     document.getElementById('progress-chiziq')!.style.width = `${(togri / savollar.length) * 100}%`;
+    // Bino chiroqlari (bosh sahifa): SAT darsining hamma mashqi to'g'ri bo'lsa, 3-qavatda bitta deraza yonadi.
+    // Yuklanishda ham chaqiriladi, shuning uchun oldin tugatilgan darslar ham sanaladi.
+    if (bolim === 'sat' && savollar.length > 0 && togri === savollar.length) markDone(3, satDarsBandi(modul));
     daftarniChiz();
   };
 
