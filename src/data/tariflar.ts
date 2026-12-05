@@ -1,8 +1,10 @@
 // 1-qavat · Tariflar bo'limi (BoshTariflar, /uz/hisob/obunalar/). Matn o'zbekcha.
 // Pro narxi docs/tarif-qoidalari.md jadvalidan (plans.price_uzs 59 000, period_days 30, bir martalik; jonli
 // 2026-11-11 dan). Bazada narx o'zgarsa, PRO_NARX ham qo'lda yangilanadi (muallif qarori, 2026-11-24).
-// Imkoniyatlar shu jadvaldan: Free va Pro'da kvotalar hozircha cheklovsiz, Pro farqi kengaytirilgan analitika
-// (/uz/sat/vosita/natijalar/: qiyinlik bo'yicha aniqlik va bir savolga ketgan vaqt).
+// Imkoniyatlar shu jadvaldan: Free va Pro'da savol, sessiya va so'z kvotalari cheklovsiz. Mock imtihon oyiga
+// Free 1 yangi + 1 retake, Pro 2 + 2 (muallif qarori, 2026-12-05; 20261205120000_mock_limit_free_pro.sql).
+// Pro farqi: ko'proq mock va kengaytirilgan analitika (/uz/sat/vosita/natijalar/: qiyinlik bo'yicha aniqlik va
+// bir savolga ketgan vaqt).
 // Max (muallif qarori, 2026-11-24): 119 000 so'm / 30 kun, farqi AI Tutor (faqat Max'da) va cheklovsiz mock.
 // Sotuvga AI Tutor tayyor bo'lgach chiqadi; shungacha karta "Tez orada", plans.is_active = false.
 // Jadval o'zgarsa, shu fayl ham yangilanadi.
@@ -40,7 +42,8 @@ export const tarifKartalar: TarifKarta[] = [
     narx: '0 soʻm',
     imkoniyatlar: [
       'SAT interaktiv darslari va xato daftari',
-      'Savol banki, mashq sessiyasi va mock imtihon',
+      'Savol banki va mashq sessiyasi',
+      'Mock imtihon: oyiga 1 ta yangi va 1 ta qayta',
       'IELTS Reading testlari va natija tahlili',
       'Top Admission qoʻllanmalari',
       'El-Yurt Umidi IQ mashqlari',
@@ -55,13 +58,14 @@ export const tarifKartalar: TarifKarta[] = [
     narxIzoh: '30 kunga',
     asos: 'Bepuldagi hamma narsa, plus:',
     imkoniyatlar: [
+      'Mock imtihon: oyiga 2 ta yangi va 2 ta qayta',
       'SAT natijalarida Easy, Medium va Hard savollar boʻyicha aniqlik',
       'Har qiyinlikda bir savolga ketgan oʻrtacha vaqt',
       'Qaysi qiyinlikda vaqt yoki xato koʻpayishini koʻrasiz',
     ],
     tavsiya: true,
     cta: { matn: 'Pro tarifini koʻrish', href: '/uz/sat/hisob/obuna/' },
-    ctaIzoh: 'Bir martalik toʻlov, avtomatik yangilanmaydi. Mashq bepulda ham cheklovsiz; Pro analitikani ochadi va loyihani qoʻllab-quvvatlaydi.',
+    ctaIzoh: 'Bir martalik toʻlov, avtomatik yangilanmaydi. Savol banki va mashq bepulda ham cheklovsiz; Pro koʻproq mock va analitikani ochadi.',
   },
   {
     kod: 'max',
@@ -87,7 +91,7 @@ export interface TaqqosGuruh { nomi: string; qatorlar: TaqqosQator[] }
 
 const TEZ = 'Tez orada';
 // Max "Pro'dagi hamma narsa, plus": bepul va Pro'dagi qatorlar Max'da ham bor. AI Tutor faqat Max'da, "Tez orada".
-// Mock qatori hozirgi holat: limitlar Max sotuvga chiqqanda qo'yiladi (docs/tarif-qoidalari.md "Max sotuvga").
+// Mock qatori: oyiga yangi + qayta (plans.limits, 20261205120000_mock_limit_free_pro.sql).
 const hamma = (q: Katak): Record<TarifKod, Katak> => ({ free: q, pro: q, max: q });
 
 export const taqqosGuruhlar: TaqqosGuruh[] = [
@@ -96,7 +100,7 @@ export const taqqosGuruhlar: TaqqosGuruh[] = [
     qatorlar: [
       { nomi: 'Interaktiv darslar va xato daftari', qiymat: hamma(true) },
       { nomi: 'Savol banki va mashq sessiyasi', qiymat: hamma(true) },
-      { nomi: 'Mock imtihon', qiymat: hamma(true) },
+      { nomi: 'Mock imtihon (oyiga yangi + qayta)', qiymat: { free: '1 + 1', pro: '2 + 2', max: 'Cheklovsiz' } },
       { nomi: 'Haftalik reja', qiymat: hamma(true) },
       { nomi: 'Lugʻat kartalari', qiymat: hamma(true) },
       { nomi: 'Kengaytirilgan analitika', qiymat: { free: false, pro: true, max: true } },

@@ -59,7 +59,7 @@ Bo'lim = 200 + 600 × to'g'ri / jami, 10 ga yaxlitlangan; jami = R&W + Math (400
 | `mock_retake` | o'sha formani qayta boshlaganda |
 
 - `private.consume_quota` orqali, `start_mock` ichida (xato bo'lsa urinish yaratilmaydi). Mock ichida `sessions`, `questions`, `answers` sarflanmaydi.
-- Qiymatlar `plans.limits` da, hozircha yozilmagan = cheklovsiz (muallif qarori, 2026-11-12). Misol (oyiga): `{"mock_first": {"max": 1, "per": "month"}, "mock_retake": {"max": 1, "per": "month"}}` (`docs/tarif-qoidalari.md`, "Qiymatni o'zgartirish").
+- Qiymatlar `plans.limits` da (`docs/tarif-qoidalari.md`). 2026-12-05 dan (`20261205120000_mock_limit_free_pro.sql`): Free oyiga 1 yangi + 1 retake, Pro 2 + 2, Max kalitsiz = cheklovsiz. Oylik davr Toshkent sanasi bo'yicha oyning 1-kunidan.
 
 ## Natija va redo
 
