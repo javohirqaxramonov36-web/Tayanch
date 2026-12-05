@@ -5,13 +5,13 @@
 # (loyiha qoidasi: bittadan, har biridan keyin deploy).
 # GITHUB_TOKEN bilan qilingan merge push hodisasini bermaydi, shuning uchun deploy workflow_dispatch bilan chaqiriladi.
 # Eslatma: main'ga har deploy A1 kursni saytdan chiqaradi; Mac'dagi sinxron uni qayta chiqaradi (docs/avto-sinxron.md).
+# pull_request_target ishlatilmaydi: GitHub uni ochiq repolarda standart holatda bloklaydi (har yorliqda startup_failure,
+# https://gh.io/securely-using-pull_request_target). Yorliqli PR'ni CI tugashi (workflow_run) yoki jadval topadi.
 name: Avto-merge
 
 on:
   schedule:
     - cron: '7,22,37,52 * * * *'
-  pull_request_target:
-    types: [labeled, ready_for_review]
   workflow_run:
     workflows: ['SAT kursini tekshirish', 'Saytni joylash']
     types: [completed]
