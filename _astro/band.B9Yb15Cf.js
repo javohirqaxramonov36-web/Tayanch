@@ -1,0 +1,1 @@
+import{n as e}from"./bandJadvali._NGGR4Kx.js";function t(t,n=e){let r=Math.max(...n.map(e=>e.gacha)),i=Math.min(...n.map(e=>e.dan)),a=Math.min(r,Math.max(i,Math.round(t)));return n.find(e=>a>=e.dan&&a<=e.gacha)}function n(n,r=e){return t(n,r).band}function r(e,t){return e===null?t:e.toFixed(1)}export{t as n,n as r,r as t};

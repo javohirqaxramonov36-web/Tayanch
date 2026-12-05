@@ -1,0 +1,1 @@
+var e=[`hajm`,`grafik`,`aylana`,`statistika`,`rw-xato`,`rw-dalil`,`rw-otish`,`rw-lugat`],t=e=>`dars-${e}`,n=e.map(t);export{t as n,n as t};

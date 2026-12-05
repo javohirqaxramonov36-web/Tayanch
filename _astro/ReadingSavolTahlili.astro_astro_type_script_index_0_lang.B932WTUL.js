@@ -1,0 +1,1 @@
+import{t as e}from"./natijaSahifa.BFVh0niN.js";e(!0);
