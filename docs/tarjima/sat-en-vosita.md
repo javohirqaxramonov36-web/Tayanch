@@ -354,4 +354,4 @@ Build'dagi 20 ta SAT sahifasi (`/uz/sat/` ostidagi hammasi) HTML'i o'qilib, ko'r
 
 ## Ochiq (muallif qarori kerak)
 
-- Natijalar: brauzerda 4-PR'dan oldin saqlangan javoblarda mavzu nomi o'zbekcha (masalan "Chiziqli tenglamalar") va sana `8-noyabr` ko'rinishida qoladi. Bunday xato javobdagi "Solve again" havolasi `?mavzular=Chiziqli tenglamalar` bilan ochiladi; bu nom yangi savollarda yo'q, shuning uchun test hamma savollarni ko'rsatadi (xato emas, lekin filtr ishlamaydi). Tuzatish uchun eski nom → yangi nom moslash jadvali (yangi mantiq) kerak: qo'shilmagan, muallif qarori kutiladi.
+- Natijalar: brauzerda 4-PR'dan oldin saqlangan javoblarda mavzu nomi o'zbekcha (masalan "Chiziqli tenglamalar") va sana `8-noyabr` ko'rinishida qoladi. Bunday xato javobdagi "Solve again" havolasi `?mavzular=Chiziqli tenglamalar` bilan ochiladi; bu nom yangi savollarda yo'q, shuning uchun test hamma savollarni ko'rsatadi (xato emas, lekin filtr ishlamaydi). Hal qilingan: eski nom → yangi nom va sana moslash `satNamuna.ts` da (`ESKI_MAVZU`, `javobniMosla`), PR #187 bilan 2026-11-19 da `main` ga tushgan.
