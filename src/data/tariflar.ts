@@ -5,6 +5,7 @@
 // Free 1 yangi + 1 retake, Pro 2 + 2 (muallif qarori, 2026-12-05; 20261205120000_mock_limit_free_pro.sql).
 // Pro farqi: ko'proq mock va kengaytirilgan analitika (/uz/sat/vosita/natijalar/: qiyinlik bo'yicha aniqlik va
 // bir savolga ketgan vaqt).
+// To'lov usullari (Pro ctaIzoh): inPAY kabinetida muallif tasdiqlagan, 2026-11-21 (TolovUsullari.astro).
 // Max (muallif qarori, 2026-11-24): 119 000 so'm / 30 kun, farqi AI Tutor (faqat Max'da) va cheklovsiz mock.
 // Sotuvga AI Tutor tayyor bo'lgach chiqadi; shungacha karta "Tez orada", plans.is_active = false.
 // Jadval o'zgarsa, shu fayl ham yangilanadi.
@@ -53,7 +54,7 @@ export const tarifKartalar: TarifKarta[] = [
   {
     kod: 'pro',
     nomi: 'Pro',
-    tavsif: 'SAT boʻlimi uchun.',
+    tavsif: 'SAT boʻlimi uchun: koʻproq mock va chuqur tahlil.',
     narx: PRO_NARX,
     narxIzoh: '30 kunga',
     asos: 'Bepuldagi hamma narsa, plus:',
@@ -65,7 +66,7 @@ export const tarifKartalar: TarifKarta[] = [
     ],
     tavsiya: true,
     cta: { matn: 'Pro tarifini koʻrish', href: '/uz/sat/hisob/obuna/' },
-    ctaIzoh: 'Bir martalik toʻlov, avtomatik yangilanmaydi. Savol banki va mashq bepulda ham cheklovsiz; Pro koʻproq mock va analitikani ochadi.',
+    ctaIzoh: 'Bir martalik toʻlov, avtomatik yangilanmaydi. Click, Payme, Uzcard yoki Humo bilan, inPAY sahifasida.',
   },
   {
     kod: 'max',
