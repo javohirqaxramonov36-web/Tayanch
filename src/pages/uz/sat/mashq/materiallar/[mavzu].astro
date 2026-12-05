@@ -1,0 +1,327 @@
+---
+import type { GetStaticPaths } from 'astro';
+import SatFokus from '../../../../../layouts/SatFokus.astro';
+import DesmosHavola from '../../../../../components/sat/DesmosHavola.astro';
+import SatSavol from '../../../../../components/sat/SatSavol.astro';
+import { saytMashqVaraglari, type MashqMavzusi } from '../../../../../lib/sat/saytMashqVaraglari';
+import { yol } from '../../../../../lib/yol';
+
+interface Props {
+  mavzu: MashqMavzusi;
+  boshqalar: { id: string; name: string }[];
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const sets = await saytMashqVaraglari();
+  return sets.map((mavzu) => ({
+    params: { mavzu: mavzu.id },
+    props: { mavzu, boshqalar: sets.filter((set) => set.id !== mavzu.id).map(({ id, name }) => ({ id, name })) },
+  }));
+};
+
+const { mavzu, boshqalar } = Astro.props;
+const katalog = yol('/uz/sat/#math-worksheets');
+---
+<SatFokus title={`${mavzu.name} · SAT Math`} description={`Practise ${mavzu.name.toLowerCase()} with SAT Math questions.`}
+  ustki="Tayanch · SAT Math" nomi={mavzu.name} yopish={{ href: katalog, yorliq: 'Back to SAT Math worksheets' }} imtihonStandarti>
+  <DesmosHavola slot="amal" />
+  <SatSavol />
+  <div class="worksheet sk" data-worksheet={mavzu.id}>
+    <p class="practice-strip">{mavzu.items.length} practice questions</p>
+    <ol class="worksheet-content" aria-label="Practice questions">
+      {mavzu.items.map((item, index) => (
+        <li class="question" data-question>
+          <div class="question-number" aria-hidden="true"><span>{index + 1}</span></div>
+          <div class="sk-matn" id={`stem-${index}`} data-stem>{item.stem}</div>
+          {item.format === 'mcq' ? (
+            <fieldset class="choices" aria-describedby={`stem-${index} feedback-${index}`}>
+              <legend class="sk-sr">Question {index + 1}</legend>
+              {item.options.map((option) => (
+                <div class="choice" data-choice={option.key}>
+                  <label>
+                    <input type="radio" name={`answer-${index}`} value={option.key} />
+                    <span data-choice-caption><strong>{option.key}.</strong> <span data-option-text>{option.text}</span></span>
+                  </label>
+                  <button type="button" data-eliminate aria-label={`Eliminate choice ${option.key}, question ${index + 1}`} aria-pressed="false">Eliminate</button>
+                </div>
+              ))}
+            </fieldset>
+          ) : (
+            <label class="written">
+              <span class="answer-label"><span class="sk-sr">Question {index + 1}. </span>Your answer</span>
+              <input class="written-answer" id={`answer-${index}`} data-answer type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby={`stem-${index} feedback-${index}`} />
+            </label>
+          )}
+          <p id={`feedback-${index}`} data-feedback hidden></p>
+          <div class="solution sk-matn" data-solution hidden>
+            <p><strong>Answer:</strong> {item.format === 'mcq' ? item.answer : item.answer[0]}</p>
+            <div data-explanation></div>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="worksheet-footer">
+      <div class="worksheet-content footer-content">
+        <div class="actions">
+          <button class="worksheet-button worksheet-button--primary" type="button" data-check disabled>Check answers</button>
+          <button class="worksheet-button" type="button" data-reset disabled>Reset</button>
+        </div>
+        <div class="results">
+          <p data-first-result role="status"></p>
+          <p data-practice-result role="status"></p>
+          <p data-storage role="status"></p>
+        </div>
+      </div>
+    </div>
+    {boshqalar.length > 0 && (
+      <nav class="worksheet-content" aria-label="More SAT Math practice">
+        {boshqalar.map(({ id, name }) => <a href={yol(`/uz/sat/mashq/materiallar/${id}/`)}>{name}</a>)}
+      </nav>
+    )}
+    <script type="application/json" data-questions set:html={JSON.stringify(mavzu.items).replace(/</g, '\\u003c')} />
+  </div>
+</SatFokus>
+
+<script>
+  import { brauzerOmbori } from '../../../../../lib/navigator/ombor';
+  import { baholaMashqJavobi, oqiBirinchiUrinish, oqiMashqJavoblari, oqiObyekt, type MashqBali, type MashqSavoli } from '../../../../../lib/sat/mashqVaragi';
+  import { xavfsizMatn } from '../../../../../lib/sat/xavfsizMatn';
+
+  const root = document.querySelector<HTMLElement>('[data-worksheet]');
+  if (root) {
+    const items: MashqSavoli[] = JSON.parse(root.querySelector('[data-questions]')!.textContent!);
+    const firstResult = root.querySelector<HTMLElement>('[data-first-result]')!;
+    const practiceResult = root.querySelector<HTMLElement>('[data-practice-result]')!;
+    const storageMessage = root.querySelector<HTMLElement>('[data-storage]')!;
+    const checkButton = root.querySelector<HTMLButtonElement>('[data-check]')!;
+    const resetButton = root.querySelector<HTMLButtonElement>('[data-reset]')!;
+    const storage = brauzerOmbori();
+    const answerKey = `tayanch:sat-${root.dataset.worksheet}:v1`;
+    const progressKey = `${answerKey}:progress`;
+
+    let answers = oqiMashqJavoblari(storage.oqi(answerKey));
+    const savedProgress = storage.oqi(progressKey);
+    let firstAttempt = oqiBirinchiUrinish(savedProgress);
+    const savedEliminated = oqiObyekt(savedProgress).eliminated;
+    const eliminated = new Map<string, Set<string>>();
+    let explanationsLoaded = false;
+
+    const questions = Array.from(root.querySelectorAll<HTMLElement>('[data-question]'), (element, index) => {
+      const item = items[index];
+      const written = element.querySelector<HTMLInputElement>('[data-answer]');
+      const feedback = element.querySelector<HTMLElement>('[data-feedback]')!;
+      const solution = element.querySelector<HTMLElement>('[data-solution]')!;
+      const rows = Array.from(element.querySelectorAll<HTMLElement>('[data-choice]'), (row) => ({
+        row,
+        radio: row.querySelector<HTMLInputElement>('input[type="radio"]')!,
+        button: row.querySelector<HTMLButtonElement>('[data-eliminate]')!,
+      }));
+
+      void xavfsizMatn(item.stem, element.querySelector<HTMLElement>('[data-stem]')!);
+      if (item.format === 'mcq') {
+        rows.forEach(({ row }, i) => {
+          void xavfsizMatn(item.options[i].text, row.querySelector<HTMLElement>('[data-option-text]')!);
+        });
+      }
+
+      const saved = savedEliminated && typeof savedEliminated === 'object' && Object.hasOwn(savedEliminated, item.external_id)
+        ? (savedEliminated as Record<string, unknown>)[item.external_id] : null;
+      const crossedOut = new Set<string>();
+      if (Array.isArray(saved)) {
+        for (const { radio } of rows) if (saved.includes(radio.value) && radio.value !== answers[item.external_id]) {
+          crossedOut.add(radio.value);
+        }
+      }
+      if (crossedOut.size) eliminated.set(item.external_id, crossedOut);
+
+      function refreshInputs() {
+        const value = answers[item.external_id] ?? '';
+        if (written) written.value = value.slice(0, written.maxLength);
+        rows.forEach(({ row, radio, button }) => {
+          radio.checked = radio.value === value;
+          const crossed = eliminated.get(item.external_id)?.has(radio.value) ?? false;
+          row.toggleAttribute('data-eliminated', crossed);
+          button.setAttribute('aria-pressed', String(crossed));
+        });
+      }
+
+      function clearFeedback() {
+        written?.removeAttribute('aria-invalid');
+        feedback.hidden = true;
+        practiceResult.textContent = '';
+      }
+
+      function changeAnswer(value: string) {
+        answers[item.external_id] = value;
+        save(answerKey, answers);
+        clearFeedback();
+      }
+
+      function toggleEliminated(value: string, crossed: boolean) {
+        const chosen = eliminated.get(item.external_id) ?? new Set<string>();
+        if (crossed) chosen.add(value);
+        else chosen.delete(value);
+        if (chosen.size) eliminated.set(item.external_id, chosen);
+        else eliminated.delete(item.external_id);
+        saveProgress();
+      }
+
+      refreshInputs();
+      written?.addEventListener('input', () => changeAnswer(written.value));
+      rows.forEach(({ radio, button }) => {
+        radio.addEventListener('change', () => {
+          changeAnswer(radio.value);
+          if (eliminated.get(item.external_id)?.has(radio.value)) toggleEliminated(radio.value, false);
+          refreshInputs();
+        });
+        button.addEventListener('click', () => {
+          const crossed = !eliminated.get(item.external_id)?.has(radio.value);
+          if (crossed && radio.checked) changeAnswer('');
+          toggleEliminated(radio.value, crossed);
+          refreshInputs();
+        });
+      });
+
+      return { item, written, feedback, solution, refreshInputs, clearFeedback };
+    });
+
+    function save(key: string, value: object) {
+      if (!storage.yoz(key, JSON.stringify(value)) || !storage.doimiy) {
+        storageMessage.textContent = 'Changes may be lost when you leave this page.';
+      }
+    }
+
+    function saveProgress() {
+      firstAttempt ??= oqiBirinchiUrinish(storage.oqi(progressKey));
+      save(progressKey, {
+        firstAttempt,
+        eliminated: Object.fromEntries(Array.from(eliminated, ([id, choices]) => [id, [...choices]])),
+      });
+    }
+
+    function formatResult({ correct, total, unanswered }: MashqBali) {
+      return `${correct}/${total} correct · ${unanswered} unanswered`;
+    }
+
+    function showFirstAttempt() {
+      firstResult.textContent = firstAttempt ? `First attempt · ${formatResult(firstAttempt)}` : '';
+      if (!firstAttempt) return;
+      for (const { item, solution } of questions) {
+        solution.hidden = false;
+        if (!explanationsLoaded) void xavfsizMatn(item.explanation, solution.querySelector<HTMLElement>('[data-explanation]')!);
+      }
+      explanationsLoaded = true;
+    }
+
+    showFirstAttempt();
+    checkButton.disabled = false;
+    resetButton.disabled = false;
+
+    checkButton.addEventListener('click', () => {
+      const score: MashqBali = { correct: 0, unanswered: 0, total: questions.length };
+      for (const { item, written, feedback } of questions) {
+        const { status, text } = baholaMashqJavobi(item, answers[item.external_id] ?? '');
+        if (status === 'correct') score.correct += 1;
+        if (status === 'unanswered') score.unanswered += 1;
+        if (status === 'invalid') written?.setAttribute('aria-invalid', 'true');
+        else written?.removeAttribute('aria-invalid');
+        feedback.textContent = text;
+        feedback.hidden = false;
+      }
+      firstAttempt ??= oqiBirinchiUrinish(storage.oqi(progressKey));
+      if (firstAttempt) {
+        practiceResult.textContent = `Practice · ${formatResult(score)}`;
+      } else {
+        firstAttempt = score;
+        saveProgress();
+      }
+      showFirstAttempt();
+    });
+
+    resetButton.addEventListener('click', () => {
+      storage.ochir(answerKey);
+      storage.ochir(progressKey);
+      answers = {};
+      firstAttempt = null;
+      eliminated.clear();
+      for (const { refreshInputs, clearFeedback, solution } of questions) {
+        refreshInputs();
+        clearFeedback();
+        solution.hidden = true;
+      }
+      showFirstAttempt();
+      practiceResult.textContent = 'Worksheet reset.';
+    });
+  }
+</script>
+
+<style>
+  :global(html:has(.sat-imtihon-standart)) { scroll-padding-block-end: calc(2 * var(--space-16) + env(safe-area-inset-bottom)); }
+  .worksheet { --worksheet-matn: 'Source Serif 4', Georgia, serif; }
+  .practice-strip {
+    background: var(--color-sat-navy-high); color: var(--color-sat-on-navy); padding: var(--space-1) var(--space-4);
+    text-align: center; font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold);
+  }
+  .worksheet-content { max-width: 48rem; margin-inline: auto; padding-inline: var(--space-5); }
+  ol { margin-block: 0; padding-block: var(--space-6); }
+  .question { padding-block-end: var(--space-8); overflow-wrap: anywhere; }
+  .question::marker { content: ''; }
+  .question-number {
+    display: flex; align-items: center; margin-block-end: var(--space-4);
+    background: var(--color-sat-bg); border-block-end: var(--border-width-2) solid var(--color-sat-line-strong);
+  }
+  .question-number span {
+    display: grid; place-items: center; min-inline-size: var(--space-8); min-block-size: var(--space-8);
+    background: var(--color-sat-text); color: var(--color-sat-surface); font-weight: var(--font-weight-bold);
+  }
+  .question .sk-matn, .choice label { font-family: var(--worksheet-matn); }
+  .written { display: block; width: fit-content; max-width: 100%; margin-block-start: var(--space-3); }
+  .answer-label { display: block; margin-block-end: var(--space-1); font-weight: var(--font-weight-semibold); }
+  .written-answer {
+    width: min(100%, 12rem); min-height: var(--size-touch-min); padding: var(--space-2) var(--space-3);
+    border: 0; border-block-end: var(--border-width-2) solid var(--color-sat-line-strong);
+    background: var(--color-sat-bg); color: var(--color-sat-text); font: inherit; font-family: var(--worksheet-matn);
+  }
+  .written-answer[aria-invalid='true'] { border-style: dashed; }
+  .choices { display: grid; gap: var(--space-2); min-inline-size: 0; margin-block-start: var(--space-3); padding: 0; border: 0; }
+  .choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: stretch; }
+  .choice label, .choice button { min-height: var(--size-touch-min); border: var(--border-width-1) solid var(--color-sat-line-strong); border-radius: var(--radius-md); background: var(--color-sat-surface); color: var(--color-sat-text); cursor: pointer; }
+  .choice label { display: flex; gap: var(--space-2); align-items: center; padding: var(--space-2) var(--space-3); }
+  .choice input { flex: none; margin: 0; accent-color: var(--color-sat-blue-text); }
+  .choice label:has(input:checked) {
+    border-color: var(--color-sat-blue-text); box-shadow: inset 0 0 0 var(--border-width-1) var(--color-sat-blue-text);
+    background: var(--color-sat-blue-subtle);
+  }
+  .choice button { padding: var(--space-2) var(--space-3); font: inherit; font-size: var(--text-small-size); }
+  .choice button[aria-pressed='true'] { border-style: dashed; font-weight: var(--font-weight-semibold); }
+  .choice[data-eliminated] [data-choice-caption] { text-decoration: line-through; }
+  .choice label:has(input:focus-visible), .choice button:focus-visible, .written-answer:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-gap); }
+  [data-feedback] { margin-block: var(--space-2); font-weight: var(--font-weight-semibold); }
+  .solution { padding-block-start: var(--space-2); }
+  .worksheet-footer {
+    position: sticky; inset-block-end: 0; z-index: 1;
+    background: var(--color-sat-bg); border-block-start: var(--border-width-2) solid var(--color-sat-line-strong);
+    padding-block: var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
+  }
+  .footer-content { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .worksheet-button {
+    min-height: var(--size-touch-min); padding: var(--space-2) var(--space-4); border: var(--border-width-1) solid var(--color-sat-line-strong);
+    border-radius: var(--radius-full); background: var(--color-sat-surface); color: var(--color-sat-text);
+    font: inherit; font-size: var(--text-small-size); font-weight: var(--font-weight-semibold); cursor: pointer;
+  }
+  .worksheet-button--primary { background: var(--color-accent-700); color: var(--color-neutral-0); border-color: transparent; }
+  .worksheet-button:disabled { opacity: .65; cursor: default; }
+  .results p { margin: 0; font-size: var(--text-small-size); }
+  [data-first-result] { font-weight: var(--font-weight-bold); }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); padding-block-end: var(--space-4); }
+  nav a { display: inline-flex; align-items: center; min-height: var(--size-touch-min); color: var(--color-sat-blue-text); }
+  @media (max-width: 420px) {
+    .worksheet-content { padding-inline: var(--space-4); }
+    .choice button { padding-inline: var(--space-2); }
+  }
+  @media (max-height: 480px) {
+    .worksheet-footer { position: static; }
+    :global(html:has(.sat-imtihon-standart)) { scroll-padding-block-end: 0; }
+  }
+</style>

@@ -1,0 +1,376 @@
+---
+// IELTS Writing timer. The local preview can attach a prompt to each existing task mode.
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import IeltsFokus from '../../../../../layouts/IeltsFokus.astro';
+import { WRITING_TAYMER, WRITING_TAYMER_MANBA } from '../../../../../data/ielts/writingTaymer';
+import { yol } from '../../../../../lib/yol';
+import '../../../../../styles/ielts-imtihon-standart.css';
+
+const rejimlar = Object.values(WRITING_TAYMER);
+const boshlangich = WRITING_TAYMER.task1;
+const mockDir = process.env.TAYANCH_IELTS_WRITING_MOCK_DIR;
+const mock = mockDir ? await Promise.all([
+  readFile(join(mockDir, 'task1.txt'), 'utf8'),
+  readFile(join(mockDir, 'task2.txt'), 'utf8'),
+  readFile(join(mockDir, 'task1.png')),
+]).then(([task1, task2, diagram]) => ({
+  task1: task1.trim(),
+  task2: task2.trim(),
+  diagram: 'data:image/png;base64,' + diagram.toString('base64'),
+})) : null;
+const nomi = mock ? 'Writing Mock 06' : 'Writing timer';
+const mmss = (daqiqa: number) => String(daqiqa).padStart(2, '0') + ':00';
+---
+<IeltsFokus
+  title={nomi + ' · IELTS'}
+  description="Practise both Writing tasks with a timer, live word count and separate drafts."
+  ustki="IELTS Writing"
+  nomi={nomi}
+  chiqish={yol('/uz/ielts/writing/')}
+  chiqishNomi="Back to Writing"
+  qaytishMatni="Back to Writing"
+  holat={mock ? 'qoralama' : 'chop-etilgan'}
+  imtihonStandarti
+>
+  <div class="wt-clock" slot="amal" data-wt-vaqt-blok>
+    <span id="wt-vaqt-yorliq">Time left</span>
+    <span data-wt-vaqt role="timer" aria-labelledby="wt-vaqt-yorliq">{mmss(boshlangich.daqiqa)}</span>
+  </div>
+  <div class="wt">
+    <header class="bosh">
+      <h1>{nomi}</h1>
+      <p>The timer starts when you begin writing.</p>
+    </header>
+
+    <fieldset class="format">
+      <legend>Task</legend>
+      {rejimlar.map((r) => (
+        <label>
+          <input type="radio" name="wt-rejim" value={r.id} checked={r.id === boshlangich.id} />
+          <span><strong>{r.nomi}</strong> <span class="f-izoh">{r.daqiqa} min · {r.minSoz}+ words</span></span>
+        </label>
+      ))}
+    </fieldset>
+    <div class="ogoh" data-wt-ogoh role="status" hidden>
+      <strong>Time is up.</strong> You can keep writing.
+    </div>
+
+    <div class:list={['wt-ish', mock && 'wt-mock']}>
+      {mock && (
+        <div class="wt-prompts">
+          <section class="wt-qism" data-wt-prompt="task1" aria-labelledby="wt-task1-h">
+            <h2 id="wt-task1-h">Task 1 prompt</h2>
+            <p>{mock.task1}</p>
+            <img
+              src={mock.diagram}
+              width="640"
+              height="487"
+              alt="Seven bedrooms open onto a central corridor. Bedrooms 1 and 2 are at the top left, 4 and 5 are on the right, and 3, 7 and 6 are along the bottom from left to right. The lift is below the upper stairs. Arrows direct bedrooms 1–3 toward the left stairs and Meeting point 1, and bedrooms 4–7 toward the upper stairs and Meeting point 2."
+            />
+          </section>
+          <section class="wt-qism" data-wt-prompt="task2" aria-labelledby="wt-task2-h" hidden>
+            <h2 id="wt-task2-h">Task 2 prompt</h2>
+            <p>{mock.task2}</p>
+          </section>
+        </div>
+      )}
+      <section class="wt-editor" aria-labelledby="wt-matn-yorliq">
+        <label for="wt-matn" id="wt-matn-yorliq">Your answer <span data-wt-nom>{boshlangich.nomi}</span></label>
+        <textarea id="wt-matn" data-wt-matn rows="14" spellcheck={mock ? 'false' : 'true'} lang="en" autocomplete="off" aria-describedby="wt-maxfiy wt-holat-izoh"></textarea>
+        <div class="sanoq" data-wt-soz-blok>
+          <p id="wt-maxfiy">Drafts stay in this browser.</p>
+          <p><strong><span data-wt-soz>0</span> / <span data-wt-min>{boshlangich.minSoz}</span> words</strong> <span class="sr-only" data-wt-soz-izoh>{boshlangich.minSoz} words to the minimum</span></p>
+        </div>
+      </section>
+    </div>
+
+    <div class="past">
+      <div class="tugmalar">
+        <button type="button" data-wt-pauza disabled>Pause</button>
+        <button type="button" data-wt-tozalash>Clear</button>
+      </div>
+      <p id="wt-holat-izoh" data-wt-holat>Start writing: the timer starts with your first letter.</p>
+      <p class="sr-only" aria-live="polite" data-wt-elon></p>
+    </div>
+
+    <details class="tushuntirish">
+      <summary>About this practice</summary>
+      <p>Each task saves its own answer and time used. Switching tasks or reopening the page pauses the timer.</p>
+      <p>Reaching the minimum within the time counts toward your IELTS progress.</p>
+      <p>{WRITING_TAYMER_MANBA} · <a href={yol('/uz/ielts/qollanma/writing-task-2/')}>Task 2 guide</a></p>
+    </details>
+  </div>
+</IeltsFokus>
+
+<script>
+  import { WRITING_TAYMER, KALIT_WRITING_TAYMER, type TaymerRejim } from '../../../../../data/ielts/writingTaymer';
+  import { QAVAT_BANDLARI } from '../../../../../data/progressBandlar';
+  import { markDone, isDone, registerItems } from '../../../../../lib/progress';
+
+  registerItems(4, [...QAVAT_BANDLARI.ielts]);
+
+  interface TaskYozuv { matn: string; sarflanganMs: number }
+  interface Ombor { rejim: TaymerRejim; task1: TaskYozuv; task2: TaskYozuv }
+
+  const bosh = (): TaskYozuv => ({ matn: '', sarflanganMs: 0 });
+  function oqi(): Ombor {
+    const o: Ombor = { rejim: 'task1', task1: bosh(), task2: bosh() };
+    try {
+      const x = JSON.parse(localStorage.getItem(KALIT_WRITING_TAYMER) ?? 'null');
+      if (x && typeof x === 'object') {
+        if (x.rejim === 'task1' || x.rejim === 'task2') o.rejim = x.rejim;
+        for (const k of ['task1', 'task2'] as const) {
+          const t = x[k];
+          if (t && typeof t.matn === 'string') o[k].matn = t.matn;
+          if (t && Number.isFinite(t.sarflanganMs) && t.sarflanganMs > 0) o[k].sarflanganMs = t.sarflanganMs;
+        }
+      }
+    } catch { /* buzilgan yoki ruxsat yoʻq: boshidan */ }
+    return o;
+  }
+  const ombor = oqi();
+  function saqla() {
+    try { localStorage.setItem(KALIT_WRITING_TAYMER, JSON.stringify(ombor)); } catch { /* private rejim: shu sahifada qoladi */ }
+  }
+
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const matnEl = $<HTMLTextAreaElement>('[data-wt-matn]');
+  const vaqtEl = $('[data-wt-vaqt]');
+  const vaqtYorliq = $('#wt-vaqt-yorliq');
+  const vaqtBlok = $('[data-wt-vaqt-blok]');
+  const sozEl = $('[data-wt-soz]');
+  const minEl = $('[data-wt-min]');
+  const sozBlok = $('[data-wt-soz-blok]');
+  const sozIzoh = $('[data-wt-soz-izoh]');
+  const nomEl = $('[data-wt-nom]');
+  const pauzaBtn = $<HTMLButtonElement>('[data-wt-pauza]');
+  const tozaBtn = $<HTMLButtonElement>('[data-wt-tozalash]');
+  const ogoh = $('[data-wt-ogoh]');
+  const holatEl = $('[data-wt-holat]');
+  const elon = $('[data-wt-elon]');
+  const mavzular = document.querySelectorAll<HTMLElement>('[data-wt-prompt]');
+  const radiolar = [...document.querySelectorAll<HTMLInputElement>('input[name="wt-rejim"]')];
+
+  let ishlayapti = false;
+  let oxirgiTik = 0;
+  let tikId = 0;
+  let saqlashVaqti = 0;
+  let tozaTasdiqId = 0;
+
+  const sozla = () => WRITING_TAYMER[ombor.rejim];
+  const joriy = () => ombor[ombor.rejim];
+  const limitMs = () => sozla().daqiqa * 60_000;
+
+  /** Soʻz: boʻshliq bilan ajratilgan, kamida bitta harf yoki raqami bor boʻlak */
+  const sozSoni = (m: string) => m.split(/\s+/).filter((b) => /[\p{L}\p{N}]/u.test(b)).length;
+
+  function vaqtMatn(ms: number) {
+    const s = Math.floor(Math.abs(ms) / 1000);
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function vaqtChiz() {
+    const qolgan = limitMs() - joriy().sarflanganMs;
+    const tugadi = qolgan <= 0;
+    vaqtYorliq.textContent = tugadi ? 'Extra time' : 'Time left';
+    vaqtEl.textContent = tugadi ? `+${vaqtMatn(-qolgan)}` : vaqtMatn(Math.ceil(qolgan / 1000) * 1000);
+    vaqtBlok.classList.toggle('tugadi', tugadi);
+    ogoh.hidden = !tugadi;
+  }
+
+  function sozChiz() {
+    const n = sozSoni(matnEl.value);
+    const min = sozla().minSoz;
+    sozEl.textContent = String(n);
+    minEl.textContent = String(min);
+    const yetdi = n >= min;
+    sozBlok.classList.toggle('yetdi', yetdi);
+    sozIzoh.textContent = yetdi ? 'Minimum reached' : `${min - n} ${min - n === 1 ? 'word' : 'words'} to the minimum`;
+    return yetdi;
+  }
+
+  function holatChiz() {
+    const s = joriy().sarflanganMs;
+    pauzaBtn.disabled = s === 0 && !ishlayapti;
+    pauzaBtn.textContent = ishlayapti || s === 0 ? 'Pause' : 'Resume';
+    pauzaBtn.setAttribute('aria-pressed', String(!ishlayapti && s > 0));
+    const belgi = isDone(4, sozla().itemId) ? ' This mode is marked in your progress.' : '';
+    holatEl.textContent = ishlayapti
+      ? `The timer is running.${belgi}`
+      : s === 0
+        ? `Start writing: the timer starts with your first letter.${belgi}`
+        : `Paused. Keep writing or press “Resume” and the timer starts again.${belgi}`;
+  }
+
+  function tekshirBelgi() {
+    if (sozChiz() && ishlayapti && joriy().sarflanganMs <= limitMs()) {
+      if (markDone(4, sozla().itemId)) {
+        elon.textContent = `You reached the minimum of ${sozla().minSoz} words within the time. Marked in your progress.`;
+        holatChiz();
+      }
+    }
+  }
+
+  function tik() {
+    const hozir = performance.now();
+    const oldin = joriy().sarflanganMs;
+    joriy().sarflanganMs += hozir - oxirgiTik;
+    oxirgiTik = hozir;
+    if (oldin < limitMs() && joriy().sarflanganMs >= limitMs()) {
+      elon.textContent = 'Time is up. You can keep writing.';
+    }
+    vaqtChiz();
+    if (hozir - saqlashVaqti > 2000) { saqlashVaqti = hozir; saqla(); }
+  }
+
+  function boshla() {
+    if (ishlayapti) return;
+    ishlayapti = true;
+    oxirgiTik = performance.now();
+    tikId = window.setInterval(tik, 250);
+    holatChiz();
+  }
+
+  function toxtat() {
+    if (!ishlayapti) return;
+    tik();
+    ishlayapti = false;
+    window.clearInterval(tikId);
+    saqla();
+    holatChiz();
+  }
+
+  function rejimgaOt(r: TaymerRejim) {
+    toxtat();
+    ombor.rejim = r;
+    matnEl.value = joriy().matn;
+    nomEl.textContent = sozla().nomi;
+    mavzular.forEach((mavzu) => { mavzu.hidden = mavzu.dataset.wtPrompt !== r; });
+    tozaQaytar();
+    saqla();
+    vaqtChiz(); sozChiz(); holatChiz();
+  }
+
+  function tozaQaytar() {
+    window.clearTimeout(tozaTasdiqId);
+    tozaBtn.textContent = 'Clear';
+    delete tozaBtn.dataset.tasdiq;
+  }
+
+  matnEl.addEventListener('input', () => {
+    joriy().matn = matnEl.value;
+    if (!ishlayapti && /[\p{L}\p{N}]/u.test(matnEl.value)) boshla();
+    saqla();
+    tekshirBelgi();
+  });
+
+  pauzaBtn.addEventListener('click', () => {
+    if (ishlayapti) { toxtat(); elon.textContent = 'Timer paused.'; }
+    else if (joriy().sarflanganMs > 0) { boshla(); elon.textContent = 'Timer resumed.'; matnEl.focus(); }
+  });
+
+  // Tozalash ikki bosqichli: birinchi bosish soʻraydi, 4 soniya ichida ikkinchisi tozalaydi.
+  tozaBtn.addEventListener('click', () => {
+    if (!tozaBtn.dataset.tasdiq) {
+      tozaBtn.dataset.tasdiq = '1';
+      tozaBtn.textContent = 'Yes, clear';
+      elon.textContent = `The ${sozla().nomi} text and time will be deleted. Press again to confirm.`;
+      tozaTasdiqId = window.setTimeout(tozaQaytar, 4000);
+      return;
+    }
+    tozaQaytar();
+    toxtat();
+    ombor[ombor.rejim] = bosh();
+    matnEl.value = '';
+    saqla();
+    vaqtChiz(); sozChiz(); holatChiz();
+    elon.textContent = `${sozla().nomi} cleared.`;
+    matnEl.focus();
+  });
+  tozaBtn.addEventListener('blur', tozaQaytar);
+
+  radiolar.forEach((r) => r.addEventListener('change', () => { if (r.checked) rejimgaOt(r.value as TaymerRejim); }));
+
+  window.addEventListener('pagehide', () => { if (ishlayapti) tik(); saqla(); });
+
+  // Boshlangʻich holat: saqlangan rejim va matn, taymer pauzada.
+  radiolar.forEach((r) => { r.checked = r.value === ombor.rejim; });
+  rejimgaOt(ombor.rejim);
+</script>
+
+<style>
+  .wt {
+    display: grid; gap: var(--space-4); width: 100%; max-width: var(--size-content-max);
+    margin-inline: auto; padding: var(--space-3) var(--space-5) var(--space-8);
+  }
+  .bosh {
+    display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4);
+    border: var(--border-width-1) solid var(--color-ielts-line); background: var(--color-ielts-tile);
+  }
+  .bosh h1 { font: inherit; font-weight: var(--font-weight-bold); }
+  .wt-clock {
+    grid-area: 1 / 4; display: flex; align-items: baseline; gap: var(--space-2);
+    padding-inline: var(--space-1); white-space: nowrap;
+  }
+  #wt-vaqt-yorliq { font-size: var(--text-caption-size); color: var(--color-ielts-text-muted); }
+  [data-wt-vaqt] { font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+  .wt-clock.tugadi [data-wt-vaqt] { color: var(--color-error-text); }
+
+  .format { min-width: 0; margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .format legend { margin-block-end: var(--space-2); padding: 0; font-weight: var(--font-weight-bold); }
+  .format label, .tugmalar button {
+    display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--size-touch-min);
+    border: var(--border-width-1) solid var(--color-ielts-line-strong); border-radius: var(--radius-sm);
+    padding: var(--space-2) var(--space-3); background: var(--color-ielts-bg);
+    color: var(--color-ielts-text); font: inherit; cursor: pointer;
+  }
+  .format input { margin: 0; accent-color: var(--color-ielts-accent-text); }
+  .format .f-izoh {
+    display: inline-block; margin-inline-start: var(--space-1);
+    font-size: var(--text-caption-size); color: var(--color-ielts-text-muted);
+  }
+  .format label:has(input:checked) { background: var(--exam-reading-chosen); border-color: var(--color-ielts-accent-text); }
+  .format label:has(input:focus-visible), textarea:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-gap);
+  }
+  .ogoh { padding: var(--space-3); color: var(--color-error-text); background: var(--color-error-subtle); }
+  .ogoh[hidden], .wt-qism[hidden] { display: none; }
+
+  .wt-mock { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); }
+  .wt-qism { display: grid; gap: var(--space-3); min-width: 0; }
+  .wt-qism h2 { font: inherit; font-weight: var(--font-weight-bold); }
+  .wt-qism p { white-space: pre-line; overflow-wrap: anywhere; }
+  .wt-qism img { display: block; width: min(100%, 640px); height: auto; border: var(--border-width-1) solid var(--color-ielts-line); }
+  .wt-mock .wt-editor { padding-inline-start: var(--space-5); border-inline-start: var(--border-width-1) solid var(--color-ielts-line); }
+  .wt-editor { display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
+  .wt-editor label { font-weight: var(--font-weight-bold); }
+  .wt-editor label span { margin-inline-start: var(--space-1); font-size: var(--text-small-size); color: var(--color-ielts-text-muted); }
+  textarea {
+    display: block; width: 100%; min-height: 18rem; padding: var(--space-3);
+    border: var(--border-width-1) solid var(--color-ielts-line-strong); border-radius: var(--radius-sm);
+    background: var(--color-ielts-bg); color: var(--color-ielts-text); font: inherit; line-height: 1.6; resize: vertical;
+  }
+  .sanoq {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3);
+    font-size: var(--text-small-size); color: var(--color-ielts-text-muted);
+  }
+  .sanoq strong { color: var(--color-ielts-text); font-variant-numeric: tabular-nums; }
+  .sanoq.yetdi strong { color: var(--color-success-text); }
+
+  .past { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .tugmalar { display: flex; gap: var(--space-2); }
+  .tugmalar button:disabled { opacity: .65; cursor: default; }
+  #wt-holat-izoh, .tushuntirish p { font-size: var(--text-small-size); color: var(--color-ielts-text-muted); }
+  .tushuntirish summary { min-height: var(--size-touch-min); padding-block: var(--space-2); cursor: pointer; }
+  .tushuntirish p + p { margin-block-start: var(--space-2); }
+  .tushuntirish a { color: var(--color-link); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  @media (max-width: 700px) {
+    .wt { padding-inline: var(--space-3); }
+    .wt-mock { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+    .wt-mock .wt-editor { padding-inline-start: 0; border-inline-start: 0; }
+    .format label { flex: 1; }
+  }
+</style>

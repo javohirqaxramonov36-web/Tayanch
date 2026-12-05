@@ -7,14 +7,16 @@ interface Props {
   description: string;
   holat: 'qoralama' | 'chop-etilgan';
   canonical?: boolean;
+  /** Qidiruv va ulashish uchun to'liq <title> (sahifa nomi va yo'l satri o'zgarmaydi). Berilmasa: "title · Tayanch" */
+  qidiruvSarlavha?: string;
 }
 import { yol } from '../lib/yol';
 import { ogRasmlar, ogQavat, OG_KENGLIK, OG_BALANDLIK } from '../data/ogRasmlar';
 import { joriyQavat } from '../data/qavatlar';
 import QavatShrifti from './QavatShrifti.astro';
 
-const { title, description, holat, canonical = true } = Astro.props;
-const toliqSarlavha = title === 'Tayanch' ? 'Tayanch' : `${title} · Tayanch`;
+const { title, description, holat, canonical = true, qidiruvSarlavha } = Astro.props;
+const toliqSarlavha = qidiruvSarlavha ?? (title === 'Tayanch' ? 'Tayanch' : `${title} · Tayanch`);
 // Ulashish rasmi: sahifa qaysi qavatda bo'lsa, o'sha qavat rasmi. URL absolyut (site + base).
 const ogRasm = ogRasmlar[ogQavat(Astro.url.pathname)];
 const ogRasmUrl = new URL(yol(ogRasm.fayl), Astro.site).href;
@@ -56,4 +58,9 @@ const ogTil = /\/uz\/sat(\/|$)/.test(Astro.url.pathname) ? 'en_US' : 'uz_UZ';
       if (localStorage.getItem('tayanch:sidebar') === 'yigilgan') d.setAttribute('data-sidebar', 'yigilgan');
     } catch (e) {}
   })();
+</script>
+<script>
+  // Mikro-harakatlar: silliq akkordeon, siljiydigan segment (data-siljish). src/lib/mikroHarakat.ts
+  import { mikroHarakatniBoshla } from '../lib/mikroHarakat';
+  mikroHarakatniBoshla();
 </script>

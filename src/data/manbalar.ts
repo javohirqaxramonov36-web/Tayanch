@@ -71,7 +71,7 @@ export const manbalar: Manba[] = [
   },
   {
     id: 'CB07',
-    nomi: 'The SAT (SAT Suite bosh sahifasi)',
+    nomi: 'The SAT (SAT Suite home page)',
     tashkilot: 'College Board',
     havola: 'https://satsuite.collegeboard.org/sat',
     tekshiruvDarajasi: 'rasmiy',
@@ -740,7 +740,7 @@ export const manbalar: Manba[] = [
   },
   {
     id: 'IE08',
-    nomi: 'IELTS: egalik va savdo belgisi (ielts.org sahifa osti)',
+    nomi: 'IELTS: ownership and trademark (ielts.org page footer)',
     tashkilot: 'IELTS (ielts.org)',
     havola: 'https://ielts.org/',
     tekshiruvDarajasi: 'rasmiy',

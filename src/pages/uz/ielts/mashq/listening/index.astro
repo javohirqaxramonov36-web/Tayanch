@@ -1,0 +1,174 @@
+---
+import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
+import TayanchLogo from '../../../../../components/TayanchLogo.astro';
+import '../../../../../styles/ielts-reading.css';
+import '../../../../../styles/ielts-imtihon-standart.css';
+import { saytListeningTestlari } from '../../../../../lib/ielts/listening/saytTestlari';
+
+const tests = await saytListeningTestlari();
+---
+<BolimQobiq title="Listening mock · IELTS" description="Take Listening mocks with audio." turi="mashq" yol={['Practice']} bolim="ielts" holat="chop-etilgan">
+  <div class="ichki ls" id="ls">
+    <header><h1>IELTS Listening</h1></header>
+    <section id="ls-katalog" aria-label="Mock selection">
+      {tests.length > 0 ? (
+        <>
+          <label for="ls-tanlov">Choose a mock</label>
+          <select id="ls-tanlov">{tests.map((test) => <option value={test.testId}>{test.title} · {test.durationMinutes} minutes</option>)}</select>
+          <p class="ls-izoh">40 questions · 4 parts</p>
+          <button type="button" class="t-tugma ielts-tugma--urgu" id="ls-boshla">Start</button>
+        </>
+      ) : <p>Listening mocks are being prepared.</p>}
+    </section>
+    {tests.length > 0 && (
+      <>
+        <div id="ls-katalog-xabar">
+          <div id="ls-xabarlar" class="ls-xabarlar">
+            <p id="ls-holat" role="status"></p>
+            <p id="ls-xotira" role="status"></p>
+            <button type="button" class="ls-tugma" id="ls-davom" hidden>Continue in this tab</button>
+          </div>
+        </div>
+        <dialog id="ls-ish" class="ielts-imtihon-standart" aria-labelledby="ls-nomi">
+          <header class="ls-nazorat">
+            <div class="ls-brend"><TayanchLogo /></div>
+            <h2 id="ls-nomi" tabindex="-1" autofocus></h2>
+            <span role="timer" aria-label="Time remaining" id="ls-vaqt"></span>
+            <button type="button" id="ls-chiqish" class="ls-tugma" aria-label="Save and exit" title="Save and exit">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+              <span>Save and exit</span>
+            </button>
+          </header>
+          <div class="ls-player">
+            <audio id="ls-audio" controls preload="metadata" aria-label="Test audio"></audio>
+            <p id="ls-audio-holat" role="status"></p>
+            <button type="button" class="ls-tugma" id="ls-audio-qayta" hidden>Reload audio</button>
+          </div>
+          <div id="ls-imtihon-xabar"></div>
+          <section class="ls-varaq" aria-labelledby="ls-qism-nomi">
+            <div class="ls-qism">
+              <h3 id="ls-qism-nomi" tabindex="-1"></h3>
+              <p id="ls-qism-izoh"></p>
+            </div>
+            <div id="ls-savollar"></div>
+          </section>
+          <footer class="ls-past">
+            <nav class="ls-qismlar" id="ls-qismlar" aria-label="Test parts"></nav>
+            <div class="ls-amal">
+              <output id="ls-javob-son" aria-label="Answered questions" aria-live="off">0/40</output>
+              <button type="button" class="ls-tugma ls-tugma--asosiy" id="ls-yakunla">Finish</button>
+            </div>
+          </footer>
+        </dialog>
+        <section id="ls-natija" aria-label="Test result" hidden></section>
+        <section id="ls-tarix-oram" aria-labelledby="ls-tarix-h" hidden>
+          <h2 id="ls-tarix-h">Recent results</h2>
+          <ul id="ls-tarix"></ul>
+        </section>
+        <dialog id="ls-yakun" class="ielts-imtihon-standart" aria-labelledby="ls-yakun-h">
+          <h2 id="ls-yakun-h">Finish this test?</h2>
+          <p id="ls-javobsiz"></p>
+          <div class="ls-amal">
+            <button type="button" class="ls-tugma ls-tugma--asosiy" id="ls-yakun-ha">Finish</button>
+            <button type="button" class="ls-tugma" id="ls-yakun-yoq" autofocus>Return to test</button>
+          </div>
+        </dialog>
+      </>
+    )}
+  </div>
+</BolimQobiq>
+<script>
+  import { ishgaTushirListening } from '../../../../../lib/ielts/listening/ekran';
+  if (document.getElementById('ls-tanlov')) ishgaTushirListening();
+</script>
+<style>
+  .ls { display: grid; gap: var(--space-6); padding-block: var(--space-8); }
+  .ls :global([hidden]) { display: none !important; }
+  #ls-katalog { display: grid; gap: var(--space-4); min-width: 0; }
+  #ls-katalog label { font-weight: var(--font-weight-semibold); }
+  #ls-tanlov { width: 100%; min-width: 0; min-height: var(--size-touch-min); padding: var(--space-3); border: var(--border-width-1) solid var(--input-border); border-radius: var(--radius-md); background: var(--input-bg); color: var(--input-text); font: inherit; }
+  #ls-tanlov:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-gap); }
+  .ls-izoh { color: var(--color-text-secondary); margin: 0; }
+  #ls-holat:empty, #ls-xotira:empty, #ls-audio-holat:empty { display: none; }
+  #ls-katalog-xabar:not(:has(p:not(:empty), button:not([hidden]))) { display: none; }
+  :global(html:has(#ls-ish[open])) { overflow: hidden; }
+  #ls-ish[open] {
+    position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
+    inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .ls-nazorat, .ls-player, .ls-past { flex: none; padding-inline: var(--space-5); }
+  .ls-nazorat {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center; gap: var(--space-3); min-block-size: calc(var(--size-touch-min) + var(--space-3));
+    padding-block: var(--space-1); border-block-end: var(--border-width-1) solid var(--color-ielts-line);
+  }
+  .ls-brend { inline-size: calc(var(--space-10) * 2); }
+  #ls-nomi {
+    margin: 0; padding-inline-start: var(--space-3); border-inline-start: var(--border-width-1) solid var(--color-ielts-line);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-weight: var(--font-weight-bold);
+  }
+  #ls-vaqt, #ls-javob-son { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #ls-vaqt { font-weight: var(--font-weight-bold); }
+  #ls-chiqish { justify-self: end; border-color: transparent; }
+  .ls-player {
+    display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3);
+    padding-block: var(--space-2); background: var(--color-ielts-tile);
+    border-block-end: var(--border-width-1) solid var(--color-ielts-line);
+  }
+  #ls-audio { inline-size: min(100%, 26rem); block-size: var(--size-touch-min); }
+  #ls-audio:not([controls]) { display: none; }
+  .ls-xabarlar p, .ls-player p { margin: 0; color: var(--color-text-secondary); font-size: var(--text-small-size); }
+  #ls-imtihon-xabar .ls-xabarlar:has(p:not(:empty), button:not([hidden])) { padding: var(--space-2) var(--space-5); }
+  .ls-varaq { flex: 1; min-block-size: 0; overflow-y: auto; padding: var(--space-4) var(--space-5); overscroll-behavior: contain; }
+  .ls-qism {
+    display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4);
+    background: var(--color-ielts-tile); border: var(--border-width-1) solid var(--color-ielts-line);
+  }
+  .ls-qism :is(h3, p) { margin: 0; font: inherit; }
+  .ls-qism h3 { font-weight: var(--font-weight-bold); }
+  #ls-savollar { max-inline-size: var(--size-measure); padding-block-start: var(--space-4); }
+  #ls-savollar :global(.ls-guruh) { display: grid; gap: var(--space-3); margin-block-end: var(--space-8); }
+  #ls-savollar :global(.ls-korsatma) { margin: 0; white-space: pre-line; }
+  #ls-savollar :global(.ls-savol) { border: 0; min-inline-size: 0; padding: 0; }
+  #ls-savollar :global(legend) { font-weight: var(--font-weight-semibold); margin-block-end: var(--space-2); }
+  #ls-savollar :global(.ls-xarita) { width: 100%; max-width: 100%; height: auto; }
+  .ls-past {
+    display: flex; justify-content: space-between; align-items: center; gap: var(--space-3);
+    padding-block: var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
+    border-block-start: var(--border-width-1) solid var(--color-ielts-line);
+  }
+  .ls-qismlar { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
+  .ls-amal { display: flex; align-items: center; gap: var(--space-2) var(--space-3); flex-wrap: wrap; }
+  .ls-tugma, .ls-qismlar :global(button) {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+    min-height: var(--size-touch-min); min-width: var(--size-touch-min); padding: var(--space-1) var(--space-2);
+    border: var(--border-width-1) solid var(--color-ielts-line-strong); border-radius: var(--radius-sm);
+    background: var(--color-ielts-bg); color: var(--color-ielts-text); font: inherit; cursor: pointer;
+  }
+  .ls-tugma:disabled { cursor: default; opacity: .65; }
+  .ls-qismlar :global(button[aria-pressed='true']) {
+    font-weight: var(--font-weight-bold); border-color: var(--color-ielts-accent-text);
+    box-shadow: inset 0 -2px var(--color-ielts-accent-text); background: var(--exam-reading-chosen);
+  }
+  .ls-tugma--asosiy { border-color: var(--color-ielts-accent); background: var(--color-ielts-accent); color: var(--color-ielts-on-accent); }
+  #ls-natija :global(.ls-javoblar) { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
+  #ls-natija :global(summary) { min-height: var(--size-touch-min); padding: var(--space-3); cursor: pointer; }
+  #ls-natija :global(details) { border-bottom: var(--border-width-1) solid var(--color-border); }
+  #ls-natija :global(details p) { padding: var(--space-3); overflow-wrap: anywhere; }
+  #ls-tarix { list-style: none; padding: 0; }
+  #ls-tarix :global(button) { min-height: var(--size-touch-min); font: inherit; color: var(--color-text-primary); background: var(--color-surface); border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); }
+  #ls-yakun { width: min(30rem, calc(100% - var(--space-8))); padding: var(--space-6); border: var(--border-width-1) solid var(--color-ielts-line); border-radius: var(--radius-lg); }
+  #ls-yakun::backdrop { background: var(--parda); }
+  #ls-yakun h2, #ls-yakun p { margin-bottom: var(--space-4); }
+  @media (max-width: 600px) {
+    .ls-nazorat, .ls-player, .ls-varaq, .ls-past { padding-inline: var(--space-3); }
+    .ls-nazorat { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--space-2); }
+    #ls-nomi { font-size: var(--text-small-size); padding-inline-start: var(--space-2); }
+    #ls-chiqish span { display: none; }
+    .ls-past { flex-wrap: wrap; gap: var(--space-2); }
+    .ls-past .ls-amal { margin-inline-start: auto; flex-wrap: nowrap; }
+  }
+  @media (max-width: 400px) { .ls-qismlar { flex-basis: 100%; } }
+  :global(:root[data-mavzu='qorongi']) #ls-ish { color-scheme: dark; }
+</style>

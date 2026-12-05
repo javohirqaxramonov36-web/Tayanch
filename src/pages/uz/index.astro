@@ -13,16 +13,48 @@ import NavRaqam from '../../components/navigator/NavRaqam.astro';
 import NavYorliq from '../../components/navigator/NavYorliq.astro';
 import QavatTanlash from '../../components/navigator/QavatTanlash.astro';
 import BoshBepul from '../../components/navigator/BoshBepul.astro';
+import BoshBento from '../../components/navigator/BoshBento.astro';
 import BoshYakun from '../../components/navigator/BoshYakun.astro';
 import BinoChiroqlari from '../../components/navigator/BinoChiroqlari.astro';
 import RaqamShrifti from '../../components/navigator/RaqamShrifti.astro';
 import { boshKartalar } from '../../data/boshSahifa';
 import { qavatlar } from '../../data/qavatlar';
 import { yol } from '../../lib/yol';
+import { telegram } from '../../data/telegram';
 
 const qavat = (slug: string) => qavatlar.find((q) => q.slug === slug);
+
+// Qidiruv tizimlari uchun tuzilgan ma'lumot (schema.org): tashkilot va sayt. Faqat bosh sahifada.
+const saytUrl = new URL('/', Astro.site).href;
+const tuzilganMalumot = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${saytUrl}#tashkilot`,
+      name: 'Tayanch',
+      url: saytUrl,
+      logo: new URL('/favicon.svg', Astro.site).href,
+      sameAs: [telegram.kanal],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${saytUrl}#sayt`,
+      name: 'Tayanch',
+      url: saytUrl,
+      inLanguage: 'uz',
+      publisher: { '@id': `${saytUrl}#tashkilot` },
+    },
+  ],
+};
 ---
-<Asosiy title="Tayanch" description="Chet elda o'qish yo'lingiz — bitta joyda." turi="bosh-sahifa" bolim="umumiy" holat="chop-etilgan" sahifaOxiri={false}>
+<Asosiy
+  title="Tayanch"
+  qidiruvSarlavha="Tayanch: chet elda oʻqishga tayyorgarlik, SAT, IELTS va grantlar"
+  description="SAT, IELTS va El-Yurt Umidiga tayyorgarlik, chet el universitetlariga hujjat topshirish yoʻli, grantlar va muddatlar. Har qavatda bepul qism bor."
+  turi="bosh-sahifa" bolim="umumiy" holat="chop-etilgan" sahifaOxiri={false}
+>
+  <script type="application/ld+json" slot="bosh" set:html={JSON.stringify(tuzilganMalumot)} />
   <Fragment slot="bosh"><link rel="preload" href={onestLatin} as="font" type="font/woff2" crossorigin /><link rel="preload" href={onestSymbols} as="font" type="font/woff2" crossorigin /><RaqamShrifti /></Fragment>
   <div class="home">
     <section class="nav-sahna t-fon home-hero" aria-labelledby="home-h1" data-home-hero>
@@ -49,6 +81,7 @@ const qavat = (slug: string) => qavatlar.find((q) => q.slug === slug);
     </section>
     <BinoChiroqlari />
     <BoshBepul />
+    <BoshBento />
     <section class="home-deadlines" aria-labelledby="home-muddat">
       <h2 id="home-muddat" class="nav-nom">Yaqin muddatlar</h2>
       <DeadlineRoyxati faqatKelajak limit={3} />

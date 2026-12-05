@@ -260,6 +260,61 @@ html:has(.ustki-qator) { scroll-padding-top: calc(var(--space-14) + var(--space-
   min-block-size: var(--size-touch-min); min-inline-size: var(--size-touch-min);
 }
 
+/* ==========================================================================
+   Mikro-harakatlar (2026-11-29, src/lib/mikroHarakat.ts). Faqat transform va opacity, DS tokenlari.
+   ========================================================================== */
+/* Silliq akkordeon: foydalanuvchi ochgan <details> ichi yumshoq paydo bo'ladi (balandlik emas).
+   Yuklanishda ochiq turganlari va Lift paneli (.yon-orami) animatsiyasiz. */
+details[data-ochildi][open]:not(.yon-orami) > :not(summary) {
+  animation: akkordeon-kir var(--duration-base) var(--ease-enter);
+}
+@keyframes akkordeon-kir {
+  from { opacity: 0; transform: translateY(calc(var(--space-1) * var(--motion-distance, 1))); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Siljiydigan segment: guruhga data-siljish, pill rangi sahifada --segment-pill-fon bilan.
+   Sahifa CSS'i [data-siljish="tayyor"] holatida tanlangan tugma fonini shaffof qiladi. */
+[data-siljish="tayyor"] { position: relative; isolation: isolate; }
+[data-siljish="tayyor"] > :not(.segment-pill) { position: relative; z-index: 1; }
+.segment-pill {
+  position: absolute; top: 0; left: 0; z-index: 0;
+  border-radius: var(--radius-full);
+  background: var(--segment-pill-fon, currentColor);
+  transform-origin: 0 0;
+  pointer-events: none;
+  transition: transform var(--duration-fast) var(--ease-state);
+}
+.segment-pill--sakra { transition: none; }
+@media (forced-colors: active) { .segment-pill { display: none; } }
+
+/* Raqam aylanishi: raqamQoy() chizadi. Har raqam 0–9 lentasi, translateY bilan aylanadi. */
+.raqam-korinish { display: inline-flex; align-items: flex-end; height: 1em; line-height: 1; vertical-align: -0.1em; white-space: pre; }
+.raqam-ust { display: inline-block; height: 1em; overflow: hidden; }
+.raqam-lenta {
+  display: flex; flex-direction: column;
+  transition: transform var(--duration-base) var(--ease-enter);
+  transition-delay: calc(var(--raqam-i, 0) * var(--duration-stagger) * 0.6);
+}
+.raqam-lenta > span, .raqam-belgi { display: block; height: 1em; line-height: 1; }
+
+/* Radial progress (halqa, 2026-11-29): halqaQoy() boshqaradi. Ranglar sahifada --halqa-iz va --halqa-yoy.
+   Yoy uzunligi darhol almashadi; faqat birinchi ko'rinishda rotate + opacity. */
+.halqa { position: relative; flex: none; inline-size: var(--halqa-olcham, 96px); block-size: var(--halqa-olcham, 96px); }
+.halqa svg { display: block; inline-size: 100%; block-size: 100%; }
+.halqa-iz { stroke: var(--halqa-iz, var(--color-surface-sunken)); }
+.halqa-yoy {
+  stroke: var(--halqa-yoy, var(--floor-ui));
+  transform-origin: 50% 50%;
+  transform: rotate(-90deg);
+  transition: transform var(--duration-base) var(--ease-enter), opacity var(--duration-base) var(--ease-enter);
+}
+.halqa--kutish .halqa-yoy { transform: rotate(calc(-90deg - 60deg * var(--motion-distance, 1))); opacity: 0; }
+.halqa-markaz { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.halqa-markaz b { font-size: var(--text-h2-size); line-height: 1; font-weight: var(--font-weight-extrabold); font-variant-numeric: tabular-nums; }
+.halqa-markaz small { margin-top: var(--space-1); font-size: var(--text-caption-size); color: var(--matn-ikkinchi); }
+@media (forced-colors: active) { .halqa-yoy { stroke: Highlight; } .halqa-iz { stroke: GrayText; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }

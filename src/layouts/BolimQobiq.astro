@@ -34,9 +34,11 @@ export interface Props {
   ota?: string;
   /** Kontent ustuni foni (qavat mini-DS'i), masalan SAT vositalari: "sat t-fon" (sat.css). Yon panel tegilmaydi. */
   sahifaSinfi?: string;
+  /** To'liq <title> (BoshQism). Berilmasa title'dan; yo'l satri va yon panel title'ni ishlatadi */
+  qidiruvSarlavha?: string;
 }
 
-const { title, description, holat, bolim = 'sat', yol: bandlar = [], ota, sahifaSinfi } = Astro.props;
+const { title, description, holat, bolim = 'sat', yol: bandlar = [], ota, sahifaSinfi, qidiruvSarlavha } = Astro.props;
 // Til bo'limdan: SAT inglizcha (CLAUDE.md), qolganlari o'zbekcha.
 const til = Astro.props.til ?? bolimTili(bolim);
 const sahifaNomi = title.split(' · ')[0];
@@ -44,7 +46,7 @@ const sahifaNomi = title.split(' · ')[0];
 <!doctype html>
 <html lang={til} data-floor={joriyQavat(Astro.url.pathname)}>
   <head>
-    <BoshQism title={title} description={description} holat={holat} />
+    <BoshQism title={title} description={description} holat={holat} qidiruvSarlavha={qidiruvSarlavha} />
   </head>
   <body class="bolim-qobiq">
     <a class="otish" href="#asosiy" data-panel-tashqari>{matn[til].otish}</a>

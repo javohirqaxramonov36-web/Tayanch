@@ -18,7 +18,13 @@ export interface Variant {
   text: string;
 }
 
-export interface Savol {
+export interface Mualliflik {
+  /** Present together for new AI-authored content. Older records may omit both. */
+  drafted_by?: 'ai' | 'human';
+  reviewed?: boolean;
+}
+
+export interface Savol extends Mualliflik {
   /** question number (1..40); omitted when `numbers` is used */
   number?: number;
   /** "Choose TWO" questions occupy two consecutive numbers, e.g. [20, 21] */
@@ -30,12 +36,15 @@ export interface Savol {
   choose?: 1 | 2;
   /** gap-fill only: maximum number of words */
   wordLimit?: number;
+  /** The source allows one numeric token in addition to the word limit. */
+  allowNumber?: boolean;
   /** tfng: "TRUE" | "FALSE" | "NOT GIVEN"; mcq: option id or [id, id]; matching: heading id; gap-fill: text */
-  answer: string | string[];
+  answer?: string | string[] | null;
   /** gap-fill only: other spellings that are also correct */
   acceptedAnswers?: string[];
-  explanation: string;
-  evidence: Dalil;
+  explanation?: string;
+  /** null when an imported answer key has no verified verbatim evidence. */
+  evidence: Dalil | null;
 }
 
 export interface Guruh {
@@ -59,14 +68,33 @@ export interface Passage {
   groups: Guruh[];
 }
 
-export interface ReadingTest {
+export interface ReadingTest extends Mualliflik {
+  source?: { kind: 'uploaded'; file: string; rights: 'user-authorized'; answerKeyReviewed: boolean };
   schemaVersion: 1;
+  /** Existing Reading v1 mocks are Academic. General Training must be explicit. */
+  readingType?: 'academic' | 'general-training';
   testId: string;
   title: string;
   durationMinutes: number;
   /** language of the explanations, for the `lang` attribute on the result screen (default "en") */
   explanationLang?: 'en' | 'uz';
   passages: Passage[];
+}
+
+export function akademikReading(test: ReadingTest): boolean {
+  return test.readingType !== 'general-training';
+}
+
+export function kalitTekshirilgan(test: ReadingTest): boolean {
+  return test.source ? test.source.answerKeyReviewed === true : test.reviewed === true;
+}
+
+function tekshirMualliflik(x: Record<string, unknown>, joy: string, xatolar: string[], importQilingan = false): void {
+  if (x.drafted_by === undefined && x.reviewed === undefined) return;
+  if (!(importQilingan && x.drafted_by === undefined) && x.drafted_by !== 'ai' && x.drafted_by !== 'human') {
+    xatolar.push(`${joy}.drafted_by: must be "ai" or "human"`);
+  }
+  if (typeof x.reviewed !== 'boolean') xatolar.push(`${joy}.reviewed: must be a boolean`);
 }
 
 /** Numbers a question occupies: one for regular questions, two for "Choose TWO". */
@@ -85,9 +113,17 @@ export function sozSoni(s: string): number {
   return t === '' ? 0 : t.split(/\s+/).length;
 }
 
+export function javobSozSoni(s: string, allowNumber = false): number {
+  const count = sozSoni(s);
+  const numberPresent = /(?:^|\s)[+-]?(?:\d[\d,.]*)(?:%|[a-z]{2})?(?=\s|$)/i.test(s);
+  return allowNumber && numberPresent ? Math.max(0, count - 1) : count;
+}
+
 export interface TekshiruvSozlama {
   /** expected number of question numbers; 40 for real tests, smaller for fixtures */
   jamiSavol?: number;
+  /** A Reading mock may omit answer keys, evidence and explanations until ready. */
+  qismanKontent?: boolean;
 }
 
 const matn = (x: unknown): x is string => typeof x === 'string' && x.trim().length > 0;
@@ -124,6 +160,11 @@ export function tekshirTest(test: unknown, sozlama: TekshiruvSozlama = {}): stri
   if (!matn(test.testId) || !/^[a-z0-9-]+$/.test(test.testId as string)) xato.push('testId: lowercase letters, digits and "-" only');
   if (!matn(test.title)) xato.push('title: required');
   if (typeof test.durationMinutes !== 'number' || !(test.durationMinutes > 0)) xato.push('durationMinutes: must be a positive number');
+  tekshirMualliflik(test, 'test', xato);
+  const importQilingan = obyekt(test.source) && test.source.kind === 'uploaded';
+  if (test.readingType !== undefined && test.readingType !== 'academic' && test.readingType !== 'general-training') {
+    xato.push('readingType: must be "academic" or "general-training"');
+  }
   if (test.explanationLang !== undefined && test.explanationLang !== 'en' && test.explanationLang !== 'uz') {
     xato.push('explanationLang: must be "en" or "uz"');
   }
@@ -205,11 +246,16 @@ export function tekshirTest(test: unknown, sozlama: TekshiruvSozlama = {}): stri
         raqamlar.push(...nums);
         const nom = nums.length ? `Q${nums.join('-')}` : sj;
 
+        tekshirMualliflik(s, sj, xato, importQilingan);
         if (!matn(s.prompt)) xato.push(`${nom}: prompt is required`);
-        if (!matn(s.explanation)) xato.push(`${nom}: explanation is required`);
+        if (sozlama.qismanKontent) {
+          if (s.explanation !== undefined && typeof s.explanation !== 'string') xato.push(`${nom}: explanation must be text`);
+        } else if (!matn(s.explanation)) xato.push(`${nom}: explanation is required`);
 
         // Evidence must point at an existing paragraph and quote it verbatim.
-        if (!obyekt(s.evidence) || !matn(s.evidence.paragraph) || !matn(s.evidence.quote)) {
+        if (s.evidence === null && (importQilingan || sozlama.qismanKontent)) {
+          // Missing source evidence is shown explicitly, never substituted with an invented quote.
+        } else if (!obyekt(s.evidence) || !matn(s.evidence.paragraph) || !matn(s.evidence.quote)) {
           xato.push(`${nom}: evidence with "paragraph" and "quote" is required`);
         } else if (!paragraflar.has(s.evidence.paragraph)) {
           xato.push(`${nom}: evidence.paragraph "${s.evidence.paragraph}" does not exist in passage "${String(p.id)}"`);
@@ -217,14 +263,17 @@ export function tekshirTest(test: unknown, sozlama: TekshiruvSozlama = {}): stri
           xato.push(`${nom}: evidence.quote is not found verbatim in paragraph "${s.evidence.paragraph}"`);
         }
 
+        // Missing keys are allowed only by the Reading loader; malformed keys still fail validation.
+        const kalitYoq = sozlama.qismanKontent && s.answer == null;
         // Answer, per type
         if (type === 'tfng') {
-          if (!TFNG_JAVOBLAR.includes(s.answer as (typeof TFNG_JAVOBLAR)[number])) {
+          if (!kalitYoq && !TFNG_JAVOBLAR.includes(s.answer as (typeof TFNG_JAVOBLAR)[number])) {
             xato.push(`${nom}: answer must be one of ${TFNG_JAVOBLAR.join(' / ')}`);
           }
         } else if (type === 'mcq') {
           const ids = variantlar(s.options, `${nom}.options`, xato).map((v) => v.id);
           if (s.choose !== undefined && s.choose !== 1 && s.choose !== 2) xato.push(`${nom}: choose must be 1 or 2`);
+          if (kalitYoq) return;
           if (ikkita) {
             const a = s.answer;
             if (!Array.isArray(a) || a.length !== 2 || a[0] === a[1] || !a.every((x) => typeof x === 'string' && ids.includes(x))) {
@@ -234,6 +283,7 @@ export function tekshirTest(test: unknown, sozlama: TekshiruvSozlama = {}): stri
             xato.push(`${nom}: answer must be one of the option ids`);
           }
         } else if (type === 'matching-headings') {
+          if (kalitYoq) return;
           if (typeof s.answer !== 'string' || !sarlavhalar.some((h) => h.id === s.answer)) {
             xato.push(`${nom}: answer must be one of the heading ids`);
           } else if (ishlatilgan.has(s.answer)) {
@@ -241,14 +291,15 @@ export function tekshirTest(test: unknown, sozlama: TekshiruvSozlama = {}): stri
           } else ishlatilgan.add(s.answer);
         } else {
           const limit = s.wordLimit;
+          if (s.allowNumber !== undefined && typeof s.allowNumber !== 'boolean') xato.push(`${nom}: allowNumber must be boolean`);
           if (!Number.isInteger(limit) || (limit as number) < 1) xato.push(`${nom}: wordLimit must be a positive integer`);
-          if (!matn(s.answer)) xato.push(`${nom}: answer is required`);
+          if (!kalitYoq && !matn(s.answer)) xato.push(`${nom}: answer is required`);
           if (s.acceptedAnswers !== undefined && (!Array.isArray(s.acceptedAnswers) || !s.acceptedAnswers.every(matn))) {
             xato.push(`${nom}: acceptedAnswers must be a list of non-empty strings`);
           } else if (Number.isInteger(limit) && matn(s.answer)) {
             const hammasi = [s.answer, ...((s.acceptedAnswers as string[] | undefined) ?? [])];
             hammasi.forEach((j) => {
-              if (sozSoni(j) > (limit as number)) xato.push(`${nom}: accepted answer "${j}" is longer than wordLimit ${limit}`);
+              if (javobSozSoni(j, s.allowNumber === true) > (limit as number)) xato.push(`${nom}: accepted answer "${j}" is longer than wordLimit ${limit}`);
             });
           }
         }

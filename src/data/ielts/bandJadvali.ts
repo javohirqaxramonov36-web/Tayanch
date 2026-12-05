@@ -12,6 +12,7 @@ export interface BandQator {
 }
 
 export const BAND_MANBA = 'IE04';
+export const BAND_ACADEMIC_MANBA_HAVOLA = 'https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail#section-band-scores';
 
 export const BAND_JADVALI: BandQator[] = [
   { dan: 39, gacha: 40, band: 9 },

@@ -1,0 +1,18 @@
+---
+import SpeakingMashq from '../../../../../components/ielts/SpeakingMashq.astro';
+import IeltsFokus from '../../../../../layouts/IeltsFokus.astro';
+import { yol } from '../../../../../lib/yol';
+import '../../../../../styles/ielts-imtihon-standart.css';
+---
+<IeltsFokus
+  title="Speaking practice · IELTS"
+  description="Practise all three IELTS Speaking parts and listen back to your recordings."
+  ustki="IELTS Speaking"
+  nomi="Practice"
+  chiqish={yol('/uz/ielts/speaking/')}
+  chiqishNomi="Back to Speaking"
+  qaytishMatni="Back to Speaking"
+  imtihonStandarti
+>
+  <SpeakingMashq fokus />
+</IeltsFokus>

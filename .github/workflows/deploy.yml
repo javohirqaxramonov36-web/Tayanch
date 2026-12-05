@@ -47,6 +47,9 @@ jobs:
         run: node scripts/repo-tekshir.mjs
       # Hisob (Supabase): faqat ochiq qiymatlar, repo Settings → Secrets and variables → Actions → Variables.
       # Berilmasa sayt baribir quriladi, hisob sahifalari "hali ishlamaydi" deydi (docs/lokal-ish-tartibi.md).
+      - name: IELTS nashr paketini olish
+        if: ${{ github.event_name == 'push' || inputs.pages_asset_sha == '' }}
+        run: python3 scripts/ielts-import/pages-package.py
       - uses: withastro/action@v6
         if: ${{ github.event_name == 'push' || inputs.pages_asset_sha == '' }}
         env:
@@ -77,6 +80,20 @@ jobs:
             echo "::error::Statik build ichida xususiy fayl topildi."
             exit 1
           fi
+      - name: Statik nashr uchun IELTS paket sozlamasini olish
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.pages_asset_sha != '' && hashFiles('pages-static/uz/ielts/mashq/mock/index.html') != '' && hashFiles('pages-static/ielts-mock/katalog.json') == '' }}
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: pages-source
+          persist-credentials: false
+      - name: Statik nashrga IELTS paketini qo‘shish
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.pages_asset_sha != '' && hashFiles('pages-source/scripts/ielts-import/pages-package.py') != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 pages-source/scripts/ielts-import/pages-package.py --output pages-static/ielts-mock
+          test -f pages-static/ielts-mock/katalog.json
       - name: Tekshirilgan statik build’ni Pages artefaktiga yuklash
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.pages_asset_sha != '' }}
         uses: actions/upload-pages-artifact@v4

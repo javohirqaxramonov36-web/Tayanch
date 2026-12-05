@@ -3,11 +3,9 @@
 // slot (timer and finish button). The page fills the viewport and its panels scroll on their own.
 import '../styles/global.css';
 import BoshQism from '../components/BoshQism.astro';
-import BolimYon from '../components/BolimYon.astro';
-import QavatYoli from '../components/QavatYoli.astro';
-import { joriyQavat } from '../data/qavatlar';
+import TayanchLogo from '../components/TayanchLogo.astro';
 import { matn } from '../data/umumiyMatn';
-import { RM } from '../data/ielts/readingMatn';
+import { IM } from '../data/ielts/readingImtihonMatn';
 
 export interface Props {
   title: string;
@@ -18,34 +16,38 @@ export interface Props {
   /** where the close link goes (already passed through yol()) */
   chiqish: string;
   chiqishNomi: string;
+  rejim?: 'natija' | 'tahlil';
+  imtihonStandarti?: boolean;
+  holat?: 'qoralama' | 'chop-etilgan';
+  qaytishMatni?: string;
 }
-const { title, description, ustki, nomi, chiqish, chiqishNomi } = Astro.props;
+const { title, description, ustki, nomi, chiqish, chiqishNomi, rejim, imtihonStandarti = false, holat = 'qoralama', qaytishMatni = IM.boshlashSahifasi } = Astro.props;
 ---
 <!doctype html>
-<html lang="uz">
+<html lang={imtihonStandarti ? 'en' : 'uz'} data-floor="4">
   <head>
-    <BoshQism title={title} description={description} holat="qoralama" />
+    <BoshQism title={title} description={description} holat={holat} />
   </head>
-  <body class="ielts-fokus">
-    <a class="otish" href="#asosiy">{matn.uz.otish}</a>
-    <BolimYon bolim="ielts" />
-    <section class="if-bosh" aria-labelledby="if-nomi">
-      <a class="if-yopish" href={chiqish} aria-label={chiqishNomi}>
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  <body class:list={['ielts-fokus', rejim && `if-${rejim}`, imtihonStandarti && 'ielts-imtihon-standart']}>
+    <a class="otish" href="#asosiy">{imtihonStandarti ? 'Skip to the test' : matn.uz.otish}</a>
+    <header class="if-bosh">
+      <div class="if-logo"><TayanchLogo /></div>
+      <a class="if-yopish" id="if-yopish" href={chiqish} aria-label={chiqishNomi}>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={rejim ? 'M14 6l-6 6 6 6' : 'M6 6l12 12M18 6L6 18'} /></svg>
+        {rejim && <span class="if-chiqish-matn">{chiqishNomi}</span>}
       </a>
       <div class="if-sarlavha">
-        <span class="if-ustki">{ustki}</span>
+        <span class="if-ustki" id="if-ustki">{ustki}</span>
         <span class="if-nomi" id="if-nomi">{nomi}</span>
       </div>
-      <span class="if-oraliq" aria-hidden="true"></span>
+
       <slot name="amal" />
-    </section>
+    </header>
     <main id="asosiy" class="if-asosiy">
-      <div class="if-yol"><QavatYoli bandlar={['Mashq']} sahifaNomi={nomi} ota={chiqish} /></div>
       <noscript>
         <section class="if-bosh-holat ds-karta">
-          <p>Test ishlashi uchun brauzerda JavaScript yoqilgan boʻlishi kerak.</p>
-          <a class="t-tugma ielts-tugma--urgu" href={chiqish}>{RM.boshlashSahifasi}</a>
+          <p>{imtihonStandarti ? 'Enable JavaScript in your browser to start the test.' : 'Testni boshlash uchun brauzerda JavaScript yoqilgan bo‘lishi kerak.'}</p>
+          <a class="t-tugma ielts-tugma--urgu" href={chiqish}>{imtihonStandarti ? qaytishMatni : 'Reading katalogiga qaytish'}</a>
         </section>
       </noscript>
       <slot />
@@ -69,9 +71,9 @@ const { title, description, ustki, nomi, chiqish, chiqishNomi } = Astro.props;
   .if-sarlavha { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
   .if-ustki { font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ielts-text-muted); }
   .if-nomi { font-size: var(--text-body-size); font-weight: var(--font-weight-extrabold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .if-oraliq { flex: 1; }
+  .if-sarlavha { flex: 1; }
+  .if-logo { inline-size: calc(var(--space-12) * 2); flex: none; }
   .if-asosiy { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
-  .if-yol { flex: none; padding-inline: var(--space-4); }
   .if-bosh-holat, .ielts-fokus .rt-holat:has(a) {
     max-inline-size: min(calc(100% - 2 * var(--space-4)), var(--size-measure));
     margin: var(--space-6) auto;
@@ -86,8 +88,30 @@ const { title, description, ustki, nomi, chiqish, chiqishNomi } = Astro.props;
     background: var(--color-surface);
   }
 
-  @media (max-width: 640px) {
-    .if-bosh { padding-inline: var(--space-4); gap: var(--space-2); }
-    .if-ustki { display: none; }
+  :is(.if-natija, .if-tahlil) .if-bosh { background: var(--color-ielts-surface); }
+  :is(.if-natija, .if-tahlil) .if-sarlavha { order: 1; }
+  .if-chiqish-matn { display: none; }
+
+  @media (width >= 1024px) {
+    :is(.if-natija, .if-tahlil) .if-yopish {
+      order: 2; width: auto; padding-inline: var(--space-4); gap: var(--space-2);
+      border: var(--border-width-1) solid var(--color-ielts-line-strong);
+      background: var(--color-ielts-surface); font-weight: var(--font-weight-bold); text-decoration: none;
+    }
+    :is(.if-natija, .if-tahlil) .if-yopish > svg { display: none; }
+    .if-chiqish-matn { display: inline; }
+  }
+
+  @media (width < 1024px) {
+    :is(.if-natija, .if-tahlil) .if-bosh { display: flex; gap: var(--space-3); }
+    :is(.if-natija, .if-tahlil) .if-yopish { background: transparent; }
+    :is(.if-natija, .if-tahlil) .if-sarlavha { order: 0; }
+    :is(.if-natija, .if-tahlil) .if-nomi { display: block; }
+
+    .if-bosh { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; padding-inline: var(--space-4); gap: var(--space-2); }
+    .if-logo { display: none; }
+    .if-yopish { grid-column: 1; grid-row: 2; }
+    .if-sarlavha { grid-column: 1; grid-row: 1; }
+    .if-nomi { display: none; }
   }
 </style>

@@ -1,6 +1,6 @@
 # Tarif qoidalari (SAT, P19)
 
-Holat: 2026-11-24. Manba: jonli `plans` jadvali va migratsiyalar `20261111090000_tariflar_p19.sql`, `20261111120000_analitika.sql`, `20261111210000_kvota_p19.sql`, `20261124120000_tarif_max_narx.sql` (Max narxi; jonli bazaga 2026-11-24 da qo'llangan).
+Holat: 2026-12-05. Manba: jonli `plans` jadvali va migratsiyalar `20261205120000_mock_limit_free_pro.sql` (Free/Pro mock limitlari; **jonli bazaga qo'llash kerak**), `20261111090000_tariflar_p19.sql`, `20261111120000_analitika.sql`, `20261111210000_kvota_p19.sql`, `20261124120000_tarif_max_narx.sql` (Max narxi; jonli bazaga 2026-11-24 da qo'llangan).
 Raqamlarni faqat muallif beradi. Ular kodga emas, `public.plans` qatoriga yoziladi (pastdagi "Qiymatni o'zgartirish" bo'limi).
 
 ## Tariflar
@@ -19,8 +19,8 @@ Tariflar: Free, Pro, Max (muallif qarori, 2026-11-11). 2026-11-11 gacha nomi Eli
 | Kuniga javob (`answers`) | cheklovsiz | cheklovsiz | cheklovsiz |
 | Kuniga yangi so'z (`new_words`, P15) | cheklovsiz | cheklovsiz | cheklovsiz |
 | Reja qayta tuzish (`plan_rebuilds`, P13) | cheklovsiz | cheklovsiz | cheklovsiz |
-| Yangi mock imtihon (`mock_first`, P30) | cheklovsiz; Max sotuvida oyiga 1 | cheklovsiz; Max sotuvida oyiga 2 | cheklovsiz |
-| Mock retake (`mock_retake`, P30) | cheklovsiz; Max sotuvida oyiga 1 | cheklovsiz; Max sotuvida oyiga 2 | cheklovsiz |
+| Yangi mock imtihon (`mock_first`, P30) | oyiga 1 (2026-12-05 dan) | oyiga 2 (2026-12-05 dan) | cheklovsiz |
+| Mock retake (`mock_retake`, P30) | oyiga 1 (2026-12-05 dan) | oyiga 2 (2026-12-05 dan) | cheklovsiz |
 | Kengaytirilgan analitika (`analytics_extended`) | yo'q | bor | bor |
 | O'z so'zlarim (`vocab_my_words`, P15) | belgilanmagan | belgilanmagan | belgilanmagan |
 | Rasmiy test yozuvlari | cheklovsiz (kvota kaliti yo'q) | cheklovsiz | cheklovsiz |
@@ -36,16 +36,10 @@ Tariflar: Free, Pro, Max (muallif qarori, 2026-11-11). 2026-11-11 gacha nomi Eli
 - Narx 119 000 so'm, 30 kun, bir martalik (`20261124120000_tarif_max_narx.sql`, `is_active = false` qoladi). O'sha migratsiya Pro'ning eskirgan ko'rinadigan matnlarini olib tashlaydi (`features = ["analytics_extended"]`).
 - Pro'dan farqi: AI tutor (faqat Max'da) va cheklovsiz mock imtihon.
 - Sotuv AI tutor tayyor bo'lgach ochiladi (kalit, byudjet, `ai-tutor` deploy: `docs/ai-tutor.md`). Shungacha bosh sahifa (`src/data/tariflar.ts`) va `/uz/sat/hisob/obuna/` (`satTarif.kutilayotgan`) Max narxini "Tez orada" / "Coming soon" bilan ko'rsatadi; to'lov tugmasi yo'q.
-- Mock limitlari sotuv bilan birga kuchga kiradi (sotib olib bo'lmaydigan tarifga yo'naltirmaslik uchun).
+- Mock limitlari (Free 1+1, Pro 2+2 oyiga) Max sotuvini kutmasdan qo'yildi (muallif qarori, 2026-12-05, `20261205120000_mock_limit_free_pro.sql`): Pro sotuvda bo'lgani uchun limit tugaganda Pro'ga yo'naltirish sotib olinadigan tarifga olib boradi. Sabab: Pro'ning Free'dan aniq farqi bo'lishi (`~/Tayanch/03-tadqiqot/narx-strategiyasi-2026-12-05.md`).
 - Sotuvga chiqarish migratsiyasi (keyin, alohida PR; `<kun>` va `<oy>` muallifdan):
 
 ```sql
-update public.plans set limits = limits
-  || '{"mock_first": {"max": 1, "per": "month"}, "mock_retake": {"max": 1, "per": "month"}}'::jsonb
- where code = 'free' and bolim = 'sat';
-update public.plans set limits = limits
-  || '{"mock_first": {"max": 2, "per": "month"}, "mock_retake": {"max": 2, "per": "month"}}'::jsonb
- where code = 'pro' and bolim = 'sat';
 update public.plans set is_active = true, limits = limits
   || '{"ai_messages": {"max": <kun>, "per": "day"}, "ai_messages_month": {"max": <oy>, "per": "month"}}'::jsonb
  where code = 'max' and bolim = 'sat';

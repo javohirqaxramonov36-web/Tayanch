@@ -1,5 +1,5 @@
 // Scoring: one point per question number, plus per-type and per-passage statistics.
-import { savolKaliti, savolRaqamlari, type Dalil, type ReadingTest, type SavolTuriNomi } from './sxema.ts';
+import { savolKaliti, savolRaqamlari, TFNG_JAVOBLAR, type Dalil, type Guruh, type ReadingTest, type Savol, type SavolTuriNomi } from './sxema.ts';
 import { savolTuri } from './turlar/registr.ts';
 import type { Javoblar } from './turlar/tur.ts';
 
@@ -16,7 +16,8 @@ export interface SavolNatija {
   sizning: string;
   togriJavob: string;
   explanation: string;
-  evidence: Dalil;
+  izohTekshirilgan: boolean;
+  evidence: Dalil | null;
 }
 
 export interface Stat {
@@ -33,6 +34,24 @@ export interface Baho {
   qatorlar: SavolNatija[];
   perTypeStats: TurStat;
   passageStat: (Stat & { id: string })[];
+}
+
+function kalitBor(s: Savol, g: Guruh): boolean {
+  const a = s.answer;
+  if (g.type === 'tfng') return typeof a === 'string' && (TFNG_JAVOBLAR as readonly string[]).includes(a);
+  if (g.type === 'gap-fill') return typeof a === 'string' && a.trim() !== '';
+  const variantlar = (g.type === 'matching-headings' ? g.headings : s.options) ?? [];
+  const mos = (id: string) => variantlar.some((v) => v.id === id);
+  return s.choose === 2
+    ? Array.isArray(a) && a.length === 2 && a[0] !== a[1] && a.every(mos)
+    : typeof a === 'string' && mos(a);
+}
+
+/** A partial key cannot produce a score out of a complete test. */
+export function readingBahosi(test: ReadingTest, javoblar: Javoblar): Baho | null {
+  const guruhlar = test.passages.flatMap((p) => p.groups);
+  if (!guruhlar.length || guruhlar.some((g) => !g.questions.length || g.questions.some((s) => !kalitBor(s, g)))) return null;
+  return baholash(test, javoblar);
 }
 
 export function baholash(test: ReadingTest, javoblar: Javoblar): Baho {
@@ -56,9 +75,9 @@ export function baholash(test: ReadingTest, javoblar: Javoblar): Baho {
           const togri = ballar[i] === true;
           qatorlar.push({
             number: n, kalit, type: g.type, passageId: p.id, passageTartib: pi, prompt: s.prompt,
-            togri, berilgan: berilgan[i] === true,
+            togri, berilgan: s.choose === 2 ? Boolean(korinish.sizning[i]) : berilgan[i] === true,
             sizning: korinish.sizning[i] ?? '', togriJavob: korinish.togri[i] ?? '',
-            explanation: s.explanation, evidence: s.evidence,
+            explanation: s.explanation?.trim() ?? '', izohTekshirilgan: s.reviewed === true, evidence: s.evidence,
           });
           ts.jami += 1;
           ps.jami += 1;
