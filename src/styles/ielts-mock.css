@@ -26,7 +26,9 @@ a { color: var(--focus); } a:hover { color: var(--focus-2); }
 .who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .who b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .who span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.timer { justify-self: center; font-size: 16px; white-space: nowrap; }
+.timer-w { justify-self: center; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.timer { font-size: 16px; white-space: nowrap; }
+.pausebtn { height: 34px; padding: 0 12px; font-size: 14px; }
 .timer.low strong { color: var(--wrong); }
 .hdr-r { justify-self: end; display: flex; align-items: center; gap: 4px; }
 .ibtn { width: 44px; height: 44px; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 2px; }
@@ -225,7 +227,8 @@ dialog h2 { margin: 0 0 10px; font-size: 18px; }
 @media (max-width: 767px) {
   .hdr { grid-template-columns: 1fr auto; padding: 0 12px; height: 52px; }
   .hdr-l .brand, .hdr-l .vbar { display: none; }
-  .timer { grid-column: 2; justify-self: end; }
+  .timer-w { grid-column: 2; justify-self: end; gap: 6px; }
+  .pausebtn { height: 32px; padding: 0 8px; font-size: 13px; }
   .hdr-r { display: none; }
   .banner { margin: 8px 12px 0; padding: 8px 12px; }
   .mtabs { display: flex; margin: 8px 12px 0; border: 1px solid var(--ink); flex-shrink: 0; }
@@ -303,3 +306,20 @@ td > .ckinfo, th > .ckinfo { font-weight: 400; }
 .cell.ck-empty { box-shadow: inset 0 -3px 0 var(--review); }
 mark.loc { background: transparent; color: inherit; }
 mark.loc.on { background: var(--hl); text-decoration: none; outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* Practice rejimi */
+fieldset.mode { border: 1px solid var(--line); padding: 12px 16px 0; margin: 0 0 18px; }
+fieldset.mode legend { font-weight: 700; padding: 0 6px; }
+.exam-main { position: relative; }
+.pauseov { position: absolute; inset: 0; z-index: 30; background: var(--bg); display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+.pauseov h2 { margin: 0 0 6px; font-size: 24px; }
+.pauseov p { margin: 0 0 16px; color: var(--muted); }
+.aplay { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 8px 20px 0; padding: 8px 12px; border: 1px solid var(--line); flex-shrink: 0; }
+.aplay .btn { height: 36px; padding: 0 12px; font-size: 14px; }
+.aplay [data-ap] { min-width: 72px; }
+.aplay input[type=range] { flex: 1 1 160px; min-width: 120px; accent-color: var(--ink); }
+.atime { font-size: 14px; font-variant-numeric: tabular-nums; }
+.arate { font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.arate select { height: 36px; border: 1px solid var(--ink); background: var(--bg); color: var(--ink); padding: 0 6px; }
+.modetag { display: inline-block; margin: 0 0 12px; padding: 2px 10px; border: 1px solid var(--ink); font-size: 13px; font-weight: 700; }
+@media (max-width: 767px) { .aplay { margin: 8px 12px 0; } }
