@@ -35,7 +35,8 @@
     "sinxron:tekshir": "node scripts/sinxron-test.ts",
     "malumot:tekshir": "node scripts/malumot/tekshir.ts",
     "malumot:tasdiq": "node scripts/malumot/tasdiq.ts",
-    "malumot:tadqiqot": "node scripts/malumot/tadqiqot-import.ts"
+    "malumot:tadqiqot": "node scripts/malumot/tadqiqot-import.ts",
+    "a11y": "node scripts/a11y.mjs"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.1",
@@ -45,7 +46,7 @@
     "@fontsource/lexend": "^5.3.0",
     "@fontsource/sora": "^5.3.0",
     "@supabase/supabase-js": "^2.119.0",
-    "astro": "^7.4.5",
+    "astro": "^7.4.7",
     "katex": "^0.19.1",
     "three": "0.186.1"
   },
@@ -53,7 +54,9 @@
     "@astrojs/check": "^0.9.12",
     "@types/node": "^26.6.6",
     "@types/three": "0.186.0",
+    "axe-core": "^4.14.1",
     "katex": "^0.19.1",
+    "playwright": "^1.63.0",
     "typescript": "^6.0.3"
   }
 }

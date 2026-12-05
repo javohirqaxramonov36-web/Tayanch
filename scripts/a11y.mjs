@@ -1,0 +1,124 @@
+// Tayanch: avtomatik a11y tekshiruvi (axe-core, WCAG 2.0/2.1/2.2 A va AA).
+// `npm run build` dan keyin: `npm run a11y`.
+//  - dist/ ni o'zi kichik statik server bilan ochadi (astro preview kerak emas);
+//  - sahifalar: standart holatda sitemap.xml dagilar, `--hammasi` bilan dist/ dagi hamma index.html;
+//  - har sahifa 390 va 1280 px, yorug' va qorong'i mavzuda (`tayanch:mavzu`) tekshiriladi;
+//  - `--yol=/uz/sat/` faqat shu prefiks bilan boshlanadigan sahifalarni oladi;
+//  - xato bo'lsa chiqish kodi 1, natija `a11y-natija.json` ga yoziladi (repoga qo'shilmaydi).
+// Brauzer: `playwright` paketi (CI'da `npx playwright install --with-deps chromium`).
+import { createServer } from 'node:http';
+import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { extname, join, normalize, resolve } from 'node:path';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const axeManba = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
+
+const DIST = resolve('dist');
+const args = process.argv.slice(2);
+const hammasi = args.includes('--hammasi');
+const prefiks = args.find((a) => a.startsWith('--yol='))?.slice(6) ?? '';
+const KENGLIKLAR = [390, 1280];
+const MAVZULAR = ['yorug', 'qorongi'];
+const TEGLAR = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+const TURLAR = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
+  '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.woff': 'font/woff', '.xml': 'application/xml', '.txt': 'text/plain',
+};
+
+const server = createServer(async (req, res) => {
+  try {
+    let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    if (p.endsWith('/')) p += 'index.html';
+    const fayl = join(DIST, p);
+    if (!fayl.startsWith(DIST)) throw new Error('tashqarida');
+    const s = await stat(fayl);
+    if (!s.isFile()) throw new Error('fayl emas');
+    res.writeHead(200, { 'content-type': TURLAR[extname(fayl)] ?? 'application/octet-stream' });
+    res.end(await readFile(fayl));
+  } catch {
+    res.writeHead(404, { 'content-type': 'text/html' });
+    res.end(await readFile(join(DIST, '404.html')).catch(() => ''));
+  }
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const ASOS = `http://127.0.0.1:${server.address().port}`;
+
+async function hammaSahifalar(dir = DIST, yol = '/') {
+  const natija = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    if (e.isDirectory() && e.name !== '_astro') natija.push(...(await hammaSahifalar(join(dir, e.name), `${yol}${e.name}/`)));
+    else if (e.name === 'index.html') natija.push(yol);
+  }
+  return natija;
+}
+
+async function sitemapSahifalar() {
+  const xml = await readFile(join(DIST, 'sitemap.xml'), 'utf8');
+  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+}
+
+const yollar = (hammasi ? await hammaSahifalar() : await sitemapSahifalar())
+  .filter((y) => y.startsWith(prefiks))
+  .sort();
+if (!yollar.length) {
+  console.error('a11y: sahifa topilmadi (avval `npm run build`).');
+  process.exit(2);
+}
+
+const brauzer = await chromium.launch();
+const xatolar = [];
+let tekshirildi = 0;
+try {
+  for (const mavzu of MAVZULAR) {
+    for (const kenglik of KENGLIKLAR) {
+      const ctx = await brauzer.newContext({
+        viewport: { width: kenglik, height: 900 },
+        colorScheme: mavzu === 'qorongi' ? 'dark' : 'light',
+        reducedMotion: 'reduce',
+      });
+      await ctx.addInitScript((m) => { try { localStorage.setItem('tayanch:mavzu', m); } catch {} }, mavzu);
+      // Tashqi so'rovlar (Supabase va h.k.) tekshiruvga ta'sir qilmasin: faqat lokal server.
+      await ctx.route((url) => !url.href.startsWith(ASOS), (r) => r.abort());
+      const sahifa = await ctx.newPage();
+      for (const yol of yollar) {
+        await sahifa.goto(ASOS + yol, { waitUntil: 'load' });
+        await sahifa.evaluate(() => document.fonts.ready);
+        await sahifa.addScriptTag({ content: axeManba });
+        const r = await sahifa.evaluate(async (teglar) => {
+          // eslint-disable-next-line no-undef
+          const n = await axe.run(document, { runOnly: { type: 'tag', values: teglar }, resultTypes: ['violations'] });
+          return n.violations.map((v) => ({
+            id: v.id, impact: v.impact, yordam: v.help,
+            joylar: v.nodes.slice(0, 5).map((n) => n.target.join(' ')),
+            soni: v.nodes.length,
+          }));
+        }, TEGLAR);
+        tekshirildi++;
+        for (const v of r) xatolar.push({ yol, kenglik, mavzu, ...v });
+      }
+      await ctx.close();
+    }
+  }
+} finally {
+  await brauzer.close();
+  server.close();
+}
+
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, xatolar }, null, 2));
+const guruh = new Map();
+for (const x of xatolar) {
+  const k = `${x.id} (${x.impact})`;
+  guruh.set(k, (guruh.get(k) ?? new Set()).add(x.yol));
+}
+console.log(`a11y: ${yollar.length} sahifa × ${KENGLIKLAR.length} kenglik × ${MAVZULAR.length} mavzu = ${tekshirildi} tekshiruv.`);
+if (!xatolar.length) {
+  console.log('a11y: xato yo\'q.');
+} else {
+  console.log(`a11y: ${xatolar.length} ta xato holati (batafsil: a11y-natija.json).`);
+  for (const [k, s] of guruh) console.log(`  ${k}: ${s.size} sahifa, masalan ${[...s].slice(0, 3).join(', ')}`);
+  process.exitCode = 1;
+}

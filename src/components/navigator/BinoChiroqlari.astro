@@ -29,7 +29,8 @@ const izoh = (q: (typeof qavatlar)[number], done: number, total: number) =>
       {binoQavatlari.map((q) => {
         const bandlar = QAVAT_BANDLARI[q.slug as keyof typeof QAVAT_BANDLARI] ?? [];
         return <li>
-          <a class="bino-qavat" href={yol(q.manzil)} data-qavat={q.slug} data-raqam={q.raqam} data-nomi={q.nomi} aria-label={izoh(q, 0, bandlar.length)}>
+          <a class="bino-qavat" href={yol(q.manzil)} data-qavat={q.slug} data-raqam={q.raqam} data-nomi={q.nomi}>
+            <span class="bino-sr" data-izoh>{izoh(q, 0, bandlar.length)}</span>
             <span class="bino-raqam" aria-hidden="true">{ikki(q.raqam)}</span>
             <span class="bino-nom" aria-hidden="true">{q.qisqaNom}</span>
             <span class="bino-derazalar" aria-hidden="true" data-derazalar>
@@ -86,7 +87,7 @@ const izoh = (q: (typeof qavatlar)[number], done: number, total: number) =>
         jamiDone += done.length;
         qator.querySelector<HTMLElement>('[data-son]')!.textContent = soni ? `${done.length}/${soni}` : 'Tez orada';
         const raqam = qator.dataset.raqam, nomi = qator.dataset.nomi;
-        qator.setAttribute('aria-label', `${raqam}-qavat, ${nomi}: ${soni ? `${done.length} / ${soni} vazifa bajarilgan` : 'vazifalar tez orada'}. Qavatga oʻtish`);
+        qator.querySelector<HTMLElement>('[data-izoh]')!.textContent = `${raqam}-qavat, ${nomi}: ${soni ? `${done.length} / ${soni} vazifa bajarilgan` : 'vazifalar tez orada'}. Qavatga oʻtish`;
       });
       if (bosh) bosh.hidden = jamiDone > 0;
       oldingi = hozir;
@@ -97,6 +98,7 @@ const izoh = (q: (typeof qavatlar)[number], done: number, total: number) =>
   }
 </script>
 <style>
+  .bino-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .bino-blok { display: grid; gap: var(--space-6); align-items: center; }
   .bino-matn { display: grid; gap: var(--space-4); justify-items: start; min-width: 0; }
   .bino-matn h2 { margin: 0; }
