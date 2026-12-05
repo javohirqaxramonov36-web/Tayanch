@@ -1,0 +1,283 @@
+---
+// IELTS · Send feedback (beta test, 2026-12-05, muallif tasdiqlagan spetsifikatsiya).
+// Har IELTS sahifasi pastida tugma → <dialog>: baho 1–5 (ixtiyoriy), izoh (FIKR_MAX), "Send".
+// Yoziladi: public.feedback (page = joriy yo'l, query/hash'siz; rating; message). Server cheklovi 24 soatda 5 ta
+// (migratsiya 20261112151943). Hisobsiz yoki roziliksiz: kirish/rozilik havolasi (?keyin= shu sahifa), sahifa yo'naltirilmaydi.
+// Qoralama: localStorage `tayanch:ielts-fikr-qoralama` ({ matn, baho }), yuborilgach o'chadi.
+// Klaviatura: native <dialog> (Esc yopadi), yopilganda fokus tugmaga qaytadi. Telefon: pastdan to'liq kenglikda.
+// Supabase moduli faqat birinchi ochilishda yuklanadi. Dev sinov: ?fikrMock=1 (&xabar=limit|xato|kirish), faqat DEV.
+import { FIKR_MAX } from '../../lib/sat/xabar';
+---
+<section class="ielts-fikr" aria-labelledby="if-fikr-h" lang="en">
+  <h2 id="if-fikr-h" class="ekranda-yoq">Feedback</h2>
+  <p class="if-fikr-matn">Something unclear or broken on this page?</p>
+  <button type="button" class="t-tugma t-tugma--ikkinchi" id="if-fikr-och" aria-haspopup="dialog">Send feedback</button>
+</section>
+
+<dialog class="if-fikr-dialog" id="if-fikr-dialog" aria-labelledby="if-fikr-dh" lang="en">
+  <div class="if-fikr-ichi">
+    <h2 id="if-fikr-dh">Send feedback</h2>
+
+    <p class="if-fikr-izoh" data-f="kutish" role="status">Loading…</p>
+    <p class="if-fikr-ogoh" data-f="yoq" hidden>Accounts are not available on this copy of the site, so feedback can't be sent here.</p>
+    <div data-f="kirish" hidden>
+      <p class="if-fikr-izoh">Sign in to send feedback. Your message is linked to your account so the author can follow up.</p>
+      <div class="if-fikr-amal">
+        <a class="t-tugma ielts-tugma--urgu" id="if-fikr-kirish" href="#">Sign in</a>
+        <button type="button" class="t-tugma t-tugma--ikkinchi" data-f-yop>Close</button>
+      </div>
+    </div>
+
+    <form id="if-fikr-forma" data-f="forma" novalidate hidden>
+      <fieldset class="if-fikr-baho">
+        <legend>How useful is this page? <span class="if-fikr-ixt">(optional)</span></legend>
+        <div class="if-fikr-baho-qator">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <label class="if-fikr-variant">
+              <input type="radio" name="baho" value={n} />
+              <span>{n}</span>
+            </label>
+          ))}
+        </div>
+        <p class="if-fikr-izoh" aria-hidden="true"><span>1 = not useful</span><span>5 = very useful</span></p>
+      </fieldset>
+
+      <div class="if-fikr-maydon">
+        <label for="if-fikr-xabar">Your message</label>
+        <p class="if-fikr-izoh" id="if-fikr-xabar-izoh">What works, what is missing, what to fix. Don't include phone numbers or passwords.</p>
+        <textarea id="if-fikr-xabar" rows="5" maxlength={FIKR_MAX} required aria-describedby="if-fikr-xabar-izoh if-fikr-sanoq if-fikr-xato"></textarea>
+        <p class="if-fikr-izoh if-fikr-sanoq" id="if-fikr-sanoq">0 / {FIKR_MAX}</p>
+        <p class="if-fikr-xato" id="if-fikr-xato" hidden></p>
+      </div>
+      <p class="if-fikr-ogoh" id="if-fikr-holat" role="alert" hidden></p>
+      <div class="if-fikr-amal">
+        <button type="submit" class="t-tugma ielts-tugma--urgu" id="if-fikr-yubor">Send</button>
+        <button type="button" class="t-tugma t-tugma--ikkinchi" data-f-yop>Cancel</button>
+      </div>
+    </form>
+
+    <div data-f="tayyor" hidden>
+      <p class="if-fikr-tayyor" id="if-fikr-tayyor" tabindex="-1">Thanks for your feedback. The author reads every message.</p>
+      <div class="if-fikr-amal">
+        <button type="button" class="t-tugma t-tugma--ikkinchi" data-f-yop>Close</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .ielts-fikr {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3);
+    max-width: var(--size-measure); margin: var(--space-8) auto var(--space-6); padding-inline: var(--space-4);
+  }
+  :global(.fikr-qator) > .ielts-fikr { max-width: none; margin: 0 0 var(--space-6); padding-inline: 0; }
+  .if-fikr-matn { margin: 0; color: var(--color-text-secondary); }
+  .if-fikr-dialog {
+    width: min(520px, calc(100vw - 2 * var(--space-4))); max-height: calc(100dvh - 2 * var(--space-4));
+    padding: var(--space-6); border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-lg);
+    background: var(--color-surface); color: var(--color-text-primary); box-shadow: var(--shadow-3);
+  }
+  .if-fikr-dialog::backdrop { background: var(--parda); }
+  .if-fikr-dialog [hidden] { display: none !important; }
+  .if-fikr-ichi, .if-fikr-ichi form, [data-f] { display: flex; flex-direction: column; gap: var(--space-4); }
+  .if-fikr-ichi h2 { margin: 0; font-size: var(--text-h3-size); line-height: 1.3; }
+  .if-fikr-ichi p { margin: 0; line-height: 1.5; }
+  .if-fikr-izoh { font-size: var(--text-small-size); color: var(--color-text-secondary); }
+  .if-fikr-sanoq { text-align: right; font-variant-numeric: tabular-nums; }
+  .if-fikr-ogoh { font-weight: var(--font-weight-bold); color: var(--color-warning-text); background: var(--color-warning-subtle); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+  .if-fikr-xato { font-size: var(--text-small-size); font-weight: var(--font-weight-bold); color: var(--color-warning-text); }
+  .if-fikr-xato::before { content: '! '; }
+  .if-fikr-tayyor { font-weight: var(--font-weight-bold); }
+  .if-fikr-tayyor:focus { outline: none; }
+
+  .if-fikr-baho { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+  .if-fikr-baho legend { padding: 0; margin-bottom: var(--space-2); font-weight: var(--font-weight-bold); }
+  .if-fikr-ixt { font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
+  .if-fikr-baho .if-fikr-izoh { display: flex; justify-content: space-between; }
+  .if-fikr-baho-qator { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
+  .if-fikr-variant { position: relative; display: block; }
+  .if-fikr-variant input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .if-fikr-variant span {
+    display: flex; align-items: center; justify-content: center; min-height: 44px;
+    border: var(--border-width-2) solid var(--color-border-strong); border-radius: var(--radius-md);
+    font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums;
+    transition: transform var(--harakat-tez) var(--harakat-egri);
+  }
+  .if-fikr-variant input:checked + span { border-color: var(--color-ielts-accent); background: var(--color-ielts-accent); color: var(--color-ielts-on-accent); }
+  .if-fikr-variant input:focus-visible + span { box-shadow: var(--focus-ring); }
+  .if-fikr-variant input:active + span { transform: scale(0.97); }
+
+  .if-fikr-maydon { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+  .if-fikr-maydon label { font-weight: var(--font-weight-bold); }
+  .if-fikr-maydon textarea {
+    width: 100%; min-height: 128px; padding: var(--space-3) var(--space-4); resize: vertical;
+    border: var(--border-width-2) solid var(--color-border-strong); border-radius: var(--radius-md);
+    background: var(--color-bg); color: var(--color-text-primary); font: inherit; line-height: 1.5;
+  }
+  .if-fikr-maydon textarea:focus-visible { outline: none; border-color: var(--input-border-focus); box-shadow: var(--focus-ring); }
+  .if-fikr-maydon textarea[aria-invalid='true'] { border-color: var(--color-warning-text); }
+  .if-fikr-amal { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+  @media (max-width: 36rem) {
+    .if-fikr-dialog {
+      width: 100%; max-width: 100%; margin: auto 0 0; max-height: 90dvh;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+    }
+    .if-fikr-amal .t-tugma, .ielts-fikr .t-tugma { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .if-fikr-variant span { transition: none; } }
+</style>
+
+<script>
+  import { FIKR_MATN, FIKR_MAX, xatoTuri, type FikrApi } from '../../lib/sat/xabar';
+
+  const KALIT = 'tayanch:ielts-fikr-qoralama';
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s);
+  const och = $<HTMLButtonElement>('#if-fikr-och');
+  const dialog = $<HTMLDialogElement>('#if-fikr-dialog');
+
+  if (och && dialog) {
+    const forma = $<HTMLFormElement>('#if-fikr-forma')!;
+    const matn = $<HTMLTextAreaElement>('#if-fikr-xabar')!;
+    const sanoq = $<HTMLElement>('#if-fikr-sanoq')!;
+    const xato = $<HTMLElement>('#if-fikr-xato')!;
+    const holat = $<HTMLElement>('#if-fikr-holat')!;
+    const yubor = $<HTMLButtonElement>('#if-fikr-yubor')!;
+    let api: FikrApi | null = null;
+    let tayyorlandi = false;
+    let band = false;
+
+    type Qism = 'kutish' | 'yoq' | 'kirish' | 'forma' | 'tayyor';
+    const korsat = (q: Qism) => {
+      dialog.querySelectorAll<HTMLElement>('[data-f]').forEach((el) => { el.hidden = el.dataset.f !== q; });
+    };
+
+    const tanlanganBaho = (): number | null => {
+      const r = forma.querySelector<HTMLInputElement>('input[name="baho"]:checked');
+      return r ? Number(r.value) : null;
+    };
+    const sanoqYangila = () => { sanoq.textContent = `${matn.value.length} / ${FIKR_MAX}`; };
+
+    // Qoralama: brauzerda, yuborilgach o'chadi. localStorage yopiq bo'lsa jim o'tadi.
+    const qoralamaYoz = () => {
+      try {
+        const m = matn.value;
+        const b = tanlanganBaho();
+        if (!m && b === null) localStorage.removeItem(KALIT);
+        else localStorage.setItem(KALIT, JSON.stringify({ matn: m.slice(0, FIKR_MAX), baho: b }));
+      } catch { /* saqlab bo'lmadi */ }
+    };
+    const qoralamaOqi = () => {
+      try {
+        const x = JSON.parse(localStorage.getItem(KALIT) ?? 'null') as { matn?: unknown; baho?: unknown } | null;
+        if (!x) return;
+        if (typeof x.matn === 'string') matn.value = x.matn.slice(0, FIKR_MAX);
+        if (typeof x.baho === 'number') {
+          const r = forma.querySelector<HTMLInputElement>(`input[name="baho"][value="${x.baho}"]`);
+          if (r) r.checked = true;
+        }
+      } catch { /* buzilgan qoralama e'tiborsiz */ }
+      sanoqYangila();
+    };
+
+    matn.addEventListener('input', () => {
+      sanoqYangila();
+      qoralamaYoz();
+      if (!xato.hidden && matn.value.trim()) { xato.hidden = true; matn.removeAttribute('aria-invalid'); }
+    });
+    forma.addEventListener('change', qoralamaYoz);
+
+    // Joriy sahifa yo'li: query va hash'siz (URL da ?id=, ?keyin= bo'lishi mumkin).
+    const sahifa = location.pathname.slice(0, 300);
+
+    async function tayyorla(): Promise<Qism> {
+      if (import.meta.env.DEV && new URLSearchParams(location.search).has('fikrMock')) {
+        const { mockFikrApi } = await import('../../lib/sat/xabarMock');
+        api = mockFikrApi();
+        return 'forma';
+      }
+      const h = await import('../../lib/hisob');
+      const c = h.hisobMijoz();
+      if (!c) return 'yoq';
+      const { data } = await c.auth.getSession();
+      const keyin = location.pathname + location.search;
+      const kirish = $<HTMLAnchorElement>('#if-fikr-kirish')!;
+      if (!data.session) {
+        kirish.textContent = 'Sign in';
+        kirish.href = `${h.hisobYoli('kirish')}?keyin=${encodeURIComponent(keyin)}`;
+        return 'kirish';
+      }
+      if ((await h.rozilikHolati(c, data.session)) === 'yoq') {
+        kirish.textContent = 'Finish account setup';
+        kirish.href = h.rozilikYoli(keyin);
+        return 'kirish';
+      }
+      api = {
+        async yubor({ xabar, sahifa: s }) {
+          const { error } = await c.from('feedback').insert({ message: xabar, page: s, rating: tanlanganBaho() });
+          if (error) throw error;
+        },
+      };
+      return 'forma';
+    }
+
+    och.addEventListener('click', async () => {
+      if (!tayyorlandi) korsat('kutish');
+      else if (!dialog.querySelector<HTMLElement>('[data-f="tayyor"]')!.hidden) korsat('forma');
+      qoralamaOqi();
+      holat.hidden = true;
+      dialog.showModal();
+      if (!tayyorlandi) {
+        let q: Qism;
+        try {
+          q = await tayyorla();
+          tayyorlandi = q === 'forma';
+        } catch {
+          q = 'forma';
+          holat.textContent = FIKR_MATN.tarmoq;
+          holat.hidden = false;
+        }
+        korsat(q);
+      }
+      if (!forma.hidden) (tanlanganBaho() === null ? forma.querySelector<HTMLInputElement>('input[name="baho"]') : matn)?.focus();
+    });
+
+    dialog.querySelectorAll<HTMLButtonElement>('[data-f-yop]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+    // Fon (backdrop) bosilsa yopiladi.
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => och.focus());
+
+    forma.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (band) return;
+      if (!api) { holat.textContent = FIKR_MATN.tarmoq; holat.hidden = false; return; }
+      const x = matn.value.trim();
+      if (!x) {
+        xato.textContent = FIKR_MATN.bosh;
+        xato.hidden = false;
+        matn.setAttribute('aria-invalid', 'true');
+        matn.focus();
+        return;
+      }
+      band = true;
+      holat.hidden = true;
+      yubor.setAttribute('aria-busy', 'true');
+      yubor.textContent = 'Sending…';
+      try {
+        await api.yubor({ xabar: x.slice(0, FIKR_MAX), sahifa });
+        forma.reset();
+        sanoqYangila();
+        try { localStorage.removeItem(KALIT); } catch { /* jim */ }
+        korsat('tayyor');
+        $<HTMLElement>('#if-fikr-tayyor')!.focus();
+      } catch (err) {
+        holat.textContent = FIKR_MATN[xatoTuri(err)];
+        holat.hidden = false;
+      } finally {
+        band = false;
+        yubor.removeAttribute('aria-busy');
+        yubor.textContent = 'Send';
+      }
+    });
+  }
+</script>

@@ -4,6 +4,7 @@
 import '../styles/global.css';
 import BoshQism from '../components/BoshQism.astro';
 import TayanchLogo from '../components/TayanchLogo.astro';
+import IeltsFikr from '../components/ielts/IeltsFikr.astro';
 import { matn } from '../data/umumiyMatn';
 import { IM } from '../data/ielts/readingImtihonMatn';
 
@@ -51,6 +52,7 @@ const { title, description, ustki, nomi, chiqish, chiqishNomi, rejim, imtihonSta
         </section>
       </noscript>
       <slot />
+      {rejim && <IeltsFikr />}
     </main>
   </body>
 </html>
