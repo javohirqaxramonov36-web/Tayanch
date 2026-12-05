@@ -344,6 +344,8 @@ const kalitlar = Object.keys(SAVOLLAR) as (keyof typeof SAVOLLAR)[];
   @media (hover: hover) and (pointer: fine) { .yollar :global(.karta.asosiy-yol:not(.ochiq):hover .yuz.old) { box-shadow: 6px 6px 0 var(--color-adm-accent-text); } }
   .yollar :global(.karta.asosiy-yol .yuz.old .tavsif),
   .yollar :global(.karta.asosiy-yol .yuz.old .meta) { color: var(--color-neutral-400); }
+  /* Qora kartada xira (opacity) meta kontrastni 4.5:1 dan pastga tushiradi (axe, qorong'i mavzu). */
+  .yollar :global(.karta.asosiy-yol .yuz.old .meta) { opacity: 1; }
   .yollar :global(.karta.asosiy-yol .yuz.old .pill-umumiy) { background: var(--color-neutral-800); color: var(--color-adm-cream); }
   .yollar :global(.karta.asosiy-yol .yuz.old .raqamcha) { border-color: var(--color-neutral-400); }
   /* Qorong'i mavzu: asosiy karta fon bilan qo'shilib ketmasin (maket) */

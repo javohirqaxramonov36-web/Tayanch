@@ -47,7 +47,7 @@ const Y = (y: number) => 210 - 20 * y;
       <button type="button" data-rejim="kesishish" aria-pressed="false">Intersection</button>
     </div>
     <div class="sahna-quti grafik-quti">
-      <svg id="grafik" viewBox="0 0 420 420" role="img" aria-labelledby="grafik-tavsif">
+      <svg id="grafik" viewBox="0 0 420 420" role="img" aria-label="Coordinate plane graph" aria-describedby="grafik-tavsif">
         <defs><clipPath id="g-kesim"><rect x="0" y="0" width="420" height="420" /></clipPath></defs>
         <g class="g-panjara" aria-hidden="true">
           {panjara.map((i) => <line x1={X(i)} y1="0" x2={X(i)} y2="420" />)}
