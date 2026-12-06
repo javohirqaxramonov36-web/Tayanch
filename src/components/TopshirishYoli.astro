@@ -1,6 +1,7 @@
 ---
 // 2-qavat mini-DS (ADR 005, PR 7): adm.css tokenlari (.adm doira), muhr o'rnida .adm-tekshirildi.
 import '../styles/adm.css';
+import { yol } from '../lib/yol';
 // "Topshirish yo'li" vositasi. Prototip asosida (branch prototip-topshirish-yoli), freymvorksiz.
 // Ma'lumot brauzerga <script type="application/json"> orqali beriladi.
 // 3D savol zinapoyasi kodda "savol-zinasi" (saytdagi Zina komponenti boshqa narsa: qavatlar orasidagi o'tish).
@@ -54,6 +55,9 @@ const kalitlar = Object.keys(SAVOLLAR) as (keyof typeof SAVOLLAR)[];
       <button class="t-tugma t-tugma--ikkinchi" id="ty-qayta" type="button">Qaytadan boshlash</button>
     </div>
     <div class="yollar" id="yollar"></div>
+    <p class="ty-royxat" id="ty-royxat" hidden>
+      <a class="t-tugma adm-tugma--urgu" href={yol('/uz/top-admission/') + '#mening-royxatim'}>Shaxsiy roʻyxatim: dasturlar va oylik reja</a>
+    </p>
   </section>
 </div>
 
@@ -227,6 +231,7 @@ const kalitlar = Object.keys(SAVOLLAR) as (keyof typeof SAVOLLAR)[];
       quti.textContent = '';
       const toliq = javob.davlat && javob.daraja && javob.grant;
       const izoh = document.getElementById('natija-izoh')!;
+      document.getElementById('ty-royxat')!.hidden = !toliq || namunami;
       if (!toliq) {
         const qolgan = KALITLAR.filter((k) => !javob[k]).length;
         quti.append(el('div', 'bosh-xabar', `Yana ${qolgan} ta savolga javob bering, yo'llar shu yerda chiqadi.`));
@@ -315,6 +320,7 @@ const kalitlar = Object.keys(SAVOLLAR) as (keyof typeof SAVOLLAR)[];
 
   /* Natija */
   .natija { display: grid; gap: var(--space-6); }
+  .ty-royxat { margin: 0; }
   .natija-bosh { display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); flex-wrap: wrap; }
   .natija-matn { display: grid; gap: var(--space-2); }
   .natija-bosh p { color: var(--color-adm-text-muted); max-width: 60ch; }
