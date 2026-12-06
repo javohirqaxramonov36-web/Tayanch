@@ -10,6 +10,8 @@ import Onboarding from './Onboarding.astro';
 import NavYol from './NavYol.astro';
 import NavRamka from './NavRamka.astro';
 import { navigatorMatni } from '../../data/navigatorMatn';
+import { telegram } from '../../data/telegram';
+import { matn } from '../../data/umumiyMatn';
 import { navigatorSahifalar } from '../../data/navigatorSahifalar';
 import { qoidalar, UMUMIY_REJA } from '../../data/yolXaritasiQoidalar';
 import { faylManzili, nomalumIdlar, tayyorlikniBelgila } from '../../lib/navigator/yolXaritasi';
@@ -22,6 +24,9 @@ const fayllar = globSync('src/pages/**/index.astro', { cwd: process.cwd() }).map
 const mavjud = new Set(fayllar.map(faylManzili).filter((x): x is string => !!x));
 const sahifalar = tayyorlikniBelgila(navigatorSahifalar, mavjud);
 const m = navigatorMatni('uz');
+// Telegram kanal tugmasi faqat yo'l tanlash sahifasida (telegram prop) va havola bo'lsa chiqadi.
+const { telegram: telegramKorsat = false } = Astro.props as { telegram?: boolean };
+const kanal = telegramKorsat ? telegram.kanal : '';
 ---
 <section class="ichki yol-blok" data-yol-blok aria-labelledby="yol-salom">
   <div class="nav-sahna yol-sahna">
@@ -50,8 +55,13 @@ const m = navigatorMatni('uz');
       <p class="yol-ogoh" data-yol-ogoh hidden></p>
       <p class="yol-izoh" data-yol-izoh></p>
       <p class="yol-izoh" data-yol-saqlanmadi hidden>{m.saqlanmadi}</p>
-      <div>
+      <div class="yol-tugmalar">
         <button type="button" class="t-tugma t-tugma--ikkinchi" data-yol-qayta>{m.qaytaTuzish}</button>
+        {kanal && (
+          <a class="t-tugma t-tugma--ikkinchi" href={`${kanal}?utm_source=sayt&utm_campaign=yol-tanlash`} target="_blank" rel="noopener">
+            {matn.uz.yon.telegramKanal}<span class="ekranda-yoq"> {matn.uz.yon.yangiTab}</span>
+          </a>
+        )}
       </div>
     </div>
   </div>
@@ -87,6 +97,7 @@ const m = navigatorMatni('uz');
   .yol-royxat { display: flex; flex-direction: column; gap: var(--space-4); }
   .yol-royxat [hidden] { display: none; }
   .yol-sarlavha { margin-bottom: var(--space-2); }
+  .yol-tugmalar { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   .yol-asosiy { margin: 0; color: var(--color-nav-on-stage-muted); }
   .yol-izoh { margin: 0; color: var(--color-nav-on-stage-muted); font-size: var(--text-small-size); line-height: var(--text-small-lh); }
   /* Ogohlik: holat juftligi (poydevor), sahnada ham tekis fonda */
