@@ -43,5 +43,12 @@ python3 scripts/ielts-import/pages-package.py --archive /path/to/base/ielts-mock
   --supplement-archive /path/to/second/ielts-mock.zip
 ```
 
-The loader downloads any remaining archives. The original source folders stay
-outside the repository.
+The loader downloads any remaining archives. Downloads are retried and resume
+where a dropped connection stopped. `--cache DIR` (or `TAYANCH_IELTS_KESH`)
+keeps verified archives between runs and reuses them while their SHA-256 matches
+the pin; the Mac sync uses `~/Tayanch/00-ai/sinxron/kesh/ielts`. Archives of
+tags that are no longer pinned are removed from the cache. The original source
+folders stay outside the repository.
+
+`python3 scripts/ielts-import/pages-package-sinov.py` checks resume, cache
+reuse, a corrupt cache and pruning against a local test server (no internet).
