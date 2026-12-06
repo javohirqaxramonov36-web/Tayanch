@@ -1,6 +1,6 @@
 // Muallif yo'li (bosh sahifadagi timeline).
 // Manba: muallif tasdiqlagan matnlar va hujjatlar (Obsidian: mening-yolim-proof-gallery-2026-08-19).
-// Qabul xatlari: 18 ta tasdiqlangan (Doha fayli va UniSuccess hujjati chiqarilgan).
+// Qabul xatlari: 24 ta (muallif tasdig'i 2026-12-06, bosh sahifa asoschiNatijalari bilan bir xil); preview va ro'yxatda 18 tasi nomi bilan.
 // Preview rasmlar: shaxsiy ma'lumotlar yopilgan, original emas (public/proof/).
 
 export interface YolBosqichi {
@@ -18,7 +18,7 @@ export const yolBosqichlari: YolBosqichi[] = [
     matn: "\"Ikki marta o'lcha, bir marta kes.\" Beton quyish, kafel va material hisoblash. Muhandislikka qiziqishim shu yerdan boshlandi.",
   },
   {
-    sarlavha: 'IELTS 6.5',
+    sarlavha: 'IELTS 7.0',
     matn: "Oilamizdagi moliyaviy qiyinchiliklar sabab IELTS kursini tark etib, mustaqil tayyorlandim. Imtihon to'lovi uchun hovlimizdagi daraxtlar ham sotilgan.",
     katta: true,
   },
@@ -43,7 +43,7 @@ export const yolBosqichlari: YolBosqichi[] = [
 ];
 
 export const qabulXatlari = {
-  soni: 18,
+  soni: 24,
   stipendiyaMatni: "jami $1.1M dan ortiq stipendiya takliflari",
   previewlar: [
     { fayl: 'purdue-university.webp', nomi: 'Purdue University', izoh: 'Offer of admission · Fall 2026' },
