@@ -1,7 +1,8 @@
 // SAT "Today" bloki (bugun.ts): asosiy qadam ustuvorligi, takrorlash soni, reja kaliti, matnlar.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asosiyQadam, xatoDueSoni, rejaBormi, streakMatn, aniqlikMatn, kunlikMaqsad, type BugunKirish } from '../sat/bugun.ts';
+import { asosiyQadam, xatoDueSoni, rejaBormi, streakMatn, aniqlikMatn, kunlikMaqsad, rejaEskimi, rejaZaifQism, type BugunKirish } from '../sat/bugun.ts';
+import { urlZaif } from '../sat/keyingiQadam.ts';
 import { afzallikTozala } from '../sat/afzallik.ts';
 
 const bosh: BugunKirish = { mockFaol: null, xatoDue: 0, sozDue: 0, rejaBor: false, tahlil: null, oxirgiBall: null, bankSavol: 120 };
@@ -85,4 +86,28 @@ test('daily goal line reads cleaned preferences only', () => {
   assert.equal(kunlikMaqsad(afzallikTozala({ kunlikDaqiqa: 45 }).kunlikDaqiqa).matn, 'Daily goal: 45 min');
   assert.equal(kunlikMaqsad(afzallikTozala({ kunlikDaqiqa: 37 }).kunlikDaqiqa).matn, null);
   assert.equal(kunlikMaqsad(afzallikTozala('buzuq').kunlikDaqiqa).matn, null);
+});
+
+const mockZaif = { skills: ['Inferences', 'Nonlinear functions'], sana: '2026-12-05T10:00:00Z' };
+
+test('finished mock and no plan: build a plan from the mock (after reviews, before weakest skill)', () => {
+  const tahlil = { urinish: 20, togri: 10, streak: 2, zaif: [{ skill: 'Boundaries', foiz: 40 }] };
+  const q = asosiyQadam({ ...bosh, tahlil, mockZaif });
+  assert.equal(q.tur, 'mock-reja');
+  assert.match(q.matn, /Inferences, Nonlinear functions/);
+  assert.deepEqual(urlZaif(`?${q.qism.split('?')[1]}`), mockZaif.skills);
+  assert.equal(asosiyQadam({ ...bosh, mockZaif, xatoDue: 2 }).tur, 'takrorlash');
+  assert.equal(asosiyQadam({ ...bosh, mockZaif: { ...mockZaif, skills: [] } }).tur, 'boshlash');
+});
+
+test('plan older than the latest mock with different skills: second link to update it', () => {
+  const eski = { yaratilgan: '2026-12-01T09:00:00Z', zaif: ['Boundaries'] };
+  const q = asosiyQadam({ ...bosh, reja: eski, mockZaif });
+  assert.equal(q.tur, 'reja');
+  assert.equal(q.ikkinchi?.qism, rejaZaifQism(mockZaif.skills));
+  // reja mockdan keyin tuzilgan, ko'nikmalar bir xil yoki vaqt noma'lum: taklif yo'q
+  assert.equal(rejaEskimi({ reja: { yaratilgan: '2026-12-06T09:00:00Z', zaif: ['Boundaries'] }, mockZaif }), false);
+  assert.equal(rejaEskimi({ reja: { yaratilgan: '2026-12-01T09:00:00Z', zaif: ['Nonlinear functions', 'Inferences'] }, mockZaif }), false);
+  assert.equal(rejaEskimi({ reja: { yaratilgan: null, zaif: [] }, mockZaif }), false);
+  assert.equal(asosiyQadam({ ...bosh, rejaBor: true, mockZaif }).ikkinchi, undefined);
 });

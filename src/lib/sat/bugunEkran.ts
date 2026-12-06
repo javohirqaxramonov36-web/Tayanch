@@ -4,7 +4,9 @@ import { asosiyQadam, aniqlikMatn, kunlikMaqsad, rejaBormi, streakMatn, xatoDueS
 import { holatOqi } from '../holat';
 import { AFZALLIK_KALITI, afzallikTozala } from './afzallik';
 import { KALIT_REJA } from '../../data/satDarslar/turlar';
-import type { MockStatus } from './mock';
+import type { MockNatija, MockStatus } from './mock';
+import { keyingiQadam } from './keyingiQadam';
+import { brauzerRejani, KALIT_HAFTALIK } from './reja';
 import type { BankRoyxat } from './xatoDaftari';
 
 const quti = document.querySelector<HTMLElement>('[data-sat-bugun]');
@@ -15,7 +17,17 @@ function kirishniBekor() {
 }
 
 function oqiReja(): boolean {
-  try { return rejaBormi(localStorage.getItem(KALIT_REJA)); } catch { return false; }
+  try { return rejaBormi(localStorage.getItem(KALIT_REJA)) || rejaBormi(localStorage.getItem(KALIT_HAFTALIK)); } catch { return false; }
+}
+
+/** Brauzerdagi haftalik reja: tuzilgan vaqti va zaif ko'nikmalari (reja sahifasi yozadi, faqat o'qiladi). */
+function oqiHaftalik(): { yaratilgan: string | null; zaif: string[] } | null {
+  try {
+    const xom = JSON.parse(localStorage.getItem(KALIT_HAFTALIK) ?? 'null') as { yaratilgan?: unknown } | null;
+    const r = brauzerRejani(xom);
+    if (!r) return null;
+    return { yaratilgan: typeof xom?.yaratilgan === 'string' ? xom.yaratilgan : null, zaif: r.kirish.zaif };
+  } catch { return null; }
 }
 
 /** Kunlik maqsad satri: faqat brauzerdagi afzallikdan (server so'rovi yo'q, skelet paytida ham darhol). */
@@ -39,6 +51,9 @@ function korsat(k: BugunKirish) {
   const t = q<HTMLAnchorElement>('data-b-tugma');
   t.textContent = a.tugma;
   t.href = asos + a.qism;
+  const ik = q<HTMLAnchorElement>('data-b-ikkinchi');
+  ik.hidden = !a.ikkinchi;
+  if (a.ikkinchi) { ik.textContent = a.ikkinchi.matn; ik.href = asos + a.ikkinchi.qism; }
   q('data-b-streak').textContent = k.tahlil ? streakMatn(k.tahlil.streak) : '–';
   q('data-b-aniqlik').textContent = (k.tahlil && aniqlikMatn(k.tahlil.urinish, k.tahlil.togri)) ?? 'No answers yet';
   q('data-b-xato').textContent = k.xatoDue == null ? '–' : String(k.xatoDue);
@@ -79,7 +94,7 @@ async function yukla() {
     if (error) throw error;
     return data as T;
   };
-  const [mock, royxat, xulosa, sonlar] = await Promise.allSettled([
+  const [mock, royxat, xulosa, sonlar, rejaQator] = await Promise.allSettled([
     rpc<MockStatus>('mock_status'),
     rpc<BankRoyxat>('review_overview'),
     rpc<unknown>('analytics_summary'),
@@ -87,6 +102,11 @@ async function yukla() {
       const { data, error } = await c.rpc('question_counts', { p_filters: {} });
       if (error) throw error;
       return data as { total?: number } | null;
+    })(),
+    (async () => {
+      const { data, error } = await c.from('study_plans').select('weak_skills, created_at').eq('bolim', 'sat').eq('status', 'active').maybeSingle();
+      if (error) throw error;
+      return data as { weak_skills: string[] | null; created_at: string } | null;
     })(),
   ]);
   const bankJami = natija(sonlar);
@@ -117,11 +137,30 @@ async function yukla() {
   }
 
   const tugagan = (m?.history ?? []).filter((h) => h.status === 'finished' && h.scores).sort((a, b) => (b.finished_at ?? '').localeCompare(a.finished_at ?? ''));
+  // Reja: hisobdagi faol reja (reja sahifasi ham shuni afzal ko'radi), bo'lmasa brauzerdagisi.
+  const sr = natija(rejaQator);
+  const reja = sr ? { yaratilgan: sr.created_at, zaif: sr.weak_skills ?? [] } : oqiHaftalik();
+  // Oxirgi mockning zaif ko'nikmalari faqat kerak bo'lganda (reja yo'q yoki mockdan oldin tuzilgan) bir marta so'raladi.
+  // O'qib bo'lmasa blok avvalgidek ishlaydi.
+  let mockZaif: BugunKirish['mockZaif'] = null;
+  const oxirgi = tugagan[0];
+  const rejaBor = oqiReja() || !!reja;
+  const kerak = oxirgi?.finished_at && (!rejaBor || (reja?.yaratilgan && Date.parse(oxirgi.finished_at) > Date.parse(reja.yaratilgan)));
+  if (kerak) {
+    try {
+      const { data, error } = await c.rpc('get_mock_result', { p_attempt: oxirgi.attempt_id });
+      if (error) throw error;
+      const skills = keyingiQadam((data as MockNatija).questions ?? []).zaif.map((z) => z.skill);
+      if (skills.length) mockZaif = { skills, sana: oxirgi.finished_at! };
+    } catch { /* ixtiyoriy */ }
+  }
   korsat({
     mockFaol: m?.active ? { form_no: m.active.form_no, current_module: m.active.current_module, phase: m.active.phase } : null,
     xatoDue: r ? xatoDueSoni(r.items ?? [], r.today) : null,
     sozDue,
-    rejaBor: oqiReja(),
+    rejaBor,
+    reja,
+    mockZaif,
     tahlil: x ? {
       urinish: x.totals.attempts,
       togri: x.totals.correct,
