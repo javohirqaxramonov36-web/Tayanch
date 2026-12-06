@@ -96,3 +96,6 @@ Sig'magani o'z joyida qoladi va sahifa nechta qolganini aytadi. Qayta taqsimlash
   (tuzish, qayta tuzish, brauzerdagi rejani hisobga saqlash); eski faol reja `archived` bo'ladi. Limit raqami P19 da
   (`plans.limits` da kalit yo'q = cheklovsiz). Checkbox va qayta taqsimlash `plan_tasks` ni to'g'ridan yangilaydi
   (`done_at`, `due_on`, `week`, `position`), kvota sarflamaydi.
+
+## Mock natijasidan kirish (2026-12-06)
+Mock natijasidagi "Add to my weekly plan" reja sahifasini `?zaif=a|b|c` bilan ochadi (eng zaif 1–3 ko'nikma, qoida `src/lib/sat/keyingiQadam.ts`). Faqat taksonomiyadagi nomlar, takrorsiz, ko'pi bilan `ZAIF_MAKS`; ular boshqa takliflar o'rniga tanlanadi. Reja faqat foydalanuvchi saqlaganda tuziladi, `plan_rebuilds` kvotasi odatdagidek sarflanadi; yangi kvota yo'q.
