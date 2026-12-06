@@ -1,4 +1,5 @@
-import { hisobSozlangan, googleBilanKirish, xavfsizKeyin } from './hisob';
+// supabase-js faqat Google tugmasi bosilganda yuklanadi (har sahifada og'ir mijoz yuklanmasin).
+import { hisobSozlangan, xavfsizKeyin } from './hisobYol';
 import { yol } from './yol';
 
 export function kirishDialogniUla() {
@@ -58,7 +59,11 @@ export function kirishDialogniUla() {
   google.addEventListener('click', async () => {
     if (band) return;
     bandQoy(true);
-    try { const error = await googleBilanKirish(keyin); if (error) throw error; }
+    try {
+      const { googleBilanKirish } = await import('./hisob');
+      const error = await googleBilanKirish(keyin);
+      if (error) throw error;
+    }
     catch { xabar(); bandQoy(false); }
   });
   window.addEventListener('pageshow', () => bandQoy(false));

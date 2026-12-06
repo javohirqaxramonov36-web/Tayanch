@@ -4,13 +4,10 @@
 import { createClient, type AuthError, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY } from 'astro:env/client';
 import { hisobSozlama } from '../data/hisobSozlama';
-import { yol } from './yol';
-import type { HisobSahifaKalit } from '../data/hisobSahifalar';
 
-// Hisob sahifalari 1-qavatda (bir bino, bitta kalit): hamma qavat shu yerga yuboradi. Matn o'zbekcha.
-export const hisobYoli = (sahifa: HisobSahifaKalit) => yol(`/uz/hisob/${sahifa}/`);
-/** Xatdagi havolalar uchun to'liq manzil (Supabase "Redirect URLs" ro'yxatida bo'lishi kerak). */
-export const toliqManzil = (ichki: string) => location.origin + ichki;
+// Yo'l yordamchilari supabase-js'siz modulda (hisobYol.ts): kirish oynasi kabi yengil skriptlar uchun.
+export { hisobYoli, toliqManzil, hisobSozlangan, xavfsizKeyin } from './hisobYol';
+import { hisobSozlangan, hisobYoli, toliqManzil, xavfsizKeyin } from './hisobYol';
 
 // Supabase URL'dagi #access_token... va #error=... ni o'qib, tozalab yuboradi.
 // Shuning uchun boshlang'ich hash modul yuklanishi bilan (mijoz yaratilishidan oldin) eslab qolinadi.
@@ -23,9 +20,6 @@ export const havolaHolati = {
 };
 
 let mijoz: SupabaseClient | null | undefined;
-
-/** URL va ochiq kalit build paytida berilganmi (hisob saytda ishlaydimi). Mijoz yaratmaydi. */
-export const hisobSozlangan = () => Boolean(PUBLIC_SUPABASE_URL && PUBLIC_SUPABASE_ANON_KEY);
 
 /** Supabase mijozi. URL yoki kalit build paytida berilmagan bo'lsa null (hisob hali ishlamaydi). */
 export function hisobMijoz(): SupabaseClient | null {
@@ -44,15 +38,6 @@ export function hisobMijoz(): SupabaseClient | null {
   // Havoladagi xato hash'da qoladi: foydalanuvchi sahifani yangilasa qayta ko'rinmasin.
   if (havolaHolati.xato) history.replaceState(null, '', location.pathname + location.search);
   return mijoz;
-}
-
-/** "Keyin qayerga" faqat sayt ichidagi yo'l bo'lsa qabul qilinadi (ochiq redirect yo'q). Callback sahifasi qabul qilinmaydi. */
-export function xavfsizKeyin(k: string | null | undefined, standart = hisobYoli('profil')): string {
-  if (
-    k && k.startsWith(yol('/uz/')) && !k.startsWith('//') && !k.includes('\\') && !k.includes('://')
-    && !k.startsWith(hisobYoli('callback'))
-  ) return k;
-  return standart;
 }
 
 /** ?keyin= dan keyingi manzil (xavfsizKeyin qoidasi bilan). */
