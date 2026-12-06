@@ -353,3 +353,10 @@ mark.cm.on { outline: 2px solid var(--focus); }
   .arrows button { width: 38px; height: 38px; }
   .arrows button.flagbtn { height: 38px; padding: 0 8px; font-size: 12px; }
 }
+
+/* What is inside */
+.ichida { margin-top: 8px; font-size: 14px; }
+.ichida summary { cursor: pointer; color: var(--focus); font-weight: 700; width: fit-content; }
+.ichida ul { margin: 8px 0 0; padding-left: 18px; }
+.ichida li { margin: 0 0 6px; }
+.ichida .turlar { display: block; color: var(--muted); }

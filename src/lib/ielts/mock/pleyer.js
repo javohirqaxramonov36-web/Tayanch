@@ -173,6 +173,32 @@ export function pleyerniBoshla(app, D, katalog, base) {
     if (sec === 'reading') return D.reading.passages.length + ' passage' + (D.reading.passages.length > 1 ? 's' : '') + ' · ' + allNums('reading').length + ' questions · ' + (D.reading.minutes || 60) + ' minutes';
     return D.writing.tasks.length + ' task' + (D.writing.tasks.length > 1 ? 's' : '') + ' · ' + (D.writing.minutes || 60) + ' minutes';
   }
+  // "What is inside": har qism mavzusi va savol turlari soni (javob kalitisiz)
+  function yassiMatn(h) { var d = document.createElement('div'); d.innerHTML = rich(h || ''); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function ichida(sec) {
+    try {
+      var qatorlar = [];
+      if (sec === 'writing') {
+        D.writing.tasks.forEach(function (t, i) { qatorlar.push('<li><b>Task ' + (i + 1) + '</b>' + (t.min ? ' · at least ' + t.min + ' words' : '') + '</li>'); });
+      } else {
+        var ix = index(sec);
+        parts(sec).forEach(function (p, pi) {
+          var nums = p._nums || [], turlar = {}, tartib = [];
+          ix.list.forEach(function (it) {
+            if (it.part !== pi) return;
+            var l = it.g.label || TYPE_LABEL[it.g.type] || 'Other';
+            if (!turlar[l]) { turlar[l] = 0; tartib.push(l); }
+            turlar[l] += it.nums.length;
+          });
+          var nom = sec === 'reading' ? yassiMatn(p.title) : (p.title && !/^part\s*\d+$/i.test(p.title) ? yassiMatn(p.title) : '');
+          var ab = nums.length ? ' · questions ' + Math.min.apply(null, nums) + '–' + Math.max.apply(null, nums) : '';
+          qatorlar.push('<li><b>' + (sec === 'reading' ? 'Passage ' : 'Part ') + (pi + 1) + '</b>' + (nom ? ': ' + esc(nom) : '') + ab +
+            (tartib.length ? '<span class="turlar">' + tartib.map(function (l) { return esc(l) + ' ' + turlar[l]; }).join(' · ') + '</span>' : '') + '</li>');
+        });
+      }
+      return qatorlar.length ? '<details class="ichida"><summary>What is inside</summary><ul>' + qatorlar.join('') + '</ul></details>' : '';
+    } catch (e) { return ''; }
+  }
   function renderStart() {
     S = null;
     var rows = ORDER.map(function (sec) {
@@ -186,7 +212,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
       } else {
         acts = '<a class="btn pri" href="#begin/' + sec + '">Start</a>';
       }
-      return '<div class="secrow"><div><h2>' + SEC[sec].name + '</h2><div class="meta">' + esc(sectionMeta(sec)) + (partial(sec) ? ' · Partial set' : sec !== 'writing' && !D.passagePractice && allNums(sec).length !== 40 ? ' · Nonstandard length' : '') + (review(sec) ? ' · Answer key under review' : '') + status + '</div></div><div class="act">' + acts + '</div></div>';
+      return '<div class="secrow"><div><h2>' + SEC[sec].name + '</h2><div class="meta">' + esc(sectionMeta(sec)) + (partial(sec) ? ' · Partial set' : sec !== 'writing' && !D.passagePractice && allNums(sec).length !== 40 ? ' · Nonstandard length' : '') + (review(sec) ? ' · Answer key under review' : '') + status + '</div>' + ichida(sec) + '</div><div class="act">' + acts + '</div></div>';
     }).join('');
     var missing = (D.missing || []).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
     app.innerHTML = header('', D.title) +
