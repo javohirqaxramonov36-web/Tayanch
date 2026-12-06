@@ -1,6 +1,7 @@
 // Adapted from the local Tayanch exam player. Content is loaded as JSON.
 import { BAND_JADVALI, LISTENING_JADVALI } from '../../../data/ielts/bandJadvali';
 import { tozalaKorsatma, kalitlarniBelgila } from './korsatma';
+import { belgilashlarniOqi, belgilashQosh, belgilashOlib, kesishadimi, kesishganniOlib } from './belgilash';
 import { holatYoz } from '../../holat';
 
 export function pleyerniBoshla(app, D, katalog, base) {
@@ -753,16 +754,35 @@ export function pleyerniBoshla(app, D, katalog, base) {
       var c = e.target.closest('mark.cm');
       if (c) { var n = izohTop(c.dataset.cm); if (n) izohOyna(n, c); return; }
       var m = e.target.closest('mark.hl'); if (!m) return;
+      if (!window.getSelection().isCollapsed) return; // tanlov bo'lsa popup offerHighlight dan
       closePop(); pop = document.createElement('div'); pop.className = 'hlpop';
       pop.innerHTML = '<button type="button">Clear highlight</button>';
-      pop.firstChild.onclick = function () { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); closePop(); };
+      pop.firstChild.onclick = function () { S.hl = belgilashOlib(belgilashlarniOqi(S.hl), m.dataset.hl); save(); belgilashlarniChiz(pane.querySelector('.passage'), S.part); closePop(); };
       joyla(pop, m.getBoundingClientRect());
     });
     pane.addEventListener('keydown', function (e) {
       var c = e.target.closest && e.target.closest('mark.cm');
       if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); var n = izohTop(c.dataset.cm); if (n) izohOyna(n, c); }
     });
+    belgilashlarniChiz(pane.querySelector('.passage'), S.part);
     izohlarniQoy(pane.querySelector('.passage'), S.part);
+  }
+
+  // ---------- belgilashlar (Reading): S.hl [{ id, p, s, e }], belgilash.ts ----------
+  // Har o'zgarishda shu qismdagi mark.hl lar olinib, saqlangan oraliqlardan qayta chiziladi (izoh belgilari qoladi).
+  function belgilashlarniChiz(root, pi) {
+    if (!root || !S) return;
+    root.querySelectorAll('mark.hl').forEach(function (m) { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); });
+    root.normalize();
+    belgilashlarniOqi(S.hl).filter(function (b) { return b.p === pi; }).forEach(function (b) {
+      oraliqniOra(root, b.s, b.e, function () { var m = document.createElement('mark'); m.className = 'hl'; m.dataset.hl = b.id; return m; });
+    });
+  }
+  // tanlov passage'dan chiqib ketsa: boshi 0, oxiri matn uzunligi
+  function tanlovOrni(root, rng) {
+    var s = root.contains(rng.startContainer) ? ofset(root, rng.startContainer, rng.startOffset) : 0;
+    var e = root.contains(rng.endContainer) ? ofset(root, rng.endContainer, rng.endOffset) : (root.textContent || '').length;
+    return { s: s, e: e };
   }
 
   // ---------- izohlar (Reading) ----------
@@ -891,9 +911,11 @@ export function pleyerniBoshla(app, D, katalog, base) {
     var rng = sel.getRangeAt(0);
     if (!pane.contains(rng.commonAncestorContainer)) return;
     closePop(); pop = document.createElement('div'); pop.className = 'hlpop';
-    pop.innerHTML = '<button type="button" data-hl>' + ICON.pen + ' Highlight</button><button type="button" data-cmb>Comment</button>';
-    var r = rng.getBoundingClientRect();
     var root = pane.querySelector('.passage');
+    var orin = root ? tanlovOrni(root, rng) : { s: -1, e: -1 };
+    var bor = orin.s >= 0 && orin.e > orin.s && kesishadimi(belgilashlarniOqi(S.hl), S.part, orin.s, orin.e);
+    pop.innerHTML = '<button type="button" data-hl>' + ICON.pen + ' Highlight</button>' + (bor ? '<button type="button" data-hlx>Clear highlight</button>' : '') + '<button type="button" data-cmb>Comment</button>';
+    var r = rng.getBoundingClientRect();
     pop.querySelector('[data-cmb]').onclick = function () {
       var s0 = root ? ofset(root, rng.startContainer, rng.startOffset) : -1, e0 = root ? ofset(root, rng.endContainer, rng.endOffset) : -1;
       var q = rng.toString().replace(/\s+/g, ' ').trim();
@@ -903,17 +925,18 @@ export function pleyerniBoshla(app, D, katalog, base) {
     };
     joyla(pop, r);
     pop.querySelector('[data-hl]').onclick = function () {
-      try {
-        var nodes = [], walker = document.createTreeWalker(rng.commonAncestorContainer.nodeType === 3 ? rng.commonAncestorContainer.parentNode : rng.commonAncestorContainer, NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) { if (rng.intersectsNode(walker.currentNode)) nodes.push(walker.currentNode); }
-        nodes.forEach(function (tn) {
-          var s = tn === rng.startContainer ? rng.startOffset : 0, e = tn === rng.endContainer ? rng.endOffset : tn.length;
-          if (e <= s || !tn.data.slice(s, e).trim()) return;
-          var mid = tn.splitText(s); mid.splitText(e - s);
-          var mk = document.createElement('mark'); mk.className = 'hl'; mid.parentNode.insertBefore(mk, mid); mk.appendChild(mid);
-        });
-      } catch (err) { /* murakkab tanlov */ }
+      var matnBor = !!rng.toString().trim();
       sel.removeAllRanges(); closePop();
+      if (!root || orin.s < 0 || orin.e <= orin.s || !matnBor) return;
+      S.hl = belgilashQosh(belgilashlarniOqi(S.hl), { id: 'h' + now().toString(36) + Math.random().toString(36).slice(2, 5), p: S.part, s: orin.s, e: orin.e });
+      save(); belgilashlarniChiz(root, S.part);
+    };
+    var hx = pop.querySelector('[data-hlx]');
+    if (hx) hx.onclick = function () {
+      sel.removeAllRanges(); closePop();
+      S.hl = kesishganniOlib(belgilashlarniOqi(S.hl), S.part, orin.s, orin.e);
+      save(); belgilashlarniChiz(root, S.part);
+      pane.focus();
     };
   }
 
@@ -1085,7 +1108,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
     if (!st || !st.submittedAt) return go('result/' + sec);
     var sc = score(sec, st), ps = parts(sec);
     var pi = Math.min(Math.max(0, +(ckQism[sec] || 0)), ps.length - 1);
-    S = { sec: sec, answers: st.answers || {}, flags: {}, part: pi, cur: null, _check: true, notes: st.notes || [] };
+    S = { sec: sec, answers: st.answers || {}, flags: {}, part: pi, cur: null, _check: true, notes: st.notes || [], hl: st.hl || [] };
     index(sec);
     var p = ps[pi], f = app.dataset.ckFilter || 'all';
     var holat = function (n) { var r = sc.res[n]; return r.ok ? 'ok' : r.user ? 'wrong' : 'empty'; };
@@ -1118,7 +1141,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
       '<div class="banner"><b>' + esc(sec === 'listening' ? (p.title || 'Part ' + (pi + 1)) : 'Part ' + (pi + 1)) + '</b><span>' + sc.correct + ' of ' + sc.total + ' correct in this test. Answers cannot be changed here.</span></div>' + body + bar + '</main>';
     // savollarni faqat o'qish holatiga o'tkazish va natijani yozish
     app.querySelectorAll('#pane-q input, #pane-q select').forEach(function (el) { el.disabled = true; });
-    if (sec === 'reading') { izohlarniQoy(app.querySelector('#pane-p .passage'), pi); bindIzohKorish(app.querySelector('#pane-p')); }
+    if (sec === 'reading') { belgilashlarniChiz(app.querySelector('#pane-p .passage'), pi); izohlarniQoy(app.querySelector('#pane-p .passage'), pi); bindIzohKorish(app.querySelector('#pane-p')); }
     var joy = sec === 'reading' ? joylarniTop(sec, pi, app.querySelector('#pane-p .passage'), sc) : {};
     var expl = D[sec].explain || {}, qilingan = {};
     p._nums.forEach(function (n) {
