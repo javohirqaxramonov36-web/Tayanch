@@ -1,5 +1,6 @@
 // Adapted from the local Tayanch exam player. Content is loaded as JSON.
 import { BAND_JADVALI, LISTENING_JADVALI } from '../../../data/ielts/bandJadvali';
+import { tozalaKorsatma, kalitlarniBelgila } from './korsatma';
 
 export function pleyerniBoshla(app, D, katalog, base) {
   const partial = (sec) => D.partialSections.includes(sec);
@@ -539,7 +540,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
   function renderGroup(g) {
     var nums = groupNums(g), a = Math.min.apply(null, nums), b = Math.max.apply(null, nums);
     var t = g.title || ('Questions ' + (a === b ? a : a + '–' + b));
-    var h = '<section class="grp"><div class="grp-t">' + rich(t) + '</div>' + (g.instr ? '<div class="grp-i">' + rich(g.instr).replace(/\n/g, '<br>') + '</div>' : '');
+    var h = '<section class="grp"><div class="grp-t">' + rich(t) + '</div>' + (g.instr ? '<div class="grp-i">' + kalitlarniBelgila(rich(tozalaKorsatma(g.instr)).replace(/\n/g, '<br>')) + '</div>' : '');
     if (g.image) h += '<img src="' + esc(media(g.image)) + '" alt="' + esc(g.imageAlt || 'Diagram for questions ' + a + '–' + b) + '">';
     if (g.type === 'gap') {
       if (g.optionsFirst) h += optBox(g);
