@@ -1,6 +1,7 @@
 ---
 // 1-qavat · Yo'l tanlash: Navigator mini-DS (nav.css). Hero qora sahnada (.nav-sahna + .t-fon laym nuri),
-// "Mening yo'lim" bloki YolXaritasi (NavRamka + NavYol). Onboarding <dialog> va tayanch:navigator-yol:v1 o'zgarmagan.
+// "Mening yo'lim" bloki YolXaritasi. Xarita bor bo'lsa hero sarlavhasi "Mening yo'lim", 3 savol tugmasi yashirin.
+// Blok YolXaritasi (NavRamka + NavYol). Onboarding <dialog> va tayanch:navigator-yol:v1 o'zgarmagan.
 import Asosiy from '../../../layouts/Asosiy.astro';
 import YolBelgisi from '../../../components/navigator/YolBelgisi.astro';
 import YolXaritasi from '../../../components/navigator/YolXaritasi.astro';
@@ -11,8 +12,8 @@ import NavYorliq from '../../../components/navigator/NavYorliq.astro';
   <section class="ichki tanlash-orami" aria-labelledby="tanlash-h">
     <div class="nav-sahna t-fon tanlash">
       <NavYorliq tur="sahna">01 · Navigator</NavYorliq>
-      <h1 id="tanlash-h" class="nav-hero">Yoʻlingizni tanlang</h1>
-      <button type="button" class="t-tugma" data-boshlash="hero" aria-haspopup="dialog">3 savolga javob bering →</button>
+      <h1 id="tanlash-h" class="nav-hero"><span class="yol-yoq">Yoʻlingizni tanlang</span><span class="yol-bor">Mening yoʻlim</span></h1>
+      <button type="button" class="t-tugma yol-yoq" data-boshlash="hero" aria-haspopup="dialog">3 savolga javob bering →</button>
     </div>
   </section>
   <YolXaritasi />
@@ -20,4 +21,9 @@ import NavYorliq from '../../../components/navigator/NavYorliq.astro';
 <style>
   .tanlash-orami { padding-block: var(--space-6) 0; }
   .tanlash { display: grid; gap: var(--space-6); justify-items: start; }
+  /* Yo'l xaritasi tuzilgach (boshqaruv.ts html[data-yol="bor"]) hero qayta "3 savol" so'ramaydi: sarlavha "Mening yo'lim",
+     tugma yashirin; javoblarni o'zgartirish xarita ostidagi "Yo'l xaritamni qayta tuzish" orqali (2026-12-06). */
+  .yol-bor { display: none; }
+  :global(:root[data-yol="bor"]) .yol-bor { display: inline; }
+  :global(:root[data-yol="bor"]) .yol-yoq { display: none; }
 </style>
