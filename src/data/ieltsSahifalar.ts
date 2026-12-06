@@ -122,7 +122,7 @@ export const konikmalar: Konikma[] = [
     tavsif: 'How the three parts work, and checking yourself by recording.',
     qollanma: band('Speaking guide', qollanmalar[3].tavsif, IKONKA.speaking, 'qollanma/speaking/'),
     darslar: [],
-    mashqlar: [band('Speaking practice', 'Practise all three parts and listen to your recording', IKONKA.speaking, 'mashq/speaking/')],
+    mashqlar: [band('Speaking practice', 'Practise all three parts and listen to your recording', IKONKA.speaking, 'mashq/speaking/'), band('Speaking topic bank', '20 topics with linked Part 1, 2 and 3 questions', IKONKA.speaking, 'mashq/speaking/mavzular/')],
     natijalar: [],
   },
 ];
