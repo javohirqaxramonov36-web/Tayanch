@@ -80,6 +80,8 @@ export interface MockNatijaSavol extends MockSavol {
   time_ms: number | null;
   correct: string | string[] | null;
   explanation: string | null;
+  /** Ixtiyoriy bosqichli tushuntirish (2–6 qadam, muallif tasdiqlagan). Server hali qaytarmaydi: docs/tushuntirish-qadamlari.md. */
+  explanation_steps?: string[] | null;
   in_review: boolean;
   reason_tag: string | null;
 }

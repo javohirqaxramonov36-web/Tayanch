@@ -197,7 +197,10 @@ const IK = {
   import { kursBogliqlar, tavsiyaKursYoli, type KursTavsiyaMavzu } from '../../../../../../lib/sat/kursTavsiya';
   import { hisobMijoz } from '../../../../../../lib/hisob';
   import { yol } from '../../../../../../lib/yol';
-  import { keyingiQadam, vaqtMatni as ortachaMatni, type KeyingiQadam } from '../../../../../../lib/sat/keyingiQadam';
+  import { keyingiQadam, konikmaBankRef, vaqtMatni as ortachaMatni, type KeyingiQadam } from '../../../../../../lib/sat/keyingiQadam';
+  import {
+    FILTRLAR, FILTR_NOMI, NATIJA_NOMI, filtrla, filtrSonlari, boshFiltr, qoshniFiltr, savolNatija, tushuntirishQadamlari, qaytaYechishRef, type KorishFiltr,
+  } from '../../../../../../lib/sat/mockKorish';
   import { savolChiz, type SavolKorsatkich } from '../../../../../../lib/sat/savolKorsatkich';
   import { BOSH_HOLAT, type SavolHolati } from '../../../../../../lib/sat/savolTuri';
   import { sprTekshir } from '../../../../../../lib/sat/sprFormat';
@@ -857,10 +860,7 @@ const IK = {
     if (kq.vaqt.length) vaqtBolim.append(el('p', 'mk-bolim-izoh', `Average time per answered question (from your answers): ${kq.vaqt.map((v) => `${BOLIM_NOMI[v.section]} ${ortachaMatni(v.ortachaMs)}`).join(' · ')}.`));
     quti.append(vaqtBolim);
 
-    const xatolar = N.questions.filter((q) => q.answered && !q.is_correct);
-    const otkazilgan = N.questions.filter((q) => !q.answered);
-    quti.append(savolBolimi('xato-h', `Mistakes (${xatolar.length})`, xatolar.length ? 'Wrong answers went to your redo list automatically. Tag why you missed each one to see patterns later.' : 'No wrong answers in this mock test.', xatolar, 'xato'));
-    if (otkazilgan.length) quti.append(savolBolimi('otkaz-h', `No answer (${otkazilgan.length})`, "Questions you left empty are not in your redo list. Add the ones you want to practice.", otkazilgan, 'otkaz', true));
+    quti.append(korishBolimi(N.questions));
 
     const amal = el('div', 'mk-amal');
     const a = el('a', 't-tugma sat-tugma--kok', 'Back to mock tests');
@@ -944,26 +944,74 @@ const IK = {
     return d;
   }
 
-  function savolBolimi(hid: string, sarlavha: string, izoh: string, qs: MockNatijaSavol[], tur: 'xato' | 'otkaz', yigma = false) {
+  /** Savol bo'yicha ko'rib chiqish: filtrlar (aria-pressed, strelkalar), "Redo incorrect" (bank retry=1). */
+  function korishBolimi(xom: MockNatijaSavol[]) {
+    const qs = [...xom].sort((a, b) => a.module - b.module || a.position - b.position);
     const b = el('section', 'mk-bolim');
-    b.setAttribute('aria-labelledby', hid);
-    const h2 = el('h2', '', sarlavha);
-    h2.id = hid;
-    const ichki: HTMLElement[] = [el('p', 'mk-bolim-izoh', izoh), ...qs.map((q) => savolKartasi(q, tur))];
-    if (yigma && qs.length) {
-      const d = el('details');
-      const sm = el('summary', '', `Show ${qs.length} ${qs.length === 1 ? 'question' : 'questions'}`);
-      d.append(sm, ...ichki.slice(1));
-      b.append(h2, ichki[0], d);
-    } else b.append(h2, ...ichki);
+    b.setAttribute('aria-labelledby', 'korish-h');
+    const h2 = el('h2', '', 'Review questions');
+    h2.id = 'korish-h';
+    b.append(h2, el('p', 'mk-bolim-izoh', 'Wrong answers went to your redo list automatically. Tag why you missed each one to see patterns later. Questions you left empty are not in your redo list unless you add them.'));
+
+    const redo = qaytaYechishRef(qs);
+    if (redo.length) {
+      const amal = el('div', 'mk-amal');
+      for (const r of redo) {
+        const a = el('a', 't-tugma t-tugma--ikkinchi', `Redo ${BOLIM_NOMI[r.section]} mistakes (${r.soni})`);
+        a.href = yol(r.ref);
+        amal.append(a);
+      }
+      b.append(amal);
+    }
+
+    const sonlar = filtrSonlari(qs);
+    let joriy: KorishFiltr = boshFiltr(qs);
+    const guruh = el('div', 'mk-chiplar mk-filtrlar');
+    guruh.setAttribute('role', 'group');
+    guruh.setAttribute('aria-label', 'Show questions');
+    const tugmalar = new Map<KorishFiltr, HTMLButtonElement>();
+    const royxat = el('div', 'mk-korish-royxat');
+    const holat = el('p', 'mk-meta');
+    holat.setAttribute('role', 'status');
+    const chiz = (fokus = false) => {
+      for (const [f, t] of tugmalar) {
+        t.setAttribute('aria-pressed', String(f === joriy));
+        t.tabIndex = f === joriy ? 0 : -1;
+      }
+      const tanlangan = filtrla(qs, joriy);
+      royxat.replaceChildren(...tanlangan.map((q) => savolKartasi(q)));
+      holat.textContent = tanlangan.length
+        ? `Showing ${tanlangan.length} ${tanlangan.length === 1 ? 'question' : 'questions'}: ${FILTR_NOMI[joriy].toLowerCase()}.`
+        : `No ${FILTR_NOMI[joriy].toLowerCase()} questions in this mock test.`;
+      if (fokus) tugmalar.get(joriy)!.focus();
+    };
+    for (const f of FILTRLAR) {
+      const t = el('button', 'mk-chip', `${FILTR_NOMI[f]} (${sonlar[f]})`);
+      t.type = 'button';
+      t.addEventListener('click', () => { joriy = f; chiz(); });
+      t.addEventListener('keydown', (e) => {
+        const k = qoshniFiltr(joriy, e.key);
+        if (!k) return;
+        e.preventDefault();
+        joriy = k;
+        chiz(true);
+      });
+      tugmalar.set(f, t);
+      guruh.append(t);
+    }
+    b.append(guruh, holat, royxat);
+    chiz();
     return b;
   }
 
-  function savolKartasi(q: MockNatijaSavol, tur: 'xato' | 'otkaz') {
+  function savolKartasi(q: MockNatijaSavol) {
+    const natija = savolNatija(q);
     const k = el('article', 'mk-savol-karta');
     const modul = q.module <= 2 ? q.module : q.module - 2;
     k.append(el('h3', '', `${BOLIM_NOMI[q.section]} · Module ${modul} · Question ${q.position}`));
-    k.append(el('p', 'mk-meta', `${q.domain} · ${q.skill}`));
+    const yorliq = el('p', 'mk-meta');
+    yorliq.append(el('span', `mk-natija-yorliq mk-natija-yorliq--${natija}`, NATIJA_NOMI[natija]), ` · ${q.domain} · ${q.skill}${q.flagged ? ' · Flagged' : ''}`);
+    k.append(yorliq);
     if (q.passage) {
       const d = el('details');
       d.append(el('summary', '', 'Show the text'));
@@ -978,16 +1026,55 @@ const IK = {
     const j = el('p', 'mk-javob');
     j.append(el('span', '', `Your answer: ${q.answer ?? 'none'}`), el('span', '', `Correct answer: ${togriMatn(q.correct)}`));
     k.append(j);
+    const qadamlar = tushuntirishQadamlari(q.explanation_steps);
+    let toliq: HTMLDetailsElement | null = null;
     if (q.explanation) {
-      const d = el('details');
-      d.append(el('summary', '', 'Explanation'));
+      toliq = el('details');
+      toliq.append(el('summary', '', qadamlar ? 'Read full explanation' : 'Explanation'));
       const p = el('div', 'mk-izoh');
       void xavfsizMatn(q.explanation, p);
-      d.append(p);
-      k.append(d);
+      toliq.append(p);
     }
-    k.append(redoQismi(q, tur));
+    if (qadamlar) k.append(qadamliTushuntirish(q, qadamlar, toliq));
+    if (toliq) k.append(toliq);
+    const oxshash = el('a', 'mk-qadam-havola', 'Practice similar questions');
+    oxshash.href = yol(konikmaBankRef(q.section, q.skill));
+    oxshash.setAttribute('aria-label', `Practice similar questions: ${q.skill}`);
+    k.append(oxshash);
+    if (natija !== 'correct') k.append(redoQismi(q, natija === 'incorrect' ? 'xato' : 'otkaz'));
     return k;
+  }
+
+  /** Bosqichli tushuntirish: bir qadam ko'rinadi, "Continue" keyingisini ochadi (fokus yangi qadamga). */
+  function qadamliTushuntirish(q: MockNatijaSavol, qadamlar: string[], toliq: HTMLDetailsElement | null) {
+    const w = el('div', 'mk-qadamli');
+    const hid = `qadam-h-${q.id}`;
+    w.setAttribute('role', 'group');
+    w.setAttribute('aria-labelledby', hid);
+    const h = el('h4', '', 'Step-by-step explanation');
+    h.id = hid;
+    const ol = el('ol');
+    const tugma = el('button', 'mk-kichik', 'Continue');
+    tugma.type = 'button';
+    let ochiq = 0;
+    const och = () => {
+      const li = el('li');
+      li.tabIndex = -1;
+      li.append(el('span', 'mk-meta', `Step ${ochiq + 1} of ${qadamlar.length}`));
+      const d = el('div');
+      void xavfsizMatn(qadamlar[ochiq], d);
+      li.append(d);
+      ol.append(li);
+      ochiq += 1;
+      if (ochiq >= qadamlar.length) {
+        tugma.remove();
+      }
+      return li;
+    };
+    och();
+    tugma.addEventListener('click', () => och().focus());
+    w.append(h, ol, tugma);
+    return w;
   }
 
   function redoQismi(q: MockNatijaSavol, tur: 'xato' | 'otkaz') {
