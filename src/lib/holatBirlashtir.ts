@@ -16,6 +16,8 @@ export const SINXRON_KALITLAR = [
   'tayanch:admission-shortlist',
   // Top Admission saqlangan grantlar (audit 2026-11-24): [{ id: slug }], src/lib/topAdmission/grantKatalog.ts
   'tayanch:admission-grantlar',
+  // IELTS paneli: mock natijalari [{ k, d, ... }], src/lib/ielts/mock/panel.ts (pleyer.js yozadi)
+  'tayanch:ielts-natijalar',
 ] as const;
 // tayanch:sat-lugat bu yerda yo'q: P15 (PR #99) dan beri lug'at o'z jadvallarida (vocab_progress, vocab_import_local).
 export type SinxronKalit = (typeof SINXRON_KALITLAR)[number];
@@ -65,6 +67,19 @@ const savollarShakl: Shakl = {
   },
   yig: (y) => ({ versiya: 1, savollar: Object.fromEntries(y) }),
 };
+
+/** IELTS mock natijalari: [{ k: urinish kaliti, d: topshirilgan vaqt, ... }], eskisi birinchi, eng yangi `maks` tasi. */
+const natijalarShakl = (maks: number): Shakl => ({
+  ajrat(q) {
+    const m: Yozuvlar = new Map();
+    if (Array.isArray(q)) for (const x of q) if (obyektmi(x) && typeof x.k === 'string' && !m.has(x.k)) m.set(x.k, x);
+    return m;
+  },
+  yig(y) {
+    const d = (x: unknown) => (obyektmi(x) && typeof x.d === 'number' ? x.d : 0);
+    return [...y.values()].sort((a, b) => d(a) - d(b)).slice(-maks);
+  },
+});
 
 const AJRATGICH = '\t';
 const SHAKLLAR: Record<SinxronKalit, Shakl> = {
@@ -119,6 +134,8 @@ const SHAKLLAR: Record<SinxronKalit, Shakl> = {
   'tayanch:admission-shortlist': royxat(200),
   // tayanch:admission-grantlar: [{ id: slug }], yangisi birinchi, 200 tagacha (shortlist bilan bir xil shakl)
   'tayanch:admission-grantlar': royxat(200),
+  // tayanch:ielts-natijalar: MockNatija[] (panel.ts), yozuv id = k (urinish kaliti), 100 tagacha (NATIJA_CHEGARA)
+  'tayanch:ielts-natijalar': natijalarShakl(100),
   // tayanch:sat-reja: bitta obyekt yoki yo'q → bitta yozuv "reja"
   'tayanch:sat-reja': {
     ajrat(q) {

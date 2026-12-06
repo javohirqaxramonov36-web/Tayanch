@@ -1,4 +1,4 @@
-// IELTS paneli: mock natijalari va tugallanmagan urinishlar (faqat brauzer).
+// IELTS paneli: mock natijalari (hisob bilan user_state ga sinxron, holatBirlashtir.ts) va tugallanmagan urinishlar (faqat brauzer).
 // Natijalarni pleyer yozadi (pleyer.js, natijaYoz), bu modul faqat o'qiydi va hisoblaydi.
 export const NATIJALAR_KALIT = 'tayanch:ielts-natijalar';
 export const NATIJA_CHEGARA = 100;

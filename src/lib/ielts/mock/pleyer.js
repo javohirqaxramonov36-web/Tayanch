@@ -1,6 +1,7 @@
 // Adapted from the local Tayanch exam player. Content is loaded as JSON.
 import { BAND_JADVALI, LISTENING_JADVALI } from '../../../data/ielts/bandJadvali';
 import { tozalaKorsatma, kalitlarniBelgila } from './korsatma';
+import { holatYoz } from '../../holat';
 
 export function pleyerniBoshla(app, D, katalog, base) {
   const partial = (sec) => D.partialSections.includes(sec);
@@ -1176,7 +1177,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
   }
   var ckQism = {};
   function renderCheckAt(sec, pi) { ckQism[sec] = pi; renderCheck(sec); }
-  // IELTS paneli uchun qisqa natija (tayanch:ielts-natijalar, eng ko'pi 100 ta)
+  // IELTS paneli uchun qisqa natija (tayanch:ielts-natijalar, eng ko'pi 100 ta; holat.ts orqali)
   function natijaYoz(sec, st) {
     try {
       if (!st || !st.submittedAt) return;
@@ -1190,7 +1191,8 @@ export function pleyerniBoshla(app, D, katalog, base) {
       var ro = store.get('tayanch:ielts-natijalar'); if (!Array.isArray(ro)) ro = [];
       ro = ro.filter(function (x) { return x && x.k !== k; }); ro.push(yozuv);
       ro.sort(function (a, b) { return a.d - b.d; });
-      store.set('tayanch:ielts-natijalar', ro.slice(-100));
+      // Hisob bilan sinxron yoqilgan bo'lsa user_state ga ham ketadi (docs/sinxron-qoidalari.md)
+      holatYoz('tayanch:ielts-natijalar', ro.slice(-100));
     } catch (e) { /* panel ixtiyoriy */ }
   }
   function renderResult(sec) {

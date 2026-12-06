@@ -13,7 +13,7 @@ Holat: P04, PR #59 da 2026-11-13 merge qilingan. Adapter hisob moduliga (P03, `h
 | `src/components/SatSinxron.astro` | "Import this device's progress?" dialogi (BolimQobiq `bolim="sat"` va SatFokus) |
 | `scripts/sinxron-test.ts` | Soxta server bilan sinov: `npm run sinxron:tekshir` |
 
-Yozish nuqtalari adapterga ulangan: `darsSaqlash.oqi/yoz` (dars progressi, xato daftari, takrorlash, reja, xato sababi `xatoSabab.ts`), `mashq/test` (javoblar), `vosita/rasmiy-testlar` (Test tracker, P11; "Delete all data" `holatOchir` orqali), o'chirish tugmalari (`vosita/natijalar`, `vosita/reja`, `vosita/takrorlash`). Top Admission'dan bitta kalit: "Menga mos universitet" shortlisti (`tayanch:admission-shortlist`, Admission D-seriya Q4, `src/pages/uz/top-admission/universitetlar/`). Boshqa bo'limlar (IELTS, Top Admission'ning qolgan kalitlari) faqat localStorage'da qoladi: adapter ularni kuzatmaydi.
+Yozish nuqtalari adapterga ulangan: `darsSaqlash.oqi/yoz` (dars progressi, xato daftari, takrorlash, reja, xato sababi `xatoSabab.ts`), `mashq/test` (javoblar), `vosita/rasmiy-testlar` (Test tracker, P11; "Delete all data" `holatOchir` orqali), o'chirish tugmalari (`vosita/natijalar`, `vosita/reja`, `vosita/takrorlash`). Top Admission'dan bitta kalit: "Menga mos universitet" shortlisti (`tayanch:admission-shortlist`, Admission D-seriya Q4, `src/pages/uz/top-admission/universitetlar/`). IELTS'dan bitta kalit: mock natijalari (`tayanch:ielts-natijalar`, IELTS paneli, 2026-12-06; pleyer `holatYoz` orqali yozadi). Boshqa bo'limlar (IELTS'ning qolgan kalitlari, jumladan tugallanmagan urinishlar `tayanch:imtihon:*`, Top Admission'ning qolgan kalitlari) faqat localStorage'da qoladi: adapter ularni kuzatmaydi.
 
 ## Kalit → jadval xaritasi
 
@@ -31,6 +31,7 @@ Hamma SAT kaliti (va Top Admission shortlisti) `public.user_state` ga yoziladi (
 | `tayanch:sat-afzallik` | `{ versiya: 1, rejim: 'practice' \| 'timed', kunlikDaqiqa: 15 \| 30 \| 45 \| 60 \| null }` (My SAT profile, `src/lib/sat/afzallik.ts`) | `afzallik` (bitta yozuv) | xuddi shu |
 | `tayanch:admission-shortlist` | `[{ id: slug }]`, yangisi birinchi, 200 tagacha (`src/lib/topAdmission/universitetMoslik.ts`) | `id` (universitet slug'i) | xuddi shu |
 | `tayanch:admission-grantlar` | `[{ id: slug }]`, yangisi birinchi, 200 tagacha (`src/lib/topAdmission/grantKatalog.ts`, 2026-11-24) | `id` (grant slug'i) | xuddi shu |
+| `tayanch:ielts-natijalar` | `MockNatija[]` (`src/lib/ielts/mock/panel.ts`), eskisi birinchi (`d` bo'yicha), 100 tagacha | `k` (urinish kaliti) | xuddi shu |
 | — | — | — | `tayanch:sat-import`: profil bayrog'i `{ versiya, migrated, birinchi, oxirgi, soni }` |
 
 `user_state.value` shakli: `{ versiya: 1, qiymat, t, o }`. `qiymat` brauzerdagi qiymatning o'zi, `t` har yozuvning oxirgi o'zgarish vaqti (ms), `o` o'chirilgan yozuvlar (tombstone, ms; har kalitda eng yangi 1000 tasi).
@@ -113,3 +114,11 @@ Hamma SAT kaliti (va Top Admission shortlisti) `public.user_state` ga yoziladi (
 3. Sessiya bor → `ulash(supabaseServer(mijoz, user.id), user.id)`; keyin yuqoridagi "Rozilik" qoidalari.
 4. `SIGNED_OUT` yoki boshqa tabda sessiya kaliti o'chsa → `uzish()`; brauzerdagi nusxa qoladi.
 5. Kirish sahifasidan keyin foydalanuvchi SAT sahifasiga (yoki profilga) qaytadi, dialog o'sha sahifada chiqadi.
+
+## IELTS paneli (2026-12-06)
+
+- Kalit faqat mijozdagi `SINXRON_KALITLAR` ga qo'shilgan (migratsiya, RPC, jadval yo'q). Shakl `natijalarShakl`: yozuv id `k`, birlashgandan keyin `d` (topshirilgan vaqt) bo'yicha tartiblanadi, eng yangi 100 tasi qoladi.
+- Rozilik umumiy: `/uz/ielts/` panelidagi "Save to account" (`importQil`) SAT dialogidagi "Import" bilan bir xil qaror. Avtomatik dialog yo'q; holat matni panel ichida (`sinxronHolati()`).
+- `hisobniUla()` ni IELTS bosh sahifasi va mock pleyer sahifasi chaqiradi. Hisobsiz: supabase-js yuklanmaydi.
+- Panel `tayanch:holat-yangilandi` ni tinglaydi: boshqa qurilmadan kelgan natija sahifani qayta ochmasdan ko'rinadi.
+- Sinov: `npm run sinxron:tekshir` dagi "IELTS natijalari" sinovi (soxta server). Haqiqiy Supabase bilan sinalmagan.
