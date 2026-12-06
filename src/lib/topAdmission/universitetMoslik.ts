@@ -46,12 +46,24 @@ export interface UniKirish {
   ielts_tavsiya?: Fakt;
   foundation_kerak?: Fakt;
   toliq_ehtiyoj?: boolean;
+  /** Kampus Londonda (yashashTanla) */
+  london?: boolean;
 }
 
 /** Davlat kartasidagi viza yashash summasi ("kamida" hisobi uchun). */
 export interface DavlatYashash {
   viza_yashash_summasi: Fakt;
   valyuta: string;
+}
+
+/** Universitetga mos yashash summasi: `london: true` va davlatda London summasi bo'lsa o'sha, aks holda umumiy. */
+export function yashashTanla(
+  u: { london?: boolean },
+  narx: { viza_yashash_summasi: Fakt; viza_yashash_summasi_london?: Fakt; valyuta: string } | undefined,
+): DavlatYashash | null {
+  if (!narx) return null;
+  const f = u.london && narx.viza_yashash_summasi_london ? narx.viza_yashash_summasi_london : narx.viza_yashash_summasi;
+  return { viza_yashash_summasi: f, valyuta: narx.valyuta };
 }
 
 /** Taqqoslash uchun: faqat tasdiqlangan qiymatlar, qolgani null. */
