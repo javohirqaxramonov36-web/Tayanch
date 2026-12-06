@@ -346,6 +346,8 @@ export function mockApi(tur: MockTur): MockApi {
           ...savolChiqar(q, pos[s.module]), module: s.module, domain: q.domain, skill: q.skill, difficulty: q.difficulty,
           answer: a?.answer ?? null, answered: !!a?.answer, is_correct: !!u.graded[s.id], flagged: !!a?.flagged,
           time_ms: a?.answer ? a.time_ms : null, correct: q.format === 'spr' ? [q.togri] : q.togri, explanation: q.izoh,
+          // Namuna: har uchinchi savolda bosqichli tushuntirish (UI sinovi uchun; haqiqiy qadamlarni muallif yozadi).
+          explanation_steps: pos[s.module] % 3 === 0 ? ['Sample step: find the clue in the question.', 'Sample step: predict the answer before you read the choices.', `Sample step: match your prediction. Choice ${q.togri} is the sample answer.`] : null,
           in_review: s.id in h.review, reason_tag: h.review[s.id] ?? null,
         };
       });
