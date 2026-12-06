@@ -38,7 +38,7 @@ const grantlar: Nomzod[] = (await getCollection('grantlar'))
     tur: 'grant', slug: g.slug, nom: g.nom, davlat: g.davlat, davlatNom: davlatNom.get(g.davlat) ?? g.davlat,
     daraja: g.daraja, sana: deadlineSanasi(g.deadline), muddatMatn: matn(g.deadline), havola: g.rasmiy_havola, toliq: toliqQoplaydimi(g),
   }));
-const malumot = { KALIT, nomzodlar: [...unilar, ...grantlar] };
+const malumot = { KALIT, nomzodlar: [...unilar, ...grantlar], kurs: yol('/uz/top-admission/kurs/'), chamadon: yol('/uz/top-admission/vosita/hujjat-chamadoni/') };
 const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
 ---
 <section class="royxat adm-karta" id="mening-royxatim" aria-labelledby="royxat-sarlavha" data-royxat>
@@ -69,14 +69,15 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
 </section>
 
 <script>
-  import { royxatTuz, oylikReja, oyMatni, type Nomzod, type RoyxatGuruh, type YolJavob } from '../../lib/topAdmission/shaxsiyRoyxat';
+  import { royxatTuz, oylikReja, oyMatni, keyingiQadamlar, icsMatni, type Nomzod, type RoyxatGuruh, type YolJavob } from '../../lib/topAdmission/shaxsiyRoyxat';
   import { ieltsniOqi, byudjetniOqi } from '../../lib/topAdmission/universitetMoslik';
   import { toshkentBugun } from '../../lib/muddat';
 
   const blok = document.querySelector<HTMLElement>('[data-royxat]');
   const el = document.getElementById('ta-royxat-malumot');
   if (blok && el) {
-    const M = JSON.parse(el.textContent || '{}') as { KALIT: string; nomzodlar: Nomzod[] };
+    const M = JSON.parse(el.textContent || '{}') as { KALIT: string; nomzodlar: Nomzod[]; kurs: string; chamadon: string };
+    const urllar: string[] = [];
     const forma = blok.querySelector<HTMLFormElement>('[data-forma]')!;
     const natija = blok.querySelector<HTMLElement>('[data-natija]')!;
     forma.hidden = false;
@@ -103,7 +104,11 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
         natija.append(yarat('p', undefined, 'Mos dastur topilmadi. Topshirish yoʻlida boshqa davlat yoki grant javobini tanlab koʻring yoki byudjetni oshiring.'));
         return;
       }
-      natija.append(yarat('p', 'sust kichik', `${qatorlar.length} ta dastur topildi.`));
+      urllar.splice(0).forEach((u) => URL.revokeObjectURL(u));
+      const dtstamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+      const bosh = yarat('p', 'sust kichik', `${qatorlar.length} ta dastur topildi. Hujjatlarni yig'ish uchun: `);
+      const ch = yarat('a', 'havola', 'Hujjat chamadoni'); ch.setAttribute('href', M.chamadon); bosh.append(ch);
+      natija.append(bosh);
       (['mos', 'yaqin', 'tekshirish'] as RoyxatGuruh[]).forEach((g) => {
         const bu = qatorlar.filter((q) => q.guruh === g);
         if (!bu.length) return;
@@ -114,6 +119,18 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
           const a = yarat('a', 'havola', n.nom); a.setAttribute('href', n.havola);
           if (/^https:/.test(n.havola)) { a.setAttribute('rel', 'noopener'); a.setAttribute('target', '_blank'); }
           li.append(a, yarat('p', 'kichik', `${n.tur === 'grant' ? 'Grant' : 'Universitet'} · ${n.davlatNom} · ${n.sana ? `Muddat: ${n.sana.split('-').reverse().join('.')}` : n.muddatMatn ? `Muddat: ${n.muddatMatn}` : 'Muddat tasdiqlanmagan'}`), yarat('p', 'sust kichik', sabab));
+          const qadam = yarat('p', 'kichik qadam', 'Keyingi qadam: ');
+          keyingiQadamlar(n, javob.daraja).forEach((q, i) => {
+            if (i) qadam.append(', ');
+            const d = yarat('a', 'havola', q.nom); d.setAttribute('href', `${M.kurs}${q.dars}/`); qadam.append(d);
+          });
+          li.append(qadam);
+          const ics = icsMatni(n, dtstamp);
+          if (ics) {
+            const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); urllar.push(url);
+            const k = yarat('a', 'havola kichik', 'Muddatni kalendarga qoʻshish (7 va 1 kun oldin eslatma)');
+            k.setAttribute('href', url); k.setAttribute('download', `${n.slug}-muddat.ics`); li.append(k);
+          }
           ul.append(li);
         });
         natija.append(ul);

@@ -146,3 +146,37 @@ export function oylikReja(qatorlar: readonly RoyxatQator[], bugun: string): Reja
 
 const OYLAR = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
 export const oyMatni = (oy: string): string => `${OYLAR[Number(oy.slice(5, 7)) - 1]} ${oy.slice(0, 4)}`;
+
+/** Keyingi qadam: Top Admission kursi darslari (src/data/topAdmission/kurs.ts slug'lari). Qoida oddiy, shaxsiy baho emas. */
+export interface Qadam { nom: string; dars: string }
+const D = {
+  mavzu: { nom: 'Personal essay mavzusi', dars: '05-personal-essay-mavzu' },
+  supp: { nom: 'Supplemental esse', dars: '07-supplemental' },
+  cv: { nom: 'Academic CV', dars: '09-academic-cv' },
+  sop: { nom: 'Statement of Purpose', dars: '10-statement-of-purpose' },
+  grant: { nom: 'Scholarship esselari', dars: '13-scholarship-esselari' },
+  tavsiya: { nom: 'Tavsiyanoma va hujjatlar', dars: '14-tavsiyanoma-va-hujjatlar' },
+} as const;
+
+export function keyingiQadamlar(n: Nomzod, darajaJavob: string | undefined): Qadam[] {
+  const magistr = darajaJavob === 'mag' || (darajaJavob !== 'bak' && n.daraja === 'magistr');
+  if (n.tur === 'grant') return magistr ? [D.grant, D.sop, D.tavsiya] : [D.grant, D.mavzu, D.tavsiya];
+  return magistr ? [D.sop, D.cv, D.tavsiya] : [D.mavzu, D.supp, D.tavsiya];
+}
+
+/** Bitta muddat uchun .ics (butun kunlik voqea, 7 va 1 kun oldin eslatma). Sana YYYY-MM-DD. */
+export function icsMatni(n: Pick<Nomzod, 'nom' | 'sana' | 'havola' | 'slug'>, yaratildi: string): string | null {
+  if (!n.sana) return null;
+  const d = n.sana.replaceAll('-', '');
+  const [y, m, k] = n.sana.split('-').map(Number);
+  const ertasi = new Date(Date.UTC(y, m - 1, k + 1)).toISOString().slice(0, 10).replaceAll('-', '');
+  const toza = (s: string) => s.replace(/[\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, ' ');
+  const alarm = (kun: number) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${toza(n.nom)}: ${kun} kun qoldi`, `TRIGGER:-P${kun}D`, 'END:VALARM'];
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tayanch//Mening royxatim//UZ', 'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT', `UID:${n.slug}-${d}@tayanchedu.uz`, `DTSTAMP:${yaratildi}`,
+    `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${ertasi}`,
+    `SUMMARY:${toza(`${n.nom}: ariza muddati`)}`, `DESCRIPTION:${toza(`Rasmiy sahifada vaqt mintaqasini tekshiring: ${n.havola}`)}`,
+    ...alarm(7), ...alarm(1), 'END:VEVENT', 'END:VCALENDAR', '',
+  ].join('\r\n');
+}
