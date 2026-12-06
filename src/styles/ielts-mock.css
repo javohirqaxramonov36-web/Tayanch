@@ -323,3 +323,33 @@ fieldset.mode legend { font-weight: 700; padding: 0 6px; }
 .arate select { height: 36px; border: 1px solid var(--ink); background: var(--bg); color: var(--ink); padding: 0 6px; }
 .modetag { display: inline-block; margin: 0 0 12px; padding: 2px 10px; border: 1px solid var(--ink); font-size: 13px; font-weight: 700; }
 @media (max-width: 767px) { .aplay { margin: 8px 12px 0; } }
+
+/* Izohlar va Notes paneli */
+mark.cm { background: color-mix(in srgb, var(--ok) 28%, transparent); color: inherit; padding: 0; border-bottom: 2px solid var(--ok); cursor: pointer; }
+mark.cm.on { outline: 2px solid var(--focus); }
+.cmpop { max-width: min(320px, calc(100vw - 16px)); padding: 8px 12px; font-size: 14px; }
+.cmpop p { margin: 0; white-space: pre-wrap; }
+.cmq { font-size: 14px; color: var(--muted); margin: 0 0 10px; }
+.cml { display: block; font-size: 14px; font-weight: 700; margin: 0 0 4px; }
+.cmt { width: 100%; border: 1px solid var(--line); padding: 8px 10px; font: inherit; background: var(--bg); color: var(--ink); border-radius: 2px; resize: vertical; }
+.cmt:focus { outline: 2px solid var(--focus); outline-offset: 0; }
+.notesbtn { height: 34px; padding: 0 10px; font-size: 14px; margin-right: 4px; }
+.notesbtn span { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 5px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 12px; line-height: 20px; }
+.notesp { position: fixed; z-index: 40; top: 56px; right: 0; bottom: 0; width: 340px; max-width: 100%; overflow: auto; background: var(--bg); border-left: 1px solid var(--ink); padding: 14px 16px 24px; box-shadow: -4px 0 12px rgba(0,0,0,.12); }
+.np-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 8px; }
+.np-top h2 { margin: 0; font-size: 18px; }
+.np-top .btn, .np-act .btn { height: 34px; padding: 0 10px; font-size: 14px; }
+.notesp h3 { font-size: 14px; margin: 14px 0 6px; color: var(--muted); }
+.notesp ul { list-style: none; margin: 0; padding: 0; }
+.notesp li { border: 1px solid var(--line); padding: 10px 12px; margin: 0 0 8px; }
+.notesp li p { margin: 6px 0 8px; white-space: pre-wrap; font-size: 15px; }
+.np-q { border: 0; background: none; padding: 0; text-align: left; color: var(--focus); cursor: pointer; font-size: 14px; text-decoration: underline; }
+.np-act { display: flex; gap: 6px; }
+.np-bosh { color: var(--muted); font-size: 15px; }
+@media (max-width: 767px) {
+  .notesp { top: auto; left: 0; width: auto; height: 65vh; border-left: 0; border-top: 1px solid var(--ink); box-shadow: 0 -4px 12px rgba(0,0,0,.15); }
+  .notesbtn { height: 30px; padding: 0 6px; font-size: 12px; }
+  .arrows button { width: 38px; height: 38px; }
+  .arrows button.flagbtn { height: 38px; padding: 0 8px; font-size: 12px; }
+  .passage { padding-bottom: 64px; }
+}

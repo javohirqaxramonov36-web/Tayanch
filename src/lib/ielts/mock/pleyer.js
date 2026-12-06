@@ -99,7 +99,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
   function allNums(sec) { var a = []; index(sec).list.forEach(function (it) { a = a.concat(it.nums); }); return a; }
 
   // ---------- holat ----------
-  var S = null; // { sec, answers:{}, flags:{}, part, cur, startedAt, deadline, submittedAt, practice, words, pauseMs, pausedAt, rate }
+  var S = null; // { sec, answers:{}, flags:{}, part, cur, startedAt, deadline, submittedAt, practice, words, pauseMs, pausedAt, rate, notes:[{id,p,s,e,q,t}] }
   var timerId = null;
   function load(sec) { return store.get(key(sec)); }
   function save() { if (S && !S._check) store.set(key(S.sec), S); }
@@ -109,7 +109,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
   function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }
   window.addEventListener('hashchange', route);
   function route() {
-    stopTimer(); stopAudio(); closePop();
+    stopTimer(); stopAudio(); closePop(); if (notesPanel) { notesPanel.remove(); notesPanel = null; }
     var h = location.hash.replace('#', '') || 'start';
     var m = h.split('/');
     if (m[0] === 'start' || !ORDER.includes(m[1])) return renderStart();
@@ -126,6 +126,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
     var who = '<span>' + esc(extra || (SEC[sec] ? SEC[sec].full : 'IELTS Academic')) + '</span>';
     var right = '';
     if (sec === 'listening' && S && !S.submittedAt) right += '<label class="vol">Volume <input type="range" min="0" max="1" step="0.05" value="' + (Number.isFinite(profil.vol) ? profil.vol : 0.8) + '" data-act="vol" aria-label="Volume"></label>';
+    if (sec === 'reading' && S && S.sec === 'reading' && !S.submittedAt && !S._check) right += '<button class="btn notesbtn" type="button" data-act="notes" aria-expanded="false">Notes <span data-ncount>' + ((S.notes || []).length) + '</span></button>';
     right += '<button class="ibtn" type="button" data-act="help" aria-label="Help">' + ICON.help + '</button>';
     right += '<button class="ibtn" type="button" data-act="menu" aria-label="Options">' + ICON.menu + '</button>';
     return '<header class="hdr"><div class="hdr-l"><span class="brand">Tayanch</span><span class="vbar"></span><div class="who">' + who + '</div></div>' +
@@ -134,6 +135,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
   function bindHeader() {
     app.querySelectorAll('[data-act="help"]').forEach(function (b) { b.onclick = showHelp; });
     app.querySelectorAll('[data-act="menu"]').forEach(function (b) { b.onclick = showMenu; });
+    app.querySelectorAll('[data-act="notes"]').forEach(function (b) { b.onclick = function () { if (notesPanel) closeNotes(); else openNotes(); }; });
     var v = app.querySelector('[data-act="vol"]');
     if (v) v.oninput = function () { profil.vol = +v.value; store.set(PROFIL, profil); if (audio) audio.volume = profil.vol; };
   }
@@ -149,7 +151,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
   }
   function showHelp() {
     var d = dialog('<h2>Help</h2><ul><li>Select a question number at the bottom to go to it.</li><li>Use the arrows to move to the next or previous question.</li>' +
-      '<li>Reading: select words in the text and choose <b>Highlight</b>.</li><li>Your answers are saved automatically on this computer.</li>' +
+      '<li>Reading: select words in the text and choose <b>Highlight</b> or <b>Comment</b>. Open <b>Notes</b> to see all your comments.</li><li>Your answers are saved automatically on this computer.</li>' +
       '<li>When you finish, select <b>✓</b> to review and submit.</li></ul><div class="dfoot"><button class="btn pri" value="ok" formmethod="dialog" type="button" data-x>Close</button></div>');
     d.querySelector('[data-x]').onclick = function () { d.close(); };
   }
@@ -699,19 +701,155 @@ export function pleyerniBoshla(app, D, katalog, base) {
   // ---------- highlight (Reading) ----------
   var pop = null;
   function closePop() { if (pop) { pop.remove(); pop = null; } }
+  // popup belgilangan joyni yopmasin: pastga, joy bo'lmasa tepaga; ekran chetidan chiqmasin
+  function joyla(el, r) {
+    document.body.appendChild(el);
+    var w = el.offsetWidth, h = el.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var top = r.bottom + 8;
+    if (top + h > vh - 8) top = Math.max(8, r.top - h - 8);
+    el.style.left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), Math.max(8, vw - w - 8)) + 'px';
+    el.style.top = top + 'px';
+  }
   document.addEventListener('mousedown', function (e) { if (pop && !pop.contains(e.target)) closePop(); });
   function bindHighlight() {
     var pane = app.querySelector('#pane-p');
     pane.addEventListener('mouseup', function () { setTimeout(function () { offerHighlight(pane); }, 0); });
     pane.addEventListener('keyup', function (e) { if (e.shiftKey) offerHighlight(pane); });
     pane.addEventListener('click', function (e) {
+      var c = e.target.closest('mark.cm');
+      if (c) { var n = izohTop(c.dataset.cm); if (n) izohOyna(n, c); return; }
       var m = e.target.closest('mark.hl'); if (!m) return;
       closePop(); pop = document.createElement('div'); pop.className = 'hlpop';
       pop.innerHTML = '<button type="button">Clear highlight</button>';
-      var r = m.getBoundingClientRect(); pop.style.left = Math.max(8, r.left) + 'px'; pop.style.top = (r.bottom + 6) + 'px';
       pop.firstChild.onclick = function () { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); closePop(); };
-      document.body.appendChild(pop);
+      joyla(pop, m.getBoundingClientRect());
     });
+    pane.addEventListener('keydown', function (e) {
+      var c = e.target.closest && e.target.closest('mark.cm');
+      if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); var n = izohTop(c.dataset.cm); if (n) izohOyna(n, c); }
+    });
+    izohlarniQoy(pane.querySelector('.passage'), S.part);
+  }
+
+  // ---------- izohlar (Reading) ----------
+  // joy passage matnidagi belgi o'rni bilan saqlanadi: { id, p, s, e, q, t }
+  function matnTugunlariP(root) { var a = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) a.push(w.currentNode); return a; }
+  function ofset(root, node, off) {
+    try { var r = document.createRange(); r.setStart(root, 0); r.setEnd(node, off); return r.toString().length; } catch (e) { return -1; }
+  }
+  function oraliqniOra(root, s, e, yasa) {
+    var t = 0;
+    matnTugunlariP(root).forEach(function (tn) {
+      var a = t, b = t + tn.length; t = b;
+      if (b <= s || a >= e) return;
+      var x = Math.max(s, a) - a, y = Math.min(e, b) - a;
+      if (!tn.data.slice(x, y).trim()) return;
+      var mid = tn.splitText(x); mid.splitText(y - x);
+      var mk = yasa(); mid.parentNode.insertBefore(mk, mid); mk.appendChild(mid);
+    });
+  }
+  function izohlarniQoy(root, pi) {
+    if (!root || !S) return;
+    (S.notes || []).filter(function (n) { return n.p === pi; }).forEach(function (n) { izohniQoy1(root, n); });
+  }
+  function izohTop(id) { return (S.notes || []).filter(function (n) { return n.id === id; })[0]; }
+  function izohOlib(root, id) { root.querySelectorAll('mark.cm[data-cm="' + id + '"]').forEach(function (m) { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); }); }
+  function izohSoni() { var c = app.querySelector('[data-ncount]'); if (c) c.textContent = (S.notes || []).length; if (notesPanel) chizNotes(); }
+  function izohOyna(n, qaytish) {
+    closePop();
+    var yangi = !izohTop(n.id);
+    var d = dialog('<h2>' + (yangi ? 'Add a comment' : 'Comment') + '</h2><p class="cmq">“' + esc(n.q.length > 140 ? n.q.slice(0, 140) + '…' : n.q) + '”</p>' +
+      '<label class="cml" for="cm-t">Your note</label><textarea id="cm-t" class="cmt" rows="4" maxlength="1000">' + esc(n.t || '') + '</textarea>' +
+      '<div class="dfoot">' + (yangi ? '' : '<button class="btn" type="button" data-del>Delete</button>') + '<button class="btn" type="button" data-x>Cancel</button><button class="btn pri" type="button" data-ok>Save</button></div>');
+    var ta = d.querySelector('#cm-t');
+    function yop() { d.close(); var m = qaytish && qaytish.isConnected ? qaytish : app.querySelector('mark.cm[data-cm="' + n.id + '"]'); if (m) m.focus(); }
+    d.querySelector('[data-x]').onclick = yop;
+    d.querySelector('[data-ok]').onclick = function () {
+      var t = ta.value.trim();
+      if (!t) { ta.focus(); return; }
+      n.t = t;
+      if (yangi) { S.notes = (S.notes || []).concat([n]); var root = app.querySelector('#pane-p .passage'); if (root && n.p === S.part) izohniQoy1(root, n); }
+      else app.querySelectorAll('mark.cm[data-cm="' + n.id + '"][role]').forEach(function (m) { m.setAttribute('aria-label', 'Comment: ' + t); });
+      save(); izohSoni(); qaytish = null; yop();
+    };
+    var dl = d.querySelector('[data-del]');
+    if (dl) dl.onclick = function () {
+      S.notes = (S.notes || []).filter(function (x) { return x.id !== n.id; });
+      var root = app.querySelector('#pane-p .passage'); if (root) izohOlib(root, n.id);
+      save(); izohSoni(); d.close();
+      var pn = app.querySelector('#pane-p'); if (pn) pn.focus();
+    };
+    ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  }
+  function izohniQoy1(root, n) {
+    var birinchi = true;
+    oraliqniOra(root, n.s, n.e, function () {
+      var m = document.createElement('mark'); m.className = 'cm'; m.dataset.cm = n.id;
+      if (birinchi) { m.tabIndex = 0; m.setAttribute('role', 'button'); m.setAttribute('aria-label', 'Comment: ' + n.t); birinchi = false; }
+      return m;
+    });
+  }
+  // natija ko'rinishida: faqat o'qish
+  function bindIzohKorish(pane) {
+    if (!pane) return;
+    function korsat(m) {
+      var n = izohTop(m.dataset.cm); if (!n) return;
+      closePop(); pop = document.createElement('div'); pop.className = 'hlpop cmpop'; pop.setAttribute('role', 'note');
+      pop.innerHTML = '<p>' + esc(n.t) + '</p>';
+      joyla(pop, m.getBoundingClientRect());
+    }
+    pane.addEventListener('click', function (e) { var m = e.target.closest('mark.cm'); if (m) korsat(m); });
+    pane.addEventListener('keydown', function (e) { var m = e.target.closest && e.target.closest('mark.cm'); if (m && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); korsat(m); } });
+  }
+
+  // ---------- Notes paneli ----------
+  var notesPanel = null, notesQaytish = null;
+  function openNotes() {
+    if (!S || S.sec !== 'reading') return;
+    closePop(); notesQaytish = document.activeElement;
+    notesPanel = document.createElement('aside');
+    notesPanel.className = 'notesp'; notesPanel.setAttribute('role', 'dialog'); notesPanel.setAttribute('aria-labelledby', 'notes-h');
+    document.body.appendChild(notesPanel);
+    notesPanel.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); closeNotes(); } });
+    chizNotes();
+    var b = app.querySelector('[data-act="notes"]'); if (b) b.setAttribute('aria-expanded', 'true');
+    notesPanel.querySelector('[data-nclose]').focus();
+  }
+  function closeNotes() {
+    if (!notesPanel) return;
+    notesPanel.remove(); notesPanel = null;
+    var b = app.querySelector('[data-act="notes"]'); if (b) b.setAttribute('aria-expanded', 'false');
+    if (notesQaytish && notesQaytish.isConnected) notesQaytish.focus(); else if (b) b.focus();
+  }
+  function chizNotes() {
+    var ns = (S && S.notes || []).slice().sort(function (a, b) { return a.p - b.p || a.s - b.s; });
+    var h = '<div class="np-top"><h2 id="notes-h">Notes</h2><button class="btn" type="button" data-nclose>Close</button></div>';
+    if (!ns.length) h += '<p class="np-bosh">No comments yet. Select words in the passage and choose <b>Comment</b>.</p>';
+    var oldingi = -1;
+    ns.forEach(function (n) {
+      if (n.p !== oldingi) { if (oldingi > -1) h += '</ul>'; h += '<h3>Part ' + (n.p + 1) + '</h3><ul>'; oldingi = n.p; }
+      h += '<li><button type="button" class="np-q" data-ngo="' + esc(n.id) + '">“' + esc(n.q.length > 80 ? n.q.slice(0, 80) + '…' : n.q) + '”</button><p>' + esc(n.t) + '</p>' +
+        '<div class="np-act"><button class="btn" type="button" data-nedit="' + esc(n.id) + '">Edit</button><button class="btn" type="button" data-ndel="' + esc(n.id) + '">Delete</button></div></li>';
+    });
+    if (oldingi > -1) h += '</ul>';
+    notesPanel.innerHTML = h;
+    notesPanel.querySelector('[data-nclose]').onclick = closeNotes;
+    notesPanel.querySelectorAll('[data-ngo]').forEach(function (b) { b.onclick = function () { izohgaBor(b.dataset.ngo); }; });
+    notesPanel.querySelectorAll('[data-nedit]').forEach(function (b) { b.onclick = function () { var n = izohTop(b.dataset.nedit); if (n) { izohgaBor(n.id, true); izohOyna(n); } }; });
+    notesPanel.querySelectorAll('[data-ndel]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.dataset.ndel; S.notes = S.notes.filter(function (x) { return x.id !== id; });
+        var root = app.querySelector('#pane-p .passage'); if (root) izohOlib(root, id);
+        save(); izohSoni(); var c = notesPanel && notesPanel.querySelector('[data-nclose]'); if (c) c.focus();
+      };
+    });
+  }
+  function izohgaBor(id, jim) {
+    var n = izohTop(id); if (!n) return;
+    if (n.p !== S.part) { S.part = n.p; S.cur = null; save(); var ochiq = !!notesPanel; renderQA(); if (ochiq) { notesPanel = null; document.querySelectorAll('.notesp').forEach(function (x) { x.remove(); }); openNotes(); } }
+    var t = app.querySelector('[data-tab="p"]'); if (t && getComputedStyle(t.parentNode).display !== 'none') t.click();
+    var m = app.querySelector('mark.cm[data-cm="' + n.id + '"]');
+    if (m) { m.scrollIntoView({ block: 'center' }); if (!jim) { m.classList.add('on'); setTimeout(function () { m.classList.remove('on'); }, 1600); if (window.innerWidth < 768) closeNotes(); m.focus(); } }
   }
   function offerHighlight(pane) {
     var sel = window.getSelection();
@@ -719,9 +857,18 @@ export function pleyerniBoshla(app, D, katalog, base) {
     var rng = sel.getRangeAt(0);
     if (!pane.contains(rng.commonAncestorContainer)) return;
     closePop(); pop = document.createElement('div'); pop.className = 'hlpop';
-    pop.innerHTML = '<button type="button">' + ICON.pen + ' Highlight</button>';
-    var r = rng.getBoundingClientRect(); pop.style.left = Math.max(8, r.left + r.width / 2 - 50) + 'px'; pop.style.top = (r.bottom + 8) + 'px';
-    pop.firstChild.onclick = function () {
+    pop.innerHTML = '<button type="button" data-hl>' + ICON.pen + ' Highlight</button><button type="button" data-cmb>Comment</button>';
+    var r = rng.getBoundingClientRect();
+    var root = pane.querySelector('.passage');
+    pop.querySelector('[data-cmb]').onclick = function () {
+      var s0 = root ? ofset(root, rng.startContainer, rng.startOffset) : -1, e0 = root ? ofset(root, rng.endContainer, rng.endOffset) : -1;
+      var q = rng.toString().replace(/\s+/g, ' ').trim();
+      sel.removeAllRanges(); closePop();
+      if (s0 < 0 || e0 <= s0 || !q) return;
+      izohOyna({ id: 'n' + now().toString(36), p: S.part, s: s0, e: e0, q: q, t: '' });
+    };
+    joyla(pop, r);
+    pop.querySelector('[data-hl]').onclick = function () {
       try {
         var nodes = [], walker = document.createTreeWalker(rng.commonAncestorContainer.nodeType === 3 ? rng.commonAncestorContainer.parentNode : rng.commonAncestorContainer, NodeFilter.SHOW_TEXT);
         while (walker.nextNode()) { if (rng.intersectsNode(walker.currentNode)) nodes.push(walker.currentNode); }
@@ -734,7 +881,6 @@ export function pleyerniBoshla(app, D, katalog, base) {
       } catch (err) { /* murakkab tanlov */ }
       sel.removeAllRanges(); closePop();
     };
-    document.body.appendChild(pop);
   }
 
   // ---------- Writing ----------
@@ -905,7 +1051,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
     if (!st || !st.submittedAt) return go('result/' + sec);
     var sc = score(sec, st), ps = parts(sec);
     var pi = Math.min(Math.max(0, +(ckQism[sec] || 0)), ps.length - 1);
-    S = { sec: sec, answers: st.answers || {}, flags: {}, part: pi, cur: null, _check: true };
+    S = { sec: sec, answers: st.answers || {}, flags: {}, part: pi, cur: null, _check: true, notes: st.notes || [] };
     index(sec);
     var p = ps[pi], f = app.dataset.ckFilter || 'all';
     var holat = function (n) { var r = sc.res[n]; return r.ok ? 'ok' : r.user ? 'wrong' : 'empty'; };
@@ -938,6 +1084,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
       '<div class="banner"><b>' + esc(sec === 'listening' ? (p.title || 'Part ' + (pi + 1)) : 'Part ' + (pi + 1)) + '</b><span>' + sc.correct + ' of ' + sc.total + ' correct in this test. Answers cannot be changed here.</span></div>' + body + bar + '</main>';
     // savollarni faqat o'qish holatiga o'tkazish va natijani yozish
     app.querySelectorAll('#pane-q input, #pane-q select').forEach(function (el) { el.disabled = true; });
+    if (sec === 'reading') { izohlarniQoy(app.querySelector('#pane-p .passage'), pi); bindIzohKorish(app.querySelector('#pane-p')); }
     var joy = sec === 'reading' ? joylarniTop(sec, pi, app.querySelector('#pane-p .passage'), sc) : {};
     var expl = D[sec].explain || {}, qilingan = {};
     p._nums.forEach(function (n) {
