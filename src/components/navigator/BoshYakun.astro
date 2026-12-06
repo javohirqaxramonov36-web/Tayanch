@@ -2,8 +2,6 @@
 // Bosh sahifa oxiri (CTA brifi, 2026-11-24): konturli marquee (bezak, aria-hidden) va laym yakuniy banner.
 // Marquee faqat transform bilan siljiydi, ekrandan chiqsa to'xtaydi, reduced motion'da qimirlamaydi.
 // "bugun." qora fonli blok: inline-block + line-height 1 (aks holda fon 1-qatorga chiqib qoladi).
-// Isbot chiplari: asoschining shaxsiy natijalari (muallif brifi), kafolat emas.
-import { asoschiNatijalari } from '../../data/boshSahifa';
 
 const qator = 'Top Admission ✦ SAT ✦ IELTS ✦ El-Yurt Umidi ✦';
 ---
@@ -15,16 +13,14 @@ const qator = 'Top Admission ✦ SAT ✦ IELTS ✦ El-Yurt Umidi ✦';
 <section class="by-banner" aria-labelledby="by-h">
   <p class="by-yorliq">Keyingi qadam</p>
   <h2 id="by-h" class="by-sarlavha">Birinchi qadam — <span>bugun.</span></h2>
-  <p class="by-matn">Qavatni tanlang va bepul darsni hoziroq boshlang. Reja, mashq va tahlil — bitta joyda.</p>
+  <p class="by-matn">Maqsadingizni tanlang va bepul qismni hoziroq boshlang. Reja, mashq va tahlil — bitta joyda.</p>
   <div class="by-harakatlar">
-    <a class="by-tugma" href="#qavat-tanlash" data-qavat-tanlash>
-      Qavatni tanlang
+    <a class="by-tugma" href="#maqsad">
+      Maqsadni tanlash
       <svg class="by-strelka" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
     </a>
     <a class="by-havola" href="https://t.me/tayanch_go" rel="noopener">Telegram kanal</a>
   </div>
-  <ul class="by-chiplar" role="list">{asoschiNatijalari.map((x) => <li>{x}</li>)}</ul>
-  <p class="by-izoh">Asoschining shaxsiy natijalari, kurssiz. Bu natija kafolati emas.</p>
 </section>
 <script>
   const m = document.querySelector<HTMLElement>('[data-by-marquee]');
@@ -76,13 +72,6 @@ const qator = 'Top Admission ✦ SAT ✦ IELTS ✦ El-Yurt Umidi ✦';
   @media (hover: hover) and (pointer: fine) { .by-tugma:hover svg { transform: translateX(var(--nav-strelka-siljish)); } }
   .by-tugma:focus-visible svg { transform: translateX(var(--nav-strelka-siljish)); }
   .by-havola { display: inline-flex; align-items: center; min-height: var(--size-touch-min); color: var(--color-nav-on-lime); font-weight: var(--font-weight-semibold); text-decoration: underline; text-underline-offset: 0.2em; }
-  .by-chiplar { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-  .by-chiplar li {
-    padding: var(--space-2) var(--space-3); border-radius: var(--radius-full);
-    background: color-mix(in srgb, var(--color-nav-on-lime) 10%, transparent);
-    font: var(--font-weight-medium) var(--text-nav-kod-size) / var(--text-nav-kod-lh) var(--font-mono);
-  }
-  .by-izoh { margin: 0; font-size: var(--text-caption-size); line-height: var(--text-small-lh); }
   @media (min-width: 640px) { .by-banner { padding: var(--space-16) var(--space-12); } }
 
   @media (prefers-reduced-motion: reduce) {
