@@ -9,6 +9,7 @@
 
 import type { SavolBolimi, SavolFormati } from './savolTuri';
 import type { Tarmoq, TarmoqSabab } from './adaptiv';
+import { belgilarTekshir, type Belgi } from './mockBelgi.ts';
 
 export type MockBosqich = 'ready' | 'module' | 'break' | 'done';
 export type MockHolatTuri = 'active' | 'finished' | 'abandoned';
@@ -207,9 +208,11 @@ export interface MockMahalliy {
   navbat: Record<string, SaqlashBand>;
   /** Cross out qilingan variantlar (faqat shu brauzerda) */
   ochirilgan: Record<string, string[]>;
+  /** R&W matnidagi Highlight & notes (faqat shu brauzerda, src/lib/sat/mockBelgi.ts) */
+  belgilar: Record<string, Belgi[]>;
 }
 
-export const bushMockMahalliy = (modul = 1): MockMahalliy => ({ modul, joriy: 0, navbat: {}, ochirilgan: {} });
+export const bushMockMahalliy = (modul = 1): MockMahalliy => ({ modul, joriy: 0, navbat: {}, ochirilgan: {}, belgilar: {} });
 
 /** localStorage dagi qiymatni tekshiradi; buzilgan yoki eski shakl bo'lsa bo'sh holat. */
 export function mockMahalliyTekshir(xom: string | null): MockMahalliy {
@@ -233,6 +236,12 @@ export function mockMahalliyTekshir(xom: string | null): MockMahalliy {
     if (x.ochirilgan && typeof x.ochirilgan === 'object') {
       for (const [k, v] of Object.entries(x.ochirilgan)) {
         if (Array.isArray(v)) m.ochirilgan[k] = v.filter((s): s is string => typeof s === 'string').slice(0, 6);
+      }
+    }
+    if (x.belgilar && typeof x.belgilar === 'object') {
+      for (const [k, v] of Object.entries(x.belgilar)) {
+        const b = belgilarTekshir(v);
+        if (b.length) m.belgilar[k] = b;
       }
     }
     return m;
@@ -290,6 +299,12 @@ export function mockXarita(savollar: Pick<MockSavol, 'id'>[], javoblar: Map<stri
 export function mockXaritaYorliq(b: MockXaritaBand): string {
   return [`Question ${b.raqam}`, b.javobli ? 'answered' : 'not answered', b.belgilangan ? 'marked for review' : '', b.joriy ? 'current' : '']
     .filter(Boolean).join(', ');
+}
+
+/** "Check your work": javob berilgan, javobsiz va "for review" soni. */
+export function xaritaSonlari(x: MockXaritaBand[]): { javobli: number; javobsiz: number; belgilangan: number } {
+  const javobli = x.filter((b) => b.javobli).length;
+  return { javobli, javobsiz: x.length - javobli, belgilangan: x.filter((b) => b.belgilangan).length };
 }
 
 /** "Next module" tasdiqlash matni: javobsiz va belgilangan savollar. */
