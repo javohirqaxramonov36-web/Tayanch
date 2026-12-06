@@ -634,6 +634,12 @@ export function pleyerniBoshla(app, D, katalog, base) {
     app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { setCur(+b.dataset.go, true); }; });
     app.querySelectorAll('[data-part]').forEach(function (b) { b.onclick = function () { var pi = +b.dataset.part; S.part = pi; S.cur = parts(S.sec)[pi]._nums[0]; save(); renderQA(); var pane = document.getElementById('pane-q'); if (pane) pane.scrollTop = 0; }; });
     var r = app.querySelector('[data-review]'); if (r) r.onclick = function () { save(); go('review/' + S.sec); };
+    // tor ekranda joriy savol katakchasi pastki qatorda ko'rinib tursin
+    var qator = app.querySelector('.bar .parts'), joriy = qator && (qator.querySelector('.cell.cur') || qator.querySelector('.pcur'));
+    if (qator && joriy && qator.scrollWidth > qator.clientWidth) {
+      var q = qator.getBoundingClientRect(), j = joriy.getBoundingClientRect();
+      qator.scrollLeft += j.left - q.left - (q.width - j.width) / 2;
+    }
   }
   function bindArrows() {
     var l = index(S.sec).list;

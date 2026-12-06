@@ -234,12 +234,13 @@ dialog h2 { margin: 0 0 10px; font-size: 18px; }
   .mtabs { display: flex; margin: 8px 12px 0; border: 1px solid var(--ink); flex-shrink: 0; }
   .mtabs button { flex: 1; border: 0; background: var(--bg); padding: 8px; cursor: pointer; font-weight: 700; }
   .mtabs button.on { background: var(--ink); color: var(--bg); }
-  .split { display: block; }
-  .split .left, .split .right { height: 100%; }
+  /* Telefonda o'q tugmalari matn ustida suzmaydi: savollar ostida alohida qator. */
+  .body { flex-direction: column; }
+  .split .left, .split .right { flex: 1; min-height: 0; }
   .split .divider { display: none; }
   .split.show-q .left, .split.show-p .right { display: none; }
-  .col, .single { padding: 12px 12px 72px; }
-  .arrows { right: 12px; bottom: 8px; }
+  .col, .single { padding: 12px 12px 24px; }
+  .arrows { position: static; justify-content: flex-end; padding: 6px 12px; background: var(--bg); border-top: 1px solid var(--line); flex-shrink: 0; }
   .bar { height: 56px; }
   .bar .parts { padding: 0 8px; }
   .pother { min-width: 0; flex: 0 0 auto; }
@@ -275,7 +276,7 @@ html.t-bw, html.t-yb { color-scheme: dark; --review: #ffb86b; }
 .exam-main { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 
 /* Passage ichida ko'rib chiqish (#check/<bo'lim>): faqat o'qish, rang + matn yorlig'i (rang yolg'iz ma'no tashimaydi). */
-.ckbtn { display: inline-block; margin: 14px 0 4px; text-decoration: none; }
+.ckbtn { display: inline-flex; margin: 14px 0 4px; text-decoration: none; }
 .maqsad { margin: 8px 0 0; font-weight: 700; }
 .ckbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 16px; }
 .cklegend { margin: 0; font-size: 14px; display: flex; gap: 12px; }
@@ -351,5 +352,4 @@ mark.cm.on { outline: 2px solid var(--focus); }
   .notesbtn { height: 30px; padding: 0 6px; font-size: 12px; }
   .arrows button { width: 38px; height: 38px; }
   .arrows button.flagbtn { height: 38px; padding: 0 8px; font-size: 12px; }
-  .passage { padding-bottom: 64px; }
 }
