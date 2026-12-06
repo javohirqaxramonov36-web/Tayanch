@@ -11,6 +11,7 @@ import { saytListeningTestlari } from '../../../lib/ielts/listening/saytTestlari
 import { saytTestlari } from '../../../lib/ielts/reading/saytTestlari';
 import { savolRaqamlari } from '../../../lib/ielts/reading/sxema';
 import { yol } from '../../../lib/yol';
+import { mockKatalogYoli } from '../../../lib/ielts/mock/katalog';
 
 const manba = (id: string) => manbalar.find((m) => m.id === id)!;
 const testlar = (await saytTestlari()).map((test) => ({
@@ -88,6 +89,31 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
       </aside>
     </section>
 
+    <section class="panel karta" aria-labelledby="panel-h" data-mock-panel hidden>
+      <div class="panel-top">
+        <h2 id="panel-h">Your mock tests</h2>
+        <p class="kichik">Results are saved on this device. The band is an estimate and is shown only for a full 40-question test.</p>
+      </div>
+      <div class="panel-bosh" data-panel-bosh hidden>
+        <p>No mock tests yet. Take a Listening or Reading mock and your results will appear here.</p>
+        <a class="t-tugma ielts-tugma--urgu" href={yol(mockKatalogYoli)}>Choose a mock test</a>
+      </div>
+      <div data-panel-davom hidden>
+        <h3>Continue</h3>
+        <ul class="panel-davom" data-panel-davom-royxat></ul>
+      </div>
+      <div class="panel-raqam" data-panel-raqam hidden></div>
+      <figure class="panel-grafik" data-panel-grafik hidden>
+        <figcaption>Estimated band, last 10 full tests <span class="belgi"><span class="b-l">Listening</span> <span class="b-r">Reading</span></span></figcaption>
+        <div data-panel-svg></div>
+        <table class="sr" data-panel-jadval><caption>Band by test</caption><thead><tr><th scope="col">Date</th><th scope="col">Section</th><th scope="col">Test</th><th scope="col">Band</th></tr></thead><tbody></tbody></table>
+      </figure>
+      <div data-panel-oxirgi hidden>
+        <h3>Recent results</h3>
+        <ul class="panel-oxirgi" data-panel-oxirgi-royxat></ul>
+      </div>
+    </section>
+
     <section class="holat-va-reja" aria-label="Status and next task">
       <article class="karta" data-holat hidden aria-labelledby="holat-h">
         <h2 id="holat-h">My progress</h2>
@@ -128,6 +154,7 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
   import { bandMatn } from '../../../lib/ielts/reading/band';
   import { READING_YOL } from '../../../lib/ielts/reading/ekran/yollar';
   import { yol } from '../../../lib/yol';
+  import { NATIJALAR_KALIT, natijalarniOqi, bolimXulosa, davomEtadiganlar, daqiqaMatn, type MockNatija, type MockBolimId } from '../../../lib/ielts/mock/panel';
 
   const ildiz = document.querySelector<HTMLElement>('[data-ielts-bosh]')!;
   const M = JSON.parse(ildiz.dataset.ieltsBosh!) as { testlar: { id: string; nomi: string; jami: number }[]; darsIdlar: string[] };
@@ -238,9 +265,103 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
     }
   }
 
+  // ---------- mock paneli ----------
+  const NOM: Record<MockBolimId, string> = { listening: 'Listening', reading: 'Reading', writing: 'Writing' };
+  const sana = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const el = <K extends keyof HTMLElementTagNameMap>(teg: K, sinf?: string, matn?: string) => {
+    const x = document.createElement(teg); if (sinf) x.className = sinf; if (matn !== undefined) x.textContent = matn; return x;
+  };
+  const natijaHavola = (n: MockNatija) => `${n.u}#result/${n.sec}`;
+  const natijaMatn = (n: MockNatija) => n.c === null ? 'Answers saved' : `${n.c}/${n.t}` + (n.bm ? ` · band ${n.bm}` : '');
+  function chizGrafik(qator: { sec: MockBolimId; n: MockNatija[] }[]) {
+    const W = 320, H = 150, chap = 26, past = 18, tepa = 8;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'grafik-svg');
+    const y = (b: number) => tepa + (H - past - tepa) * (1 - b / 9);
+    for (const b of [0, 3, 6, 9]) {
+      const l = document.createElementNS(ns, 'line'); l.setAttribute('x1', String(chap)); l.setAttribute('x2', String(W)); l.setAttribute('y1', String(y(b))); l.setAttribute('y2', String(y(b))); l.setAttribute('class', 'g-chiziq'); svg.append(l);
+      const t = document.createElementNS(ns, 'text'); t.setAttribute('x', '0'); t.setAttribute('y', String(y(b) + 4)); t.setAttribute('class', 'g-matn'); t.textContent = String(b); svg.append(t);
+    }
+    for (const { sec, n } of qator) {
+      if (!n.length) continue;
+      const qadam = n.length > 1 ? (W - chap - 12) / (n.length - 1) : 0;
+      const nuqtalar = n.map((x, i) => [chap + 6 + i * qadam, y(x.b ?? 0)] as const);
+      const pl = document.createElementNS(ns, 'polyline'); pl.setAttribute('points', nuqtalar.map((p) => p.join(',')).join(' ')); pl.setAttribute('class', `g-${sec}`); svg.append(pl);
+      for (const [px, py] of nuqtalar) {
+        const m = document.createElementNS(ns, sec === 'listening' ? 'rect' : 'circle');
+        if (m.tagName === 'rect') { m.setAttribute('x', String(px - 3.5)); m.setAttribute('y', String(py - 3.5)); m.setAttribute('width', '7'); m.setAttribute('height', '7'); }
+        else { m.setAttribute('cx', String(px)); m.setAttribute('cy', String(py)); m.setAttribute('r', '4'); }
+        m.setAttribute('class', `g-nuqta g-${sec}`); svg.append(m);
+      }
+    }
+    return svg;
+  }
+  function panelniYangila() {
+    const panel = top('mock-panel');
+    const natijalar = natijalarniOqi(json(NATIJALAR_KALIT));
+    let kalitlar: string[] = [];
+    try { kalitlar = Object.keys(localStorage); } catch { kalitlar = []; }
+    const davom = davomEtadiganlar(kalitlar, json, Date.now());
+    panel.hidden = false;
+    top('panel-bosh').hidden = natijalar.length > 0 || davom.length > 0;
+
+    const dr = top('panel-davom-royxat'); dr.replaceChildren();
+    for (const d of davom) {
+      const li = el('li');
+      const chap = el('div');
+      chap.append(el('b', '', d.title), el('span', 'kichik', ` · ${NOM[d.sec]}${d.practice ? ' · Practice' : ''}`));
+      const holat = d.paused ? 'Paused' : d.qolganMs === null ? 'In progress' : d.qolganMs > 0 ? `${daqiqaMatn(d.qolganMs)} left` : 'Time is up';
+      chap.append(el('p', 'kichik', holat));
+      const a = el('a', 't-tugma t-tugma--ikkinchi', 'Continue') as HTMLAnchorElement;
+      a.href = `${d.u}#test/${d.sec}`; a.setAttribute('aria-label', `Continue ${d.title}, ${NOM[d.sec]}`);
+      li.append(chap, a); dr.append(li);
+    }
+    top('panel-davom').hidden = davom.length === 0;
+
+    const raqam = top('panel-raqam'); raqam.replaceChildren();
+    for (const sec of ['listening', 'reading', 'writing'] as MockBolimId[]) {
+      const x = bolimXulosa(natijalar, sec);
+      if (!x.soni) continue;
+      const k = el('div', 'raqam-karta');
+      k.append(el('h3', '', NOM[sec]));
+      const dl = el('dl');
+      const q = (nomi: string, qiymat: string) => { const d = el('div'); d.append(el('dt', '', nomi), el('dd', '', qiymat)); dl.append(d); };
+      q('Tests', String(x.soni));
+      if (sec !== 'writing') {
+        q('Latest', x.oxirgi ? natijaMatn(x.oxirgi) : '–');
+        q('Best band', x.engYaxshi?.bm ?? '–');
+      }
+      k.append(dl); raqam.append(k);
+    }
+    raqam.hidden = raqam.children.length === 0;
+
+    const l = bolimXulosa(natijalar, 'listening').grafik, r = bolimXulosa(natijalar, 'reading').grafik;
+    const grafik = top('panel-grafik');
+    grafik.hidden = l.length + r.length < 2;
+    if (!grafik.hidden) {
+      top('panel-svg').replaceChildren(chizGrafik([{ sec: 'listening', n: l }, { sec: 'reading', n: r }]));
+      const tb = grafik.querySelector('tbody')!; tb.replaceChildren();
+      for (const n of [...l, ...r].sort((a, b) => a.d - b.d)) {
+        const tr = el('tr'); tr.append(el('td', '', sana(n.d)), el('td', '', NOM[n.sec]), el('td', '', n.title), el('td', '', n.bm ?? '–')); tb.append(tr);
+      }
+    }
+
+    const or = top('panel-oxirgi-royxat'); or.replaceChildren();
+    for (const n of natijalar.slice(-5).reverse()) {
+      const li = el('li');
+      const a = el('a', '', `${n.title} · ${NOM[n.sec]}`) as HTMLAnchorElement; a.href = natijaHavola(n);
+      li.append(a, el('span', 'kichik', `${natijaMatn(n)} · ${n.pr ? 'Practice · ' : ''}${sana(n.d)}`));
+      or.append(li);
+    }
+    top('panel-oxirgi').hidden = natijalar.length === 0;
+  }
+
+  panelniYangila();
   void yangila();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) void yangila(); else window.clearTimeout(taymer); });
-  addEventListener('pageshow', (event) => { if (event.persisted) void yangila(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { void yangila(); panelniYangila(); } else window.clearTimeout(taymer); });
+  addEventListener('pageshow', (event) => { if (event.persisted) { void yangila(); panelniYangila(); } });
+  addEventListener('storage', (event) => { if (event.key === null || event.key === NATIJALAR_KALIT || event.key.startsWith('tayanch:imtihon:')) panelniYangila(); });
   addEventListener('storage', (event) => {
     if (event.key === null || [FAOL_KALIT, ESKI_URINISHLAR_KALIT, URINISHLAR_KALIT, KALIT_IELTS_REJA, darsKalitlari('ielts').progress, 'tayanch:ielts-takrorlash'].includes(event.key)) void yangila();
   });
@@ -280,6 +401,35 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
   .statistika > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-5); padding-block: var(--space-3); border-bottom: var(--border-width-1) solid var(--color-border); }
   .statistika dt { color: var(--color-text-secondary); }
   .statistika dd { margin: 0; font-weight: var(--text-button-weight); }
+  .panel { width: 100%; gap: var(--space-5); }
+  .panel :global(h3) { font-size: var(--text-body-size); line-height: var(--text-body-lh); margin-bottom: var(--space-2); }
+  .panel-top { display: grid; gap: var(--space-1); }
+  .panel-bosh { display: grid; gap: var(--space-3); justify-items: start; }
+  .panel > div, .panel > figure { width: 100%; margin: 0; }
+  .panel-davom, .panel-oxirgi { list-style: none; margin: 0; padding: 0; display: grid; }
+  .panel-davom :global(li) { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding-block: var(--space-3); border-bottom: var(--border-width-1) solid var(--color-border); }
+  .panel-davom :global(.t-tugma) { margin-top: 0; }
+  .panel-oxirgi :global(li) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); padding-block: var(--space-2); border-bottom: var(--border-width-1) solid var(--color-border); }
+  .panel-raqam { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .panel-raqam :global(.raqam-karta) { padding: var(--space-4); border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-sunken); }
+  .panel-raqam :global(dl) { margin: 0; display: grid; gap: var(--space-2); }
+  .panel-raqam :global(dl > div) { display: flex; justify-content: space-between; gap: var(--space-3); }
+  .panel-raqam :global(dt) { color: var(--color-text-secondary); }
+  .panel-raqam :global(dd) { margin: 0; font-weight: var(--text-button-weight); font-variant-numeric: tabular-nums; }
+  .panel-grafik figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); font-size: var(--text-small-size); color: var(--color-text-secondary); margin-bottom: var(--space-2); }
+  .belgi { display: inline-flex; gap: var(--space-4); }
+  .b-l::before, .b-r::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: var(--space-1); vertical-align: -1px; }
+  .b-l::before { background: var(--color-info-ui); }
+  .b-r::before { background: var(--color-floor-ielts-ui); border-radius: var(--radius-full); }
+  .panel-grafik :global(.grafik-svg) { width: 100%; max-width: 560px; height: auto; display: block; }
+  .panel-grafik :global(.g-chiziq) { stroke: var(--color-border); stroke-width: 1; }
+  .panel-grafik :global(.g-matn) { fill: var(--color-text-secondary); font-size: 10px; }
+  .panel-grafik :global(polyline) { fill: none; stroke-width: 2; }
+  .panel-grafik :global(polyline.g-listening) { stroke: var(--color-info-ui); stroke-dasharray: 5 3; }
+  .panel-grafik :global(polyline.g-reading) { stroke: var(--color-floor-ielts-ui); }
+  .panel-grafik :global(.g-nuqta.g-listening) { fill: var(--color-info-ui); }
+  .panel-grafik :global(.g-nuqta.g-reading) { fill: var(--color-floor-ielts-ui); }
+  .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .eslatma { display: grid; gap: var(--space-3); font-size: var(--text-small-size); line-height: var(--text-small-lh); color: var(--color-text-secondary); }
   @media (hover: hover) { a.karta-havola:hover .karta, a.konikma-havola:hover { background: var(--color-surface-sunken); } }
   @media (min-width: 768px) {
