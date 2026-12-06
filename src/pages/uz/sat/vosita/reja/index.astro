@@ -167,6 +167,7 @@ const BOLIMLAR: { kalit: SavolBolim; nomi: string }[] = [
     kunFarqi, BOSQICH_NOMI, BLOK_DAQIQA, ZAIF_MAKS, MAKS_HAFTA, KALIT_HAFTALIK,
     type Reja, type RejaKirish, type Topshiriq, type EskiReja, type RejaKvota, type TopshiriqTuri,
   } from '../../../../../lib/sat/reja';
+  import { urlZaif } from '../../../../../lib/sat/keyingiQadam';
   import { haqiqiyApi, type RejaApi } from '../../../../../lib/sat/rejaApi';
   import { tiklanishYozuv } from '../../../../../lib/sat/usageBar';
   import { xatoTuri } from '../../../../../lib/savolBanki';
@@ -204,7 +205,7 @@ const BOLIMLAR: { kalit: SavolBolim; nomi: string }[] = [
     zaif: new Set<string>(),
     zaifTegildi: false,
     taklif: [] as string[],
-    taklifManba: null as 'stat' | 'daftar' | null,
+    taklifManba: null as 'stat' | 'daftar' | 'mock' | null,
     ochiqHaftalar: null as Set<number> | null,
     band: false,
   };
@@ -259,9 +260,11 @@ const BOLIMLAR: { kalit: SavolBolim; nomi: string }[] = [
       : `${s.zaif.size} of ${ZAIF_MAKS} selected`;
     const t = $('taklif-izoh');
     t.hidden = !s.taklif.length;
-    t.textContent = s.taklifManba === 'stat'
-      ? 'Suggested from your question bank answers: under 60% correct with at least 5 answers.'
-      : 'Suggested from your lesson mistake log: 2 or more mistakes in a lesson.';
+    t.textContent = s.taklifManba === 'mock'
+      ? 'Selected from your latest mock test result (weakest skills first). Change them if you like, then build the plan.'
+      : s.taklifManba === 'stat'
+        ? 'Suggested from your question bank answers: under 60% correct with at least 5 answers.'
+        : 'Suggested from your lesson mistake log: 2 or more mistakes in a lesson.';
   }
   for (const c of chiplar) c.addEventListener('click', () => {
     const skill = c.dataset.skill!;
@@ -745,6 +748,15 @@ const BOLIMLAR: { kalit: SavolBolim; nomi: string }[] = [
     if (!s.taklif.length) {
       const daftar = oqi<unknown>(KALIT_XATO_DAFTARI, []);
       taklifQoy(zaifTaklifDaftar(Array.isArray(daftar) ? daftar.filter((x) => x && typeof x.modul === 'string') : []), 'daftar');
+    }
+    // Mock natijasidan "Add to my weekly plan" (?zaif=a|b|c): shu ko'nikmalar tanlanadi; saqlash (va plan_rebuilds kvotasi) odatdagidek.
+    const mockZaif = urlZaif(location.search);
+    if (mockZaif.length) {
+      s.taklif = mockZaif;
+      s.taklifManba = 'mock';
+      s.zaif = new Set(mockZaif);
+      s.zaifTegildi = true;
+      chiplarniChiz();
     }
     $('yuklanmoqda').hidden = true;
     chiz();

@@ -13,10 +13,14 @@ import ManbaBlok from '../../../../../../components/ManbaBlok.astro';
 import DesmosHavola from '../../../../../../components/sat/DesmosHavola.astro';
 import { ichkiSahifa } from '../../../../../../data/satSahifalar';
 import { yol } from '../../../../../../lib/yol';
+import { manbalar } from '../../../../../../data/manbalar';
 import { YORLIQLAR, yorliqYozuv, ariaYorliq } from '../../../../../../lib/sat/mockYorliq';
 
 const sahifa = ichkiSahifa('mashq/mock/imtihon/');
 const kirishUrl = yol('/uz/sat/mashq/mock/');
+// Domen va ko'nikma nomlari: CB40 (College Board, rasmiy).
+const cb40 = manbalar.find((m) => m.id === 'CB40')!;
+const domenManba = JSON.stringify({ t: cb40.tashkilot, h: cb40.havola, s: cb40.tekshirilganSana });
 const IK = {
   xarita: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
   soat: ['M12 7v5l3 2', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'],
@@ -51,7 +55,7 @@ const IK = {
 
   <SatSavol />
   <MockUslub />
-  <div class="mk mk-imtihon" data-kurs={JSON.stringify(kursTavsiyaYollari())} id="mk" data-kirish-url={kirishUrl} data-hisob-url={yol('/uz/hisob/kirish/')}>
+  <div class="mk mk-imtihon" data-kurs={JSON.stringify(kursTavsiyaYollari())} id="mk" data-domen-manba={domenManba} data-kirish-url={kirishUrl} data-hisob-url={yol('/uz/hisob/kirish/')}>
     {import.meta.env.DEV && <p class="mk-pill-namuna" id="namuna-pill" hidden>Sample questions</p>}
 
     <section class="mk-karta" id="yuklash" role="status">
@@ -192,6 +196,8 @@ const IK = {
 <script>
   import { kursBogliqlar, tavsiyaKursYoli, type KursTavsiyaMavzu } from '../../../../../../lib/sat/kursTavsiya';
   import { hisobMijoz } from '../../../../../../lib/hisob';
+  import { yol } from '../../../../../../lib/yol';
+  import { keyingiQadam, vaqtMatni as ortachaMatni, type KeyingiQadam } from '../../../../../../lib/sat/keyingiQadam';
   import { savolChiz, type SavolKorsatkich } from '../../../../../../lib/sat/savolKorsatkich';
   import { BOSH_HOLAT, type SavolHolati } from '../../../../../../lib/sat/savolTuri';
   import { sprTekshir } from '../../../../../../lib/sat/sprFormat';
@@ -755,6 +761,9 @@ const IK = {
     quti.append(dl);
     quti.append(el('p', 'mk-matn', 'How the estimate works: each section score is 200 + 600 × (correct answers ÷ questions), rounded to the nearest 10. The real SAT uses its own scoring method for adaptive modules, so a real score can be different. Use this number to compare your own mock tests, not to predict your SAT score.'));
 
+    const kq = keyingiQadam(N.questions);
+    quti.append(keyingiQadamBolimi(kq, otilgan));
+
     // P31: adaptive-style 2-modul izohi (faqat oson / qiyin tarmoqda; imtihon davomida ko'rsatilmaydi).
     const izohlar = (['rw', 'math'] as const).map((b) => tarmoqIzohi(b, N.adaptive?.[b])).filter((x): x is string => !!x);
     if (izohlar.length) {
@@ -815,6 +824,14 @@ const IK = {
     jt.append(tb);
     jq.append(jt);
     sohaBolim.append(jq);
+    sohaBolim.append(konikmaJadvali(kq));
+    const dm = JSON.parse(ildiz.dataset.domenManba!) as { t: string; h: string; s: string };
+    const manba = el('p', 'mk-meta', 'Domain and skill names: ');
+    const ma = el('a', '', `${dm.t}, Digital SAT content domains`);
+    ma.href = dm.h;
+    ma.rel = 'noopener';
+    manba.append(ma, `, checked ${dm.s}.`);
+    sohaBolim.append(manba);
     quti.append(sohaBolim);
 
     const vaqtBolim = el('section', 'mk-bolim');
@@ -837,6 +854,7 @@ const IK = {
     vt.append(vtb);
     vjq.append(vt);
     vaqtBolim.append(vh, vjq);
+    if (kq.vaqt.length) vaqtBolim.append(el('p', 'mk-bolim-izoh', `Average time per answered question (from your answers): ${kq.vaqt.map((v) => `${BOLIM_NOMI[v.section]} ${ortachaMatni(v.ortachaMs)}`).join(' · ')}.`));
     quti.append(vaqtBolim);
 
     const xatolar = N.questions.filter((q) => q.answered && !q.is_correct);
@@ -852,6 +870,78 @@ const IK = {
 
     korsat('natija');
     h1.focus();
+  }
+
+  /** "Your next step": eng zaif 1–3 ko'nikma (qoida src/lib/sat/keyingiQadam.ts), bank va reja havolalari. */
+  function keyingiQadamBolimi(kq: KeyingiQadam, otilgan: Set<string>) {
+    const b = el('section', 'mk-bolim mk-keyingi');
+    b.setAttribute('aria-labelledby', 'keyingi-h');
+    const h = el('h2', '', 'Your next step');
+    h.id = 'keyingi-h';
+    b.append(h);
+    if (kq.xatosiz) {
+      b.append(el('p', 'mk-bolim-izoh', 'Great result: every answer in this mock test is correct. Keep your level with harder questions from the question bank.'));
+      const amal = el('div', 'mk-amal');
+      kq.qiyinMashq.forEach((x, i) => {
+        const a = el('a', i === 0 ? 't-tugma sat-tugma--kok' : 't-tugma t-tugma--ikkinchi', `Practice hard ${BOLIM_NOMI[x.section]} questions`);
+        a.href = yol(x.ref);
+        amal.append(a);
+      });
+      b.append(amal);
+      return b;
+    }
+    b.append(el('p', 'mk-bolim-izoh', kq.zaif.length === 1
+      ? 'Start with this skill. The button opens the question bank with it already selected.'
+      : `Start with these ${kq.zaif.length} skills, weakest first. Each button opens the question bank with the skill already selected.`));
+    const ol = el('ol', 'mk-qadamlar');
+    for (const z of kq.zaif) {
+      const li = el('li', 'mk-qadam');
+      li.append(el('h3', '', z.skill), el('p', 'mk-meta', `${BOLIM_NOMI[z.section]} · ${z.domain} · ${z.correct} of ${z.total} correct`));
+      const amal = el('div', 'mk-amal');
+      const a = el('a', 't-tugma sat-tugma--kok', 'Practice this skill');
+      a.href = yol(z.bankRef);
+      a.setAttribute('aria-label', `Practice this skill: ${z.skill}`);
+      amal.append(a);
+      const kurs = tavsiyaKursYoli(kursMavzular, z, otilgan);
+      if (kurs) {
+        const k = el('a', 'mk-qadam-havola', 'Study it in the Math course');
+        k.href = kurs;
+        amal.append(k);
+      }
+      li.append(amal);
+      ol.append(li);
+    }
+    b.append(ol);
+    if (kq.rejaRef) {
+      const r = el('div', 'mk-amal');
+      const a = el('a', 't-tugma t-tugma--ikkinchi', 'Add to my weekly plan');
+      a.href = yol(kq.rejaRef);
+      r.append(a);
+      b.append(r, el('p', 'mk-meta', 'The study planner opens with these skills selected. You check the plan and save it there.'));
+    }
+    return b;
+  }
+
+  /** Ko'nikma bo'yicha to'g'ri / jami (yig'ma jadval). */
+  function konikmaJadvali(kq: KeyingiQadam) {
+    const d = el('details');
+    d.append(el('summary', '', `Show by skill (${kq.konikmalar.length})`));
+    const jq = el('div', 'mk-jadval-quti');
+    const jt = el('table', 'mk-jadval');
+    jt.innerHTML = '<thead><tr><th scope="col">Skill</th><th scope="col">Correct</th></tr></thead>';
+    const tb = el('tbody');
+    for (const k of kq.konikmalar) {
+      const tr = el('tr');
+      const th = el('th');
+      th.scope = 'row';
+      th.append(el('span', '', k.skill), el('span', 'mk-meta', ` · ${BOLIM_NOMI[k.section]}`));
+      tr.append(th, el('td', 'son', `${k.correct} of ${k.total}`));
+      tb.append(tr);
+    }
+    jt.append(tb);
+    jq.append(jt);
+    d.append(jq);
+    return d;
   }
 
   function savolBolimi(hid: string, sarlavha: string, izoh: string, qs: MockNatijaSavol[], tur: 'xato' | 'otkaz', yigma = false) {
