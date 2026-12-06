@@ -90,15 +90,13 @@ const tekshirilmagan = [
   <div class="ichki ta-sahifa">
     <QavatFoto bolim="top-admission" />
 
-    <AdmHero id="ta-sarlavha" yorliq="Bo'lim kirishi" sarlavha="Top" urgu="Admission">
+    <AdmHero id="ta-sarlavha" yorliq="Top Admission" sarlavha="Chet elda" urgu="grant bilan oʻqish">
       <p class="adm-hero-matn">Chet el universitetiga ariza yoʻlini rasmiy manbalar bilan koʻrsatamiz. Natija kafolatlanmaydi.</p>
-      <p class="adm-hero-matn qisman">Boʻlimda: <a href={yol('/uz/top-admission/grantlar/')}>grantlar katalogi</a>, <a href={yol('/uz/top-admission/davlatlar/')}>davlatlarni taqqoslash</a>, <a href={yol('/uz/top-admission/universitetlar/')}>universitet tanlash</a>, <a href={yol('/uz/top-admission/kurs/')}>16 darslik kurs</a> va <a href={yol('/uz/top-admission/manbalar/')}>ochiq manbalar</a>.</p>
       <Fragment slot="tugmalar">
         <a class="t-tugma adm-tugma--urgu" href={vosita}>
-          Yoʻlimni topish
+          Yoʻlimni topish: 3 savol
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
-        <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/deadline/')}>Barcha muddatlar</a>
       </Fragment>
     </AdmHero>
 
@@ -243,7 +241,7 @@ const tekshirilmagan = [
       <p class="adm-manba" data-adm-bosh hidden>Hozircha yaqin muddat yoʻq. Keyingi eʼlonlar <a class="havola" href={yol('/uz/deadline/')}>Muddatlar</a> sahifasida.</p>
     </section>
 
-    <section class="mening-yolim adm-karta" id="mening-yolim" aria-labelledby="mening-sarlavha" data-mening-yolim>
+    <section class="mening-yolim adm-karta" id="mening-yolim" aria-labelledby="mening-sarlavha" hidden data-mening-yolim>
       <h2 id="mening-sarlavha" class="adm-eyebrow">Mening yoʻlim</h2>
       <div data-holat="bosh">
         <p class="mening-asosiy">Hali yoʻl tanlanmagan</p>
@@ -309,6 +307,8 @@ const tekshirilmagan = [
         blok.querySelector<HTMLElement>('[data-holat="bosh"]')!.hidden = true;
         blok.querySelector<HTMLElement>('[data-holat="bor"]')!.hidden = false;
       }
+      // Yangi mehmonga bo'sh holat ko'rsatilmaydi (hero va vosita allaqachon 3 savolni taklif qiladi), 2026-12-06
+      blok.hidden = tanlov.length === 0;
     } catch { /* o'qib bo'lmadi: bo'sh holat qoladi */ }
   };
   meningYolim();
@@ -398,6 +398,7 @@ const tekshirilmagan = [
   .tez-kod, .tez-nom, .tez-soni { white-space: nowrap; }
 
   .yol-qator { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: stretch; }
+  .mening-yolim[hidden] { display: none; }
   .mening-yolim { flex: 1 1 260px; padding: var(--space-6); display: grid; gap: var(--space-3); align-content: start; }
   .mening-yolim > div:not([hidden]) { display: grid; gap: var(--space-2); justify-items: start; }
   .mening-asosiy { font-size: var(--text-h3-size); line-height: var(--text-h3-lh); font-weight: var(--font-weight-extrabold); }
