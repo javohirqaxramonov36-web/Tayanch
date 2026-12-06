@@ -110,8 +110,9 @@ test('mockXarita, yorliq va topshirish ogohi', () => {
 test('kreditMatni: cheklovsiz, sarflangan, tugagan', () => {
   assert.deepEqual(kreditMatni(undefined), { matn: 'No limit on your plan', qoldi: true });
   assert.deepEqual(kreditMatni({ max: null, per: 'day', used: 4, resets_at: '' }), { matn: 'No limit on your plan', qoldi: true });
-  assert.deepEqual(kreditMatni({ max: 2, per: 'month', used: 1, resets_at: '' }), { matn: '1 of 2 used this month', qoldi: true });
+  assert.deepEqual(kreditMatni({ max: 2, per: 'month', used: 1, resets_at: '' }), { matn: '1 left this month', qoldi: true });
   assert.deepEqual(kreditMatni({ max: 1, per: 'month', used: 1, resets_at: '' }), { matn: 'None left this month', qoldi: false });
+  assert.deepEqual(kreditMatni({ max: 3, per: 'day', used: 0, resets_at: '' }), { matn: '3 left today', qoldi: true });
   assert.deepEqual(kreditMatni({ max: 1, per: 'day', used: 3, resets_at: '' }), { matn: 'None left today', qoldi: false });
 });
 

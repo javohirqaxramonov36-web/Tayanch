@@ -302,13 +302,13 @@ export function topshirishOgohi(x: MockXaritaBand[]): string {
 
 // ---------- Kreditlar ----------
 
-/** Kirish sahifasidagi qator: "No limit on your plan", "1 of 2 used this month", "None left this month". */
+/** Kirish sahifasidagi qator: "No limit on your plan", "1 left this month", "None left this month". Raqam plans.limits dan (server). */
 export function kreditMatni(k: MockKredit | undefined): { matn: string; qoldi: boolean } {
   if (!k || k.max === null) return { matn: 'No limit on your plan', qoldi: true };
   const davr = k.per === 'month' ? 'this month' : 'today';
   const qolgan = Math.max(k.max - k.used, 0);
   if (!qolgan) return { matn: `None left ${davr}`, qoldi: false };
-  return { matn: `${Math.min(k.used, k.max)} of ${k.max} used ${davr}`, qoldi: true };
+  return { matn: `${qolgan} left ${davr}`, qoldi: true };
 }
 
 // ---------- Natija ----------
