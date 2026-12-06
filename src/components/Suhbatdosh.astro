@@ -60,8 +60,13 @@ const matn = inglizcha ? {
 </li>
 
 <script>
-  import { suhbatdoshniUla } from '../lib/suhbatdosh';
-  suhbatdoshniUla();
+  // Band faqat kirgan foydalanuvchiga ko'rinadi (standart holatda hidden). supabase-js og'ir: sessiya kaliti
+  // shu brauzerda bo'lsagina yuklanadi (holatHisob.ts bilan bir xil yondashuv). Kirish boshqa sahifada bo'ladi,
+  // shuning uchun keyingi sahifa ochilishida band ulanadi.
+  import { hisobSozlama } from '../data/hisobSozlama';
+  let sessiya = false;
+  try { sessiya = localStorage.getItem(hisobSozlama.sessiyaKaliti) !== null; } catch { /* xotira yopiq */ }
+  if (sessiya) void import('../lib/suhbatdosh').then((m) => m.suhbatdoshniUla());
 </script>
 
 <style>
