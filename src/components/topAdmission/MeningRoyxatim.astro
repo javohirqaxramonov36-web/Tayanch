@@ -8,7 +8,7 @@ import { getCollection } from 'astro:content';
 import kurslarJson from '../../data/topAdmission/kurslar.json';
 import { kurslarSxema } from '../../lib/topAdmission/sxema';
 import { faktKorinadimi, type Fakt } from '../../lib/topAdmission/fakt';
-import { IELTS_BALLARI, ieltsMatni, uniXulosasi, type DavlatYashash, type UniKirish } from '../../lib/topAdmission/universitetMoslik';
+import { IELTS_BALLARI, ieltsMatni, uniXulosasi, yashashTanla, type UniKirish } from '../../lib/topAdmission/universitetMoslik';
 import { deadlineSanasi, grantKorinadimi, toliqQoplaydimi, type GrantKirish } from '../../lib/topAdmission/grantKatalog';
 import type { Nomzod } from '../../lib/topAdmission/shaxsiyRoyxat';
 import { KALIT } from '../../data/topshirishYoli';
@@ -18,7 +18,7 @@ const kurslar = kurslarSxema.parse(kurslarJson);
 const refId = (r: unknown) => (r && typeof r === 'object' && 'id' in r ? String((r as { id: string }).id) : String(r ?? ''));
 const davlatlar = await getCollection('davlatlar');
 const davlatNom = new Map(davlatlar.map((e) => [e.id, e.data.nom_uz as string]));
-const yashash = new Map<string, DavlatYashash>(davlatlar.map((e) => [e.id, { viza_yashash_summasi: e.data.narx.viza_yashash_summasi as Fakt, valyuta: e.data.narx.valyuta }]));
+const davlatNarx = new Map(davlatlar.map((e) => [e.id, e.data.narx as { viza_yashash_summasi: Fakt; viza_yashash_summasi_london?: Fakt; valyuta: string }]));
 const matn = (f: Fakt | undefined) => (f && faktKorinadimi(f) && typeof f.qiymat === 'string' ? f.qiymat : null);
 
 const unilar: Nomzod[] = (await getCollection('universitetlar')).map((e) => {
@@ -28,7 +28,7 @@ const unilar: Nomzod[] = (await getCollection('universitetlar')).map((e) => {
     tur: 'universitet', slug: u.slug, nom: u.nom, davlat: u.davlat, davlatNom: davlatNom.get(u.davlat) ?? u.davlat,
     daraja: 'bakalavr', sana: deadlineSanasi(dl), muddatMatn: matn(dl),
     havola: faktKorinadimi(dl) && dl.source_url ? dl.source_url : yol(`/uz/top-admission/universitetlar/#uni-${u.slug}`),
-    xulosa: uniXulosasi(u, kurslar, yashash.get(u.davlat) ?? null),
+    xulosa: uniXulosasi(u, kurslar, yashashTanla(u, davlatNarx.get(u.davlat))),
   };
 });
 const grantlar: Nomzod[] = (await getCollection('grantlar'))

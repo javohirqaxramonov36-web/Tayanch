@@ -14,7 +14,7 @@ import kurslarJson from '../../../../data/topAdmission/kurslar.json';
 import { kurslarSxema } from '../../../../lib/topAdmission/sxema';
 import { faktKorinadimi, kurslarBormi, sanaMatni, type Fakt as FaktT } from '../../../../lib/topAdmission/fakt';
 import {
-  BOSH_HOLAT, IELTS_BALLARI, MOS_DAVLATLAR, alifbo, ieltsMatni, moslik, uniXulosasi, type DavlatYashash, type UniKirish,
+  BOSH_HOLAT, IELTS_BALLARI, MOS_DAVLATLAR, alifbo, ieltsMatni, moslik, uniXulosasi, yashashTanla, type DavlatYashash, type UniKirish,
 } from '../../../../lib/topAdmission/universitetMoslik';
 import { deadlineSanasi, muddatHolati } from '../../../../lib/topAdmission/grantKatalog';
 import { toshkentBugun } from '../../../../lib/muddat';
@@ -28,7 +28,7 @@ const refId = (r: unknown) => (r && typeof r === 'object' && 'id' in r ? String(
 const davlatYozuvlari = await getCollection('davlatlar');
 const davlatNomlari = new Map(davlatYozuvlari.map((e) => [e.id, e.data.nom_uz]));
 // "Kamida" xarajat uchun davlat kartasidagi viza yashash summasi (E1).
-const davlatYashash = new Map<string, DavlatYashash>(davlatYozuvlari.map((e) => [e.id, { viza_yashash_summasi: e.data.narx.viza_yashash_summasi as FaktT, valyuta: e.data.narx.valyuta }]));
+const davlatNarx = new Map(davlatYozuvlari.map((e) => [e.id, e.data.narx as { viza_yashash_summasi: FaktT; viza_yashash_summasi_london?: FaktT; valyuta: string }]));
 const bugun = toshkentBugun();
 const MOS_NOM = new Map(MOS_DAVLATLAR.map((d) => [d.slug, d.nom]));
 
@@ -39,7 +39,7 @@ const universitetlar = alifbo(
   (await getCollection('universitetlar')).map((e) => {
     const d = e.data;
     const kirish = { ...d, davlat: refId(d.davlat) } as unknown as UniKirish & Record<(typeof FAKT_MAYDONLAR)[number], FaktT>;
-    const yashash = davlatYashash.get(kirish.davlat) ?? null;
+    const yashash: DavlatYashash | null = yashashTanla(kirish, davlatNarx.get(kirish.davlat));
     const xulosa = uniXulosasi(kirish, kurslar, yashash);
     const deadlineSana = deadlineSanasi(kirish.deadline);
     return {

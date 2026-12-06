@@ -103,3 +103,13 @@ test('shortlist: qo\'shish/olib tashlash, tozalash, chegara', () => {
   assert.equal(shortlistTozala(kop).length, SHORTLIST_MAKS);
   assert.equal(shortlistAlmashtir(shortlistTozala(kop), 'yangi').length, SHORTLIST_MAKS);
 });
+
+import { yashashTanla as yashashTanla_ } from '../universitetMoslik.ts';
+test('yashashTanla: London universitetiga London summasi, boshqasiga umumiy', () => {
+  const f = (q: number) => ({ qiymat: q, source_url: 'https://www.gov.uk/student-visa/money', tekshirilgan_sana: '2026-12-06', turi: 'muddatli', holat: 'tasdiqlangan' }) as never;
+  const narx = { viza_yashash_summasi: f(1), viza_yashash_summasi_london: f(2), valyuta: 'GBP' };
+  assert.equal(yashashTanla_({ london: true }, narx)?.viza_yashash_summasi, narx.viza_yashash_summasi_london);
+  assert.equal(yashashTanla_({}, narx)?.viza_yashash_summasi, narx.viza_yashash_summasi);
+  assert.equal(yashashTanla_({ london: true }, { viza_yashash_summasi: f(1), valyuta: 'GBP' })?.viza_yashash_summasi.qiymat, 1);
+  assert.equal(yashashTanla_({}, undefined), null);
+});

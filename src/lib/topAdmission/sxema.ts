@@ -59,6 +59,8 @@ export function davlatSxema(ref: Ref) {
     narx: z.strictObject({
       kontrakt_yillik: sonFakt,
       viza_yashash_summasi: sonFakt,
+      /** Ixtiyoriy: poytaxt uchun alohida rasmiy summa (UK: London). `london: true` universitetlarda shu ishlatiladi. */
+      viza_yashash_summasi_london: sonFakt.optional(),
       valyuta,
     }),
     grant: z.strictObject({
@@ -192,6 +194,8 @@ export function universitetSxema(ref: Ref) {
     foundation_kerak: faktSxema(z.enum(['ha', "yo'q", 'dasturga_qarab'])).optional(),
     /** Yordam to'liq ehtiyojga asoslangan: kartada oila hissasi izohi (grantSxema'dagi bilan bir xil). */
     toliq_ehtiyoj: z.boolean().optional(),
+    /** Kampus Londonda: "kamida" hisobida davlat kartasining London yashash summasi olinadi. */
+    london: z.boolean().optional(),
   });
 }
 
