@@ -21,6 +21,31 @@ const kirishUrl = yol('/uz/sat/mashq/mock/');
 // Domen va ko'nikma nomlari: CB40 (College Board, rasmiy).
 const cb40 = manbalar.find((m) => m.id === 'CB40')!;
 const domenManba = JSON.stringify({ t: cb40.tashkilot, h: cb40.havola, s: cb40.tekshirilganSana });
+// Formula sheet (Math): Tayanch'ning o'z matni va chizmalari, rasmiy SAT reference sheet nusxasi emas.
+// Formulalar umumiy matematik faktlar; rasmiy varaqdagi ro'yxat bilan bir xilligi tekshirilmagan.
+const v = (x: string) => `<var>${x}</var>`;
+const FORMULALAR: { nomi: string; svg: string; qatorlar: string[] }[] = [
+  { nomi: 'Circle', svg: '<circle cx="36" cy="28" r="22"/><path d="M36 28h22"/><text x="44" y="24" font-size="11" fill="currentColor" stroke="none">r</text>',
+    qatorlar: [`Area: ${v('A')} = ${v('π')}${v('r')}<sup>2</sup>`, `Circumference: ${v('C')} = 2${v('π')}${v('r')}`] },
+  { nomi: 'Rectangle', svg: '<rect x="10" y="12" width="52" height="32"/><text x="33" y="10" font-size="11" fill="currentColor" stroke="none">ℓ</text><text x="64" y="32" font-size="11" fill="currentColor" stroke="none">w</text>',
+    qatorlar: [`Area: ${v('A')} = ${v('ℓ')}${v('w')}`] },
+  { nomi: 'Triangle', svg: '<path d="M8 48h56L26 8z"/><path d="M26 8v40" stroke-dasharray="3 3"/><text x="29" y="32" font-size="11" fill="currentColor" stroke="none">h</text><text x="40" y="56" font-size="11" fill="currentColor" stroke="none">b</text>',
+    qatorlar: [`Area: ${v('A')} = ½${v('b')}${v('h')}`] },
+  { nomi: 'Right triangle', svg: '<path d="M12 48h48L12 10z"/><path d="M12 42h6v6"/><text x="2" y="32" font-size="11" fill="currentColor" stroke="none">a</text><text x="34" y="56" font-size="11" fill="currentColor" stroke="none">b</text><text x="38" y="26" font-size="11" fill="currentColor" stroke="none">c</text>',
+    qatorlar: [`Pythagorean theorem: ${v('c')}<sup>2</sup> = ${v('a')}<sup>2</sup> + ${v('b')}<sup>2</sup>`] },
+  { nomi: 'Special right triangles', svg: '<path d="M10 48h40L10 14z"/><path d="M10 42h6v6"/><text x="52" y="52" font-size="10" fill="currentColor" stroke="none">30°</text><text x="14" y="24" font-size="10" fill="currentColor" stroke="none">60°</text>',
+    qatorlar: [`30°–60°–90°: sides ${v('x')}, ${v('x')}√3, 2${v('x')}`, `45°–45°–90°: sides ${v('s')}, ${v('s')}, ${v('s')}√2`] },
+  { nomi: 'Rectangular box', svg: '<path d="M10 20h38v28H10z"/><path d="M10 20l12-10h38L48 20M60 10v28L48 48"/>',
+    qatorlar: [`Volume: ${v('V')} = ${v('ℓ')}${v('w')}${v('h')}`] },
+  { nomi: 'Cylinder', svg: '<ellipse cx="36" cy="12" rx="20" ry="6"/><path d="M16 12v32M56 12v32"/><path d="M16 44a20 6 0 0 0 40 0"/>',
+    qatorlar: [`Volume: ${v('V')} = ${v('π')}${v('r')}<sup>2</sup>${v('h')}`] },
+  { nomi: 'Sphere', svg: '<circle cx="36" cy="28" r="22"/><ellipse cx="36" cy="28" rx="22" ry="7" stroke-dasharray="3 3"/>',
+    qatorlar: [`Volume: ${v('V')} = 4⁄3 ${v('π')}${v('r')}<sup>3</sup>`] },
+  { nomi: 'Cone', svg: '<ellipse cx="36" cy="46" rx="20" ry="6"/><path d="M16 46L36 6l20 40"/>',
+    qatorlar: [`Volume: ${v('V')} = ⅓${v('π')}${v('r')}<sup>2</sup>${v('h')}`] },
+  { nomi: 'Rectangular pyramid', svg: '<path d="M10 46l14-10h38L48 46z"/><path d="M36 6L10 46M36 6L48 46M36 6L62 36"/><path d="M36 6L24 36" stroke-dasharray="3 3"/>',
+    qatorlar: [`Volume: ${v('V')} = ⅓${v('ℓ')}${v('w')}${v('h')}`] },
+];
 const IK = {
   xarita: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
   soat: ['M12 7v5l3 2', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'],
@@ -47,6 +72,8 @@ const IK = {
     </div>
     <button type="button" class="mk-kichik" id="taymer-yashir" aria-pressed="false" aria-controls="taymer" hidden>Hide timer</button>
     <DesmosHavola id="desmos" hidden />
+    <button type="button" class="mk-kichik" id="formula-och" aria-haspopup="dialog" hidden>Formulas</button>
+    <button type="button" class="mk-kichik" id="tola-ekran" aria-pressed="false" hidden>Full screen</button>
     <button type="button" class="mk-kichik mk-yorliq-och" id="yorliq-och" aria-haspopup="dialog" aria-keyshortcuts="F1" hidden>
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{IK.klaviatura.map((d) => <path d={d} />)}</svg>
       Shortcuts
@@ -89,6 +116,16 @@ const IK = {
     <section id="savol-ekran" hidden aria-label="Question">
       <h1 class="mk-sr" id="savol-h" tabindex="-1">Question</h1>
       <p class="mk-saqlash" id="saqlash" role="status"></p>
+      <div class="mk-belgi-panel" id="belgi-panel" hidden>
+        <div class="mk-belgi-qator">
+          <button type="button" class="mk-kichik" id="belgi-qosh">Highlight selection</button>
+          <p class="mk-meta" id="belgi-yordam">Select words in the text, then press Highlight. Highlights and notes stay in this browser only.</p>
+        </div>
+        <details id="belgi-royxat-quti" hidden>
+          <summary id="belgi-royxat-sar">Your highlights</summary>
+          <ul class="mk-belgi-royxat" id="belgi-royxat"></ul>
+        </details>
+      </div>
       <div id="savol-joy"></div>
       <footer class="mk-pastki" aria-label="Question navigation">
         <button type="button" class="t-tugma t-tugma--ikkinchi" id="oldingi" aria-keyshortcuts={ariaYorliq('B')}>Back</button>
@@ -139,6 +176,11 @@ const IK = {
         </button>
       </div>
       <p class="mk-matn" id="xarita-izoh"></p>
+      <dl class="mk-xarita-sonlar" id="xarita-sonlar">
+        <div><dt>Answered</dt><dd id="xs-javobli">0</dd></div>
+        <div><dt>Unanswered</dt><dd id="xs-javobsiz">0</dd></div>
+        <div><dt>For review</dt><dd id="xs-belgi">0</dd></div>
+      </dl>
       <ol class="mk-panjara" id="xarita-panjara"></ol>
       <ul class="mk-belgi" aria-label="Legend">
         <li><span class="mk-namuna-katak javobli" aria-hidden="true"></span> Answered</li>
@@ -151,6 +193,47 @@ const IK = {
         <button type="button" class="t-tugma sat-tugma--kok" id="modul-topshir">Submit module</button>
       </div>
     </div>
+  </dialog>
+
+  <dialog class="mk-dialog mk-formula" id="formula" aria-labelledby="formula-h">
+    <div class="mk-dialog-ichi">
+      <div class="mk-dialog-bosh">
+        <h2 id="formula-h">Formula sheet</h2>
+        <button type="button" class="mk-yopish" id="formula-yop" aria-label="Close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">{IK.yop.map((d) => <path d={d} />)}</svg>
+        </button>
+      </div>
+      <p class="mk-matn">Common geometry formulas, written by Tayanch for practice. This is not the official SAT reference sheet.</p>
+      <ul class="mk-formula-royxat">
+        {FORMULALAR.map((f) => (
+          <li>
+            <svg aria-hidden="true" width="72" height="56" viewBox="0 0 72 56" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" set:html={f.svg} />
+            <div>
+              <h3>{f.nomi}</h3>
+              {f.qatorlar.map((q) => <p set:html={q.replaceAll(' = ', '&nbsp;=&nbsp;').replaceAll(' + ', '&nbsp;+&nbsp;')} />)}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <h3 class="mk-formula-fakt-h">Facts</h3>
+      <ul class="mk-formula-fakt">
+        <li>A full circle has 360 degrees, or 2<var>π</var> radians.</li>
+        <li>The angles of a triangle add up to 180 degrees.</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <dialog class="mk-dialog" id="izoh-dialog" aria-labelledby="izoh-h">
+    <form class="mk-dialog-ichi" id="izoh-forma" method="dialog">
+      <div class="mk-dialog-bosh"><h2 id="izoh-h">Note</h2></div>
+      <p class="mk-meta" id="izoh-parcha"></p>
+      <label class="mk-meta" for="izoh-matn">Your note (up to 200 characters)</label>
+      <textarea id="izoh-matn" class="mk-izoh-matn" maxlength="200" rows="3"></textarea>
+      <div class="mk-dialog-amal">
+        <button type="button" class="t-tugma t-tugma--ikkinchi" id="izoh-bekor">Cancel</button>
+        <button type="submit" class="t-tugma sat-tugma--kok" id="izoh-saqla">Save note</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog class="mk-dialog" id="toxtat" aria-labelledby="toxtat-h">
@@ -196,6 +279,7 @@ const IK = {
 <script>
   import { kursBogliqlar, tavsiyaKursYoli, type KursTavsiyaMavzu } from '../../../../../../lib/sat/kursTavsiya';
   import { hisobMijoz } from '../../../../../../lib/hisob';
+  import { belgiQosh, izohQoy, belgiOchir, belgiParchasi, tanlovOraligi, belgilarniChiz, IZOH_MAKS } from '../../../../../../lib/sat/mockBelgi';
   import { yol } from '../../../../../../lib/yol';
   import { keyingiQadam, konikmaBankRef, vaqtMatni as ortachaMatni, type KeyingiQadam } from '../../../../../../lib/sat/keyingiQadam';
   import {
@@ -209,7 +293,7 @@ const IK = {
   import { komponentSavoli, togriMatn, chegaraOtildi, vaqtMatni, davomiylikMatni, keyingiUrinishMs, idTogrimi, SABABLAR, type ServerSavol } from '../../../../../../lib/sat/sessiya';
   import {
     MOCK_KALIT, mockMahalliyTekshir, modulgaMosla, javoblarniBirlashtir, navbatBolagi, navbatdanOl, mockXarita, mockXaritaYorliq,
-    topshirishOgohi, tarmoqIzohi, qolganMs, tanaffusTugashi, joriyModul, ekranTuri, modulNomi, mockXatosi, natijaJadvali, modulVaqtlari,
+    topshirishOgohi, xaritaSonlari, tarmoqIzohi, qolganMs, tanaffusTugashi, joriyModul, ekranTuri, modulNomi, mockXatosi, natijaJadvali, modulVaqtlari,
     BOLIM_NOMI, SINOV_YOZUVI,
     type MockApi, type MockHolat, type MockMahalliy, type MockNatija, type MockNatijaSavol, type SaqlashBand,
   } from '../../../../../../lib/sat/mock';
@@ -271,6 +355,9 @@ const IK = {
     $('taymer-yashir').hidden = !ishda;
     $('taymer').hidden = !ishda || $('taymer-yashir').getAttribute('aria-pressed') === 'true';
     $('desmos').hidden = !(ishda && joriySavol()?.section === 'math');
+    $('formula-och').hidden = !(ishda && joriySavol()?.section === 'math');
+    $('tola-ekran').hidden = !(ishda && document.fullscreenEnabled);
+    if (!ishda) $('belgi-panel').hidden = true;
     $('fokus-progress').parentElement!.style.display = ishda ? '' : 'none';
     const modul = H?.current_module ?? 1;
     $('fokus-nomi').textContent = e === 'natija' ? 'Results' : e === 'tanaffus' ? 'Break' : H ? modulNomi(modul) : 'Mock test';
@@ -427,6 +514,7 @@ const IK = {
       },
     });
     kirgan = performance.now();
+    belgiPanel(q);
     yangila();
     tik();
     $('savol-h').textContent = `Question ${m.joriy + 1} of ${savollar().length}`;
@@ -443,6 +531,7 @@ const IK = {
     $('joy').textContent = `${m.joriy + 1} of ${n}`;
     $('xarita-och').setAttribute('aria-label', `Question ${m.joriy + 1} of ${n}. Open question map`);
     $('desmos').hidden = q.section !== 'math';
+    $('formula-och').hidden = q.section !== 'math';
     progressChiz();
   }
 
@@ -640,8 +729,12 @@ const IK = {
       panjara.appendChild(li);
     }
     const javobli = x.filter((b) => b.javobli).length;
-    $('xarita-h').textContent = modulNomi(H!.current_module);
-    $('xarita-izoh').textContent = `${javobli} of ${x.length} answered.${oxirgi ? ' Check your answers, then submit the module.' : ''}`;
+    const sonlar = xaritaSonlari(x);
+    $('xarita-h').textContent = oxirgi ? `Check your work: ${modulNomi(H!.current_module)}` : modulNomi(H!.current_module);
+    $('xarita-izoh').textContent = `${javobli} of ${x.length} answered.${oxirgi ? ' Pick any question to go back to it, then submit the module.' : ''}`;
+    $('xs-javobli').textContent = String(sonlar.javobli);
+    $('xs-javobsiz').textContent = String(sonlar.javobsiz);
+    $('xs-belgi').textContent = String(sonlar.belgilangan);
     $('xarita-ogoh').textContent = topshirishOgohi(x);
     $('modul-topshir').textContent = H!.current_module === 4 ? 'Submit and finish the test' : 'Submit module';
     xaritaQaytish = document.activeElement as HTMLElement | null;
@@ -1132,6 +1225,152 @@ const IK = {
     }
     return r;
   }
+
+  // ---------- R&W Highlight & notes (faqat brauzerda, src/lib/sat/mockBelgi.ts) ----------
+  let belgiTanlov: { s: number; e: number } | null = null;
+  let izohIndeks = -1;
+  let izohQaytish: HTMLElement | null = null;
+  const passageMatn = () => $('savol-joy').querySelector<HTMLElement>('.sk-passage .sk-matn');
+  /** Joriy tanlov passage ichida bo'lsa uning oralig'i (aks holda null). */
+  function joriyTanlov() {
+    const root = passageMatn();
+    const sel = document.getSelection();
+    return root && sel && sel.rangeCount ? tanlovOraligi(root, sel.getRangeAt(0)) : null;
+  }
+  // Telefonda tugmaga tegish tanlovni olib tashlashi mumkin: oxirgi to'g'ri tanlov eslab qolinadi.
+  document.addEventListener('selectionchange', () => {
+    const r = joriyTanlov();
+    if (r) belgiTanlov = r;
+  });
+  function belgiPanel(q: MockHolat['questions'][number]) {
+    belgiTanlov = null;
+    const bor = q.section === 'rw' && !!q.passage;
+    $('belgi-panel').hidden = !bor;
+    if (bor) void korsatkich?.tayyor.then(() => { if (joriySavol()?.id === q.id) belgiChiz(); });
+  }
+  function belgiChiz() {
+    const q = joriySavol();
+    const root = passageMatn();
+    if (!q || !root) return;
+    const list = m.belgilar[q.id] ?? [];
+    belgilarniChiz(root, list);
+    const matn = root.textContent ?? '';
+    const ul = $('belgi-royxat');
+    ul.replaceChildren();
+    list.forEach((b, i) => {
+      const li = document.createElement('li');
+      const p = document.createElement('p');
+      p.className = 'mk-belgi-parcha';
+      p.textContent = `“${belgiParchasi(matn, b)}”`;
+      li.append(p);
+      if (b.izoh) {
+        const iz = document.createElement('p');
+        iz.className = 'mk-meta';
+        iz.textContent = `Note: ${b.izoh}`;
+        li.append(iz);
+      }
+      const amal = document.createElement('div');
+      amal.className = 'mk-belgi-amal';
+      const t1 = document.createElement('button');
+      t1.type = 'button';
+      t1.className = 'mk-kichik';
+      t1.textContent = b.izoh ? 'Edit note' : 'Add note';
+      t1.dataset.izoh = String(i);
+      t1.addEventListener('click', () => izohOch(i));
+      const t2 = document.createElement('button');
+      t2.type = 'button';
+      t2.className = 'mk-kichik';
+      t2.textContent = 'Remove';
+      t2.setAttribute('aria-label', `Remove highlight: ${belgiParchasi(matn, b)}`);
+      t2.addEventListener('click', () => {
+        m.belgilar[q.id] = belgiOchir(m.belgilar[q.id] ?? [], i);
+        saqla();
+        belgiChiz();
+        elon('Highlight removed.');
+        $('belgi-qosh').focus();
+      });
+      amal.append(t1, t2);
+      li.append(amal);
+      ul.append(li);
+    });
+    $('belgi-royxat-quti').hidden = !list.length;
+    $('belgi-royxat-sar').textContent = `Your highlights (${list.length})`;
+  }
+  // Tugma bosilganda tanlov yo'qolmasin (sichqoncha).
+  $('belgi-qosh').addEventListener('mousedown', (e) => e.preventDefault());
+  $('belgi-qosh').addEventListener('click', () => {
+    const q = joriySavol();
+    const t = joriyTanlov() ?? belgiTanlov;
+    if (!q || !t) { elon('Select words in the text first, then press Highlight.'); return; }
+    m.belgilar[q.id] = belgiQosh(m.belgilar[q.id] ?? [], t);
+    belgiTanlov = null;
+    document.getSelection()?.removeAllRanges();
+    saqla();
+    belgiChiz();
+    elon('Text highlighted. You can add a note in Your highlights.');
+  });
+  function izohOch(i: number) {
+    const q = joriySavol();
+    const b = q ? m.belgilar[q.id]?.[i] : undefined;
+    if (!q || !b) return;
+    izohIndeks = i;
+    izohQaytish = document.activeElement as HTMLElement | null;
+    $('izoh-parcha').textContent = `“${belgiParchasi(passageMatn()?.textContent ?? '', b, 80)}”`;
+    $<HTMLTextAreaElement>('izoh-matn').value = b.izoh ?? '';
+    $<HTMLDialogElement>('izoh-dialog').showModal();
+    $('izoh-matn').focus();
+  }
+  function izohYop() {
+    const d = $<HTMLDialogElement>('izoh-dialog');
+    if (d.open) d.close();
+    // Ro'yxat qayta chizilgan bo'lsa, eski tugma DOM'da yo'q: o'sha belgining yangi tugmasiga qaytamiz.
+    const tugma = document.querySelector<HTMLElement>(`#belgi-royxat [data-izoh="${izohIndeks}"]`);
+    (tugma ?? (izohQaytish?.isConnected ? izohQaytish : $('belgi-qosh'))).focus();
+  }
+  $('izoh-forma').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = joriySavol();
+    if (q && izohIndeks >= 0) {
+      m.belgilar[q.id] = izohQoy(m.belgilar[q.id] ?? [], izohIndeks, $<HTMLTextAreaElement>('izoh-matn').value.slice(0, IZOH_MAKS));
+      saqla();
+      belgiChiz();
+      elon('Note saved.');
+    }
+    izohYop();
+  });
+  $('izoh-bekor').addEventListener('click', izohYop);
+  $<HTMLDialogElement>('izoh-dialog').addEventListener('cancel', (e) => { e.preventDefault(); izohYop(); });
+
+  // ---------- Formula sheet (Math) ----------
+  let formulaQaytish: HTMLElement | null = null;
+  $('formula-och').addEventListener('click', () => {
+    formulaQaytish = document.activeElement as HTMLElement | null;
+    $<HTMLDialogElement>('formula').showModal();
+    $('formula-yop').focus();
+  });
+  function formulaYop() {
+    const d = $<HTMLDialogElement>('formula');
+    if (d.open) d.close();
+    formulaQaytish?.focus();
+  }
+  $('formula-yop').addEventListener('click', formulaYop);
+  $<HTMLDialogElement>('formula').addEventListener('cancel', (e) => { e.preventDefault(); formulaYop(); });
+
+  // ---------- Ixtiyoriy to'liq ekran (majburiy emas, anti-cheat yo'q) ----------
+  $('tola-ekran').addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      elon("Full screen isn't available in this browser.");
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const t = $('tola-ekran');
+    const bor = !!document.fullscreenElement;
+    t.setAttribute('aria-pressed', String(bor));
+    t.textContent = bor ? 'Exit full screen' : 'Full screen';
+  });
 
   // ---------- Hodisalar ----------
   $('modul-boshla').addEventListener('click', (e) => modulBoshla(e.currentTarget as HTMLButtonElement));
