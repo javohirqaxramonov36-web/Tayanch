@@ -1,4 +1,5 @@
 ---
+import { speakingMavzular } from '../../data/ielts/speakingMavzular';
 interface Props {
   fokus?: boolean;
 }
@@ -59,7 +60,10 @@ const tekshiruv = [
     ['pr3', 'When I spoke fast, I didn\'t swallow the ends of words.'],
   ] },
 ];
-const sozlama = { kalit: KALIT, kartochkalar: kartochkalar.map((k) => ({ id: k.id, part3: k.part3 })) };
+// Mavzular bankidagi kartochkalar: tugmasi yashirin, faqat ?mavzu=<id> bilan ochilganda ko'rinadi.
+const bank = speakingMavzular.map((m) => ({ id: `bank-${m.id}`, nomi: m.nomi, mavzu: m.karta.mavzu, bandlar: m.karta.bandlar, explain: m.karta.explain, part3: m.part3, part1: m.part1, bank: true }));
+const hammasi = [...kartochkalar.map((k) => ({ ...k, part1, bank: false })), ...bank];
+const sozlama = { kalit: KALIT, part1, kartochkalar: hammasi.map((k) => ({ id: k.id, part3: k.part3, part1: k.part1, nomi: k.nomi, bank: k.bank })) };
 const IKON_MIK = '<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/>';
 ---
 <section id="mashq" class:list={['mashq', fokus && 'sp-fokus']} aria-labelledby="mashq-h" data-sozlama={JSON.stringify(sozlama)}>
@@ -79,7 +83,8 @@ const IKON_MIK = '<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 
 
   <div class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1" tabindex="0">
     <p class="izoh-m panel-izoh">Answer each question in 2–3 sentences. <span class="pill-namuna">Sample</span></p>
-    <ol class="savollar" lang="en">{part1.map((s) => <li>{s}</li>)}</ol>
+    <p class="izoh-m" id="mavzu-yorliq" hidden></p>
+    <ol class="savollar" id="part1-savollar" lang="en">{part1.map((s) => <li>{s}</li>)}</ol>
     <div class="yozgich" data-yozgich="part1">
       <div class="y-qator">
         <button type="button" class="t-tugma ielts-tugma--urgu" data-amal="boshla"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={IKON_MIK} />Start recording</button>
@@ -101,9 +106,9 @@ const IKON_MIK = '<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 
     <div class="karta-panel">
       <p class="ustki-yorliq" id="kartochka-h">Choose a card <span class="pill-namuna">Sample</span></p>
       <div class="kartochkalar" role="group" aria-labelledby="kartochka-h">
-        {kartochkalar.map((k, i) => <button type="button" class="k-tanlov" aria-pressed={i === 0 ? 'true' : 'false'} data-karta={k.id}>{k.nomi}</button>)}
+        {hammasi.map((k, i) => <button type="button" class="k-tanlov" aria-pressed={i === 0 ? 'true' : 'false'} data-karta={k.id} hidden={k.bank}>{k.nomi}</button>)}
       </div>
-      {kartochkalar.map((k, i) => (
+      {hammasi.map((k, i) => (
         <div class="kartochka" lang="en" data-karta-matn={k.id} hidden={i !== 0}>
           <p class="k-mavzu">{k.mavzu}</p>
           <p>You should say:</p>
@@ -191,7 +196,7 @@ const IKON_MIK = '<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 
 </section>
 
 <script>
-  interface Sozlama { kalit: string; kartochkalar: { id: string; part3: string[] }[] }
+  interface Sozlama { kalit: string; part1: string[]; kartochkalar: { id: string; part3: string[]; part1: string[]; nomi: string; bank: boolean }[] }
   interface Holat { v: 1; karta: string; eslatma: string; belgilar: string[] }
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const root = $('mashq');
@@ -432,13 +437,20 @@ const IKON_MIK = '<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 
   }
   $('gapir-boshla').addEventListener('click', () => { void gapir(); });
 
+  const URL_KARTA = `bank-${new URLSearchParams(location.search).get('mavzu') ?? ''}`;
   const kartaTugmalar = [...root.querySelectorAll<HTMLButtonElement>('.k-tanlov')];
   function kartaQoy(id: string) {
     h.karta = id;
     kartaTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.karta === id)));
     root.querySelectorAll<HTMLElement>('[data-karta-matn]').forEach((el) => { el.hidden = el.dataset.kartaMatn !== id; });
     const k = S.kartochkalar.find((x) => x.id === id)!;
-    $('part3-savollar').replaceChildren(...k.part3.map((s) => { const li = document.createElement('li'); li.textContent = s; return li; }));
+    const royxat = (xs: string[]) => xs.map((s) => { const li = document.createElement('li'); li.textContent = s; return li; });
+    $('part3-savollar').replaceChildren(...royxat(k.part3));
+    // Bank mavzusi: Part 1 ham shu mavzudan, tugmasi ko'rinadi
+    $('part1-savollar').replaceChildren(...royxat(k.bank ? k.part1 : S.part1));
+    const yorliq = $('mavzu-yorliq');
+    yorliq.hidden = !k.bank; yorliq.textContent = k.bank ? `Topic: ${k.nomi} (from the topic bank)` : '';
+    kartaTugmalar.forEach((b) => { const kk = S.kartochkalar.find((x) => x.id === b.dataset.karta); if (kk?.bank) b.hidden = b.dataset.karta !== id && b.dataset.karta !== URL_KARTA; });
   }
   kartaTugmalar.forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.karta === h.karta) return;
@@ -492,6 +504,11 @@ const IKON_MIK = '<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 
   });
 
   eslatma.value = h.eslatma;
+  // ?mavzu=<id>: mavzular bankidan kelgan mavzu tanlanadi
+  const urlMavzu = new URLSearchParams(location.search).get('mavzu');
+  if (urlMavzu && S.kartochkalar.some((k) => k.id === `bank-${urlMavzu}`) && h.karta !== `bank-${urlMavzu}`) {
+    h.karta = `bank-${urlMavzu}`; h.eslatma = ''; eslatma.value = ''; saqla();
+  }
   kartaQoy(h.karta);
   p2Holat('boshlanmagan');
   xulosa();

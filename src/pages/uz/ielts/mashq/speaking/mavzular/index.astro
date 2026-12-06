@@ -1,0 +1,206 @@
+---
+// IELTS Speaking mavzular banki. Spetsifikatsiya muallif tomonidan 2026-12-06 da tasdiqlangan.
+import BolimQobiq from '../../../../../../layouts/BolimQobiq.astro';
+import { speakingMavzular, SPEAKING_TEMALAR } from '../../../../../../data/ielts/speakingMavzular';
+import { yol } from '../../../../../../lib/yol';
+
+const mashq = yol('/uz/ielts/mashq/speaking/');
+const tema = (id: string) => SPEAKING_TEMALAR.find((t) => t.id === id)!.nomi;
+---
+<BolimQobiq
+  title="Speaking topic bank · IELTS"
+  description="20 IELTS Speaking practice topics with linked Part 1, Part 2 and Part 3 questions, a 1-minute preparation timer and recording practice."
+  turi="qollanma"
+  bolim="ielts"
+  holat="chop-etilgan"
+>
+  <div class="ichki mavzular" data-sp-bank>
+    <header class="bosh">
+      <p class="ustki">IELTS Speaking</p>
+      <h1>Speaking topic bank</h1>
+      <p class="lead">Each topic links Part 1, a Part 2 cue card and Part 3 discussion questions, the way the test moves from simple to abstract.</p>
+      <p class="kichik"><span class="namuna">Sample</span> Tayanch practice questions, not official IELTS questions. Your progress is saved on this device.</p>
+    </header>
+
+    <div class="boshqaruv">
+      <label class="qidiruv"><span>Search topics</span><input type="search" data-qidiruv placeholder="e.g. travel, food" autocomplete="off"></label>
+      <div class="filtr" role="group" aria-label="Filter by theme">
+        <button type="button" aria-pressed="true" data-tema="">All</button>
+        {SPEAKING_TEMALAR.map((t) => <button type="button" aria-pressed="false" data-tema={t.id}>{t.nomi}</button>)}
+      </div>
+      <p class="kichik" role="status" data-soni>{speakingMavzular.length} topics</p>
+    </div>
+
+    <ul class="royxat">
+      {speakingMavzular.map((m) => (
+        <li data-sp-mavzu={m.id} data-tema-id={m.tema} data-matn={[m.nomi, m.karta.mavzu, ...m.part1, ...m.part3].join(' ').toLowerCase()}>
+          <details class="mavzu" lang="en">
+            <summary>
+              <span class="m-nomi">{m.nomi}</span>
+              <span class="m-tema">{tema(m.tema)}</span>
+              <span class="m-belgi" data-belgi hidden>Practised</span>
+            </summary>
+            <div class="m-ichi">
+              <section aria-label={`${m.nomi}: Part 1`}>
+                <h2>Part 1</h2>
+                <ol>{m.part1.map((s) => <li>{s}</li>)}</ol>
+              </section>
+              <section aria-label={`${m.nomi}: Part 2`}>
+                <h2>Part 2</h2>
+                <div class="karta">
+                  <p class="k-mavzu">{m.karta.mavzu}</p>
+                  <p>You should say:</p>
+                  <ul>{m.karta.bandlar.map((b) => <li>{b}</li>)}</ul>
+                  <p>{m.karta.explain}</p>
+                </div>
+                <div class="taymer">
+                  <span class="t-vaqt" data-vaqt>01:00</span>
+                  <span class="t-bosqich" data-bosqich>Preparation: 1 minute</span>
+                  <button type="button" class="t-tugma t-tugma--ikkinchi" data-tayyor>Start 1-minute prep</button>
+                  <button type="button" class="t-tugma t-tugma--ikkinchi" data-gapir hidden>Start 2-minute talk</button>
+                  <button type="button" class="t-tugma t-tugma--ikkinchi" data-toxta hidden>Stop</button>
+                </div>
+                <p class="sr" role="status" data-elon></p>
+                <label class="eslatma"><span>Notes (key words)</span><textarea rows="3" data-eslatma spellcheck="false" maxlength="600"></textarea></label>
+              </section>
+              <section aria-label={`${m.nomi}: Part 3`}>
+                <h2>Part 3</h2>
+                <ol>{m.part3.map((s) => <li>{s}</li>)}</ol>
+              </section>
+              <div class="amal">
+                <a class="t-tugma ielts-tugma--urgu" href={`${mashq}?mavzu=${m.id}`}>Practise with recording</a>
+                <button type="button" class="t-tugma t-tugma--ikkinchi" aria-pressed="false" data-bajarildi>Mark as practised</button>
+              </div>
+            </div>
+          </details>
+        </li>
+      ))}
+    </ul>
+    <p class="bosh-xabar" data-bosh hidden>No topics match. Try another word or choose All.</p>
+  </div>
+</BolimQobiq>
+
+<script>
+  const KALIT = 'tayanch:ielts-speaking-mavzular';
+  interface Holat { v: 1; bajarildi: string[]; eslatma: Record<string, string> }
+  const ildiz = document.querySelector<HTMLElement>('[data-sp-bank]')!;
+  const oqi = (): Holat => {
+    try {
+      const x = JSON.parse(localStorage.getItem(KALIT) ?? 'null');
+      if (x && x.v === 1) return { v: 1, bajarildi: Array.isArray(x.bajarildi) ? x.bajarildi.filter((s: unknown) => typeof s === 'string') : [], eslatma: x.eslatma && typeof x.eslatma === 'object' ? x.eslatma : {} };
+    } catch { /* bo'sh */ }
+    return { v: 1, bajarildi: [], eslatma: {} };
+  };
+  const h = oqi();
+  const saqla = () => { try { localStorage.setItem(KALIT, JSON.stringify(h)); } catch { /* xotira yo'q */ } };
+  const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  const qatorlar = [...ildiz.querySelectorAll<HTMLLIElement>('[data-sp-mavzu]')];
+
+  // filtr va qidiruv
+  let tema = '';
+  const qidiruv = ildiz.querySelector<HTMLInputElement>('[data-qidiruv]')!;
+  function filtrla() {
+    const q = qidiruv.value.trim().toLowerCase();
+    let n = 0;
+    for (const li of qatorlar) {
+      const ok = (!tema || li.dataset.temaId === tema) && (!q || li.dataset.matn!.includes(q));
+      li.hidden = !ok; if (ok) n++;
+    }
+    ildiz.querySelector('[data-soni]')!.textContent = `${n} ${n === 1 ? 'topic' : 'topics'}`;
+    ildiz.querySelector<HTMLElement>('[data-bosh]')!.hidden = n > 0;
+  }
+  qidiruv.addEventListener('input', filtrla);
+  ildiz.querySelectorAll<HTMLButtonElement>('[data-tema]').forEach((b) => b.addEventListener('click', () => {
+    tema = b.dataset.tema!;
+    ildiz.querySelectorAll('[data-tema]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    filtrla();
+  }));
+
+  for (const li of qatorlar) {
+    const id = li.dataset.spMavzu!;
+    const belgi = li.querySelector<HTMLElement>('[data-belgi]')!;
+    const btn = li.querySelector<HTMLButtonElement>('[data-bajarildi]')!;
+    const qoy = () => {
+      const on = h.bajarildi.includes(id);
+      belgi.hidden = !on; btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'Practised ✓' : 'Mark as practised';
+    };
+    qoy();
+    btn.addEventListener('click', () => {
+      h.bajarildi = h.bajarildi.includes(id) ? h.bajarildi.filter((x) => x !== id) : [...h.bajarildi, id];
+      saqla(); qoy();
+    });
+    li.querySelector('a[href*="?mavzu="]')!.addEventListener('click', () => { if (!h.bajarildi.includes(id)) { h.bajarildi.push(id); saqla(); qoy(); } });
+
+    const ta = li.querySelector<HTMLTextAreaElement>('[data-eslatma]')!;
+    ta.value = typeof h.eslatma[id] === 'string' ? h.eslatma[id] : '';
+    let t: number | undefined;
+    ta.addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(() => { if (ta.value.trim()) h.eslatma[id] = ta.value.slice(0, 600); else delete h.eslatma[id]; saqla(); }, 400); });
+
+    // Part 2 taymeri: 1 daqiqa tayyorlanish, keyin ixtiyoriy 2 daqiqa gapirish
+    const vaqt = li.querySelector<HTMLElement>('[data-vaqt]')!, bosqich = li.querySelector<HTMLElement>('[data-bosqich]')!, elon = li.querySelector<HTMLElement>('[data-elon]')!;
+    const tayyor = li.querySelector<HTMLButtonElement>('[data-tayyor]')!, gapir = li.querySelector<HTMLButtonElement>('[data-gapir]')!, toxta = li.querySelector<HTMLButtonElement>('[data-toxta]')!;
+    let tid: number | undefined;
+    const toxtat = () => { window.clearInterval(tid); tid = undefined; toxta.hidden = true; };
+    function boshla(sekund: number, nomi: string, tugadi: () => void) {
+      toxtat();
+      const oxiri = Date.now() + sekund * 1000;
+      bosqich.textContent = nomi; vaqt.textContent = mmss(sekund); toxta.hidden = false;
+      elon.textContent = `${nomi} started.`;
+      tid = window.setInterval(() => {
+        const qoldi = Math.max(0, Math.round((oxiri - Date.now()) / 1000));
+        vaqt.textContent = mmss(qoldi);
+        if (qoldi <= 0) { toxtat(); tugadi(); }
+      }, 250);
+    }
+    tayyor.addEventListener('click', () => {
+      gapir.hidden = true;
+      boshla(60, 'Preparation', () => { bosqich.textContent = 'Now speak for 1–2 minutes'; elon.textContent = 'Preparation time is over. Now speak for 1 to 2 minutes.'; gapir.hidden = false; gapir.focus(); });
+    });
+    gapir.addEventListener('click', () => {
+      gapir.hidden = true;
+      boshla(120, 'Speaking', () => { bosqich.textContent = 'Time is up'; elon.textContent = 'Two minutes are over.'; tayyor.textContent = 'Start again'; });
+    });
+    toxta.addEventListener('click', () => { toxtat(); bosqich.textContent = 'Stopped'; elon.textContent = 'Timer stopped.'; tayyor.textContent = 'Start again'; gapir.hidden = true; });
+  }
+
+  // #id bilan ochilsa, o'sha mavzuni ochib ko'rsat
+  const hash = location.hash.slice(1);
+  const nishon = qatorlar.find((li) => li.dataset.spMavzu === hash);
+  if (nishon) { nishon.querySelector('details')!.open = true; nishon.scrollIntoView({ block: 'start' }); }
+</script>
+
+<style>
+  .mavzular { display: grid; gap: var(--space-6); padding-top: var(--space-4); }
+  .mavzular [hidden] { display: none !important; }
+  .bosh { display: grid; gap: var(--space-3); }
+  .bosh h1 { font-size: var(--text-h1-size); line-height: var(--text-h1-lh); letter-spacing: var(--text-h1-ls); }
+  .ustki { font-size: var(--text-caption-size); font-weight: var(--text-caption-weight); color: var(--color-text-secondary); }
+  .lead { color: var(--color-text-secondary); max-width: var(--size-measure); }
+  .kichik { font-size: var(--text-small-size); line-height: var(--text-small-lh); color: var(--color-text-secondary); }
+  .namuna { display: inline-block; padding: 0 var(--space-2); margin-right: var(--space-1); border-radius: var(--radius-full); background: var(--color-warning-subtle); color: var(--color-warning-text); font-weight: var(--text-button-weight); }
+  .boshqaruv { display: grid; gap: var(--space-3); }
+  .qidiruv { display: grid; gap: var(--space-1); max-width: 420px; font-size: var(--text-small-size); color: var(--color-text-secondary); }
+  .qidiruv input { min-height: 44px; padding: 0 var(--space-3); border: var(--border-width-1) solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-primary); font: inherit; }
+  .filtr { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .filtr button { min-height: 40px; padding: 0 var(--space-4); border: var(--border-width-1) solid var(--color-border-strong); border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-text-primary); font: inherit; cursor: pointer; }
+  .filtr button[aria-pressed='true'] { background: var(--color-floor-ielts-fill); border-color: var(--color-floor-ielts-fill); color: var(--floor-on-fill, var(--color-text-inverse)); }
+  .royxat { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+  .mavzu { border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+  .mavzu summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-4) var(--space-5); cursor: pointer; min-height: 44px; }
+  .m-nomi { font-weight: var(--text-button-weight); font-size: var(--text-body-size); }
+  .m-tema { font-size: var(--text-caption-size); color: var(--color-text-secondary); }
+  .m-belgi { margin-left: auto; font-size: var(--text-caption-size); padding: 0 var(--space-2); border-radius: var(--radius-full); background: var(--color-success-subtle); color: var(--color-success-text); }
+  .m-ichi { display: grid; gap: var(--space-5); padding: 0 var(--space-5) var(--space-5); }
+  .m-ichi h2 { font-size: var(--text-h3-size); line-height: var(--text-h3-lh); margin-bottom: var(--space-2); }
+  .m-ichi ol, .karta ul { margin: 0; padding-left: var(--space-6); display: grid; gap: var(--space-1); }
+  .karta { padding: var(--space-4); border: 1.5px dashed var(--color-border-strong); border-radius: var(--radius-md); display: grid; gap: var(--space-2); }
+  .k-mavzu { font-weight: var(--text-button-weight); }
+  .taymer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
+  .t-vaqt { font-size: var(--text-h3-size); font-weight: var(--text-h3-weight); font-variant-numeric: tabular-nums; }
+  .t-bosqich { color: var(--color-text-secondary); font-size: var(--text-small-size); }
+  .eslatma { display: grid; gap: var(--space-1); margin-top: var(--space-3); font-size: var(--text-small-size); color: var(--color-text-secondary); }
+  .eslatma textarea { width: 100%; padding: var(--space-2) var(--space-3); border: var(--border-width-1) solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-primary); font: inherit; resize: vertical; }
+  .amal { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 767px) { .amal .t-tugma { width: 100%; } }
+</style>
