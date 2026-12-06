@@ -256,7 +256,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
   }
 
   function startSection(sec, practice) {
-    var st = { sec: sec, answers: {}, flags: {}, part: 0, cur: null, startedAt: now(), practice: !!practice, words: {}, pauseMs: 0, pausedAt: null };
+    var st = { sec: sec, answers: {}, flags: {}, part: 0, cur: null, startedAt: now(), practice: !!practice, words: {}, pauseMs: 0, pausedAt: null, title: D.title, u: location.pathname };
     if (sec === 'listening') {
       // davomiylik audio metama'lumotidan aniqlanadi; topilmasa 40 daqiqa
       var a = new Audio(); a.preload = 'metadata'; a.src = media(D.listening.audio);
@@ -964,7 +964,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
   function submit(auto) {
     if (!S || S.submittedAt) return;
     if (S.pausedAt) { S.pauseMs = (S.pauseMs || 0) + (now() - S.pausedAt); S.pausedAt = null; }
-    S.submittedAt = now(); save(); stopTimer(); stopAudio();
+    S.submittedAt = now(); save(); stopTimer(); stopAudio(); natijaYoz(S.sec, S);
     var flow = store.get(key('flow')), sec = S.sec;
     var next = flow && flow.full ? ORDER[ORDER.indexOf(sec) + 1] : null;
     if (next && !(load(next) && load(next).submittedAt)) {
@@ -1149,10 +1149,28 @@ export function pleyerniBoshla(app, D, katalog, base) {
   }
   var ckQism = {};
   function renderCheckAt(sec, pi) { ckQism[sec] = pi; renderCheck(sec); }
+  // IELTS paneli uchun qisqa natija (tayanch:ielts-natijalar, eng ko'pi 100 ta)
+  function natijaYoz(sec, st) {
+    try {
+      if (!st || !st.submittedAt) return;
+      var k = key(sec) + ':' + st.startedAt, sc = sec === 'writing' ? null : score(sec, st);
+      var bandli = !!sc && sc.total === 40 && !partial(sec) && !review(sec);
+      var bm = bandli ? bandMatn(sec, sc.correct) : null;
+      var faol = Math.max(0, st.submittedAt - st.startedAt - (st.pauseMs || 0));
+      var yozuv = { k: k, mid: D.id, title: D.title || st.title || D.id, u: location.pathname, sec: sec, c: sc ? sc.correct : null, t: sc ? sc.total : null,
+        b: bm == null ? null : (bm.charAt(0) === '<' ? 0 : parseFloat(bm)), bm: bm, pr: !!st.practice, d: st.submittedAt, m: Math.max(1, Math.round(faol / 60000)) };
+      if (yozuv.b !== null && !isFinite(yozuv.b)) { yozuv.b = null; yozuv.bm = null; }
+      var ro = store.get('tayanch:ielts-natijalar'); if (!Array.isArray(ro)) ro = [];
+      ro = ro.filter(function (x) { return x && x.k !== k; }); ro.push(yozuv);
+      ro.sort(function (a, b) { return a.d - b.d; });
+      store.set('tayanch:ielts-natijalar', ro.slice(-100));
+    } catch (e) { /* panel ixtiyoriy */ }
+  }
   function renderResult(sec) {
     var st = load(sec);
     if (!st || !st.submittedAt) return go(st && st.startedAt ? 'test/' + sec : 'begin/' + sec);
     S = null;
+    natijaYoz(sec, st);
     var faolMs = faolVaqt(st, st.submittedAt), used = Math.max(1, Math.round(faolMs / 60000));
     var limMs = st.deadline ? st.deadline - st.startedAt : 0, ortiq = st.practice && limMs ? Math.round((faolMs - limMs) / 60000) : 0;
     var rejim = st.practice ? '<p class="modetag">Practice mode</p>' : '';
