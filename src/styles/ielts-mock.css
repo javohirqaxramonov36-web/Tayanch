@@ -360,3 +360,13 @@ mark.cm.on { outline: 2px solid var(--focus); }
 .ichida ul { margin: 8px 0 0; padding-left: 18px; }
 .ichida li { margin: 0 0 6px; }
 .ichida .turlar { display: block; color: var(--muted); }
+
+/* Telefonda Part tanlash surishsiz (2026-12-06): boshqa Part tugmalari yuqori qatorda teng bo'lib turadi,
+   joriy Part savol kataklari pastki qatorda. Oldin hammasi bitta qatorda edi va Part 2–4 ekrandan chiqib ketardi. */
+@media (max-width: 767px) {
+  .bar { height: auto; }
+  .bar .parts { flex-wrap: wrap; overflow-x: visible; padding: 6px 8px; gap: 6px; }
+  .pother { order: -1; flex: 1 1 0; min-width: 0; min-height: 40px; border: 1px solid var(--line); white-space: normal; line-height: 1.2; font-size: 13px; }
+  .pother b { margin-right: 0; display: block; }
+  .pcur { flex: 1 1 100%; min-width: 0; overflow-x: auto; }
+}

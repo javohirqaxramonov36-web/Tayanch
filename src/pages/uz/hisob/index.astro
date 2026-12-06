@@ -1,0 +1,24 @@
+---
+// /uz/hisob/ alohida sahifa emas: profilga yo'naltiradi (2026-12-06, oldin 404 edi).
+// Profil sahifasi hisobsiz holatni o'zi ko'rsatadi. ?keyin= va #... saqlanadi; JS o'chiq bo'lsa meta refresh.
+import { yol } from '../../../lib/yol';
+
+const yangi = yol('/uz/hisob/profil/');
+---
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Hisob · Tayanch</title>
+    <link rel="canonical" href={yangi} />
+    <script is:inline define:vars={{ yangi }}>
+      location.replace(yangi + location.search + location.hash);
+    </script>
+    <meta http-equiv="refresh" content={`0; url=${yangi}`} />
+  </head>
+  <body>
+    <p>Hisob sahifasi: <a href={yangi}>Profil</a>.</p>
+  </body>
+</html>
