@@ -3,7 +3,7 @@
 // brauzerdagi reja kalitidan bitta "asosiy qadam" va kartalar holatini chiqaradi. Tarmoq va DOM yo'q (testlar: testlar/bugun.test.ts).
 // Uydirma raqam yo'q: ma'lumot kelmagan karta "null" bo'lib qoladi va ekranda yashiriladi.
 
-export type QadamTur = 'mock' | 'takrorlash' | 'reja' | 'zaif' | 'boshlash' | 'dars';
+export type QadamTur = 'mock' | 'takrorlash' | 'mock-reja' | 'reja' | 'zaif' | 'boshlash' | 'dars';
 
 export interface BugunKirish {
   /** Tugallanmagan mock (mock_status.active); null: yo'q yoki o'qib bo'lmadi */
@@ -26,6 +26,10 @@ export interface BugunKirish {
   oxirgiBall: { total: number; sana: string } | null;
   /** Bankdagi tasdiqlangan savollar soni (question_counts, filtrsiz). 0: bank bo'sh; null: o'qib bo'lmadi */
   bankSavol: number | null;
+  /** Joriy haftalik reja (hisobdagi study_plans yoki brauzerdagi tayanch:sat-haftalik-reja); vaqti noma'lum bo'lsa null. */
+  reja?: { yaratilgan: string | null; zaif: string[] } | null;
+  /** Oxirgi tugagan mockdagi eng zaif ko'nikmalar (get_mock_result, keyingiQadam.zaifKonikmalar) va tugagan vaqt. */
+  mockZaif?: { skills: string[]; sana: string } | null;
 }
 
 export interface AsosiyQadam {
@@ -35,11 +39,29 @@ export interface AsosiyQadam {
   tugma: string;
   /** /uz/sat/ dan keyingi qism (yol() ga beriladi) */
   qism: string;
+  /** Ixtiyoriy ikkinchi havola (masalan rejani oxirgi mock bilan yangilash). */
+  ikkinchi?: { matn: string; qism: string };
+}
+
+/** Reja sahifasi: mock zaif ko'nikmalari bilan (?zaif=a|b|c; sahifa urlZaif bilan o'qiydi). */
+export function rejaZaifQism(skills: readonly string[]): string {
+  return `vosita/reja/?zaif=${skills.map(encodeURIComponent).join('|')}`;
+}
+
+/** Oxirgi mock rejadan keyin tugagan va uning zaif ko'nikmalari rejadagidan farq qiladimi.
+ *  Reja vaqti noma'lum bo'lsa taklif qilinmaydi (eski rejani bezovta qilmaslik uchun). */
+export function rejaEskimi(k: Pick<BugunKirish, 'reja' | 'mockZaif'>): boolean {
+  const r = k.reja;
+  const m = k.mockZaif;
+  if (!r?.yaratilgan || !m?.skills.length || !m.sana) return false;
+  if (Date.parse(m.sana) <= Date.parse(r.yaratilgan)) return false;
+  const bor = new Set(r.zaif);
+  return m.skills.length !== bor.size || m.skills.some((x) => !bor.has(x));
 }
 
 const sonMatn = (n: number, bir: string, kop: string) => `${n} ${n === 1 ? bir : kop}`;
 
-/** Ustuvorlik: tugallanmagan mock → bugungi takrorlash → reja → zaif ko'nikma → boshlash.
+/** Ustuvorlik: tugallanmagan mock → bugungi takrorlash → (reja yo'q bo'lsa) mockdan reja → reja → zaif ko'nikma → boshlash.
  *  Bank bo'sh bo'lsa (bankSavol === 0) "boshlash" o'rniga darslar: o'quvchi bo'sh sahifaga yuborilmaydi. */
 export function asosiyQadam(k: BugunKirish): AsosiyQadam {
   if (k.mockFaol) {
@@ -65,13 +87,24 @@ export function asosiyQadam(k: BugunKirish): AsosiyQadam {
       qism,
     };
   }
-  if (k.rejaBor) {
+  const rejaBor = k.rejaBor || !!k.reja;
+  if (!rejaBor && k.mockZaif?.skills.length) {
+    return {
+      tur: 'mock-reja',
+      sarlavha: 'Build a plan from your mock',
+      matn: `Your latest mock shows where to focus: ${k.mockZaif.skills.join(', ')}. Turn it into a weekly plan.`,
+      tugma: 'Build my plan',
+      qism: rejaZaifQism(k.mockZaif.skills),
+    };
+  }
+  if (rejaBor) {
     return {
       tur: 'reja',
       sarlavha: "Continue your study plan",
       matn: "Open your plan and pick up today's tasks.",
       tugma: 'Open my plan',
       qism: 'vosita/reja/',
+      ...(rejaEskimi(k) ? { ikkinchi: { matn: 'Update your plan with your latest mock', qism: rejaZaifQism(k.mockZaif!.skills) } } : {}),
     };
   }
   const eng = k.tahlil?.zaif[0];

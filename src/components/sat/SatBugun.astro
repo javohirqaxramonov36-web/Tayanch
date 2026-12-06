@@ -8,7 +8,8 @@
 // Ko'rinish <html data-sat-kirgan> belgisiga bog'liq (SatKirganBelgi, sahifa chizilishidan oldin); belgisiz blok ko'rinmaydi.
 // Sessiya serverda tasdiqlanmasa belgi olib tashlanadi va kirish sahifasi avvalgidek qoladi.
 // Kunlik maqsad satri (2026-11-13): tayanch:sat-afzallik.kunlikDaqiqa faqat o'qiladi (holat.ts), My SAT profile'ga havola.
-// Vaqt o'lchanmaydi va streak hisoblanmaydi (4-bosqich). Sinxron (tayanch:holat-yangilandi) va bfcache (pageshow) da yangilanadi.
+// Vaqt o'lchanmaydi va streak hisoblanmaydi (4-bosqich).
+// Mock → reja (TopTierPrep 5-bosqich, 2026-12-06): reja yo'q bo'lsa "Build a plan from your mock", reja mockdan eski bo'lsa ikkinchi havola. Sinxron (tayanch:holat-yangilandi) va bfcache (pageshow) da yangilanadi.
 import { yol } from '../../lib/yol';
 
 const sat = (qism: string) => yol(`/uz/sat/${qism}`);
@@ -29,6 +30,7 @@ const sat = (qism: string) => yol(`/uz/sat/${qism}`);
       <h3 id="asosiy-h" data-b-sarlavha><span class="skelet skelet-sarlavha" aria-hidden="true"></span></h3>
       <p class="asosiy-matn" data-b-matn><span class="skelet skelet-matn" aria-hidden="true"></span></p>
       <a class="t-tugma sat-tugma--kok" href={sat('mashq/bank/')} data-b-tugma>Open the question bank</a>
+      <a class="ikkinchi" href={sat('vosita/reja/')} data-b-ikkinchi hidden></a>
     </article>
 
     <div class="panel" data-b-panel>
@@ -78,6 +80,7 @@ const sat = (qism: string) => yol(`/uz/sat/${qism}`);
   .asosiy h3 { font-size: var(--text-h3-size); line-height: var(--text-h3-lh); font-weight: var(--text-h3-weight); letter-spacing: var(--text-h3-ls); }
   .asosiy-matn { color: var(--color-text-secondary); line-height: var(--text-body-lh); max-width: 52ch; }
   .t-tugma.sat-tugma--kok { margin-top: auto; }
+  .ikkinchi { display: inline-flex; align-items: center; min-height: var(--size-touch-min); color: var(--color-link); font-weight: var(--font-weight-bold); }
 
   .panel { display: flex; flex-direction: column; gap: var(--space-4); }
   .korsatkich { display: flex; flex-direction: column; }
