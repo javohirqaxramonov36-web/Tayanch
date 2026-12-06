@@ -112,7 +112,7 @@ await sinov('Kirish: brauzerda ma\'lumot bor → dialog so\'raladi, rozilikgacha
   assert.deepEqual(sorov, {
     'tayanch:sat-javoblar': 2, 'tayanch:sat-dars-progress': 3, 'tayanch:sat-xato-daftari': 2,
     'tayanch:sat-takrorlash': 2, 'tayanch:sat-reja': 1, 'tayanch:sat-xato-sabab': 2,
-    'tayanch:sat-rasmiy-testlar': 3, 'tayanch:sat-afzallik': 0, 'tayanch:admission-shortlist': 0, 'tayanch:admission-grantlar': 0,
+    'tayanch:sat-rasmiy-testlar': 3, 'tayanch:sat-afzallik': 0, 'tayanch:admission-shortlist': 0, 'tayanch:admission-grantlar': 0, 'tayanch:ielts-natijalar': 0,
   });
   assert.equal(A.oqishlar + A.yozishlar, 0);
   // Rozilikdan oldingi yozish ham yuborilmaydi
@@ -354,6 +354,42 @@ await sinov('Shortlist: hisobsiz faqat brauzerda; sinxron yoqilganda user_state 
   await H.sinxronlaHozir();
   assert.deepEqual(oqi(SL), [{ id: 'sinov-universiteti-b' }]);
   assert.deepEqual(S.q(SL).qiymat, [{ id: 'sinov-universiteti-b' }]);
+  H.uzish();
+});
+
+await sinov("IELTS natijalari: ikki qurilma k bo'yicha birlashadi, tartib d bo'yicha, 100 tagacha", async () => {
+  const NK = 'tayanch:ielts-natijalar';
+  const nat = (k: string, d: number) => ({ k, mid: 'namuna', title: 'Namuna mock', u: '/uz/ielts/mashq/mock/namuna/', sec: 'reading', c: 30, t: 40, b: 6.5, bm: '6.5', pr: false, d, m: 55 });
+  ls.clear();
+  (g.sessionStorage as Xotira).clear();
+  H.uzish();
+  const S = new SoxtaServer();
+  // 1-qurilma: avval rozilik bergan, ikkita natija
+  ls.setItem('tayanch:sat-sinxron', JSON.stringify({ foydalanuvchi: 'u10', holat: 'ulangan' }));
+  assert.equal(H.ulash(S, 'u10'), 'ulangan');
+  vaqt = 10_000_000;
+  H.holatYoz(NK, [nat('a', 100), nat('b', 300)]);
+  await H.sinxronlaHozir();
+  assert.deepEqual(S.q(NK).qiymat.map((x: { k: string }) => x.k), ['a', 'b']);
+  // 2-qurilma: o'zining natijasi (d=200) va 'a' ning bir xil nusxasi
+  H.uzish();
+  ls.clear();
+  ls.setItem(NK, JSON.stringify([nat('a', 100), nat('c', 200)]));
+  ls.setItem('tayanch:sat-sinxron', JSON.stringify({ foydalanuvchi: 'u10', holat: 'ulangan' }));
+  vaqt = 10_100_000;
+  assert.equal(H.ulash(S, 'u10'), 'ulangan');
+  await H.sinxronlaHozir();
+  // Dublikat yo'q, tartib topshirilgan vaqt bo'yicha (eskisi birinchi)
+  assert.deepEqual(oqi(NK).map((x: { k: string }) => x.k), ['a', 'c', 'b']);
+  assert.deepEqual(S.q(NK).qiymat.map((x: { k: string }) => x.k), ['a', 'c', 'b']);
+  // 100 tagacha: eng yangilari qoladi
+  vaqt = 10_200_000;
+  H.holatYoz(NK, Array.from({ length: 105 }, (_, i) => nat('n' + i, 1000 + i)));
+  await H.sinxronlaHozir();
+  const q = oqi(NK);
+  assert.equal(q.length, 100);
+  assert.equal(q[0].k, 'n5');
+  assert.equal(q[99].k, 'n104');
   H.uzish();
 });
 

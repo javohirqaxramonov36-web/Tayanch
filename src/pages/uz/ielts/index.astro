@@ -92,7 +92,11 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
     <section class="panel karta" aria-labelledby="panel-h" data-mock-panel hidden>
       <div class="panel-top">
         <h2 id="panel-h">Your mock tests</h2>
-        <p class="kichik">Results are saved on this device. The band is an estimate and is shown only for a full 40-question test.</p>
+        <p class="kichik">The band is an estimate and is shown only for a full 40-question test.</p>
+        <div class="panel-sinxron">
+          <p class="kichik" data-panel-sinxron-matn role="status">Results are saved in this browser.</p>
+          <button type="button" class="t-tugma t-tugma--ikkinchi" data-panel-sinxron-tugma hidden>Save to account</button>
+        </div>
       </div>
       <div class="panel-bosh" data-panel-bosh hidden>
         <p>No mock tests yet. Take a Listening or Reading mock and your results will appear here.</p>
@@ -154,6 +158,8 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
   import { bandMatn } from '../../../lib/ielts/reading/band';
   import { READING_YOL } from '../../../lib/ielts/reading/ekran/yollar';
   import { yol } from '../../../lib/yol';
+  import { hisobniUla } from '../../../lib/holatHisob';
+  import { importQil, sinxronHolati, sinxronSoroviniKut } from '../../../lib/holat';
   import { NATIJALAR_KALIT, natijalarniOqi, bolimXulosa, davomEtadiganlar, daqiqaMatn, type MockNatija, type MockBolimId } from '../../../lib/ielts/mock/panel';
 
   const ildiz = document.querySelector<HTMLElement>('[data-ielts-bosh]')!;
@@ -358,7 +364,37 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
     top('panel-oxirgi').hidden = natijalar.length === 0;
   }
 
+  // Hisob bilan sinxron (docs/sinxron-qoidalari.md): natijalar user_state ga, rozilik umumiy (SAT dialogi bilan bir xil)
+  const sinxronMatn = top('panel-sinxron-matn');
+  const sinxronTugma = top<HTMLButtonElement>('panel-sinxron-tugma');
+  let sinxronXabar = '';
+  const SINXRON_MATN = {
+    hisobsiz: 'Results are saved in this browser. Sign in to see them on your other devices.',
+    faol: 'Results are saved to your account and synced across your devices.',
+    sorov: 'Results are saved only in this browser. "Save to account" also moves your SAT and Top Admission progress from this browser to your account.',
+    keyin: 'Results are saved only in this browser. "Save to account" also moves your SAT and Top Admission progress from this browser to your account.',
+    mahalliy: 'Sync with your account is turned off on this device. Results are saved only in this browser.',
+  } as const;
+  function sinxronChiz() {
+    const s = sinxronHolati();
+    sinxronTugma.hidden = !(s === 'sorov' || s === 'keyin');
+    sinxronMatn.textContent = sinxronXabar || SINXRON_MATN[s];
+  }
+  sinxronTugma.addEventListener('click', async () => {
+    sinxronTugma.disabled = true;
+    try { await importQil(); sinxronXabar = ''; } catch { sinxronXabar = 'Could not save to your account. Check your connection and try again later.'; }
+    sinxronTugma.disabled = false;
+    panelniYangila();
+    sinxronChiz();
+    sinxronMatn.setAttribute('tabindex', '-1');
+    sinxronMatn.focus();
+  });
+  sinxronSoroviniKut(() => sinxronChiz());
+  addEventListener('tayanch:holat-yangilandi', () => panelniYangila());
+
   panelniYangila();
+  sinxronChiz();
+  void hisobniUla().then(sinxronChiz, sinxronChiz);
   void yangila();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { void yangila(); panelniYangila(); } else window.clearTimeout(taymer); });
   addEventListener('pageshow', (event) => { if (event.persisted) { void yangila(); panelniYangila(); } });
@@ -405,6 +441,8 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
   .panel { width: 100%; gap: var(--space-5); }
   .panel :global(h3) { font-size: var(--text-body-size); line-height: var(--text-body-lh); margin-bottom: var(--space-2); }
   .panel-top { display: grid; gap: var(--space-1); }
+  .panel-sinxron { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .panel-sinxron p { margin: 0; }
   .panel-bosh { display: grid; gap: var(--space-3); justify-items: start; }
   .panel > div, .panel > figure { width: 100%; margin: 0; }
   .panel-davom, .panel-oxirgi { list-style: none; margin: 0; padding: 0; display: grid; }

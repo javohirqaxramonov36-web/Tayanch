@@ -195,8 +195,11 @@ const SAHIFA = 30;
 
 <script>
   import { pleyerniBoshla } from '../../../../../lib/ielts/mock/pleyer.js';
+  import { hisobniUla } from '../../../../../lib/holatHisob';
   const app = document.querySelector<HTMLElement>('#app[data-test]');
   if (app?.dataset.test && app.dataset.katalog) {
+    // Hisob bilan kirilgan va sinxron yoqilgan bo'lsa natija user_state ga ham ketadi; hisobsiz hech narsa yuklanmaydi
+    void hisobniUla().catch(() => {});
     const katalog = app.dataset.katalog;
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     fetch(app.dataset.test)
