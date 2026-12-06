@@ -55,3 +55,17 @@ test("IELTS kiritilmasa talabli universitet 'mos' emas; sanasiz grant 'tekshiris
   const r = royxatTuz([uni('a', { ielts: 6.5 }), grant('g', { sana: null })], { javob: {}, ielts: null, byudjet: null }, bugun);
   assert.deepEqual(r.map((q) => [q.n.slug, q.guruh]), [['a', 'tekshirish'], ['g', 'tekshirish']]);
 });
+
+import { keyingiQadamlar, icsMatni } from '../shaxsiyRoyxat.ts';
+test('keyingi qadam: magistr grant SOP, bakalavr universitet essay', () => {
+  assert.deepEqual(keyingiQadamlar(grant('g'), 'mag').map((q) => q.dars), ['13-scholarship-esselari', '10-statement-of-purpose', '14-tavsiyanoma-va-hujjatlar']);
+  assert.equal(keyingiQadamlar(uni('u'), 'bak')[0].dars, '05-personal-essay-mavzu');
+});
+test('ics: butun kun, ertasi DTEND, ikki eslatma; sanasiz null', () => {
+  const s = icsMatni({ nom: 'A, B', sana: '2027-01-31', havola: 'https://x.test', slug: 'a' }, '20261206T000000Z')!;
+  assert.match(s, /DTSTART;VALUE=DATE:20270131/);
+  assert.match(s, /DTEND;VALUE=DATE:20270201/);
+  assert.equal((s.match(/BEGIN:VALARM/g) ?? []).length, 2);
+  assert.match(s, /SUMMARY:A\\, B: ariza muddati/);
+  assert.equal(icsMatni({ nom: 'x', sana: null, havola: '', slug: 'x' }, ''), null);
+});
