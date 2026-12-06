@@ -12,6 +12,11 @@ html.s-2 { --fs: 18px; } html.s-3 { --fs: 21px; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--bg); color: var(--ink); font: var(--fs)/1.5 Arial, Helvetica, sans-serif; }
+/* Sayt umumiy CSS'i (body rangi, html foni, studio gradienti) keyin yuklanadi va teng aniqlikdagi
+   qoidani bosadi: shuning uchun pleyer sahifasida html sinfi bilan kuchliroq qilinadi. */
+html.ielts-mock-player { background: var(--bg); color: var(--ink); }
+html.ielts-mock-player body { background: var(--bg); color: var(--ink); font: var(--fs)/1.5 Arial, Helvetica, sans-serif; }
+html.ielts-mock-player body::before { content: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--focus); } a:hover { color: var(--focus-2); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
