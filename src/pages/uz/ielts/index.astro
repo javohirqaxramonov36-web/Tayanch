@@ -303,7 +303,8 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
     let kalitlar: string[] = [];
     try { kalitlar = Object.keys(localStorage); } catch { kalitlar = []; }
     const davom = davomEtadiganlar(kalitlar, json, Date.now());
-    panel.hidden = false;
+    // Yangi mehmonga bo'sh panel ko'rsatilmaydi: hero'dagi "Free Reading test" asosiy harakat (2026-12-06)
+    panel.hidden = natijalar.length === 0 && davom.length === 0;
     top('panel-bosh').hidden = natijalar.length > 0 || davom.length > 0;
 
     const dr = top('panel-davom-royxat'); dr.replaceChildren();
