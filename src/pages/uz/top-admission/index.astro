@@ -13,6 +13,7 @@ import AdmHero from '../../../components/topAdmission/AdmHero.astro';
 import AdmPlitka from '../../../components/topAdmission/AdmPlitka.astro';
 import AdmMuddat from '../../../components/topAdmission/AdmMuddat.astro';
 import AdmTekshirildi from '../../../components/topAdmission/AdmTekshirildi.astro';
+import MeningRoyxatim from '../../../components/topAdmission/MeningRoyxatim.astro';
 import '../../../styles/adm.css';
 import { taChiptalar } from '../../../data/taChiptalar';
 import { manbalar } from '../../../data/manbalar';
@@ -253,6 +254,7 @@ const tekshirilmagan = [
         <p class="mening-asosiy" data-tanlov></p>
         <p class="ikkinchi kichik">Faqat shu brauzerda saqlangan. Qabul ehtimoli hisoblanmaydi.</p>
         <a class="havola" href={vosita}>Yoʻlimni ochish</a>
+        <a class="havola" href="#mening-royxatim">Shaxsiy roʻyxatim</a>
       </div>
     </section>
     <script type="application/json" id="ta-yol-malumot" set:html={JSON.stringify(yolMalumot)} />
@@ -277,6 +279,8 @@ const tekshirilmagan = [
       </ul>
     </section>
     </div>
+
+    <MeningRoyxatim />
 
 
   </div>

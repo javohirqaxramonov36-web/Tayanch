@@ -1,0 +1,164 @@
+---
+// Top Admission: "Mening ro'yxatim" (spetsifikatsiya muallif tasdig'i bilan, 2026-12-06).
+// Topshirish yo'li javoblari (davlat, daraja, grant; KALIT dan faqat o'qiladi) + ixtiyoriy IELTS va byudjet →
+// 30 universitet va ko'rinadigan grantlardan 12 tagacha dastur, "Talabga mos / Yaqin / Tekshirish kerak" guruhlari va oylik reja.
+// Qabul ehtimoli hisoblanmaydi. IELTS va byudjet hech qayerga saqlanmaydi (universitetlar sahifasi qoidasi bilan bir xil).
+// JS bo'lmasa: forma o'rniga universitetlar va grantlar katalogiga havolalar.
+import { getCollection } from 'astro:content';
+import kurslarJson from '../../data/topAdmission/kurslar.json';
+import { kurslarSxema } from '../../lib/topAdmission/sxema';
+import { faktKorinadimi, type Fakt } from '../../lib/topAdmission/fakt';
+import { IELTS_BALLARI, ieltsMatni, uniXulosasi, type DavlatYashash, type UniKirish } from '../../lib/topAdmission/universitetMoslik';
+import { deadlineSanasi, grantKorinadimi, toliqQoplaydimi, type GrantKirish } from '../../lib/topAdmission/grantKatalog';
+import type { Nomzod } from '../../lib/topAdmission/shaxsiyRoyxat';
+import { KALIT } from '../../data/topshirishYoli';
+import { yol } from '../../lib/yol';
+
+const kurslar = kurslarSxema.parse(kurslarJson);
+const refId = (r: unknown) => (r && typeof r === 'object' && 'id' in r ? String((r as { id: string }).id) : String(r ?? ''));
+const davlatlar = await getCollection('davlatlar');
+const davlatNom = new Map(davlatlar.map((e) => [e.id, e.data.nom_uz as string]));
+const yashash = new Map<string, DavlatYashash>(davlatlar.map((e) => [e.id, { viza_yashash_summasi: e.data.narx.viza_yashash_summasi as Fakt, valyuta: e.data.narx.valyuta }]));
+const matn = (f: Fakt | undefined) => (f && faktKorinadimi(f) && typeof f.qiymat === 'string' ? f.qiymat : null);
+
+const unilar: Nomzod[] = (await getCollection('universitetlar')).map((e) => {
+  const u = { ...e.data, davlat: refId(e.data.davlat) } as unknown as UniKirish & { deadline: Fakt };
+  const dl = u.deadline;
+  return {
+    tur: 'universitet', slug: u.slug, nom: u.nom, davlat: u.davlat, davlatNom: davlatNom.get(u.davlat) ?? u.davlat,
+    daraja: 'bakalavr', sana: deadlineSanasi(dl), muddatMatn: matn(dl),
+    havola: faktKorinadimi(dl) && dl.source_url ? dl.source_url : yol(`/uz/top-admission/universitetlar/#uni-${u.slug}`),
+    xulosa: uniXulosasi(u, kurslar, yashash.get(u.davlat) ?? null),
+  };
+});
+const grantlar: Nomzod[] = (await getCollection('grantlar'))
+  .map((e) => ({ ...e.data, davlat: refId(e.data.davlat) }) as unknown as GrantKirish & { rasmiy_havola: string })
+  .filter((g) => grantKorinadimi(g))
+  .map((g) => ({
+    tur: 'grant', slug: g.slug, nom: g.nom, davlat: g.davlat, davlatNom: davlatNom.get(g.davlat) ?? g.davlat,
+    daraja: g.daraja, sana: deadlineSanasi(g.deadline), muddatMatn: matn(g.deadline), havola: g.rasmiy_havola, toliq: toliqQoplaydimi(g),
+  }));
+const malumot = { KALIT, nomzodlar: [...unilar, ...grantlar] };
+const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
+---
+<section class="royxat adm-karta" id="mening-royxatim" aria-labelledby="royxat-sarlavha" data-royxat>
+  <h2 id="royxat-sarlavha" class="adm-eyebrow">Mening roʻyxatim</h2>
+  <p class="sust kichik">Topshirish yoʻli javoblaringiz va rasmiy talablar asosida 12 tagacha dastur hamda oylik reja. Qabul ehtimoli hisoblanmaydi.</p>
+  <p class="sust kichik" data-javobsiz hidden>Davlat, daraja va grant boʻyicha javob yoʻq, shuning uchun hamma dasturlar koʻrib chiqiladi. <a class="havola" href={vosita}>3 savolga javob berish</a></p>
+
+  <noscript><p>Roʻyxat uchun JavaScript kerak. <a class="havola" href={yol('/uz/top-admission/universitetlar/')}>Universitetlar</a> va <a class="havola" href={yol('/uz/top-admission/grantlar/')}>Grantlar</a> katalogida qoʻlda tanlang.</p></noscript>
+
+  <form class="maydonlar" data-forma hidden>
+    <div class="maydon">
+      <label for="royxat-ielts">IELTS balingiz (ixtiyoriy)</label>
+      <select id="royxat-ielts" name="ielts">
+        <option value="">Kiritilmagan</option>
+        {IELTS_BALLARI.map((b) => <option value={String(b)}>{ieltsMatni(b)}</option>)}
+      </select>
+    </div>
+    <div class="maydon">
+      <label for="royxat-byudjet">Yillik byudjet, USD (ixtiyoriy)</label>
+      <input id="royxat-byudjet" name="byudjet" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="masalan, 20000" aria-describedby="royxat-izoh" />
+    </div>
+    <button class="t-tugma adm-tugma--urgu" type="submit">Roʻyxatni tuzish</button>
+    <p class="sust kichik izoh" id="royxat-izoh">IELTS va byudjet hech qayerga saqlanmaydi, faqat shu sahifa ochiq turganda ishlatiladi.</p>
+  </form>
+
+  <div class="natija" data-natija aria-live="polite"></div>
+  <script type="application/json" id="ta-royxat-malumot" set:html={JSON.stringify(malumot)} />
+</section>
+
+<script>
+  import { royxatTuz, oylikReja, oyMatni, type Nomzod, type RoyxatGuruh, type YolJavob } from '../../lib/topAdmission/shaxsiyRoyxat';
+  import { ieltsniOqi, byudjetniOqi } from '../../lib/topAdmission/universitetMoslik';
+  import { toshkentBugun } from '../../lib/muddat';
+
+  const blok = document.querySelector<HTMLElement>('[data-royxat]');
+  const el = document.getElementById('ta-royxat-malumot');
+  if (blok && el) {
+    const M = JSON.parse(el.textContent || '{}') as { KALIT: string; nomzodlar: Nomzod[] };
+    const forma = blok.querySelector<HTMLFormElement>('[data-forma]')!;
+    const natija = blok.querySelector<HTMLElement>('[data-natija]')!;
+    forma.hidden = false;
+
+    const javobOqi = (): YolJavob => {
+      try {
+        const s = JSON.parse(localStorage.getItem(M.KALIT) || 'null');
+        return s && typeof s === 'object' ? { davlat: s.davlat, daraja: s.daraja, grant: s.grant } : {};
+      } catch { return {}; }
+    };
+    const NOMLAR: Record<RoyxatGuruh, string> = { mos: 'Talabga mos', yaqin: 'Yaqin', tekshirish: 'Tekshirish kerak' };
+    const yarat = <K extends keyof HTMLElementTagNameMap>(t: K, cls?: string, txt?: string) => {
+      const e = document.createElement(t); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e;
+    };
+
+    const chiz = () => {
+      const javob = javobOqi();
+      blok.querySelector<HTMLElement>('[data-javobsiz]')!.hidden = !!(javob.davlat || javob.daraja || javob.grant);
+      const fd = new FormData(forma);
+      const bugun = toshkentBugun();
+      const qatorlar = royxatTuz(M.nomzodlar, { javob, ielts: ieltsniOqi(String(fd.get('ielts') ?? '')), byudjet: byudjetniOqi(String(fd.get('byudjet') ?? '')) }, bugun);
+      natija.replaceChildren();
+      if (!qatorlar.length) {
+        natija.append(yarat('p', undefined, 'Mos dastur topilmadi. Topshirish yoʻlida boshqa davlat yoki grant javobini tanlab koʻring yoki byudjetni oshiring.'));
+        return;
+      }
+      natija.append(yarat('p', 'sust kichik', `${qatorlar.length} ta dastur topildi.`));
+      (['mos', 'yaqin', 'tekshirish'] as RoyxatGuruh[]).forEach((g) => {
+        const bu = qatorlar.filter((q) => q.guruh === g);
+        if (!bu.length) return;
+        natija.append(yarat('h3', 'guruh', `${NOMLAR[g]} (${bu.length})`));
+        const ul = yarat('ul', 'dasturlar');
+        bu.forEach(({ n, sabab }) => {
+          const li = yarat('li', 'dastur');
+          const a = yarat('a', 'havola', n.nom); a.setAttribute('href', n.havola);
+          if (/^https:/.test(n.havola)) { a.setAttribute('rel', 'noopener'); a.setAttribute('target', '_blank'); }
+          li.append(a, yarat('p', 'kichik', `${n.tur === 'grant' ? 'Grant' : 'Universitet'} · ${n.davlatNom} · ${n.sana ? `Muddat: ${n.sana.split('-').reverse().join('.')}` : n.muddatMatn ? `Muddat: ${n.muddatMatn}` : 'Muddat tasdiqlanmagan'}`), yarat('p', 'sust kichik', sabab));
+          ul.append(li);
+        });
+        natija.append(ul);
+      });
+      const reja = oylikReja(qatorlar, bugun);
+      if (reja.length) {
+        natija.append(yarat('h3', 'guruh', 'Oylik reja'));
+        const ol = yarat('ol', 'reja');
+        reja.forEach((b) => {
+          const li = yarat('li');
+          li.append(yarat('p', 'oy', oyMatni(b.oy)));
+          const ul = yarat('ul', 'ishlar');
+          b.ishlar.forEach((i) => ul.append(yarat('li', 'kichik', i)));
+          li.append(ul); ol.append(li);
+        });
+        natija.append(ol, yarat('p', 'sust kichik', 'Tavsiya etilgan tartib. Aniq hujjatlar roʻyxati har dasturning rasmiy sahifasida.'));
+      }
+    };
+    forma.addEventListener('submit', (e) => { e.preventDefault(); chiz(); });
+    chiz();
+  }
+</script>
+
+<style>
+  .royxat { padding: var(--space-6); display: grid; gap: var(--space-3); }
+  .royxat :global(.sust) { color: var(--color-adm-text-muted); }
+  .royxat :global(.kichik) { font-size: var(--text-small-size); line-height: var(--text-small-lh); margin: 0; }
+  .royxat :global(.havola) { color: var(--color-adm-accent-text); font-weight: var(--font-weight-bold); text-decoration: underline; text-underline-offset: 0.2em; }
+  .maydonlar { display: grid; grid-template-columns: repeat(2, minmax(0, 16rem)) auto; gap: var(--space-4); align-items: end; }
+  .izoh { grid-column: 1 / -1; }
+  .maydon { display: grid; gap: var(--space-1); }
+  .maydon label { font-size: var(--text-small-size); font-weight: var(--font-weight-bold); }
+  .maydon select, .maydon input {
+    min-height: var(--size-touch-min); width: 100%; padding: 0 var(--space-3); font: inherit;
+    background: var(--color-adm-surface); color: var(--color-text-primary);
+    border: var(--border-width-2) solid var(--color-adm-line-strong); border-radius: var(--radius-md);
+  }
+  .maydon select:focus-visible, .maydon input:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .natija { display: grid; gap: var(--space-3); }
+  .natija :global(.guruh) { margin: var(--space-2) 0 0; font-size: var(--text-h3-size); line-height: var(--text-h3-lh); }
+  .natija :global(.dasturlar) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+  .natija :global(.dastur) { display: grid; gap: var(--space-1); padding: var(--space-3); border: var(--border-width-1) solid var(--color-adm-line); border-radius: var(--radius-md); background: var(--color-adm-surface); }
+  .natija :global(.dastur p), .natija :global(.oy) { margin: 0; }
+  .natija :global(.reja) { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-2); }
+  .natija :global(.oy) { font-weight: var(--font-weight-bold); }
+  .natija :global(.ishlar) { margin: 0; padding-left: var(--space-4); }
+  @media (max-width: 760px) { .maydonlar { grid-template-columns: 1fr; } }
+</style>
