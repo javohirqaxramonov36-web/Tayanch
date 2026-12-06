@@ -4,6 +4,7 @@
 //  - sahifalar: standart holatda sitemap.xml dagilar, `--hammasi` bilan dist/ dagi hamma index.html;
 //  - har sahifa 390 va 1280 px, yorug' va qorong'i mavzuda (`tayanch:mavzu`) tekshiriladi;
 //  - `--yol=/uz/sat/` faqat shu prefiks bilan boshlanadigan sahifalarni oladi;
+//  - axe'dan keyin o'z kontrast tekshiruvi (scripts/kontrast-brauzer.js) ham ishlaydi;
 //  - xato bo'lsa chiqish kodi 1, natija `a11y-natija.json` ga yoziladi (repoga qo'shilmaydi).
 // Brauzer: `playwright` paketi (CI'da `npx playwright install --with-deps chromium`).
 import { createServer } from 'node:http';
@@ -14,6 +15,8 @@ import { extname, join, normalize, resolve } from 'node:path';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const axeManba = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
+// O'z kontrast tekshiruvimiz: axe gradient ustidagi matnni "incomplete" qoldiradi (scripts/kontrast-brauzer.js).
+const kontrastManba = await readFile(new URL('./kontrast-brauzer.js', import.meta.url), 'utf8');
 
 const DIST = resolve('dist');
 const args = process.argv.slice(2);
@@ -85,6 +88,9 @@ try {
       await ctx.route((url) => !url.href.startsWith(ASOS), (r) => r.abort());
       const sahifa = await ctx.newPage();
       for (const yol of yollar) {
+        // Yo'naltiruvchi sahifalar (meta refresh, eski manzillar) o'tkazib yuboriladi: ular nishon sahifada tekshiriladi.
+        const yonaltirish = await fetch(ASOS + yol).then((r) => r.text()).then((h) => /http-equiv=["']?refresh/i.test(h));
+        if (yonaltirish) continue;
         await sahifa.goto(ASOS + yol, { waitUntil: 'load' });
         await sahifa.evaluate(() => document.fonts.ready);
         await sahifa.addScriptTag({ content: axeManba });
@@ -97,6 +103,14 @@ try {
             soni: v.nodes.length,
           }));
         }, TEGLAR);
+        await sahifa.addScriptTag({ content: kontrastManba });
+        const k = await sahifa.evaluate(() => window.sahifaKontrasti(document));
+        if (k.xatolar.length) {
+          r.push({
+            id: 'tayanch-kontrast', impact: 'serious', yordam: 'Matn kontrasti 4.5:1 (katta matn 3:1) dan past',
+            joylar: k.xatolar.slice(0, 5).map((x) => `${x.teg} "${x.matn}" ${x.nisbat}:1`), soni: k.xatolar.length,
+          });
+        }
         tekshirildi++;
         for (const v of r) xatolar.push({ yol, kenglik, mavzu, ...v });
       }

@@ -60,12 +60,21 @@
       const qatlamlar = [];
       let ixtiyoriy = false, zich = null;
       for (let e = el; e && e !== doc.documentElement; e = e.parentElement) {
+        // Siljuvchi segment tanlovi (.segment-pill) tugma ortidagi alohida element: tugma ustida bo'lsa uning foni olinadi.
+        const pill = e.parentElement && e.parentElement.querySelector(':scope > .segment-pill');
+        if (pill && e !== pill) {
+          const pr = pill.getBoundingClientRect(), er = e.getBoundingClientRect();
+          const pbg = parse(win.getComputedStyle(pill).backgroundColor);
+          if (pbg && pbg[3] >= 1 && pr.left <= er.left + 1 && pr.right >= er.right - 1 && pr.top <= er.top + 1 && pr.bottom >= er.bottom - 1) { zich = pbg; break; }
+        }
         const ecs = win.getComputedStyle(e);
         const bg = parse(ecs.backgroundColor);
         if (bg && bg[3] > 0) {
           if (bg[3] >= 1) { zich = bg; break; }
           qatlamlar.push(bg);
-          if (ecs.position === 'fixed' || ecs.position === 'sticky' || ecs.backdropFilter !== 'none') ixtiyoriy = true;
+          // Ostida ixtiyoriy kontent faqat fixed/sticky qatlamda bo'ladi; oqimdagi shisha (backdrop-filter) sahifa foni
+          // ustida turadi va u asos (--color-bg, --color-bg-deep) bilan allaqachon hisoblanadi.
+          if (ecs.position === 'fixed' || ecs.position === 'sticky') ixtiyoriy = true;
         }
       }
       const tagi = zich ? [zich] : (ixtiyoriy ? [...asos, OQ, QORA] : asos);
@@ -93,6 +102,7 @@
     return { soni, xatolar };
   }
 
+  window.sahifaKontrasti = sahifaniTekshir;
   window.kontrastTekshir = async function (urls, mavzular = ['yorug', 'qorongi'], kenglik = 1280) {
     const natija = [];
     for (const mavzu of mavzular) {
