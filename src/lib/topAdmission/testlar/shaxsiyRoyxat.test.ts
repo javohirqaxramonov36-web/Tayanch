@@ -1,0 +1,57 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { royxatTuz, oylikReja, oyOldin, davlatMosmi, darajaMosmi, type Nomzod } from '../shaxsiyRoyxat.ts';
+
+const bugun = '2026-12-06';
+const uni = (slug: string, o: Partial<Nomzod> & { ielts?: number | null; usd?: number | null; yordam?: boolean | null } = {}): Nomzod => ({
+  tur: 'universitet', slug, nom: slug, davlat: o.davlat ?? 'buyuk-britaniya', davlatNom: '', daraja: 'bakalavr',
+  sana: o.sana ?? null, muddatMatn: null, havola: 'https://x.test',
+  xulosa: { slug, nom: slug, davlat: o.davlat ?? 'buyuk-britaniya', ielts: o.ielts === undefined ? 6.5 : o.ielts, xarajatUsd: o.usd === undefined ? 40000 : o.usd, yordam: o.yordam ?? true },
+});
+const grant = (slug: string, o: Partial<Nomzod> = {}): Nomzod => ({
+  tur: 'grant', slug, nom: slug, davlat: 'aqsh', davlatNom: '', daraja: 'ikkalasi', sana: '2027-02-01', muddatMatn: null, havola: 'https://x.test', toliq: false, ...o,
+});
+
+test('guruhlar: mos, yaqin (0.5 kam), tekshirish; 1 balldan ko\'p kam kirmaydi', () => {
+  const r = royxatTuz([uni('a', { ielts: 6.5 }), uni('b', { ielts: 7 }), uni('c', { ielts: 7.5 }), uni('d', { ielts: null })],
+    { javob: {}, ielts: 6.5, byudjet: null }, bugun);
+  assert.deepEqual(r.map((q) => [q.n.slug, q.guruh]), [['a', 'mos'], ['b', 'yaqin'], ['d', 'tekshirish']]);
+});
+
+test('byudjet: qimmat bo\'lsa yaqin; muddat o\'tgan kirmaydi', () => {
+  const r = royxatTuz([uni('a', { usd: 50000 }), uni('b', { sana: '2026-11-01' })], { javob: {}, ielts: 7, byudjet: 45000 }, bugun);
+  assert.deepEqual(r.map((q) => [q.n.slug, q.guruh]), [['a', 'yaqin']]);
+});
+
+test("to'liq grant kerak: yordamsiz universitet va to'liq bo'lmagan grant chiqadi", () => {
+  const r = royxatTuz([uni('a', { yordam: false, davlat: 'aqsh' }), grant('g1'), grant('g2', { toliq: true })], { javob: { grant: 'toliq' }, ielts: null, byudjet: null }, bugun);
+  assert.deepEqual(r.map((q) => q.n.slug), ['g2']);
+});
+
+test('davlat va daraja filtrlari', () => {
+  assert.equal(davlatMosmi('uk', 'buyuk-britaniya'), true);
+  assert.equal(davlatMosmi('uk', 'aqsh'), false);
+  assert.equal(davlatMosmi('boshqa', 'kanada'), true);
+  assert.equal(davlatMosmi('boshqa', 'aqsh'), false);
+  assert.equal(darajaMosmi('mag', 'bakalavr'), false);
+  assert.equal(darajaMosmi('mag', 'ikkalasi'), true);
+});
+
+test('tartib: muddati yaqinroq oldin, 12 tadan ko\'p emas', () => {
+  const ns = Array.from({ length: 15 }, (_, i) => grant(`g${i}`, { sana: `2027-0${(i % 9) + 1}-01` }));
+  const r = royxatTuz(ns, { javob: {}, ielts: null, byudjet: null }, bugun);
+  assert.equal(r.length, 12);
+  assert.equal(r[0].n.sana, '2027-01-01');
+});
+
+test('oylik reja: 2 oy oldin boshlash (o\'tgan bo\'lsa joriy oy) va muddat oyi', () => {
+  assert.equal(oyOldin('2027-01-13', 2), '2026-11');
+  const r = royxatTuz([grant('g', { sana: '2027-01-13' })], { javob: {}, ielts: null, byudjet: null }, bugun);
+  const reja = oylikReja(r, bugun);
+  assert.deepEqual(reja.map((b) => b.oy), ['2026-12', '2027-01']);
+});
+
+test("IELTS kiritilmasa talabli universitet 'mos' emas; sanasiz grant 'tekshirish'", () => {
+  const r = royxatTuz([uni('a', { ielts: 6.5 }), grant('g', { sana: null })], { javob: {}, ielts: null, byudjet: null }, bugun);
+  assert.deepEqual(r.map((q) => [q.n.slug, q.guruh]), [['a', 'tekshirish'], ['g', 'tekshirish']]);
+});
