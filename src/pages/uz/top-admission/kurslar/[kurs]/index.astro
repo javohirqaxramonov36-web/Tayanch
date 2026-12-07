@@ -1,10 +1,10 @@
 ---
 // Top Admission: yangi kurs sahifalari /kurslar/topshirish/, /kurslar/yozish/ (1-PR, 2026-12-07). Qoralama: muallif ochadi.
-import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
-import KursSahifa from '../../../../components/topAdmission/KursSahifa.astro';
-import { KURSLAR, type Kurs } from '../../../../data/topAdmission/kurslar';
-import { yol } from '../../../../lib/yol';
-import '../../../../styles/adm.css';
+import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
+import KursSahifa from '../../../../../components/topAdmission/KursSahifa.astro';
+import { KURSLAR, type Kurs } from '../../../../../data/topAdmission/kurslar';
+import { yol } from '../../../../../lib/yol';
+import '../../../../../styles/adm.css';
 
 export function getStaticPaths() {
   return KURSLAR.map((kurs) => ({ params: { kurs: kurs.slug }, props: { kurs } }));

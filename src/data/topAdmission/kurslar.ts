@@ -3,12 +3,14 @@
 // (`kurs.ts`, /uz/top-admission/kurs/) o'z joyida qoladi va Kurslar sahifasida uchinchi karta bo'lib turadi.
 // Darslar hozircha reja (sahifada "Tez orada"); mazmun keyingi PR'larda `href` bilan qo'shiladi.
 
+import { DARS_MAZMUNI, darsKalit, type DarsMazmun } from './kurslarDarslar.ts';
+
 export type KursSlug = 'topshirish' | 'yozish';
 export type ModulTuri = 'hamma' | 'yol';
 /** Topshirish yo'li vositasidagi davlat id'lari (`topshirishYoli.ts` SAVOLLAR.davlat). */
 export type Davlat = 'aqsh' | 'uk' | 'turkiya' | 'vengriya' | 'boshqa';
 
-export interface Dars { nom: string; /** Dars sahifasi qurilganda (base'siz yo'l) */ href?: string }
+export interface Dars { nom: string; /** Dars sahifasi qurilganda (base'siz yo'l) */ href?: string; mazmun?: DarsMazmun }
 export interface Modul { raqam: number; nom: string; turi: ModulTuri; davlatlar?: Davlat[]; darslar: Dars[] }
 export interface Kurs { slug: KursSlug; raqam: number; nom: string; tavsif: string; organasiz: string[]; modullar: Modul[] }
 
@@ -46,6 +48,12 @@ export const KURSLAR: Kurs[] = [
     ],
   },
 ];
+
+// Mazmuni bor darslarga sahifa havolasi (kurslarDarslar.ts).
+for (const k of KURSLAR) for (const m of k.modullar) m.darslar.forEach((d, i) => {
+  const mz = DARS_MAZMUNI[darsKalit(k.slug, m.raqam, i + 1)];
+  if (mz) { d.href = `/uz/top-admission/kurslar/${k.slug}/${mz.slug}/`; d.mazmun = mz; }
+});
 
 export const darsSoni = (k: Kurs) => k.modullar.reduce((s, m) => s + m.darslar.length, 0);
 export const tayyorSoni = (k: Kurs) => k.modullar.reduce((s, m) => s + m.darslar.filter((d) => d.href).length, 0);

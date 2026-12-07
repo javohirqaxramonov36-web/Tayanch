@@ -35,3 +35,19 @@ test('davlatniOqi: buzilgan qiymatlar null', () => {
   assert.equal(davlatniOqi('{"davlat":3}'), null);
   assert.equal(davlatniOqi('{"davlat":"uk","daraja":"bak"}'), 'uk');
 });
+
+test("dars mazmuni: slug noyob, 3 mezon, tekshirilgan sana, kalit mavjud modulga mos", async () => {
+  const { DARS_MAZMUNI } = await import('../../../data/topAdmission/kurslarDarslar.ts');
+  const { KURSLAR } = await import('../../../data/topAdmission/kurslar.ts');
+  const sluglar = new Set<string>();
+  for (const [kalit, d] of Object.entries(DARS_MAZMUNI)) {
+    const [kurs, mt] = kalit.split('/');
+    const [m, t] = mt.split('-').map(Number);
+    const k = KURSLAR.find((x) => x.slug === kurs);
+    assert.ok(k?.modullar.find((x) => x.raqam === m)?.darslar[t - 1], `${kalit} modulda yo'q`);
+    assert.ok(!sluglar.has(`${kurs}/${d.slug}`), `${d.slug} takror`);
+    sluglar.add(`${kurs}/${d.slug}`);
+    assert.ok(d.mezonlar.length >= 2 && new Set(d.mezonlar.map((x) => x.id)).size === d.mezonlar.length);
+    assert.match(d.tekshirildi, /^\d{4}-\d{2}-\d{2}$/);
+  }
+});

@@ -87,9 +87,14 @@ const sozlama = JSON.stringify({ yolKalit: YOL_KALIT, davlatNomlari });
             </summary>
             <ol class="ks-darslar">
               {m.darslar.map((d) => (
-                <li class="ks-dars">
+                <li class="ks-dars" data-kd={d.mazmun ? `${kurs.slug}/${d.mazmun.slug}` : undefined} data-mezonlar={d.mazmun?.mezonlar.map((x) => x.id).join(' ')}>
                   {d.href ? (
-                    <a class="ks-dars-havola" href={yol(d.href)}><span class="ks-holat"><Ikon nom="play" /></span><span class="ks-dars-nom">{d.nom}</span></a>
+                    <a class="ks-dars-havola" href={yol(d.href)}>
+                      <span class="ks-holat ks-holat-bosh"><Ikon nom="aylana" /></span>
+                      <span class="ks-holat ks-holat-tugadi"><Ikon nom="oyna" /></span>
+                      <span class="ks-dars-nom">{d.nom}</span>
+                      <span class="ks-belgi-tugadi">Bajarildi</span>
+                    </a>
                   ) : (
                     <span class="ks-reja"><span class="ks-holat"><Ikon nom="aylana" /></span><span class="ks-dars-nom">{d.nom}</span><span class="ks-teg">Tez orada</span></span>
                   )}
@@ -105,6 +110,16 @@ const sozlama = JSON.stringify({ yolKalit: YOL_KALIT, davlatNomlari });
 
 <script>
   import { davlatniOqi, modulKorinadimi } from '../../lib/topAdmission/kursFiltr';
+  import { holatOqi } from '../../lib/holat';
+  import { KURSLAR_KALIT, darsBajarildimi, progressniTozala } from '../../lib/topAdmission/kursProgress';
+  {
+    const p = progressniTozala(holatOqi<unknown>(KURSLAR_KALIT, {}));
+    document.querySelectorAll<HTMLElement>('[data-kd]').forEach((li) => {
+      const idlar = (li.dataset.mezonlar ?? '').split(' ').filter(Boolean);
+      if (darsBajarildimi(p, li.dataset.kd!, idlar)) li.classList.add('ks-tugadi');
+    });
+  }
+
 
   const ildiz = document.querySelector<HTMLElement>('[data-kurs-sahifa]');
   if (ildiz) {
