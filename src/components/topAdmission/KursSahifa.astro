@@ -1,0 +1,140 @@
+---
+// Top Admission: yangi kurs sahifasi (1-PR, spetsifikatsiya muallif tasdig'i 2026-12-07, uslub A).
+// Chapda modullar (<details>), o'ngda holat paneli (telefonda tepada). Darslar hozircha reja ("Tez orada");
+// eski 16 darsli kurs alohida (/uz/top-admission/kurs/), panelda unga havola. "Mening yo'lim" filtri
+// `tayanch-topshirish-yoli` dagi davlatdan (faqat o'qiladi); davlat yo'q bo'lsa filtr ko'rinmaydi, hamma modul ochiq.
+// JS'siz: hamma modul ko'rinadi, filtr yo'q, birinchi modul ochiq.
+import Ikon from './KursIkon.astro';
+import { darsSoni, tayyorSoni, type Kurs } from '../../data/topAdmission/kurslar';
+import { KALIT as YOL_KALIT, SAVOLLAR } from '../../data/topshirishYoli';
+import { yol } from '../../lib/yol';
+import '../../styles/ta-kurs.css';
+
+interface Props { kurs: Kurs }
+const { kurs } = Astro.props;
+const jami = darsSoni(kurs);
+const tayyor = tayyorSoni(kurs);
+const yolliKurs = kurs.modullar.some((m) => m.turi === 'yol');
+const davlatNomlari = Object.fromEntries(SAVOLLAR.davlat.variantlar.map((v) => [v.id, v.nomi]));
+const ikki = (n: number) => String(n).padStart(2, '0');
+const sozlama = JSON.stringify({ yolKalit: YOL_KALIT, davlatNomlari });
+---
+<div class="ichki ks" data-kurs-sahifa data-sozlama={sozlama}>
+  <header class="ks-bosh">
+    <a class="ks-orqaga" href={yol('/uz/top-admission/kurslar/')}>Barcha kurslar</a>
+    <p class="adm-eyebrow">{kurs.raqam}-kurs</p>
+    <h1 class="ks-h1">{kurs.nom}</h1>
+    <p class="ks-lid">{kurs.tavsif}</p>
+    <ul class="ks-faktlar">
+      <li><Ikon nom="modul" /> {kurs.modullar.length} modul</li>
+      <li><Ikon nom="dars" /> {jami} dars</li>
+      <li><Ikon nom="bepul" /> Bepul</li>
+    </ul>
+  </header>
+
+  <div class="ks-tana">
+    <aside class="ks-yon" aria-label="Kurs holati">
+      <div class="adm-karta ks-panel">
+        <div class="ks-holat-blok">
+          <p class="ks-foiz">{tayyor} / {jami}</p>
+          <p class="ks-kichik">dars tayyor. Qolganlari yozilmoqda.</p>
+          <div class="ks-chiziq" aria-hidden="true"><span style={`width:${jami ? (tayyor / jami) * 100 : 0}%`}></span></div>
+        </div>
+        <div class="ks-keyingi">
+          <p class="ks-kichik">Hozir o'qish mumkin</p>
+          <p class="ks-keyingi-nom">Kuchli STEM profilidan arizaga: 16 dars</p>
+          <a class="t-tugma t-tugma--ikkinchi ks-tugma" href={yol('/uz/top-admission/kurs/')}>Kursni ochish <Ikon nom="strelka" /></a>
+        </div>
+        {yolliKurs && (
+          <p class="ks-yol-izoh" data-yol-izoh>
+            <Ikon nom="xarita" />
+            <span data-yol-matn>Yo'l tanlanmagan.</span>
+            <a href={yol('/uz/top-admission/vosita/topshirish-yoli/')} data-yol-havola>Yo'lni tanlash</a>
+          </p>
+        )}
+      </div>
+      <a class="adm-karta ks-yordam" href={yol('/uz/top-admission/kurs/shablonlar/')}>
+        <span class="ks-yordam-ikon"><Ikon nom="shablon" /></span>
+        <span><strong>Ish shablonlari</strong><small>Darslar uchun tayyor shablonlar</small></span>
+      </a>
+    </aside>
+
+    <section class="ks-asosiy" id="ks-dastur" aria-labelledby="ks-dastur-h">
+      <div class="ks-asosiy-tepa">
+        <h2 id="ks-dastur-h" class="ks-h2">Kurs dasturi</h2>
+        {yolliKurs && (
+          <div class="ks-segment" role="group" aria-label="Modullarni ko'rsatish" data-segment hidden>
+            <button type="button" aria-pressed="true" data-filtr="yol">Mening yo'lim</button>
+            <button type="button" aria-pressed="false" data-filtr="hammasi">Hammasi</button>
+          </div>
+        )}
+      </div>
+      <p class="ks-kichik ks-filtr-holat" aria-live="polite" data-filtr-holat></p>
+
+      <div class="adm-karta ks-ro">
+        {kurs.modullar.map((m, i) => (
+          <details class="ks-modul" open={i === 0} data-modul={m.raqam} data-turi={m.turi} data-davlatlar={(m.davlatlar ?? []).join(' ')}>
+            <summary>
+              <span class="ks-raqam">{ikki(m.raqam)}</span>
+              <span class="ks-modul-matn">
+                <span class="ks-modul-nom">{m.nom}</span>
+                <span class="ks-modul-meta">
+                  <span>{m.darslar.length} dars</span>
+                  {m.turi === 'hamma' ? <span class="ks-teg">Hamma uchun</span> : <span class="ks-teg" data-yol-teg>Topshirish yo'li</span>}
+                </span>
+              </span>
+              <Ikon nom="pastga" class="ks-chevron" />
+            </summary>
+            <ol class="ks-darslar">
+              {m.darslar.map((d) => (
+                <li class="ks-dars">
+                  {d.href ? (
+                    <a class="ks-dars-havola" href={yol(d.href)}><span class="ks-holat"><Ikon nom="play" /></span><span class="ks-dars-nom">{d.nom}</span></a>
+                  ) : (
+                    <span class="ks-reja"><span class="ks-holat"><Ikon nom="aylana" /></span><span class="ks-dars-nom">{d.nom}</span><span class="ks-teg">Tez orada</span></span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  import { davlatniOqi, modulKorinadimi } from '../../lib/topAdmission/kursFiltr';
+
+  const ildiz = document.querySelector<HTMLElement>('[data-kurs-sahifa]');
+  if (ildiz) {
+    const s = JSON.parse(ildiz.dataset.sozlama!) as { yolKalit: string; davlatNomlari: Record<string, string> };
+    let davlat: string | null = null;
+    try { davlat = davlatniOqi(localStorage.getItem(s.yolKalit)); } catch { /* saqlash yopiq */ }
+    if (davlat && !s.davlatNomlari[davlat]) davlat = null;
+    const segment = ildiz.querySelector<HTMLElement>('[data-segment]');
+    if (davlat && segment) {
+      const modullar = [...ildiz.querySelectorAll<HTMLDetailsElement>('[data-modul]')];
+      const tugmalar = [...ildiz.querySelectorAll<HTMLButtonElement>('[data-filtr]')];
+      const filtrHolat = ildiz.querySelector<HTMLElement>('[data-filtr-holat]')!;
+      const mos = (m: HTMLElement) => modulKorinadimi({ turi: m.dataset.turi as 'hamma' | 'yol', davlatlar: (m.dataset.davlatlar ?? '').split(' ').filter(Boolean) }, davlat);
+      for (const m of modullar) {
+        const teg = m.querySelector<HTMLElement>('[data-yol-teg]');
+        if (teg) { teg.textContent = mos(m) ? "Sizning yo'lingiz" : "Boshqa yo'l"; teg.classList.toggle('ks-teg-urgu', mos(m)); }
+      }
+      const filtrla = (yoqilgan: boolean, elon: boolean) => {
+        let yashirin = 0;
+        for (const m of modullar) { const k = !yoqilgan || mos(m); m.hidden = !k; if (!k) yashirin++; }
+        tugmalar.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.filtr === 'yol') === yoqilgan)));
+        filtrHolat.textContent = elon ? (yoqilgan ? `Faqat sizning yo'lingiz: ${yashirin} ta boshqa yo'l moduli yashirildi.` : "Hamma modullar ko'rsatildi.") : '';
+      };
+      segment.hidden = false;
+      const matn = ildiz.querySelector<HTMLElement>('[data-yol-matn]');
+      if (matn) { matn.textContent = "Yo'lingiz: "; const b = document.createElement('strong'); b.textContent = s.davlatNomlari[davlat]; matn.append(b); }
+      const havola = ildiz.querySelector<HTMLElement>('[data-yol-havola]');
+      if (havola) havola.textContent = "o'zgartirish";
+      tugmalar.forEach((b) => b.addEventListener('click', () => filtrla(b.dataset.filtr === 'yol', true)));
+      filtrla(true, false);
+    }
+  }
+</script>

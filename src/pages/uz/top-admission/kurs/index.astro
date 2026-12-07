@@ -1,17 +1,22 @@
 ---
-// 2-qavat mini-DS (ADR 005, PR 7): adm.css (.adm doira, eyebrow, Onest 800 sarlavha; uzun matn zich sirtda).
-// 2-qavat · Top Admission · kurs bosh sahifasi (Admission H; spetsifikatsiya muallif tasdig'i bilan, 2026-11-21).
-// 4 modul, 16 dars; mazmuni tayyor darslar havola, qolgani "tez orada". Tavsiya etilgan yo'llar (bakalavr, magistratura).
-// Progress `tayanch:top-admission-kurs-progress` dan (kursProgress.ts): "n / jami dars bajarildi", har dars yonida belgi.
+// 2-qavat · Top Admission · "Kuchli STEM profilidan arizaga" kurs sahifasi (Admission H, 2026-11-21).
+// 2026-12-07: uslub A ga o'tdi (muallif tanlovi; ta-kurs.css): chapda modullar (<details>), o'ngda holat paneli.
+// 16 dars, manzillar va progress o'zgarmagan: `tayanch:top-admission-kurs-progress` (kursProgress.ts), dars "bajarildi" =
+// hamma mezon belgilangan. Yo'l tanlovi (Bakalavr / Magistratura / Hammasi) faqat ko'rinish, saqlanmaydi.
 // "Belgilarni tozalash": sahifa ichidagi tasdiq ("Ha, tozalash" / "Bekor qilish"), confirm() yo'q.
+// JS'siz: hamma dars ko'rinadi, 1-modul ochiq, progress va yo'l tanlovi yo'q.
 import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
+import Ikon from '../../../../components/topAdmission/KursIkon.astro';
 import { DARSLAR, KURS_NOMI, KURS_TAVSIF, MODULLAR, YOLLAR } from '../../../../data/topAdmission/kurs';
 import { KURS_KALIT } from '../../../../lib/topAdmission/kursProgress';
 import { yol } from '../../../../lib/yol';
 import '../../../../styles/adm.css';
+import '../../../../styles/ta-kurs.css';
 
 const tayyor = DARSLAR.filter((d) => d.tushuntirish);
 const darslarJson = JSON.stringify(tayyor.map((d) => ({ slug: d.slug, mezonlar: d.mezonlar!.map((m) => m.id) })));
+const yollarJson = JSON.stringify(Object.fromEntries(YOLLAR.map((y) => [y.id, y.darslar])));
+const ikki = (n: number) => String(n).padStart(2, '0');
 ---
 <BolimQobiq
   title={`${KURS_NOMI} · Top Admission`}
@@ -21,118 +26,175 @@ const darslarJson = JSON.stringify(tayyor.map((d) => ({ slug: d.slug, mezonlar: 
   holat="chop-etilgan"
   yol={["Qo'llanmalar"]}
 >
-  <div class="ichki kk-sahifa" data-kurs data-kalit={KURS_KALIT} data-darslar={darslarJson} data-jami={DARSLAR.length}>
-    <header class="kk-bosh">
+  <div class="ichki ks" data-kurs data-kalit={KURS_KALIT} data-darslar={darslarJson} data-yollar={yollarJson}>
+    <header class="ks-bosh">
       <p class="adm-eyebrow">Kurs</p>
-      <h1 class="adm-h1">{KURS_NOMI}</h1>
-      <p class="matn">{KURS_TAVSIF}</p>
-      <p class="sust">Mashqlar, namunalar va tekshiruv mezonlari Tayanch uchun yozilgan original oʻquv materiallari. Belgilar faqat shu brauzerda saqlanadi.</p>
-      <p class="kk-qoshimcha"><a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/top-admission/kurs/shablonlar/')}>Ish shablonlari</a> <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/top-admission/kurs/namunalar/')}>Yozuv namunalari</a></p>
-      <div class="kk-progress" data-progress hidden>
-        <p class="kk-soni" aria-live="polite" tabindex="-1" data-soni></p>
-        <div class="kk-tozala">
-          <button type="button" class="t-tugma t-tugma--ikkinchi" data-tozala>Belgilarni tozalash</button>
-          <div class="kk-tasdiq" data-tasdiq hidden role="group" aria-label="Tozalashni tasdiqlash">
-            <span>Hamma darslardagi belgilar oʻchadi.</span>
-            <button type="button" class="t-tugma adm-tugma--urgu" data-ha>Ha, tozalash</button>
-            <button type="button" class="t-tugma t-tugma--ikkinchi" data-bekor>Bekor qilish</button>
-          </div>
-        </div>
-      </div>
+      <h1 class="ks-h1">{KURS_NOMI}</h1>
+      <p class="ks-lid">{KURS_TAVSIF}</p>
+      <ul class="ks-faktlar">
+        <li><Ikon nom="modul" /> {MODULLAR.length} modul</li>
+        <li><Ikon nom="dars" /> {DARSLAR.length} dars</li>
+        <li><Ikon nom="shablon" /> Shablon va namunalar</li>
+        <li><Ikon nom="bepul" /> Bepul</li>
+      </ul>
     </header>
 
-    <section class="kk-yollar" aria-labelledby="kk-yol">
-      <h2 id="kk-yol">Qaysi darslar sizga</h2>
-      <ul class="kk-yol-royxat">
-        {YOLLAR.map((y) => <li><strong>{y.nom}:</strong> {y.darslar.join(', ')}-darslar</li>)}
-      </ul>
-    </section>
+    <div class="ks-tana">
+      <aside class="ks-yon" aria-label="Kurs holati">
+        <div class="adm-karta ks-panel">
+          <div class="ks-holat-blok">
+            <p class="ks-foiz" data-foiz>{tayyor.length} dars</p>
+            <p class="ks-kichik" data-soni>Belgilar faqat shu brauzerda saqlanadi.</p>
+            <div class="ks-chiziq" aria-hidden="true"><span data-chiziq style="width:0"></span></div>
+          </div>
+          <div class="ks-keyingi" data-keyingi>
+            <p class="ks-kichik" data-keyingi-ust>Birinchi dars</p>
+            <p class="ks-keyingi-nom" data-keyingi-nom>{tayyor[0].nom}</p>
+            <a class="t-tugma adm-tugma--urgu ks-tugma" href={yol(`/uz/top-admission/kurs/${tayyor[0].slug}/`)} data-keyingi-havola><span data-keyingi-tugma>Boshlash</span> <Ikon nom="strelka" /></a>
+          </div>
+          <div class="ks-tozala" data-tozala-blok hidden>
+            <button type="button" class="t-tugma t-tugma--ikkinchi" data-tozala>Belgilarni tozalash</button>
+            <div class="ks-tasdiq" data-tasdiq hidden role="group" aria-label="Tozalashni tasdiqlash">
+              <span class="ks-kichik">Hamma darslardagi belgilar oʻchadi.</span>
+              <button type="button" class="t-tugma adm-tugma--urgu" data-ha>Ha, tozalash</button>
+              <button type="button" class="t-tugma t-tugma--ikkinchi" data-bekor>Bekor qilish</button>
+            </div>
+          </div>
+          <p class="ks-kichik" aria-live="polite" tabindex="-1" data-tozala-holat></p>
+        </div>
+        <a class="adm-karta ks-yordam" href={yol('/uz/top-admission/kurs/shablonlar/')}>
+          <span class="ks-yordam-ikon"><Ikon nom="shablon" /></span>
+          <span><strong>Ish shablonlari</strong><small>Darslar uchun tayyor shablonlar</small></span>
+        </a>
+        <a class="adm-karta ks-yordam" href={yol('/uz/top-admission/kurs/namunalar/')}>
+          <span class="ks-yordam-ikon"><Ikon nom="namuna" /></span>
+          <span><strong>Yozuv namunalari</strong><small>Esse va CV namunalari</small></span>
+        </a>
+      </aside>
 
-    {MODULLAR.map((m) => (
-      <section class="kk-modul" aria-labelledby={`kk-m${m.raqam}`}>
-        <h2 id={`kk-m${m.raqam}`}>{m.raqam}-modul. {m.nom}</h2>
-        <ol class="kk-darslar">
-          {DARSLAR.filter((d) => d.modul === m.raqam).map((d) => (
-            <li class="kk-dars" data-slug={d.slug}>
-              <span class="kk-raqam" aria-hidden="true">{d.raqam}</span>
-              {d.tushuntirish
-                ? <a class="kk-nom" href={yol(`/uz/top-admission/kurs/${d.slug}/`)}>{d.nom}</a>
-                : <span class="kk-nom kk-sust">{d.nom}</span>}
-              {d.tushuntirish
-                ? <span class="yorliq kk-belgi" data-bajarildi hidden>Bajarildi</span>
-                : <span class="yorliq">Tez orada</span>}
-            </li>
-          ))}
-        </ol>
+      <section class="ks-asosiy" aria-labelledby="ks-dastur-h">
+        <div class="ks-asosiy-tepa">
+          <h2 id="ks-dastur-h" class="ks-h2">Kurs dasturi</h2>
+          <div class="ks-segment" role="group" aria-label="Qaysi darslar sizga" data-segment hidden>
+            {YOLLAR.map((y) => <button type="button" aria-pressed="false" data-yol={y.id}>{y.nom}</button>)}
+            <button type="button" aria-pressed="true" data-yol="">Hammasi</button>
+          </div>
+        </div>
+        <p class="ks-kichik ks-filtr-holat" aria-live="polite" data-filtr-holat></p>
+
+        <div class="adm-karta ks-ro">
+          {MODULLAR.map((m, i) => {
+            const darslar = DARSLAR.filter((d) => d.modul === m.raqam);
+            return (
+              <details class="ks-modul" open={i === 0} data-modul={m.raqam}>
+                <summary>
+                  <span class="ks-raqam" data-raqam>{ikki(m.raqam)}</span>
+                  <span class="ks-modul-matn">
+                    <span class="ks-modul-nom">{m.nom}</span>
+                    <span class="ks-modul-meta"><span data-modul-soni>{darslar.length} dars</span></span>
+                  </span>
+                  <span class="ks-mini" aria-hidden="true"><span data-mini></span></span>
+                  <Ikon nom="pastga" class="ks-chevron" />
+                </summary>
+                <ol class="ks-darslar">
+                  {darslar.map((d) => (
+                    <li class="ks-dars" data-raqam-dars={d.raqam} data-dars={d.tushuntirish ? d.slug : undefined} data-mezonlar={d.mezonlar?.map((x) => x.id).join(' ')}>
+                      {d.tushuntirish ? (
+                        <a class="ks-dars-havola" href={yol(`/uz/top-admission/kurs/${d.slug}/`)}>
+                          <span class="ks-holat ks-holat-bosh"><Ikon nom="aylana" /></span>
+                          <span class="ks-holat ks-holat-tugadi"><Ikon nom="oyna" /></span>
+                          <span class="ks-holat ks-holat-joriy"><Ikon nom="play" /></span>
+                          <span class="ks-dars-nom">{d.raqam}. {d.nom}</span>
+                          <span class="ks-teg ks-teg-urgu ks-belgi-joriy">Keyingi</span>
+                          <span class="ks-belgi-tugadi">Bajarildi</span>
+                        </a>
+                      ) : (
+                        <span class="ks-reja"><span class="ks-holat"><Ikon nom="aylana" /></span><span class="ks-dars-nom">{d.raqam}. {d.nom}</span><span class="ks-teg">Tez orada</span></span>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            );
+          })}
+        </div>
       </section>
-    ))}
+    </div>
   </div>
 </BolimQobiq>
 
 <script>
   import { holatOqi, holatYoz } from '../../../../lib/holat';
-  import { bajarilganSoni, darsBajarildimi, progressniTozala } from '../../../../lib/topAdmission/kursProgress';
+  import { darsBajarildimi, progressniTozala } from '../../../../lib/topAdmission/kursProgress';
 
   const ildiz = document.querySelector<HTMLElement>('[data-kurs]');
   if (ildiz) {
     const kalit = ildiz.dataset.kalit!;
-    const darslar = JSON.parse(ildiz.dataset.darslar ?? '[]') as { slug: string; mezonlar: string[] }[];
-    const soni = ildiz.querySelector<HTMLElement>('[data-soni]')!;
-    const tozala = ildiz.querySelector<HTMLButtonElement>('[data-tozala]')!;
-    const tasdiq = ildiz.querySelector<HTMLElement>('[data-tasdiq]')!;
-    const ha = ildiz.querySelector<HTMLButtonElement>('[data-ha]')!;
-    const bekor = ildiz.querySelector<HTMLButtonElement>('[data-bekor]')!;
+    const yollar = JSON.parse(ildiz.dataset.yollar ?? '{}') as Record<string, number[]>;
+    const modullar = [...ildiz.querySelectorAll<HTMLDetailsElement>('[data-modul]')];
+    const $ = <T extends Element = HTMLElement>(s: string) => ildiz.querySelector<T>(s)!;
+    let p = progressniTozala(holatOqi<unknown>(kalit, {}));
+    let tanlov = '';
+    const bajarildi = (li: HTMLElement) => darsBajarildimi(p, li.dataset.dars!, (li.dataset.mezonlar ?? '').split(' ').filter(Boolean));
+    const korinadi = (li: HTMLElement) => !tanlov || (yollar[tanlov] ?? []).includes(Number(li.dataset.raqamDars));
 
-    const chiz = () => {
-      const p = progressniTozala(holatOqi<unknown>(kalit, {}));
-      const n = bajarilganSoni(p, darslar);
-      soni.textContent = `${ildiz.dataset.jami} tadan ${n} ta dars bajarildi`;
-      for (const d of darslar) {
-        const belgi = ildiz.querySelector<HTMLElement>(`[data-slug="${d.slug}"] [data-bajarildi]`);
-        if (belgi) belgi.hidden = !darsBajarildimi(p, d.slug, d.mezonlar);
+    const chiz = (ochish: boolean) => {
+      let jamiTayyor = 0, jamiN = 0;
+      ildiz.querySelectorAll('.ks-joriy').forEach((x) => x.classList.remove('ks-joriy'));
+      let keyingi: { m: HTMLDetailsElement; li: HTMLElement } | null = null;
+      for (const m of modullar) {
+        const hammasi = [...m.querySelectorAll<HTMLElement>('li[data-raqam-dars]')];
+        hammasi.forEach((li) => { li.hidden = !korinadi(li); });
+        const kor = hammasi.filter((li) => !li.hidden);
+        m.hidden = kor.length === 0;
+        const tayyor = kor.filter((li) => li.dataset.dars);
+        const n = tayyor.filter((li) => { const b = bajarildi(li); li.classList.toggle('ks-tugadi', b); return b; }).length;
+        jamiTayyor += tayyor.length; jamiN += n;
+        m.querySelector<HTMLElement>('[data-mini]')!.style.width = `${tayyor.length ? (n / tayyor.length) * 100 : 0}%`;
+        m.querySelector('[data-modul-soni]')!.textContent = `${kor.length} dars` + (n ? ` · ${n} bajarildi` : '');
+        m.querySelector('[data-raqam]')!.classList.toggle('ks-raqam-tugadi', tayyor.length > 0 && n === kor.length);
+        if (!keyingi && !m.hidden) { const li = tayyor.find((x) => !bajarildi(x)); if (li) keyingi = { m, li }; }
       }
-      tozala.hidden = Object.keys(p).length === 0;
+      $('[data-foiz]').textContent = `${jamiN} / ${jamiTayyor}`;
+      $('[data-soni]').textContent = 'dars bajarildi. Belgilar faqat shu brauzerda saqlanadi.';
+      $('[data-chiziq]').style.width = `${jamiTayyor ? (jamiN / jamiTayyor) * 100 : 0}%`;
+      $('[data-keyingi]').hidden = !keyingi;
+      if (keyingi) {
+        keyingi.li.classList.add('ks-joriy');
+        $('[data-keyingi-ust]').textContent = jamiN ? 'Keyingi dars' : 'Birinchi dars';
+        $('[data-keyingi-nom]').textContent = keyingi.li.querySelector('.ks-dars-nom')!.textContent;
+        $<HTMLAnchorElement>('[data-keyingi-havola]').href = keyingi.li.querySelector('a')!.href;
+        $('[data-keyingi-tugma]').textContent = jamiN ? 'Davom etish' : 'Boshlash';
+        if (ochish) modullar.forEach((m) => { m.open = m === keyingi!.m; });
+      }
+      $('[data-tozala-blok]').hidden = Object.keys(p).length === 0;
     };
-    const yop = () => { tasdiq.hidden = true; tozala.hidden = false; tozala.focus(); chiz(); };
-    tozala.addEventListener('click', () => { tasdiq.hidden = false; tozala.hidden = true; bekor.focus(); });
-    bekor.addEventListener('click', yop);
-    ha.addEventListener('click', () => {
-      if (!holatYoz(kalit, {})) soni.textContent = "Tozalab bo'lmadi: brauzer saqlashga ruxsat bermadi.";
-      tasdiq.hidden = true;
-      chiz();
-      soni.focus();
+
+    const segment = $('[data-segment]');
+    const tugmalar = [...segment.querySelectorAll<HTMLButtonElement>('[data-yol]')];
+    segment.hidden = false;
+    tugmalar.forEach((b) => b.addEventListener('click', () => {
+      tanlov = b.dataset.yol ?? '';
+      tugmalar.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      $('[data-filtr-holat]').textContent = tanlov ? `${b.textContent} yo'li darslari ko'rsatildi.` : "Hamma darslar ko'rsatildi.";
+      chiz(false);
+    }));
+
+    const tozala = $<HTMLButtonElement>('[data-tozala]');
+    const tasdiq = $('[data-tasdiq]');
+    const holat = $('[data-tozala-holat]');
+    const yop = () => { tasdiq.hidden = true; tozala.hidden = false; tozala.focus(); };
+    tozala.addEventListener('click', () => { tasdiq.hidden = false; tozala.hidden = true; $<HTMLButtonElement>('[data-bekor]').focus(); });
+    $('[data-bekor]').addEventListener('click', yop);
+    $('[data-ha]').addEventListener('click', () => {
+      const ok = holatYoz(kalit, {});
+      holat.textContent = ok ? 'Belgilar tozalandi.' : "Tozalab bo'lmadi: brauzer saqlashga ruxsat bermadi.";
+      if (ok) p = {};
+      tasdiq.hidden = true; tozala.hidden = false;
+      chiz(false);
+      holat.focus();
     });
     tasdiq.addEventListener('keydown', (e) => { if (e.key === 'Escape') yop(); });
-    ildiz.querySelector<HTMLElement>('[data-progress]')!.hidden = false;
-    chiz();
+    chiz(true);
   }
 </script>
-
-<style>
-  .kk-sahifa { display: grid; gap: var(--space-8); padding-bottom: var(--space-6); }
-  .kk-bosh { display: grid; gap: var(--space-3); }
-  .ustki { margin: 0; font-size: var(--text-adm-eyebrow-size); line-height: var(--text-adm-eyebrow-lh); font-weight: var(--font-weight-semibold); letter-spacing: var(--text-adm-eyebrow-ls); text-transform: uppercase; color: var(--color-adm-text-muted); }
-  .matn { max-width: 62ch; margin: 0; }
-  .sust { max-width: 62ch; margin: 0; color: var(--color-adm-text-muted); }
-  .kk-qoshimcha { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
-  .kk-progress { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
-  .kk-soni { margin: 0; font-weight: var(--font-weight-bold); }
-  .kk-tasdiq { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-  .kk-tasdiq[hidden], .kk-tozala [hidden] { display: none; }
-  .kk-yollar, .kk-modul { display: grid; gap: var(--space-3); }
-  .kk-yollar h2, .kk-modul h2 { margin: 0; }
-  .kk-yol-royxat { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-1); }
-  .kk-darslar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
-  .kk-dars {
-    display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) var(--space-4);
-    border: var(--border-width-1) solid var(--color-adm-glass-border); border-radius: var(--radius-xl); background: var(--color-adm-glass-strong); box-shadow: var(--shadow-glass);
-  }
-  .kk-raqam {
-    flex: none; width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: var(--radius-full);
-    border: 1.5px solid var(--color-adm-line-strong); font-weight: var(--font-weight-bold); font-size: var(--text-small-size);
-  }
-  .kk-nom { flex: 1; min-width: 0; font-weight: var(--font-weight-bold); }
-  a.kk-nom { color: var(--color-link); min-height: 44px; display: inline-flex; align-items: center; }
-  .kk-sust { color: var(--color-adm-text-muted); }
-  .kk-belgi[hidden] { display: none; }
-</style>

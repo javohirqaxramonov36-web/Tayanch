@@ -1,0 +1,130 @@
+---
+// 2-qavat · Top Admission · Kurslar sahifasi (1-PR, 2026-12-07). Uslub A (muallif tanlovi; ta-kurs.css):
+// chapda kurslar ro'yxati (<details>: modullar), o'ngda holat paneli. Ikki yangi kurs (darslar reja) va eski
+// 16 darsli kurs "Kuchli STEM profilidan arizaga" (/uz/top-admission/kurs/, o'zgarmaydi; muallif: uchinchi karta).
+// Eski kurs progressi `tayanch:top-admission-kurs-progress` dan faqat o'qiladi. Qoralama: muallif ochadi.
+import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
+import Ikon from '../../../../components/topAdmission/KursIkon.astro';
+import { KURSLAR, darsSoni, tayyorSoni } from '../../../../data/topAdmission/kurslar';
+import { DARSLAR, KURS_NOMI, MODULLAR } from '../../../../data/topAdmission/kurs';
+import { KURS_KALIT } from '../../../../lib/topAdmission/kursProgress';
+import { yol } from '../../../../lib/yol';
+import '../../../../styles/adm.css';
+import '../../../../styles/ta-kurs.css';
+
+const eskiTayyor = DARSLAR.filter((d) => d.tushuntirish);
+const eskiJson = JSON.stringify(eskiTayyor.map((d) => ({ slug: d.slug, mezonlar: d.mezonlar!.map((m) => m.id) })));
+const qatorlar = [
+  ...KURSLAR.map((k) => ({
+    raqam: k.raqam, nom: k.nom, tavsif: k.tavsif, href: `/uz/top-admission/kurslar/${k.slug}/`,
+    meta: `${k.modullar.length} modul · ${darsSoni(k)} dars`, teg: tayyorSoni(k) ? `${tayyorSoni(k)} dars tayyor` : 'Darslar tez orada', urgu: false,
+    modullar: k.modullar.map((m) => ({ nom: m.nom, soni: m.darslar.length })),
+  })),
+  {
+    raqam: 3, nom: KURS_NOMI, tavsif: "Kuchli STEM profilini dalillangan arizaga aylantirish: maqsad, esse, CV, Statement of Purpose, grant va suhbat. Bakalavr va magistratura uchun.",
+    href: '/uz/top-admission/kurs/', meta: `${MODULLAR.length} modul · ${DARSLAR.length} dars`, teg: "Hozir o'qish mumkin", urgu: true,
+    modullar: MODULLAR.map((m) => ({ nom: m.nom, soni: DARSLAR.filter((d) => d.modul === m.raqam).length })),
+  },
+];
+const jamiDars = KURSLAR.reduce((s, k) => s + darsSoni(k), 0) + DARSLAR.length;
+const ikki = (n: number) => String(n).padStart(2, '0');
+---
+<BolimQobiq
+  title="Kurslar · Top Admission"
+  description="Top Admission kurslari: topshirish yo'llari (Common App, UCAS, Kaplan, portallar) va yozish (esse, tavsiyanoma, CV). Bepul, o'zbek tilida."
+  turi="qollanma"
+  bolim="top-admission"
+  holat="qoralama"
+  yol={["Qo'llanmalar"]}
+>
+  <div class="ichki ks" data-kurslar data-kalit={KURS_KALIT} data-darslar={eskiJson}>
+    <header class="ks-bosh">
+      <p class="adm-eyebrow">Top Admission</p>
+      <h1 class="ks-h1">Kurslar</h1>
+      <p class="ks-lid">Chet el universitetiga topshirishni bosqichma-bosqich o'rganing: qayerga va qanday topshirish, esse, tavsiyanoma va CV. Yangi darslar bosqichma-bosqich qo'shiladi.</p>
+      <ul class="ks-faktlar">
+        <li><Ikon nom="kitob" /> {qatorlar.length} kurs</li>
+        <li><Ikon nom="dars" /> {jamiDars} dars</li>
+        <li><Ikon nom="bepul" /> Bepul</li>
+        <li><Ikon nom="til" /> O'zbek tilida</li>
+      </ul>
+    </header>
+
+    <div class="ks-tana">
+      <aside class="ks-yon" aria-label="Holat">
+        <div class="adm-karta ks-panel">
+          <div class="ks-holat-blok">
+            <p class="ks-kichik">Hozir o'qish mumkin</p>
+            <p class="ks-keyingi-nom">{KURS_NOMI}</p>
+            <div class="ks-chiziq" aria-hidden="true"><span data-chiziq style="width:0"></span></div>
+            <p class="ks-kichik" data-soni>{eskiTayyor.length} ta dars</p>
+          </div>
+          <a class="t-tugma adm-tugma--urgu ks-tugma" href={yol('/uz/top-admission/kurs/')}><span data-cta>Boshlash</span> <Ikon nom="strelka" /></a>
+        </div>
+        <a class="adm-karta ks-yordam" href={yol('/uz/top-admission/kurs/shablonlar/')}>
+          <span class="ks-yordam-ikon"><Ikon nom="shablon" /></span>
+          <span><strong>Ish shablonlari</strong><small>Tayyor shablonlar, o'zbekcha va inglizcha</small></span>
+        </a>
+        <a class="adm-karta ks-yordam" href={yol('/uz/top-admission/kurs/namunalar/')}>
+          <span class="ks-yordam-ikon"><Ikon nom="namuna" /></span>
+          <span><strong>Yozuv namunalari</strong><small>Esse va CV namunalari izoh bilan</small></span>
+        </a>
+        <a class="adm-karta ks-yordam" href={yol('/uz/top-admission/platformalar/')}>
+          <span class="ks-yordam-ikon"><Ikon nom="xarita" /></span>
+          <span><strong>Platformalar xaritasi</strong><small>Common App, UCAS va portallar</small></span>
+        </a>
+      </aside>
+
+      <section class="ks-asosiy" aria-labelledby="ks-kurslar-h">
+        <h2 id="ks-kurslar-h" class="ks-h2">Hamma kurslar</h2>
+        <div class="adm-karta ks-ro">
+          {qatorlar.map((q, i) => (
+            <details class="ks-modul" open={i === 0}>
+              <summary>
+                <span class="ks-raqam">{ikki(q.raqam)}</span>
+                <span class="ks-modul-matn">
+                  <span class="ks-modul-nom">{q.nom}</span>
+                  <span class="ks-modul-meta"><span>{q.meta}</span><span class:list={['ks-teg', { 'ks-teg-urgu': q.urgu }]}>{q.teg}</span></span>
+                </span>
+                <Ikon nom="pastga" class="ks-chevron" />
+              </summary>
+              <div class="kl-ichi">
+                <p class="ks-kichik kl-tavsif">{q.tavsif}</p>
+                <ol class="kl-modullar">
+                  {q.modullar.map((m) => <li><span class="kl-modul-nom">{m.nom}</span><span class="ks-kichik">{m.soni} dars</span></li>)}
+                </ol>
+                <a class="t-tugma t-tugma--ikkinchi ks-tugma kl-ochish" href={yol(q.href)}>{q.urgu ? 'Kursni ochish' : "Kurs dasturini ko'rish"} <Ikon nom="strelka" /></a>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+    </div>
+  </div>
+</BolimQobiq>
+
+<script>
+  import { holatOqi } from '../../../../lib/holat';
+  import { bajarilganSoni, progressniTozala } from '../../../../lib/topAdmission/kursProgress';
+
+  const ildiz = document.querySelector<HTMLElement>('[data-kurslar]');
+  if (ildiz) {
+    const darslar = JSON.parse(ildiz.dataset.darslar ?? '[]') as { slug: string; mezonlar: string[] }[];
+    const n = bajarilganSoni(progressniTozala(holatOqi<unknown>(ildiz.dataset.kalit!, {})), darslar);
+    ildiz.querySelector<HTMLElement>('[data-chiziq]')!.style.width = `${darslar.length ? (n / darslar.length) * 100 : 0}%`;
+    ildiz.querySelector('[data-soni]')!.textContent = `${darslar.length} ta darsdan ${n} tasi bajarildi`;
+    if (n > 0) ildiz.querySelector('[data-cta]')!.textContent = 'Davom etish';
+  }
+</script>
+
+<style>
+  .kl-ichi { display: grid; gap: var(--space-4); padding: 0 var(--space-5) var(--space-5) calc(var(--space-5) + 44px + var(--space-4)); }
+  @media (max-width: 599px) { .kl-ichi { padding-inline: var(--space-4); } }
+  .kl-tavsif { line-height: 1.55; max-width: 60ch; }
+  .kl-modullar { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 var(--space-6); counter-reset: m; }
+  @media (min-width: 720px) { .kl-modullar { grid-template-columns: 1fr 1fr; } }
+  .kl-modullar li .ks-kichik { white-space: nowrap; }
+  .kl-modullar li { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: var(--border-width-1) solid var(--color-adm-line); }
+  .kl-modul-nom { font-weight: var(--font-weight-semibold); }
+  .kl-ochish { justify-self: start; }
+</style>
