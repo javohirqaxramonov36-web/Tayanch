@@ -1,0 +1,210 @@
+---
+// Top Admission: yangi kurs sahifasi (1-PR, spetsifikatsiya muallif tasdig'i 2026-12-07, uslub A).
+// Chapda modullar (<details>), o'ngda holat paneli (telefonda tepada). Darslar hozircha reja ("Tez orada");
+// eski 16 darsli kurs alohida (/uz/top-admission/kurs/), panelda unga havola. "Mening yo'lim" filtri
+// `tayanch-topshirish-yoli` dagi davlatdan (faqat o'qiladi); davlat yo'q bo'lsa filtr ko'rinmaydi, hamma modul ochiq.
+// JS'siz: hamma modul ko'rinadi, filtr yo'q, birinchi modul ochiq.
+import Ikon from './KursIkon.astro';
+import { darsSoni, tayyorSoni, type Kurs } from '../../data/topAdmission/kurslar';
+import { KALIT as YOL_KALIT, SAVOLLAR } from '../../data/topshirishYoli';
+import { yol } from '../../lib/yol';
+
+interface Props { kurs: Kurs }
+const { kurs } = Astro.props;
+const jami = darsSoni(kurs);
+const tayyor = tayyorSoni(kurs);
+const yolliKurs = kurs.modullar.some((m) => m.turi === 'yol');
+const davlatNomlari = Object.fromEntries(SAVOLLAR.davlat.variantlar.map((v) => [v.id, v.nomi]));
+const ikki = (n: number) => String(n).padStart(2, '0');
+const sozlama = JSON.stringify({ yolKalit: YOL_KALIT, davlatNomlari });
+---
+<div class="ichki ks" data-kurs-sahifa data-sozlama={sozlama}>
+  <header class="ks-bosh">
+    <a class="ks-orqaga" href={yol('/uz/top-admission/kurslar/')}>Barcha kurslar</a>
+    <p class="adm-eyebrow">{kurs.raqam}-kurs</p>
+    <h1 class="ks-h1">{kurs.nom}</h1>
+    <p class="ks-lid">{kurs.tavsif}</p>
+    <ul class="ks-faktlar">
+      <li><Ikon nom="modul" /> {kurs.modullar.length} modul</li>
+      <li><Ikon nom="dars" /> {jami} dars</li>
+      <li><Ikon nom="bepul" /> Bepul</li>
+    </ul>
+  </header>
+
+  <div class="ks-tana">
+    <aside class="ks-yon" aria-label="Kurs holati">
+      <div class="adm-karta ks-panel">
+        <div class="ks-holat-blok">
+          <p class="ks-foiz">{tayyor} / {jami}</p>
+          <p class="ks-kichik">dars tayyor. Qolganlari yozilmoqda.</p>
+          <div class="ks-chiziq" aria-hidden="true"><span style={`width:${jami ? (tayyor / jami) * 100 : 0}%`}></span></div>
+        </div>
+        <div class="ks-keyingi">
+          <p class="ks-kichik">Hozir o'qish mumkin</p>
+          <p class="ks-keyingi-nom">Kuchli STEM profilidan arizaga: 16 dars</p>
+          <a class="t-tugma t-tugma--ikkinchi ks-tugma" href={yol('/uz/top-admission/kurs/')}>Kursni ochish <Ikon nom="strelka" /></a>
+        </div>
+        {yolliKurs && (
+          <p class="ks-yol-izoh" data-yol-izoh>
+            <Ikon nom="xarita" />
+            <span data-yol-matn>Yo'l tanlanmagan.</span>
+            <a href={yol('/uz/top-admission/vosita/topshirish-yoli/')} data-yol-havola>Yo'lni tanlash</a>
+          </p>
+        )}
+      </div>
+      <a class="adm-karta ks-yordam" href={yol('/uz/top-admission/kurs/shablonlar/')}>
+        <span class="ks-yordam-ikon"><Ikon nom="shablon" /></span>
+        <span><strong>Ish shablonlari</strong><small>Darslar uchun tayyor shablonlar</small></span>
+      </a>
+    </aside>
+
+    <section class="ks-asosiy" id="ks-dastur" aria-labelledby="ks-dastur-h">
+      <div class="ks-asosiy-tepa">
+        <h2 id="ks-dastur-h" class="ks-h2">Kurs dasturi</h2>
+        {yolliKurs && (
+          <div class="ks-segment" role="group" aria-label="Modullarni ko'rsatish" data-segment hidden>
+            <button type="button" aria-pressed="true" data-filtr="yol">Mening yo'lim</button>
+            <button type="button" aria-pressed="false" data-filtr="hammasi">Hammasi</button>
+          </div>
+        )}
+      </div>
+      <p class="ks-kichik ks-filtr-holat" aria-live="polite" data-filtr-holat></p>
+
+      <div class="adm-karta ks-ro">
+        {kurs.modullar.map((m, i) => (
+          <details class="ks-modul" open={i === 0} data-modul={m.raqam} data-turi={m.turi} data-davlatlar={(m.davlatlar ?? []).join(' ')}>
+            <summary>
+              <span class="ks-raqam">{ikki(m.raqam)}</span>
+              <span class="ks-modul-matn">
+                <span class="ks-modul-nom">{m.nom}</span>
+                <span class="ks-modul-meta">
+                  <span>{m.darslar.length} dars</span>
+                  {m.turi === 'hamma' ? <span class="ks-teg">Hamma uchun</span> : <span class="ks-teg" data-yol-teg>Topshirish yo'li</span>}
+                </span>
+              </span>
+              <Ikon nom="pastga" class="ks-chevron" />
+            </summary>
+            <ol class="ks-darslar">
+              {m.darslar.map((d) => (
+                <li class="ks-dars">
+                  {d.href ? (
+                    <a href={yol(d.href)}><span class="ks-holat"><Ikon nom="play" /></span><span class="ks-dars-nom">{d.nom}</span></a>
+                  ) : (
+                    <span class="ks-reja"><span class="ks-holat"><Ikon nom="aylana" /></span><span class="ks-dars-nom">{d.nom}</span><span class="ks-teg">Tez orada</span></span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  import { davlatniOqi, modulKorinadimi } from '../../lib/topAdmission/kursFiltr';
+
+  const ildiz = document.querySelector<HTMLElement>('[data-kurs-sahifa]');
+  if (ildiz) {
+    const s = JSON.parse(ildiz.dataset.sozlama!) as { yolKalit: string; davlatNomlari: Record<string, string> };
+    let davlat: string | null = null;
+    try { davlat = davlatniOqi(localStorage.getItem(s.yolKalit)); } catch { /* saqlash yopiq */ }
+    if (davlat && !s.davlatNomlari[davlat]) davlat = null;
+    const segment = ildiz.querySelector<HTMLElement>('[data-segment]');
+    if (davlat && segment) {
+      const modullar = [...ildiz.querySelectorAll<HTMLDetailsElement>('[data-modul]')];
+      const tugmalar = [...ildiz.querySelectorAll<HTMLButtonElement>('[data-filtr]')];
+      const filtrHolat = ildiz.querySelector<HTMLElement>('[data-filtr-holat]')!;
+      const mos = (m: HTMLElement) => modulKorinadimi({ turi: m.dataset.turi as 'hamma' | 'yol', davlatlar: (m.dataset.davlatlar ?? '').split(' ').filter(Boolean) }, davlat);
+      for (const m of modullar) {
+        const teg = m.querySelector<HTMLElement>('[data-yol-teg]');
+        if (teg) { teg.textContent = mos(m) ? "Sizning yo'lingiz" : "Boshqa yo'l"; teg.classList.toggle('ks-teg-urgu', mos(m)); }
+      }
+      const filtrla = (yoqilgan: boolean, elon: boolean) => {
+        let yashirin = 0;
+        for (const m of modullar) { const k = !yoqilgan || mos(m); m.hidden = !k; if (!k) yashirin++; }
+        tugmalar.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.filtr === 'yol') === yoqilgan)));
+        filtrHolat.textContent = elon ? (yoqilgan ? `Faqat sizning yo'lingiz: ${yashirin} ta boshqa yo'l moduli yashirildi.` : "Hamma modullar ko'rsatildi.") : '';
+      };
+      segment.hidden = false;
+      const matn = ildiz.querySelector<HTMLElement>('[data-yol-matn]');
+      if (matn) { matn.textContent = "Yo'lingiz: "; const b = document.createElement('strong'); b.textContent = s.davlatNomlari[davlat]; matn.append(b); }
+      const havola = ildiz.querySelector<HTMLElement>('[data-yol-havola]');
+      if (havola) havola.textContent = "o'zgartirish";
+      tugmalar.forEach((b) => b.addEventListener('click', () => filtrla(b.dataset.filtr === 'yol', true)));
+      filtrla(true, false);
+    }
+  }
+</script>
+
+<style>
+  .ks { display: grid; gap: var(--space-8); padding-block: var(--space-2) var(--space-12); }
+  .ks :global(svg) { width: 20px; height: 20px; flex: none; }
+  .ks-bosh { display: grid; gap: var(--space-3); max-width: 760px; }
+  .ks-orqaga { justify-self: start; font-size: var(--text-small-size); font-weight: var(--font-weight-semibold); }
+  .ks-orqaga::before { content: '← '; }
+  .ks-h1 { margin: 0; font-size: clamp(2rem, 1.3rem + 2.6vw, 3rem); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance; }
+  .ks-lid { margin: 0; font-size: 1.125rem; line-height: 1.55; color: var(--color-adm-text-muted); max-width: 60ch; }
+  .ks-faktlar { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); font-size: var(--text-small-size); font-weight: var(--font-weight-semibold); }
+  .ks-faktlar li { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .ks-faktlar :global(svg) { color: var(--color-adm-accent-text); width: 18px; height: 18px; }
+
+  .ks-tana { display: grid; gap: var(--space-6); align-items: start; }
+  @media (min-width: 1000px) { .ks-tana { grid-template-columns: minmax(0, 1fr) 300px; } .ks-yon { order: 2; position: sticky; top: var(--space-6); } }
+  .ks-yon { display: grid; gap: var(--space-3); }
+  .ks-panel { padding: var(--space-5); display: grid; gap: var(--space-5); }
+  .ks-holat-blok { display: grid; gap: var(--space-2); }
+  .ks-chiziq { height: 6px; border-radius: var(--radius-full); background: var(--progress-track); overflow: hidden; }
+  .ks-chiziq span { display: block; height: 100%; background: var(--progress-fill); }
+  .ks-foiz { margin: 0; font-size: 1.75rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+  .ks-kichik { margin: 0; font-size: var(--text-small-size); color: var(--color-adm-text-muted); }
+  .ks-keyingi { display: grid; gap: var(--space-1); padding-top: var(--space-4); border-top: var(--border-width-1) solid var(--color-adm-line); }
+  .ks-keyingi-nom { margin: 0 0 var(--space-3); font-weight: var(--font-weight-bold); font-size: 1.0625rem; line-height: 1.35; }
+  .ks-tugma { display: inline-flex; justify-content: center; align-items: center; gap: var(--space-2); }
+  .ks-tugma :global(svg) { width: 18px; height: 18px; }
+  .ks-yol-izoh { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--text-small-size); color: var(--color-adm-text-muted); }
+  .ks-yol-izoh :global(strong) { color: var(--color-adm-text); }
+  .ks-yol-izoh :global(svg) { width: 16px; height: 16px; }
+  .ks-yol-izoh a { min-height: 44px; display: inline-flex; align-items: center; font-weight: var(--font-weight-semibold); }
+  .ks-yordam { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); color: var(--color-adm-text); text-decoration: none; min-height: 72px; }
+  .ks-yordam > span:last-child { display: grid; gap: 2px; }
+  .ks-yordam small { font-size: var(--text-caption-size); color: var(--color-adm-text-muted); }
+  .ks-yordam-ikon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--color-adm-accent-subtle); color: var(--color-adm-accent-text); }
+  @media (hover: hover) and (pointer: fine) { .ks-yordam:hover { border-color: var(--color-adm-line-strong); } }
+
+  .ks-asosiy { display: grid; gap: var(--space-4); min-width: 0; }
+  .ks-asosiy-tepa { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); }
+  .ks-h2 { margin: 0; font-size: var(--text-h2-size); letter-spacing: -0.02em; }
+  .ks-segment { display: inline-flex; padding: 4px; border-radius: var(--radius-full); background: var(--color-adm-sunken); border: var(--border-width-1) solid var(--color-adm-line); }
+  .ks-segment[hidden] { display: none; }
+  .ks-segment button { min-height: 40px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-adm-text-muted); font: inherit; font-size: var(--text-small-size); font-weight: var(--font-weight-semibold); cursor: pointer; }
+  .ks-segment button[aria-pressed='true'] { background: var(--color-adm-surface); color: var(--color-adm-text); box-shadow: var(--shadow-glass); }
+  .ks-filtr-holat:empty { display: none; }
+
+  .ks-ro { padding: 0; overflow: hidden; }
+  .ks-modul[hidden] { display: none; }
+  .ks-modul:not([hidden]) ~ .ks-modul:not([hidden]) { border-top: var(--border-width-1) solid var(--color-adm-line); }
+  .ks-modul summary { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); cursor: pointer; list-style: none; min-height: 76px; }
+  .ks-modul summary::-webkit-details-marker { display: none; }
+  .ks-raqam { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--color-adm-sunken); font-weight: 800; font-size: 0.9375rem; font-variant-numeric: tabular-nums; color: var(--color-adm-text); }
+  .ks-modul[open] .ks-raqam { background: var(--color-adm-accent); color: var(--color-adm-on-accent); }
+  .ks-modul-matn { flex: 1; min-width: 0; display: grid; gap: var(--space-1); }
+  .ks-modul-nom { font-weight: var(--font-weight-bold); font-size: 1.0625rem; }
+  .ks-modul-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--text-small-size); color: var(--color-adm-text-muted); }
+  .ks-teg { display: inline-flex; align-items: center; min-height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--color-adm-chip); color: var(--color-adm-text); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); white-space: nowrap; }
+  .ks-teg-urgu { background: var(--color-adm-accent-subtle); color: var(--color-adm-accent-text); }
+  .ks-chevron { color: var(--color-adm-text-muted); transition: transform var(--harakat-tez) var(--harakat-egri); }
+  .ks-modul[open] .ks-chevron { transform: rotate(180deg); }
+  @media (max-width: 599px) { .ks-modul summary { padding-inline: var(--space-4); gap: var(--space-3); } }
+
+  .ks-darslar { list-style: none; margin: 0; padding: 0 var(--space-5) var(--space-4) calc(var(--space-5) + 44px + var(--space-4)); display: grid; }
+  @media (max-width: 599px) { .ks-darslar { padding-inline: var(--space-4); } }
+  .ks-dars a, .ks-reja { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-3); margin-inline: calc(-1 * var(--space-3)); border-radius: var(--radius-md); color: var(--color-adm-text); text-decoration: none; }
+  .ks-dars a .ks-dars-nom { color: var(--color-link); font-weight: var(--font-weight-semibold); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) { .ks-dars a:hover { background: var(--color-adm-sunken); } }
+  .ks-reja { color: var(--color-adm-text-muted); }
+  .ks-holat { display: inline-grid; color: var(--color-adm-line-strong); }
+  .ks-dars a .ks-holat { color: var(--color-adm-accent-text); }
+  .ks-dars-nom { flex: 1; min-width: 0; }
+</style>
