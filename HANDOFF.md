@@ -27,6 +27,11 @@
 
 Yangi sessiya shu fayldan boshlaydi. Ish qoidalari: `CLAUDE.md`. Dizayn tizimi: `DESIGN.md`. Repo: `javohirqaxramonov36-web/Tayanch`, sayt: https://tayanchedu.uz/uz/ (domen 2026-11-16 da olingan, ko'chish tartibi `docs/domen.md`; oldin https://javohirqaxramonov36-web.github.io/Tayanch/uz/)
 
+
+## 2026-12-07 (kech), Top Admission: 1-kurs 0 va 1-modul darslari
+- Branch `claude/ta-kurs-darslar-1796666337` (PR hali ochilmagan): `kurslarDarslar.ts` (11 dars: Yo'lni tanlash 4, Common App 7; manbalar commonapp.org, 2026-12-07), dars sahifasi `kurslar/[kurs]/[dars].astro` (qoralama), progress kaliti `tayanch:top-admission-kurslar-progress`.
+- Qolgan hamma ish va qoidalar: `docs/rejalar/top-admission-kurslar-codex.md`. Ochiq: Kaplan va Kaplan International Pathways farqi (muallif javobi kutilmoqda).
+
 ## Nashr holati (2026-11-19)
 - **2026-11-23, Qavat DS seriyasi (ADR 005) tugadi** (muallif tasdig'i bilan, "merge qil hammasini tartib bilan"). 12 PR bittadan, har biridan keyin deploy kutib merge qilindi: #179–#183, #225, #228, #231, #227, #226, #232, #230, #229. Oxirgi `main` `bada080f`, deploy muvaffaqiyatli. Stack PR'lar (#180→#183) avtomatik "merged" bo'lgan; #226, #227, #229, #230 dagi `main` konfliktlari (asosan `DESIGN.md`, `CLAUDE.md`, `tokens.css`) o'z chatlarida hal qilingan, build 148 sahifa, test 399/399. A1 kurs seriyadan keyin yuqoridagi tartibda qayta chiqarilgan (asset branch `pages-a1-bada080f…`, `workflow_dispatch` 2026-11-23 15:29 UTC muvaffaqiyatli; `/uz/sat/kurs/matematika/` 200). Nima qayerda: `CLAUDE.md` "Joriy holat", qoidalar `DESIGN.md`. Sinalmagan: telefonda shisha tezligi, VoiceOver.
 - **2026-11-21, Admission F–G (Codex Top Admission tadqiqot to'plami)**. PR #202 merge (main `f649368`): yangi fakt holati `muallif` (muallif tasdiqlagan, `manba_iborasi` shart emas), `npm run malumot:tadqiqot` importi (idempotent, `tasdiqlangan` faktlar o'zgarmaydi), grantlar katalogida 89, davlatlarda 28 (xavfsizlik va STEM qismlari). A1 qayta chiqarilgan (asset `224447a`). Admission G: `/uz/top-admission/arzon-yollar/` (6 yo'l) va `/uz/top-admission/manbalar/` (24 ochiq manba), yon panel "Qo'llanmalar" da. Keyingi: 16 dars va 12 shablon (avval spetsifikatsiya). Batafsil `docs/rejalar/admission-f.md`.
