@@ -18,6 +18,8 @@ export const SINXRON_KALITLAR = [
   'tayanch:admission-grantlar',
   // IELTS paneli: mock natijalari [{ k, d, ... }], src/lib/ielts/mock/panel.ts (pleyer.js yozadi)
   'tayanch:ielts-natijalar',
+  // AI Academy progressi: { versiya, darslar, kunlar }, src/lib/ai-academy/progress.ts (ADR 007)
+  'tayanch:ai-progress',
 ] as const;
 // tayanch:sat-lugat bu yerda yo'q: P15 (PR #99) dan beri lug'at o'z jadvallarida (vocab_progress, vocab_import_local).
 export type SinxronKalit = (typeof SINXRON_KALITLAR)[number];
@@ -153,6 +155,26 @@ const SHAKLLAR: Record<SinxronKalit, Shakl> = {
       return m;
     },
     yig: (y) => (y.has('afzallik') ? y.get('afzallik') : null),
+  },
+  // tayanch:ai-progress: har dars "dars\t<kurs/dars>" (DarsHolat butunicha, oxirgi o'zgargani qoladi) va
+  // har faol kun "kun\t<YYYY-MM-DD>" alohida yozuv: ikki qurilmadagi kunlar birlashadi, seriya ulardan hisoblanadi.
+  'tayanch:ai-progress': {
+    ajrat(q) {
+      const m: Yozuvlar = new Map();
+      if (!obyektmi(q)) return m;
+      if (obyektmi(q.darslar)) for (const [id, d] of Object.entries(q.darslar)) if (obyektmi(d)) m.set('dars' + AJRATGICH + id, d);
+      if (Array.isArray(q.kunlar)) for (const k of q.kunlar) if (typeof k === 'string') m.set('kun' + AJRATGICH + k, true);
+      return m;
+    },
+    yig(y) {
+      const darslar: Record<string, unknown> = {};
+      const kunlar: string[] = [];
+      for (const [k, x] of y) {
+        if (k.startsWith('dars' + AJRATGICH)) darslar[k.slice(5)] = x;
+        else if (k.startsWith('kun' + AJRATGICH)) kunlar.push(k.slice(4));
+      }
+      return { versiya: 1, darslar, kunlar: kunlar.sort().slice(-400) };
+    },
   },
 };
 

@@ -1,0 +1,32 @@
+---
+// AI Academy darvozasi (ADR 007, 6-7-band). Kirmagan foydalanuvchi tanishtiruvdan keyin shu blokni ko'radi.
+// Holat aiDarsChiz.ts dan: data-holat="kirish" | "obuna". JS'siz sahifada "kirish" holati ko'rinadi.
+// Havola manzili (?keyin=) skriptda joriy yo'l bilan to'ldiriladi.
+import { yol } from '../../lib/yol';
+---
+<div class="ai-darvoza" data-darvoza data-holat="kirish">
+  <div class="darvoza-kirish">
+    <h2>Davom etish uchun kiring</h2>
+    <p>Darslar Tayanch hisobi bilan ochiladi. Progress, XP va seriya hisobingizda saqlanadi.</p>
+    <a class="t-tugma" data-kirish-havola href={yol('/uz/hisob/kirish/')}>Kirish</a>
+  </div>
+  <div class="darvoza-obuna">
+    <h2>Bu dars obuna bilan</h2>
+    <p>Har kursning birinchi 2 darsi bepul. Qolgan darslar AI Academy obunasi bilan ochiladi.</p>
+    <a class="t-tugma" href={yol('/uz/hisob/obunalar/')}>Obunalar</a>
+  </div>
+</div>
+
+<style>
+  .ai-darvoza {
+    display: grid; gap: var(--space-3); padding: var(--card-pad);
+    background: var(--color-surface); border: var(--border-width-1) solid var(--chiziq-kuchli); border-radius: var(--radius-lg);
+    border-inline-start: var(--border-width-3) solid var(--floor-fill);
+  }
+  .ai-darvoza[hidden] { display: none; }
+  .ai-darvoza > div { display: grid; gap: var(--space-3); justify-items: start; }
+  .ai-darvoza h2 { margin: 0; font-size: var(--matn-h3); }
+  .ai-darvoza p { margin: 0; color: var(--matn-ikkinchi); max-width: 60ch; }
+  .ai-darvoza[data-holat="kirish"] .darvoza-obuna,
+  .ai-darvoza[data-holat="obuna"] .darvoza-kirish { display: none; }
+</style>

@@ -32,6 +32,7 @@ Hamma SAT kaliti (va Top Admission shortlisti) `public.user_state` ga yoziladi (
 | `tayanch:admission-shortlist` | `[{ id: slug }]`, yangisi birinchi, 200 tagacha (`src/lib/topAdmission/universitetMoslik.ts`) | `id` (universitet slug'i) | xuddi shu |
 | `tayanch:admission-grantlar` | `[{ id: slug }]`, yangisi birinchi, 200 tagacha (`src/lib/topAdmission/grantKatalog.ts`, 2026-11-24) | `id` (grant slug'i) | xuddi shu |
 | `tayanch:ielts-natijalar` | `MockNatija[]` (`src/lib/ielts/mock/panel.ts`), eskisi birinchi (`d` bo'yicha), 100 tagacha | `k` (urinish kaliti) | xuddi shu |
+| `tayanch:ai-progress` | `{ versiya: 1, darslar: { 'kurs/dars': { qadam, bajarilgan, xato, xp, tugadi, t } }, kunlar: ['YYYY-MM-DD'] }` (`src/lib/ai-academy/progress.ts`, ADR 007, 2026-12-07), kunlar 400 tagacha | `dars` + TAB + `kurs/dars` (dars yozuvi butunicha) yoki `kun` + TAB + sana | xuddi shu |
 | — | — | — | `tayanch:sat-import`: profil bayrog'i `{ versiya, migrated, birinchi, oxirgi, soni }` |
 
 `user_state.value` shakli: `{ versiya: 1, qiymat, t, o }`. `qiymat` brauzerdagi qiymatning o'zi, `t` har yozuvning oxirgi o'zgarish vaqti (ms), `o` o'chirilgan yozuvlar (tombstone, ms; har kalitda eng yangi 1000 tasi).
