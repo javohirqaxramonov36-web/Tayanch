@@ -40,6 +40,19 @@ export interface AiDars {
   xulosa: string[];
 }
 
+/**
+ * Pullik darsning repodagi qismi (ADR 007, 8-band): meta, maqsad va faqat 1-qadam (tanishtiruv).
+ * Qolgan qadamlar va xulosa faqat Supabase'da (ai_dars_ol), brauzerga obuna tekshiruvidan keyin keladi.
+ */
+export interface AiDarsTanishtiruv extends Omit<AiDars, 'qadamlar' | 'xulosa' | 'bepul'> {
+  bepul: false;
+  qadamlar: [MatnQadam];
+  /** To'liq darsdagi qadamlar soni ("N qadam" yozuvi va ko'rsatkich uchun) */
+  qadamSoni: number;
+}
+export type AiDarsYoki = AiDars | AiDarsTanishtiruv;
+export const tanishtiruvmi = (d: AiDarsYoki): d is AiDarsTanishtiruv => !d.bepul && 'qadamSoni' in d && d.qadamlar.length === 1;
+
 export const darsId = (d: Pick<AiDars, 'kurs' | 'slug'>) => `${d.kurs}/${d.slug}`;
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -89,8 +102,16 @@ function qadamXatolari(q: unknown, i: number): string[] {
   return x;
 }
 
-/** Darsni tekshiradi. Build'da (sahifa) va RPC javobida (3-bosqich) ishlatiladi. */
-export function darsniTekshir(d: unknown): { ok: true; dars: AiDars } | { ok: false; xatolar: string[] } {
+export type TekshirRejim = 'toliq' | 'tanishtiruv';
+
+/**
+ * Darsni tekshiradi. Build'da (sahifa), importda va RPC javobida ishlatiladi.
+ * 'toliq': bepul dars yoki serverdagi pullik dars. 'tanishtiruv': pullik darsning repodagi qismi.
+ */
+export function darsniTekshir(d: unknown): { ok: true; dars: AiDars } | { ok: false; xatolar: string[] };
+export function darsniTekshir(d: unknown, rejim: 'tanishtiruv'): { ok: true; dars: AiDarsTanishtiruv } | { ok: false; xatolar: string[] };
+export function darsniTekshir(d: unknown, rejim: TekshirRejim): { ok: true; dars: AiDarsYoki } | { ok: false; xatolar: string[] };
+export function darsniTekshir(d: unknown, rejim: TekshirRejim = 'toliq'): { ok: true; dars: AiDarsYoki } | { ok: false; xatolar: string[] } {
   const x: string[] = [];
   if (!obyekt(d)) return { ok: false, xatolar: ['dars obyekt emas'] };
   for (const k of ['kurs', 'slug'] as const) if (!matnmi(d[k]) || !SLUG.test(d[k] as string)) x.push(`${k}: kichik harf, raqam va "-"`);
@@ -100,13 +121,20 @@ export function darsniTekshir(d: unknown): { ok: true; dars: AiDars } | { ok: fa
   if (typeof d.bepul !== 'boolean') x.push('bepul: true yoki false');
   if (d.namuna !== undefined && typeof d.namuna !== 'boolean') x.push('namuna: true yoki false');
   if (!matnlarmi(d.maqsad)) x.push('maqsad: kamida bitta band');
-  if (!matnlarmi(d.xulosa)) x.push('xulosa: kamida bitta band');
-  if (!Array.isArray(d.qadamlar) || d.qadamlar.length < 2) x.push('qadamlar: kamida 2 ta (tanishtiruv + mashq)');
-  else {
+  if (rejim === 'tanishtiruv') {
+    if (d.bepul !== false) x.push('tanishtiruv faqat pullik dars uchun (bepul: false)');
+    if (d.xulosa !== undefined) x.push("tanishtiruvda xulosa bo'lmaydi (u serverda)");
+    if (!Number.isInteger(d.qadamSoni) || (d.qadamSoni as number) < 2) x.push('qadamSoni: kamida 2');
+    if (!Array.isArray(d.qadamlar) || d.qadamlar.length !== 1) x.push('tanishtiruvda faqat 1-qadam bo\'ladi (qolgani serverda)');
+  } else {
+    if (!matnlarmi(d.xulosa)) x.push('xulosa: kamida bitta band');
+    if (!Array.isArray(d.qadamlar) || d.qadamlar.length < 2) x.push('qadamlar: kamida 2 ta (tanishtiruv + mashq)');
+  }
+  if (Array.isArray(d.qadamlar) && d.qadamlar.length >= 1) {
     d.qadamlar.forEach((q, i) => x.push(...qadamXatolari(q, i)));
     if (obyekt(d.qadamlar[0]) && d.qadamlar[0].tur !== 'matn') x.push("qadamlar[0]: tanishtiruv, tur 'matn' bo'lishi kerak");
     const idlar = d.qadamlar.map((q) => (obyekt(q) ? q.id : undefined));
     if (new Set(idlar).size !== idlar.length) x.push('qadam id lari takrorlanadi');
   }
-  return x.length ? { ok: false, xatolar: x } : { ok: true, dars: d as unknown as AiDars };
+  return x.length ? { ok: false, xatolar: x } : { ok: true, dars: d as unknown as AiDarsYoki };
 }
