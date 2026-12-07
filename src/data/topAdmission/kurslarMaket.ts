@@ -2,11 +2,12 @@
 // https://claude.ai/artifact/SutPLdLMRccs5Smetjnd9g. Haqiqiy ma'lumot emas, sahifalar noindex.
 export type ModulTuri = 'hamma' | 'yol';
 export interface MaketModul { raqam: number; nom: string; turi: ModulTuri; yol?: string; darslar: string[] }
-export interface MaketKurs { slug: string; raqam: number; nom: string; tavsif: string; modullar: MaketModul[] }
+export interface MaketKurs { slug: string; raqam: number; nom: string; tavsif: string; organasiz: string[]; modullar: MaketModul[] }
 
 export const TOPSHIRISH: MaketKurs = {
   slug: 'topshirish', raqam: 1, nom: "Topshirish yo'llari",
   tavsif: "Qayerga va qaysi platforma orqali topshirishni tanlang: Common App, UCAS, Kaplan, universitet portali yoki davlat granti. Har yo'l bosqichma-bosqich.",
+  organasiz: ["O'zingizga mos topshirish yo'lini tanlash", "Common App, UCAS va pathway arizalarini to'ldirish", 'Moliyaviy yordam va grantlarga ariza berish', 'Hujjatlar, offer va viza bosqichlari'],
   modullar: [
     { raqam: 0, nom: "Yo'lni tanlash", turi: 'hamma', darslar: ["Qaysi yo'l kimga mos", "Universitetlar ro'yxatini tuzish", 'Byudjet va grant asoslari', 'Umumiy taqvim: qaysi oyda nima qilinadi'] },
     { raqam: 1, nom: 'Common App (AQSH)', turi: 'yol', yol: 'AQSH', darslar: ['Hisob va profil', 'Education va transkript', 'Testlar: SAT, IELTS, test-optional', "Activities bo'limi", "Writing bo'limi", 'ED, EA, RD va muddatlar', 'Topshirish va universitet portallari'] },
@@ -23,6 +24,7 @@ export const TOPSHIRISH: MaketKurs = {
 export const YOZISH: MaketKurs = {
   slug: 'yozish', raqam: 2, nom: 'Yozish va hujjatlar',
   tavsif: "Personal statement, supplemental, gap year va transfer esselari, tavsiyanoma, activities va CV. Har dars namuna, shablon va tekshiruv ro'yxati bilan.",
+  organasiz: ["O'z hikoyangizni topish va personal statement yozish", '"Why this college", gap year va transfer esselari', "Tavsiyanomani to'g'ri so'rash va tayyorlash", 'Activities list, CV va suhbatga tayyorgarlik'],
   modullar: [
     { raqam: 1, nom: 'Hikoyani topish', turi: 'hamma', darslar: ['Dalillar inventari', 'Mavzu tanlash', 'Klishe va xavfli mavzular'] },
     { raqam: 2, nom: 'Personal statement', turi: 'hamma', darslar: ['Common App essay: tuzilish va ovoz', 'UCAS personal statement', 'Qoralamadan tahrirgacha', "O'z-o'zini baholash"] },
