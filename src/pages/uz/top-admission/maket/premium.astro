@@ -1,0 +1,99 @@
+---
+// MAKET B (2026-12-07): "Premium konsalting" uslubi. noindex. Raqamlar va progress namuna.
+import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
+import Ikon from '../../../../components/topAdmission/MaketIkon.astro';
+import { TOPSHIRISH, YOZISH, darsSoni } from '../../../../data/topAdmission/kurslarMaket';
+import '../../../../styles/adm.css';
+const kurslar = [TOPSHIRISH, YOZISH];
+const jami = kurslar.reduce((s, k) => s + darsSoni(k), 0);
+---
+<BolimQobiq title="Maket B: Kurslar · Top Admission" description="Maket" turi="qollanma" bolim="top-admission" holat="qoralama" yol={['Kurslar']}>
+  <div class="ichki pb">
+    <p class="pb-namuna"><span aria-hidden="true"></span>Maket B · Premium konsalting · raqamlar namuna</p>
+
+    <header class="pb-hero">
+      <p class="pb-ust">Top Admission — Kurslar</p>
+      <h1 class="pb-h1">Arizangiz<br />sizni <em>gapirsin.</em></h1>
+      <p class="pb-lid">Topshirish yo'lidan tortib personal statement'gacha: chet el universitetiga qabul jarayoni ikki kursda, o'zbek tilida.</p>
+      <dl class="pb-raqamlar">
+        <div><dt>Kurs</dt><dd>2</dd></div>
+        <div><dt>Dars</dt><dd>{jami}</dd></div>
+        <div><dt>Narx</dt><dd>0 <small>so'm</small></dd></div>
+      </dl>
+      <div class="pb-davom">
+        <span class="pb-davom-matn"><small>Davom eting</small>Common App · SAT, IELTS va test-optional</span>
+        <a class="pb-davom-tugma" href="#">Davom etish <Ikon nom="strelka" /></a>
+      </div>
+    </header>
+
+    <section class="pb-kurslar" aria-label="Kurslar">
+      {kurslar.map((k) => (
+        <article class="pb-kurs">
+          <p class="pb-raqam" aria-hidden="true">{String(k.raqam).padStart(2, '0')}</p>
+          <div class="pb-kurs-tana">
+            <p class="pb-ust pb-ust-sust">{k.raqam}-kurs · {k.modullar.length} modul · {darsSoni(k)} dars</p>
+            <h2 class="pb-h2">{k.nom}</h2>
+            <p class="pb-matn">{k.tavsif}</p>
+            <ol class="pb-modullar">
+              {k.modullar.map((m) => <li><span>{String(m.raqam).padStart(2, '0')}</span>{m.nom}</li>)}
+            </ol>
+            <a class="pb-havola" href={`/uz/top-admission/maket/${k.slug}/`}>Kursni ochish <Ikon nom="strelka" /></a>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="pb-usul" aria-labelledby="pb-usul">
+      <h2 id="pb-usul" class="pb-h2">Har dars bir xil tartibda</h2>
+      <ol class="pb-qadamlar">
+        <li><span>01</span><strong>Tushuntirish</strong><p>Qoida va jarayon qisqa, o'zbek tilida.</p></li>
+        <li><span>02</span><strong>Namuna</strong><p>Original misol tahlili bilan.</p></li>
+        <li><span>03</span><strong>Shablon</strong><p>O'z qoralamangiz uchun tayyor tuzilma.</p></li>
+        <li><span>04</span><strong>Tekshiruv</strong><p>Ishingizni ro'yxat bilan baholaysiz.</p></li>
+      </ol>
+    </section>
+  </div>
+</BolimQobiq>
+
+<style>
+  .pb { display: grid; gap: var(--space-12); padding-block: var(--space-2) var(--space-12); }
+  .pb :global(svg) { width: 20px; height: 20px; }
+  .pb-namuna { margin: 0; display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-caption-size); color: var(--color-adm-text-muted); }
+  .pb-namuna span { width: 8px; height: 8px; border-radius: 50%; background: var(--color-adm-accent); }
+  .pb-hero { --c: var(--color-adm-cream); background: var(--color-adm-ember); color: var(--c); border-radius: var(--radius-xl); padding: clamp(var(--space-6), 5vw, var(--space-16)); display: grid; gap: var(--space-6); }
+  .pb-ust { margin: 0; font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); letter-spacing: 0.14em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 65%, transparent); }
+  .pb-ust-sust { color: var(--color-adm-text-muted); }
+  .pb-h1 { margin: 0; font-size: clamp(2.75rem, 1.5rem + 6vw, 5.5rem); line-height: 0.95; font-weight: 800; letter-spacing: -0.045em; }
+  .pb-h1 em { font-style: normal; color: var(--color-adm-accent); }
+  .pb-lid { margin: 0; max-width: 48ch; font-size: 1.1875rem; line-height: 1.55; color: color-mix(in srgb, var(--c) 78%, transparent); }
+  .pb-raqamlar { margin: 0; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: var(--space-10); padding-top: var(--space-6); border-top: 1px solid color-mix(in srgb, var(--c) 18%, transparent); }
+  .pb-raqamlar dt { font-size: var(--text-caption-size); letter-spacing: 0.12em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 60%, transparent); }
+  .pb-raqamlar dd { margin: 0; font-size: clamp(2.25rem, 1.6rem + 2.5vw, 3.5rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .pb-raqamlar small { font-size: 1rem; font-weight: 600; }
+  .pb-davom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--c) 8%, transparent); border: 1px solid color-mix(in srgb, var(--c) 14%, transparent); }
+  .pb-davom-matn { display: grid; gap: 2px; font-weight: var(--font-weight-bold); }
+  .pb-davom-matn small { font-weight: 400; font-size: var(--text-caption-size); color: color-mix(in srgb, var(--c) 60%, transparent); }
+  .pb-davom-tugma { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 48px; padding: 0 var(--space-5); border-radius: var(--radius-full); background: var(--color-adm-accent); color: var(--color-adm-on-accent); font-weight: var(--font-weight-bold); text-decoration: none; }
+
+  .pb-kurslar { display: grid; }
+  .pb-kurs { display: grid; gap: var(--space-4); padding-block: var(--space-10); border-top: 2px solid var(--color-adm-text); }
+  .pb-kurs:last-child { border-bottom: 1px solid var(--color-adm-line-strong); }
+  @media (min-width: 900px) { .pb-kurs { grid-template-columns: 220px 1fr; gap: var(--space-8); } }
+  .pb-raqam { margin: 0; font-size: clamp(4rem, 2rem + 8vw, 8rem); line-height: 0.85; font-weight: 800; letter-spacing: -0.06em; color: var(--color-adm-accent-display); }
+  .pb-kurs-tana { display: grid; gap: var(--space-4); }
+  .pb-h2 { margin: 0; font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 800; }
+  .pb-matn { margin: 0; max-width: 60ch; font-size: 1.0625rem; line-height: 1.6; color: var(--color-adm-text-muted); }
+  .pb-modullar { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 var(--space-8); }
+  @media (min-width: 640px) { .pb-modullar { grid-template-columns: 1fr 1fr; } }
+  .pb-modullar li { display: flex; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-adm-line); font-weight: var(--font-weight-semibold); }
+  .pb-modullar span { font-variant-numeric: tabular-nums; color: var(--color-adm-text-muted); font-weight: 500; }
+  .pb-havola { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--font-weight-bold); font-size: 1.0625rem; }
+
+  .pb-usul { display: grid; gap: var(--space-6); }
+  .pb-qadamlar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-6); }
+  @media (min-width: 720px) { .pb-qadamlar { grid-template-columns: repeat(4, 1fr); } }
+  .pb-qadamlar li { display: grid; gap: var(--space-2); padding-top: var(--space-4); border-top: 2px solid var(--color-adm-accent); }
+  .pb-qadamlar span { font-size: var(--text-caption-size); font-weight: 700; color: var(--color-adm-accent-text); letter-spacing: 0.1em; }
+  .pb-qadamlar strong { font-size: 1.25rem; letter-spacing: -0.01em; }
+  .pb-qadamlar p { margin: 0; color: var(--color-adm-text-muted); }
+</style>

@@ -1,0 +1,131 @@
+---
+// MAKET C (2026-12-07): "O'yinli yo'l xaritasi" uslubi. Ikki kurs modullari bitta yo'lda bekat sifatida. noindex, namuna.
+import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
+import Ikon from '../../../../components/topAdmission/MaketIkon.astro';
+import '../../../../styles/adm.css';
+
+type Holat = 'tugadi' | 'joriy' | 'ochiq' | 'yopiq';
+const bekatlar: { nom: string; kurs: 1 | 2; dars: number; holat: Holat; ikon: 'xarita' | 'kitob' | 'qalam' | 'dars' | 'grant' | 'shablon' | 'qalpoq' | 'oyna' }[] = [
+  { nom: "Yo'lni tanlash", kurs: 1, dars: 4, holat: 'tugadi', ikon: 'xarita' },
+  { nom: 'Hikoyani topish', kurs: 2, dars: 3, holat: 'tugadi', ikon: 'kitob' },
+  { nom: 'Common App', kurs: 1, dars: 7, holat: 'joriy', ikon: 'dars' },
+  { nom: 'Personal statement', kurs: 2, dars: 4, holat: 'ochiq', ikon: 'qalam' },
+  { nom: 'Supplemental esselar', kurs: 2, dars: 3, holat: 'yopiq', ikon: 'qalam' },
+  { nom: 'Tavsiyanomalar', kurs: 2, dars: 5, holat: 'yopiq', ikon: 'shablon' },
+  { nom: 'Moliyaviy yordam', kurs: 1, dars: 4, holat: 'yopiq', ikon: 'grant' },
+  { nom: 'Hujjatlar', kurs: 1, dars: 5, holat: 'yopiq', ikon: 'shablon' },
+  { nom: 'Suhbat', kurs: 2, dars: 4, holat: 'yopiq', ikon: 'dars' },
+  { nom: 'Qabul xatidan keyin', kurs: 1, dars: 5, holat: 'yopiq', ikon: 'qalpoq' },
+];
+const tugadi = bekatlar.filter((b) => b.holat === 'tugadi').length;
+---
+<BolimQobiq title="Maket C: Kurslar · Top Admission" description="Maket" turi="qollanma" bolim="top-admission" holat="qoralama" yol={['Kurslar']}>
+  <div class="ichki oc">
+    <p class="oc-namuna"><span aria-hidden="true"></span>Maket C · O'yinli yo'l xaritasi · raqamlar namuna</p>
+
+    <header class="adm-karta oc-bosh">
+      <div class="oc-bosh-matn">
+        <p class="adm-eyebrow">Mening yo'lim · AQSH</p>
+        <h1 class="oc-h1">Qabulgacha <span class="adm-urgu">10 bekat</span></h1>
+        <p class="oc-lid">Ikki kursning sizga kerakli modullari bitta yo'lda. Har bekatni tugatsangiz, keyingisi ochiladi.</p>
+      </div>
+      <div class="oc-yutuqlar">
+        <div class="oc-yutuq"><strong>{tugadi}/10</strong><small>bekat</small></div>
+        <div class="oc-yutuq"><strong>9</strong><small>dars bajarildi</small></div>
+        <div class="oc-yutuq"><strong>2</strong><small>nishon</small></div>
+      </div>
+    </header>
+
+    <div class="oc-tana">
+      <ol class="oc-yol" aria-label="Yo'l bekatlari">
+        {bekatlar.map((b, i) => (
+          <li class:list={['oc-bekat', `oc-${b.holat}`, i % 2 ? 'oc-ong' : 'oc-chap']} aria-current={b.holat === 'joriy' ? 'step' : undefined}>
+            <span class="oc-tugun">
+              {b.holat === 'tugadi' ? <Ikon nom="chek" /> : <Ikon nom={b.ikon} />}
+            </span>
+            <span class="oc-yorliq">
+              <span class="oc-kurs">{b.kurs}-kurs · {b.dars} dars</span>
+              <strong>{b.nom}</strong>
+              {b.holat === 'joriy' && <a class="oc-boshla" href="#">Davom etish <Ikon nom="strelka" /></a>}
+              {b.holat === 'yopiq' && <span class="oc-qulf">Oldingi bekatdan keyin ochiladi</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <aside class="oc-yon">
+        <section class="adm-karta oc-panel" aria-labelledby="oc-nishon">
+          <h2 id="oc-nishon" class="oc-h2">Nishonlar</h2>
+          <ul class="oc-nishonlar">
+            <li class="oc-olindi"><span><Ikon nom="xarita" /></span>Yo'l tanlandi</li>
+            <li class="oc-olindi"><span><Ikon nom="kitob" /></span>Hikoya topildi</li>
+            <li><span><Ikon nom="qalam" /></span>Birinchi esse</li>
+            <li><span><Ikon nom="qalpoq" /></span>Ariza tayyor</li>
+          </ul>
+        </section>
+        <section class="adm-karta oc-panel" aria-labelledby="oc-kurslar">
+          <h2 id="oc-kurslar" class="oc-h2">Kurslar bo'yicha</h2>
+          <div class="oc-kurs-qator"><span class="oc-belgi oc-k1"></span>Topshirish yo'llari<strong>6/40</strong></div>
+          <div class="oc-kurs-qator"><span class="oc-belgi oc-k2"></span>Yozish va hujjatlar<strong>4/28</strong></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</BolimQobiq>
+
+<style>
+  .oc { display: grid; gap: var(--space-8); padding-block: var(--space-2) var(--space-12); }
+  .oc :global(svg) { width: 22px; height: 22px; }
+  .oc-namuna { margin: 0; display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-caption-size); color: var(--color-adm-text-muted); }
+  .oc-namuna span { width: 8px; height: 8px; border-radius: 50%; background: var(--color-adm-accent); }
+  .oc-bosh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-6); padding: var(--space-6); }
+  .oc-bosh-matn { display: grid; gap: var(--space-3); max-width: 540px; }
+  .oc-h1 { margin: 0; font-size: clamp(2rem, 1.3rem + 2.8vw, 3.25rem); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; }
+  .oc-lid { margin: 0; color: var(--color-adm-text-muted); font-size: 1.0625rem; line-height: 1.55; }
+  .oc-yutuqlar { display: flex; gap: var(--space-3); }
+  .oc-yutuq { display: grid; justify-items: center; min-width: 88px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--color-adm-sunken); border: 1px solid var(--color-adm-line); }
+  .oc-yutuq strong { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+  .oc-yutuq small { font-size: var(--text-caption-size); color: var(--color-adm-text-muted); }
+
+  .oc-tana { display: grid; gap: var(--space-6); align-items: start; }
+  @media (min-width: 1000px) { .oc-tana { grid-template-columns: 1fr 280px; } }
+  .oc-yol { list-style: none; margin: 0; padding: var(--space-4) 0; position: relative; display: grid; gap: var(--space-2); }
+  .oc-yol::before { content: ''; position: absolute; top: 40px; bottom: 40px; left: 50%; width: 4px; margin-left: -2px; border-radius: 4px; background: repeating-linear-gradient(to bottom, var(--color-adm-line-strong) 0 10px, transparent 10px 18px); }
+  .oc-bekat { position: relative; display: grid; grid-template-columns: 1fr 72px 1fr; align-items: center; gap: var(--space-4); min-height: 96px; }
+  .oc-tugun { grid-column: 2; position: relative; z-index: 1; width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%; background: var(--color-adm-surface); border: 3px solid var(--color-adm-line-strong); color: var(--color-adm-text-muted); box-shadow: 0 4px 0 var(--color-adm-line-strong); }
+  .oc-tugun :global(svg) { width: 28px; height: 28px; }
+  .oc-yorliq { display: grid; gap: 2px; }
+  .oc-chap .oc-yorliq { grid-column: 1; grid-row: 1; justify-items: end; text-align: right; }
+  .oc-ong .oc-yorliq { grid-column: 3; grid-row: 1; justify-items: start; }
+  .oc-yorliq strong { font-size: 1.125rem; letter-spacing: -0.01em; }
+  .oc-kurs { font-size: var(--text-caption-size); color: var(--color-adm-text-muted); font-weight: 600; }
+  .oc-qulf { font-size: var(--text-caption-size); color: var(--color-adm-text-muted); }
+  .oc-tugadi .oc-tugun { background: var(--color-adm-text); border-color: var(--color-adm-text); color: var(--color-adm-bg); box-shadow: 0 4px 0 color-mix(in srgb, var(--color-adm-text) 60%, transparent); }
+  .oc-joriy .oc-tugun { width: 88px; height: 88px; margin-inline: -8px; background: var(--color-adm-accent); border-color: var(--color-adm-accent-display); color: var(--color-adm-on-accent); box-shadow: 0 5px 0 var(--color-adm-accent-display), 0 0 0 10px var(--color-adm-accent-subtle); }
+  .oc-joriy .oc-yorliq strong { font-size: 1.375rem; }
+  .oc-ochiq .oc-tugun { border-color: var(--color-adm-accent); color: var(--color-adm-accent-text); }
+  .oc-yopiq .oc-tugun { background: var(--color-adm-sunken); border-style: dashed; box-shadow: none; }
+  .oc-yopiq .oc-yorliq strong { color: var(--color-adm-text-muted); }
+  .oc-boshla { margin-top: var(--space-2); display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-full); background: var(--color-adm-text); color: var(--color-adm-bg); font-weight: var(--font-weight-bold); text-decoration: none; }
+  .oc-boshla :global(svg) { width: 18px; height: 18px; }
+  @media (max-width: 599px) {
+    .oc-yol::before { left: 36px; }
+    .oc-bekat { grid-template-columns: 72px 1fr; }
+    .oc-tugun { grid-column: 1; }
+    .oc-chap .oc-yorliq, .oc-ong .oc-yorliq { grid-column: 2; grid-row: 1; justify-items: start; text-align: left; }
+    .oc-yutuqlar { width: 100%; } .oc-yutuq { flex: 1; min-width: 0; }
+  }
+
+  .oc-yon { display: grid; gap: var(--space-4); }
+  .oc-panel { padding: var(--space-5); display: grid; gap: var(--space-4); }
+  .oc-h2 { margin: 0; font-size: 1.125rem; }
+  .oc-nishonlar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .oc-nishonlar li { display: grid; justify-items: center; gap: var(--space-2); text-align: center; font-size: var(--text-caption-size); font-weight: 600; color: var(--color-adm-text-muted); }
+  .oc-nishonlar span { width: 56px; height: 56px; display: grid; place-items: center; border-radius: var(--radius-lg); background: var(--color-adm-sunken); border: 2px dashed var(--color-adm-line-strong); }
+  .oc-olindi { color: var(--color-adm-text) !important; }
+  .oc-olindi span { background: var(--color-adm-accent-subtle); border: 2px solid var(--color-adm-accent); color: var(--color-adm-accent-text); }
+  .oc-kurs-qator { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-small-size); }
+  .oc-kurs-qator strong { margin-left: auto; }
+  .oc-belgi { width: 10px; height: 10px; border-radius: 50%; }
+  .oc-k1 { background: var(--color-adm-accent); } .oc-k2 { background: var(--color-adm-text); }
+</style>
