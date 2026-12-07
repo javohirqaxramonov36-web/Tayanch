@@ -1,0 +1,103 @@
+---
+// MAKET (2026-12-07): bitta kurs sahifasi prototipi (master reja vizuali). Namuna holat, haqiqiy progress yo'q.
+import { NAMUNA_BAJARILGAN, NAMUNA_YOL, darsSoni, type MaketKurs } from '../../data/topAdmission/kurslarMaket';
+import { yol } from '../../lib/yol';
+
+interface Props { kurs: MaketKurs }
+const { kurs } = Astro.props;
+const jami = darsSoni(kurs);
+const bajarilgan = kurs.modullar.reduce((s, m) => s + (NAMUNA_BAJARILGAN[`${kurs.slug}-${m.raqam}`] ?? 0), 0);
+const foiz = Math.round((bajarilgan / jami) * 100);
+const yolliKurs = kurs.modullar.some((m) => m.turi === 'yol');
+const joriy = kurs.modullar.find((m) => (m.turi === 'hamma' || m.yol === NAMUNA_YOL) && (NAMUNA_BAJARILGAN[`${kurs.slug}-${m.raqam}`] ?? 0) < m.darslar.length)?.raqam;
+---
+<div class="ichki mk">
+  <p class="mk-namuna">Namuna maket: ko'rinishni ko'rsatish uchun, darslar hali yozilmagan</p>
+
+  <header class="adm-karta mk-bosh">
+    <p class="adm-eyebrow">{kurs.raqam}-kurs</p>
+    <h1 class="adm-h1">{kurs.nom}</h1>
+    <p class="mk-matn">{kurs.tavsif}</p>
+    <div class="mk-progress">
+      <div class="mk-chiziq" aria-hidden="true"><span style={`width:${foiz}%`}></span></div>
+      <p class="mk-soni"><strong>{jami} tadan {bajarilgan} ta dars</strong> bajarildi (Namuna)</p>
+    </div>
+    <p class="mk-tugmalar">
+      <a class="t-tugma adm-tugma--urgu" href="#m">Davom etish</a>
+      <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/top-admission/kurs/shablonlar/')}>Shablonlar</a>
+    </p>
+  </header>
+
+  {yolliKurs && (
+    <div class="mk-filtr" role="group" aria-label="Modullarni saralash">
+      <span class="mk-filtr-nom">Ko'rsatish:</span>
+      <button type="button" class="mk-filtr-tugma" aria-pressed="true">Mening yo'lim: {NAMUNA_YOL}</button>
+      <button type="button" class="mk-filtr-tugma" aria-pressed="false">Hamma modullar</button>
+    </div>
+  )}
+
+  <div class="mk-modullar" id="m">
+    {kurs.modullar.map((m) => {
+      const n = NAMUNA_BAJARILGAN[`${kurs.slug}-${m.raqam}`] ?? 0;
+      const meniki = m.turi === 'hamma' || m.yol === NAMUNA_YOL;
+      return (
+        <details class:list={['adm-karta mk-modul', { 'mk-boshqa': !meniki }]} open={m.raqam === joriy}>
+          <summary>
+            <span class="mk-modul-raqam" aria-hidden="true">{m.raqam}</span>
+            <span class="mk-modul-nom">
+              <strong>{m.nom}</strong>
+              <span class="mk-modul-izoh">{m.darslar.length} dars · {n} bajarildi</span>
+            </span>
+            {m.turi === 'hamma'
+              ? <span class="adm-chip adm-chip--sust">Hamma uchun</span>
+              : meniki
+                ? <span class="adm-chip">Sizning yo'lingiz</span>
+                : <span class="adm-chip adm-chip--sust">Boshqa yo'l</span>}
+          </summary>
+          <ol class="mk-darslar">
+            {m.darslar.map((d, i) => (
+              <li class="mk-dars">
+                <span class="mk-dars-raqam" aria-hidden="true">{i + 1}</span>
+                <span class="mk-dars-nom">{d}</span>
+                {i < n
+                  ? <span class="yorliq mk-tayyor">Bajarildi</span>
+                  : i === n && m.raqam === joriy ? <span class="yorliq mk-keyingi">Keyingi</span> : null}
+              </li>
+            ))}
+          </ol>
+        </details>
+      );
+    })}
+  </div>
+</div>
+
+<style>
+  .mk { display: grid; gap: var(--space-5); padding-bottom: var(--space-8); }
+  .mk-namuna { margin: 0; justify-self: start; padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); border: var(--border-width-1) dashed var(--color-adm-line-strong); font-size: var(--text-caption-size); color: var(--color-adm-text-muted); }
+  .mk-bosh { display: grid; gap: var(--space-3); padding: var(--space-6); }
+  .mk-matn { margin: 0; max-width: 62ch; }
+  .mk-progress { display: grid; gap: var(--space-2); max-width: 420px; }
+  .mk-chiziq { height: 8px; border-radius: var(--radius-full); background: var(--progress-track); overflow: hidden; }
+  .mk-chiziq span { display: block; height: 100%; background: var(--progress-fill); border-radius: inherit; }
+  .mk-soni { margin: 0; font-size: var(--text-small-size); color: var(--color-adm-text-muted); }
+  .mk-soni strong { color: var(--color-adm-text); }
+  .mk-tugmalar { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .mk-filtr { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .mk-filtr-nom { font-size: var(--text-small-size); color: var(--color-adm-text-muted); }
+  .mk-filtr-tugma { min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-full); border: var(--border-width-1) solid var(--color-adm-line-strong); background: transparent; color: var(--color-adm-text); font: inherit; font-weight: var(--font-weight-semibold); cursor: pointer; }
+  .mk-filtr-tugma[aria-pressed='true'] { background: var(--color-adm-text); color: var(--color-adm-bg); border-color: transparent; }
+  .mk-modullar { display: grid; gap: var(--space-3); }
+  .mk-modul { padding: 0; overflow: hidden; }
+  .mk-modul summary { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); cursor: pointer; list-style: none; min-height: 64px; }
+  .mk-modul summary::-webkit-details-marker { display: none; }
+  .mk-modul-raqam { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--color-adm-accent-subtle); color: var(--color-adm-accent-text); font-weight: var(--font-weight-bold); }
+  .mk-boshqa .mk-modul-raqam { background: var(--color-adm-sunken); color: var(--color-adm-text-muted); }
+  .mk-modul-nom { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .mk-modul-izoh { font-size: var(--text-caption-size); color: var(--color-adm-text-muted); }
+  .mk-boshqa strong { color: var(--color-adm-text-muted); }
+  .mk-darslar { list-style: none; margin: 0; padding: 0 var(--space-4) var(--space-4); display: grid; gap: var(--space-2); }
+  .mk-dars { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--color-adm-sunken); border: var(--border-width-1) solid var(--color-adm-line); }
+  .mk-dars-raqam { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-full); border: 1.5px solid var(--color-adm-line-strong); font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); }
+  .mk-dars-nom { flex: 1; min-width: 0; color: var(--color-link); font-weight: var(--font-weight-semibold); text-decoration: underline; text-underline-offset: 3px; }
+  .mk-keyingi { background: var(--color-adm-accent); color: var(--color-adm-on-accent); }
+</style>

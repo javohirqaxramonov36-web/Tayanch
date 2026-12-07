@@ -1,0 +1,10 @@
+---
+// MAKET (2026-12-07): 2-kurs "Yozish va hujjatlar" prototipi. noindex (qoralama).
+import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
+import MaketKurs from '../../../../components/topAdmission/MaketKurs.astro';
+import { YOZISH } from '../../../../data/topAdmission/kurslarMaket';
+import '../../../../styles/adm.css';
+---
+<BolimQobiq title="Maket: Yozish va hujjatlar · Top Admission" description="Maket" turi="qollanma" bolim="top-admission" holat="qoralama" yol={['Kurslar']}>
+  <MaketKurs kurs={YOZISH} />
+</BolimQobiq>

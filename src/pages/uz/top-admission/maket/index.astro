@@ -1,0 +1,108 @@
+---
+// MAKET (2026-12-07): Top Admission kurslar bosh sahifasi prototipi (ikki kurs + "Mening yo'lim"). noindex.
+import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
+import { NAMUNA_BAJARILGAN, NAMUNA_YOL, TOPSHIRISH, YOZISH, darsSoni } from '../../../../data/topAdmission/kurslarMaket';
+import { yol } from '../../../../lib/yol';
+import '../../../../styles/adm.css';
+
+const kurslar = [TOPSHIRISH, YOZISH].map((k) => {
+  const jami = darsSoni(k);
+  const n = k.modullar.reduce((s, m) => s + (NAMUNA_BAJARILGAN[`${k.slug}-${m.raqam}`] ?? 0), 0);
+  return { ...k, jami, n, foiz: Math.round((n / jami) * 100) };
+});
+const resurslar = [
+  { nom: 'Shablonlar', izoh: '12 ta', href: '/uz/top-admission/kurs/shablonlar/' },
+  { nom: 'Esse namunalari', izoh: 'Namuna', href: '/uz/top-admission/kurs/namunalar/' },
+  { nom: 'Platformalar', izoh: '12 karta', href: '/uz/top-admission/platformalar/' },
+  { nom: 'Grantlar', izoh: 'katalog', href: '/uz/top-admission/grantlar/' },
+  { nom: 'Magistratura', izoh: 'tez orada', href: '#' },
+];
+---
+<BolimQobiq title="Maket: Kurslar · Top Admission" description="Maket" turi="qollanma" bolim="top-admission" holat="qoralama" yol={['Kurslar']}>
+  <div class="ichki mh">
+    <p class="mh-namuna">Namuna maket: ko'rinishni ko'rsatish uchun, darslar hali yozilmagan</p>
+
+    <header class="adm-karta mh-bosh">
+      <p class="adm-eyebrow">Top Admission kurslari</p>
+      <h1 class="adm-h1">Chet el universitetiga topshirishni <span class="adm-urgu">bosqichma-bosqich</span> o'rganing</h1>
+      <p class="mh-matn">Ikki kurs: biri qayerga va qanday topshirishni, ikkinchisi esse, tavsiyanoma va CV yozishni o'rgatadi. Bepul.</p>
+    </header>
+
+    <section class="adm-karta mh-yol" aria-labelledby="mh-yol">
+      <div class="mh-yol-tepa">
+        <div>
+          <p class="adm-eyebrow">Mening yo'lim (Namuna)</p>
+          <h2 id="mh-yol" class="mh-h2">{NAMUNA_YOL} · Common App · Bakalavr</h2>
+        </div>
+        <a class="t-tugma t-tugma--ikkinchi" href="#">Yo'lni o'zgartirish</a>
+      </div>
+      <ol class="mh-qadamlar">
+        <li class="mh-qadam mh-tugadi"><span class="mh-qadam-belgi" aria-hidden="true">✓</span><span><strong>Yo'lni tanlash</strong><small>1-kurs, 0-modul</small></span></li>
+        <li class="mh-qadam mh-joriy"><span class="mh-qadam-belgi" aria-hidden="true">2</span><span><strong>Common App: Education</strong><small>1-kurs, 1-modul · keyingi dars</small></span></li>
+        <li class="mh-qadam"><span class="mh-qadam-belgi" aria-hidden="true">3</span><span><strong>Personal statement</strong><small>2-kurs, 2-modul</small></span></li>
+        <li class="mh-qadam"><span class="mh-qadam-belgi" aria-hidden="true">4</span><span><strong>Tavsiyanomalar</strong><small>2-kurs, 5-modul</small></span></li>
+      </ol>
+      <p class="mh-yol-past"><a class="t-tugma adm-tugma--urgu" href={yol('/uz/top-admission/maket/topshirish/')}>Keyingi darsga o'tish</a></p>
+    </section>
+
+    <section class="mh-kurslar" aria-label="Kurslar">
+      {kurslar.map((k) => (
+        <article class="adm-karta mh-kurs">
+          <p class="adm-eyebrow">{k.raqam}-kurs</p>
+          <h2 class="mh-h2">{k.nom}</h2>
+          <p class="mh-kurs-matn">{k.tavsif}</p>
+          <p class="mh-meta">{k.modullar.length} modul · {k.jami} dars</p>
+          <ul class="mh-chiplar">
+            {k.modullar.slice(0, 6).map((m) => <li class="adm-chip adm-chip--sust">{m.nom}</li>)}
+            {k.modullar.length > 6 && <li class="adm-chip adm-chip--sust">+{k.modullar.length - 6}</li>}
+          </ul>
+          <div class="mh-chiziq" aria-hidden="true"><span style={`width:${k.foiz}%`}></span></div>
+          <p class="mh-meta"><strong>{k.n} / {k.jami}</strong> dars bajarildi (Namuna)</p>
+          <a class="t-tugma" href={yol(`/uz/top-admission/maket/${k.slug}/`)}>Kursni ochish</a>
+        </article>
+      ))}
+    </section>
+
+    <section class="mh-res" aria-labelledby="mh-res">
+      <h2 id="mh-res" class="mh-h2">Ikkala kurs uchun umumiy</h2>
+      <ul class="mh-res-royxat">
+        {resurslar.map((r) => (
+          <li><a class="adm-karta mh-res-karta" href={r.href === '#' ? '#' : yol(r.href)}><strong>{r.nom}</strong><small>{r.izoh}</small></a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</BolimQobiq>
+
+<style>
+  .mh { display: grid; gap: var(--space-6); padding-bottom: var(--space-8); }
+  .mh-namuna { margin: 0; justify-self: start; padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); border: var(--border-width-1) dashed var(--color-adm-line-strong); font-size: var(--text-caption-size); color: var(--color-adm-text-muted); }
+  .mh-bosh { display: grid; gap: var(--space-3); padding: var(--space-6); }
+  .mh-matn { margin: 0; max-width: 60ch; }
+  .mh-h2 { margin: 0; font-size: var(--text-h3-size, 1.375rem); line-height: 1.25; }
+  .mh-yol { display: grid; gap: var(--space-4); padding: var(--space-5); border-left: 4px solid var(--color-adm-accent); }
+  .mh-yol-tepa { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-3); }
+  .mh-qadamlar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .mh-qadam { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-adm-sunken); border: var(--border-width-1) solid var(--color-adm-line); }
+  .mh-qadam span:last-child { display: grid; gap: 2px; min-width: 0; }
+  .mh-qadam small { color: var(--color-adm-text-muted); font-size: var(--text-caption-size); }
+  .mh-qadam-belgi { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-full); border: 1.5px solid var(--color-adm-line-strong); font-weight: var(--font-weight-bold); font-size: var(--text-small-size); }
+  .mh-tugadi .mh-qadam-belgi { background: var(--color-adm-text); color: var(--color-adm-bg); border-color: transparent; }
+  .mh-joriy { border-color: var(--color-adm-accent); box-shadow: inset 0 0 0 1px var(--color-adm-accent); }
+  .mh-joriy .mh-qadam-belgi { background: var(--color-adm-accent); color: var(--color-adm-on-accent); border-color: transparent; }
+  .mh-yol-past { margin: 0; }
+  .mh-kurslar { display: grid; gap: var(--space-4); }
+  @media (min-width: 900px) { .mh-kurslar { grid-template-columns: 1fr 1fr; } }
+  .mh-kurs { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-6); }
+  .mh-kurs .t-tugma { justify-self: start; }
+  .mh-kurs-matn { margin: 0; }
+  .mh-meta { margin: 0; font-size: var(--text-small-size); color: var(--color-adm-text-muted); }
+  .mh-meta strong { color: var(--color-adm-text); }
+  .mh-chiplar { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .mh-chiziq { height: 8px; border-radius: var(--radius-full); background: var(--progress-track); overflow: hidden; }
+  .mh-chiziq span { display: block; height: 100%; background: var(--progress-fill); }
+  .mh-res { display: grid; gap: var(--space-3); }
+  .mh-res-royxat { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .mh-res-karta { display: grid; gap: 2px; padding: var(--space-4); min-height: 72px; color: var(--color-adm-text); text-decoration: none; }
+  .mh-res-karta small { color: var(--color-adm-text-muted); }
+</style>
