@@ -1,0 +1,190 @@
+---
+// AI Academy dars qobig'i (ADR 007, docs/ai-academy-reja.md 3-bo'lim, standart: docs/interaktiv-dars-standarti.md 10-bo'lim).
+// Server: sarlavha, maqsad, 1-qadam (tanishtiruv, hammaga ochiq va indekslanadi), darvoza, xulosa.
+// Brauzer: qolgan qadamlar JSON'dan aiDarsChiz.ts bilan chiziladi (bitta renderer, keyin RPC darslari uchun ham).
+// Dars build'da darsniTekshir bilan tekshiriladi: xato bo'lsa build to'xtaydi.
+import AiDarvoza from './AiDarvoza.astro';
+import { darsniTekshir, type MatnQadam } from '../../lib/ai-academy/darsSxema';
+import { yol } from '../../lib/yol';
+
+interface Props { dars: unknown; ortga: { nomi: string; href: string } }
+const r = darsniTekshir(Astro.props.dars);
+if (!r.ok) throw new Error(`AI Academy darsi noto'g'ri:\n${r.xatolar.join('\n')}`);
+const { dars } = r;
+const { ortga } = Astro.props;
+const kirish = dars.qadamlar[0] as MatnQadam;
+const n = dars.qadamlar.length;
+---
+<article class="ai-dars" data-floor="6" data-ai-dars-ildiz aria-labelledby="dars-h">
+  <a class="orqaga" href={yol(ortga.href)}>
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+    {ortga.nomi}
+  </a>
+
+  <header class="dars-bosh">
+    <div class="yorliqlar">
+      {dars.namuna && <span class="yorliq">Namuna</span>}
+      <span class="yorliq yorliq--sust">{dars.bepul ? 'Bepul' : 'Obuna bilan'}</span>
+      <span class="yorliq yorliq--sust">{n} qadam, ~{dars.daqiqa} daqiqa</span>
+    </div>
+    <h1 id="dars-h">{dars.nomi}</h1>
+    <dl class="stat">
+      <div><dt>XP</dt><dd data-xp>0</dd></div>
+      <div><dt>Seriya</dt><dd data-seriya>0 kun</dd></div>
+    </dl>
+  </header>
+
+  <section class="maqsad" aria-labelledby="maqsad-h">
+    <h2 id="maqsad-h">Bu darsdan keyin</h2>
+    <ul>{dars.maqsad.map((m) => <li>{m}</li>)}</ul>
+  </section>
+
+  <div class="korsatkich">
+    <label for="dars-korsatkich">Qadam</label>
+    <progress id="dars-korsatkich" data-korsatkich max={n} value="1"></progress>
+    <span data-korsatkich-matn aria-hidden="true">1 / {n}</span>
+  </div>
+
+  <div class="qadamlar" data-qadamlar>
+    <section class="ai-qadam" data-qadam="0" aria-labelledby={`qadam-${kirish.id}`}>
+      <p class="qadam-raqam">Qadam 1 / {n}</p>
+      <h2 class="qadam-sarlavha" id={`qadam-${kirish.id}`} tabindex="-1">{kirish.sarlavha}</h2>
+      {kirish.matn.map((m) => <p>{m}</p>)}
+    </section>
+  </div>
+
+  <section class="ai-qadam xulosa" data-xulosa hidden aria-labelledby="xulosa-h">
+    <p class="qadam-raqam">Dars tugadi</p>
+    <h2 id="xulosa-h" tabindex="-1">Xulosa</h2>
+    <ul>{dars.xulosa.map((x) => <li>{x}</li>)}</ul>
+    <a class="t-tugma" href={yol(ortga.href)}>{ortga.nomi}</a>
+  </section>
+
+  <AiDarvoza />
+
+  <nav class="ai-nav" data-nav hidden aria-label="Qadamlar">
+    <p class="shart" data-shart hidden></p>
+    <div class="nav-tugmalar">
+      <button type="button" class="t-tugma t-tugma--ikkinchi" data-orqaga>Orqaga</button>
+      <button type="button" class="t-tugma" data-keyingi>Keyingi</button>
+    </div>
+  </nav>
+
+  <p class="saqlash-xato" data-saqlash-xato role="alert" hidden>Progress bu brauzerda saqlanmadi (saqlash bloklangan bo'lishi mumkin). Dars ishlaydi.</p>
+  <p class="sr" data-elon role="status"></p>
+  <script type="application/json" data-ai-dars is:inline set:html={JSON.stringify(dars).replace(/</g, '\\u003c')}></script>
+</article>
+
+<script>
+  import { aiDarsniBoshla } from '../../lib/ai-academy/aiDarsChiz';
+  document.querySelectorAll<HTMLElement>('[data-ai-dars-ildiz]').forEach(aiDarsniBoshla);
+</script>
+
+<style is:global>
+  .ai-dars { display: flex; flex-direction: column; gap: var(--b-6); padding-block: var(--b-6) var(--b-8); max-width: 72ch; }
+  .ai-dars .orqaga {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-2);
+    min-block-size: var(--size-touch-min); color: var(--rang-havola); font-weight: 700; text-decoration: none;
+  }
+  @media (hover: hover) and (pointer: fine) { .ai-dars .orqaga:hover { text-decoration: underline; } }
+  .ai-dars h1 { margin: 0; font-weight: 900; letter-spacing: var(--oraliq-sarlavha); }
+  .ai-dars h2 { margin: 0; font-size: var(--matn-h3); }
+  .ai-dars p { margin: 0; line-height: 1.6; }
+  .ai-dars .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .ai-dars .dars-bosh { display: grid; gap: var(--space-3); }
+  .ai-dars .yorliqlar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .ai-dars .yorliq {
+    padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); font-size: var(--text-caption-size); font-weight: 700;
+    background: var(--floor-subtle); color: var(--floor-text);
+  }
+  .ai-dars .yorliq--sust { background: var(--color-surface-sunken); color: var(--matn-ikkinchi); }
+  .ai-dars .stat { display: flex; gap: var(--b-6); margin: 0; }
+  .ai-dars .stat div { display: flex; gap: var(--space-2); align-items: baseline; }
+  .ai-dars .stat dt { color: var(--matn-ikkinchi); }
+  .ai-dars .stat dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  .ai-dars .maqsad ul, .ai-dars .xulosa ul { margin: var(--space-3) 0 0; padding-inline-start: var(--b-5); display: grid; gap: var(--space-2); }
+
+  .ai-dars .korsatkich { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-3); color: var(--matn-ikkinchi); }
+  .ai-dars progress {
+    inline-size: 100%; block-size: var(--space-2); appearance: none; border: 0; border-radius: var(--radius-full);
+    background: var(--color-surface-sunken); overflow: hidden;
+  }
+  .ai-dars progress::-webkit-progress-bar { background: var(--color-surface-sunken); }
+  .ai-dars progress::-webkit-progress-value { background: var(--floor-fill); border-radius: var(--radius-full); }
+  .ai-dars progress::-moz-progress-bar { background: var(--floor-fill); border-radius: var(--radius-full); }
+
+  .ai-dars .ai-qadam {
+    display: grid; gap: var(--space-4); padding: var(--card-pad);
+    background: var(--color-surface); border: var(--border-width-1) solid var(--chiziq); border-radius: var(--radius-lg);
+  }
+  .ai-dars .ai-qadam[hidden] { display: none; }
+  .ai-dars .ai-qadam { scroll-margin-block-start: var(--b-16); }
+  .ai-dars .qadam-raqam { font-size: var(--text-caption-size); font-weight: 700; color: var(--floor-text); }
+  .ai-dars .qadam-sarlavha:focus, .ai-dars .xulosa h2:focus { outline: none; }
+  .ai-dars .qadam-sarlavha:focus-visible, .ai-dars .xulosa h2:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 4px; }
+  .ai-dars .xulosa { justify-items: start; }
+
+  .ai-dars .misol { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-md); border-inline-start: var(--border-width-3) solid; }
+  .ai-dars .misol--zaif { background: var(--color-error-subtle); border-color: var(--color-error-ui); }
+  .ai-dars .misol--kuchli { background: var(--color-success-subtle); border-color: var(--color-success-ui); }
+  .ai-dars .misol-yorliq { font-size: var(--text-caption-size); font-weight: 800; }
+  .ai-dars .misol--zaif .misol-yorliq { color: var(--color-error-text); }
+  .ai-dars .misol--kuchli .misol-yorliq { color: var(--color-success-text); }
+  .ai-dars .misol-matn, .ai-dars .qolip-matn { font-family: var(--font-mono); font-size: var(--matn-kichik); white-space: pre-wrap; }
+  .ai-dars .misol-nega { color: var(--matn-ikkinchi); }
+
+  .ai-dars .tanlov-savol { font-weight: 700; }
+  .ai-dars .tanlov-variantlar { display: grid; gap: var(--space-2); }
+  .ai-dars .variant {
+    min-block-size: var(--size-touch-min); padding: var(--space-3) var(--space-4); text-align: start; font: inherit; color: inherit;
+    background: var(--color-surface); border: var(--border-width-2) solid var(--chiziq-kuchli); border-radius: var(--radius-md); cursor: pointer;
+    transition: transform var(--harakat-tez) var(--harakat-egri);
+  }
+  .ai-dars .variant:active:not(:disabled) { transform: scale(0.98); }
+  .ai-dars .variant:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+  .ai-dars .variant:disabled { cursor: default; }
+  .ai-dars .variant.togri { border-color: var(--color-success-ui); background: var(--color-success-subtle); color: var(--color-success-text); font-weight: 700; }
+  .ai-dars .variant.xato { border-color: var(--color-error-ui); background: var(--color-error-subtle); color: var(--color-error-text); text-decoration: line-through; }
+  .ai-dars .tanlov-natija:empty { display: none; }
+  .ai-dars .tanlov-izoh { color: var(--matn-ikkinchi); }
+
+  .ai-dars .topshiriq { font-weight: 700; }
+  .ai-dars .qolip { display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-4); background: var(--color-surface-sunken); border-radius: var(--radius-md); }
+  .ai-dars .qolip-yorliq, .ai-dars .maydon-yorliq, .ai-dars .kichik-sarlavha { font-size: var(--matn-kichik); font-weight: 800; margin: 0; }
+  .ai-dars .prompt-maydon {
+    inline-size: 100%; box-sizing: border-box; min-block-size: 9rem; padding: var(--space-3); font: inherit; color: inherit; resize: vertical;
+    background: var(--color-surface); border: var(--border-width-2) solid var(--chiziq-maydon); border-radius: var(--radius-md);
+  }
+  .ai-dars .prompt-maydon:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+  .ai-dars .soz-soni { font-size: var(--text-caption-size); color: var(--matn-ikkinchi); margin-block-start: calc(var(--space-2) * -1); }
+  .ai-dars .qoidalar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+  .ai-dars .qoidalar li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
+  .ai-dars .qoida-belgi { flex: none; inline-size: var(--space-3); block-size: var(--space-3); border-radius: var(--radius-full); border: var(--border-width-2) solid var(--color-error-ui); align-self: center; }
+  .ai-dars .qoidalar .bor .qoida-belgi { background: var(--color-success-ui); border-color: var(--color-success-ui); }
+  .ai-dars .qoidalar .yoq span:last-child { color: var(--matn-ikkinchi); }
+  .ai-dars .amallar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .ai-dars .ai-havola {
+    display: inline-flex; align-items: center; min-block-size: var(--size-touch-min); padding-inline: var(--space-2);
+    color: var(--rang-havola); font-weight: 700;
+  }
+  .ai-dars .nusxa-holat:empty { display: none; }
+  .ai-dars .tekshiruv { margin: 0; padding: var(--space-4); border: var(--border-width-1) solid var(--chiziq); border-radius: var(--radius-md); display: grid; gap: var(--space-2); }
+  .ai-dars .tekshiruv legend { font-weight: 800; padding-inline: var(--space-1); }
+  .ai-dars .tekshiruv-band { display: flex; gap: var(--space-3); align-items: flex-start; min-block-size: var(--size-touch-min); padding-block: var(--space-2); cursor: pointer; }
+  .ai-dars .tekshiruv-band input { inline-size: 1.25rem; block-size: 1.25rem; margin: 0.1rem 0 0; accent-color: var(--floor-fill); flex: none; }
+
+  .ai-dars .ai-nav {
+    position: sticky; inset-block-end: 0; z-index: 2; display: grid; gap: var(--space-2);
+    padding-block: var(--space-3); background: var(--color-surface); border-block-start: var(--border-width-1) solid var(--chiziq);
+  }
+  .ai-dars .ai-nav[hidden] { display: none; }
+  .ai-dars:has(textarea:focus) .ai-nav { position: static; }
+  .ai-dars .nav-tugmalar { display: flex; justify-content: space-between; gap: var(--space-3); }
+  .ai-dars .nav-tugmalar [hidden] { display: none; }
+  .ai-dars .shart { font-size: var(--matn-kichik); color: var(--matn-ikkinchi); }
+  .ai-dars .saqlash-xato { color: var(--color-warning-text); }
+
+  @media (prefers-reduced-motion: reduce) { .ai-dars .variant { transition: none; } }
+</style>

@@ -1,0 +1,21 @@
+---
+// AI Academy 1-bosqich: dars dvigateli namunasi (noindex, holat="qoralama"). Haqiqiy darslar 2-bosqichda.
+// Dev'da sinov: ?mock=kirgan | kirmagan | obunasiz (aiDarsChiz.ts).
+import Asosiy from '../../../../layouts/Asosiy.astro';
+import AiDars from '../../../../components/ai-academy/AiDars.astro';
+import dars from '../../../../data/ai-academy/namuna.json';
+---
+<Asosiy
+  title="Namuna dars: Yaxshi promptning qismlari"
+  description="AI Academy dars formatining namunasi: tanishtiruv, misol, savol va o'z promptingizni yozish mashqi."
+  turi="qollanma"
+  bolim="ai-academy"
+  holat="qoralama"
+  tekshirilgan="2026-12-07"
+  keyingiTekshiruv="2027-01-07"
+  tekshirilmagan={["Namuna dars: dvigatel sinovi uchun, kontent muallif ko'rigidan o'tmagan."]}
+>
+  <div class="ichki">
+    <AiDars dars={dars} ortga={{ nomi: 'AI Academy', href: '/uz/ai-academy/' }} />
+  </div>
+</Asosiy>

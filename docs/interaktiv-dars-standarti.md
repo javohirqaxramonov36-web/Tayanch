@@ -97,3 +97,15 @@ Turlar: `src/data/darsTurlar.ts`. Fayllar: `src/data/<bolim>Darslar/<modul>.ts`,
 
 - Bitta PR'ga ko'pi bilan 2 ta dars moduli (`CLAUDE.md`: bir vazifa = bitta sahifa yoki komponent).
 - PR oldidan: `npm run savollar:tekshir` (0 farq), `npm run build`, a11y va kontrast, 390 va 1280 kenglik, qorong'i mavzu.
+
+## 10. AI Academy darslari (6-qavat)
+
+Muallif qarori 2026-12-07 (ADR 007, 1-bosqich spetsifikatsiyasi). 1–9-bo'limlar SAT, IELTS, Top Admission, EYUF darslari uchun; AI Academy darsi boshqa tuzilmada, chunki asosiy mashq (o'z promptingizni yozish) 5 ta A–D savolga sig'maydi.
+
+- **Qolip**: `src/components/ai-academy/AiDars.astro` (`DarsQolip` emas). Tartib: sarlavha va yorliqlar → **Maqsad** ("Bu darsdan keyin") → qadamlar (bittadan, "Orqaga / Keyingi") → **Xulosa**.
+- **Ma'lumot**: JSON, sxema `src/lib/ai-academy/darsSxema.ts` (`darsniTekshir` build'da ishlaydi). Bepul darslar `src/data/ai-academy/`, pullik darslar repodan tashqarida va Supabase'da (ADR 007, 8-band). Qadam turlari: `matn`, `misol` (zaif → kuchli prompt), `tanlov`, `prompt-mashq`, `loyiha`. 1-qadam doim `matn` (tanishtiruv): hammaga ochiq va indekslanadi.
+- **Renderer**: 2-qadamdan boshlab `src/lib/ai-academy/aiDarsChiz.ts` brauzerda chizadi, matn faqat `textContent` bilan.
+- **Tekshiruv**: 3-bo'limdagi ikkinchi usul bilan qayta yechish faqat `tanlov` qadamlariga qo'llanadi (har noto'g'ri variant nega noto'g'ri ekani `izoh` da). `prompt-mashq` qoidaga asoslangan (`promptTekshir.ts`), ekranda "taxminiy" deb yoziladi; AI javobini o'quvchi o'zi ro'yxat bo'yicha baholaydi. Saytda AI chaqiruvi yo'q.
+- **Saqlash**: 7-bo'lim o'rniga bitta kalit `tayanch:ai-progress` (`progress.ts`), hisob bilan `user_state` ga sinxron (`docs/sinxron-qoidalari.md`). XP va seriya qoidalari `progress.ts`, `seriya.ts`.
+- **Matn**: o'zbek lotin, 8-bo'limdagi "Namuna" qoidasi o'z kuchida (namuna dars `namuna: true`).
+- **PR oldidan**: `npm run ai-academy:sinov`, `npm run build`, a11y va kontrast, 390 va 1280 kenglik, qorong'i mavzu.
