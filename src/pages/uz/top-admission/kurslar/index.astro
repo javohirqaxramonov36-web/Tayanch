@@ -1,7 +1,7 @@
 ---
-// 2-qavat · Top Admission · Kurslar sahifasi (1-PR, spetsifikatsiya muallif tasdig'i 2026-12-07, uslub A).
-// Ikki yangi kurs (alohida quriladi, darslar hozircha reja) va uchinchi karta: eski 16 darsli kurs
-// "Kuchli STEM profilidan arizaga" (/uz/top-admission/kurs/, o'zgarmaydi; muallif qarori 2026-12-07).
+// 2-qavat · Top Admission · Kurslar sahifasi (1-PR, 2026-12-07). Uslub A (muallif tanlovi; ta-kurs.css):
+// chapda kurslar ro'yxati (<details>: modullar), o'ngda holat paneli. Ikki yangi kurs (darslar reja) va eski
+// 16 darsli kurs "Kuchli STEM profilidan arizaga" (/uz/top-admission/kurs/, o'zgarmaydi; muallif: uchinchi karta).
 // Eski kurs progressi `tayanch:top-admission-kurs-progress` dan faqat o'qiladi. Qoralama: muallif ochadi.
 import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
 import Ikon from '../../../../components/topAdmission/KursIkon.astro';
@@ -10,17 +10,24 @@ import { DARSLAR, KURS_NOMI, MODULLAR } from '../../../../data/topAdmission/kurs
 import { KURS_KALIT } from '../../../../lib/topAdmission/kursProgress';
 import { yol } from '../../../../lib/yol';
 import '../../../../styles/adm.css';
+import '../../../../styles/ta-kurs.css';
 
-const kurslar = KURSLAR.map((k, i) => ({ ...k, jami: darsSoni(k), tayyor: tayyorSoni(k), ikon: (i === 0 ? 'xarita' : 'qalam') as 'xarita' | 'qalam' }));
 const eskiTayyor = DARSLAR.filter((d) => d.tushuntirish);
 const eskiJson = JSON.stringify(eskiTayyor.map((d) => ({ slug: d.slug, mezonlar: d.mezonlar!.map((m) => m.id) })));
-const jamiDars = kurslar.reduce((s, k) => s + k.jami, 0) + DARSLAR.length;
-const resurslar = [
-  { nom: 'Ish shablonlari', izoh: "Tayyor shablonlar, o'zbekcha va inglizcha", ikon: 'shablon', href: '/uz/top-admission/kurs/shablonlar/' },
-  { nom: 'Yozuv namunalari', izoh: 'Esse va CV namunalari izoh bilan', ikon: 'namuna', href: '/uz/top-admission/kurs/namunalar/' },
-  { nom: 'Platformalar xaritasi', izoh: 'Common App, UCAS va portallar bir joyda', ikon: 'xarita', href: '/uz/top-admission/platformalar/' },
-  { nom: 'Grantlar katalogi', izoh: 'Muddat va talablar manba bilan', ikon: 'grant', href: '/uz/top-admission/grantlar/' },
-] as const;
+const qatorlar = [
+  ...KURSLAR.map((k) => ({
+    raqam: k.raqam, nom: k.nom, tavsif: k.tavsif, href: `/uz/top-admission/kurslar/${k.slug}/`,
+    meta: `${k.modullar.length} modul · ${darsSoni(k)} dars`, teg: tayyorSoni(k) ? `${tayyorSoni(k)} dars tayyor` : 'Darslar tez orada', urgu: false,
+    modullar: k.modullar.map((m) => ({ nom: m.nom, soni: m.darslar.length })),
+  })),
+  {
+    raqam: 3, nom: KURS_NOMI, tavsif: "Kuchli STEM profilini dalillangan arizaga aylantirish: maqsad, esse, CV, Statement of Purpose, grant va suhbat. Bakalavr va magistratura uchun.",
+    href: '/uz/top-admission/kurs/', meta: `${MODULLAR.length} modul · ${DARSLAR.length} dars`, teg: "Hozir o'qish mumkin", urgu: true,
+    modullar: MODULLAR.map((m) => ({ nom: m.nom, soni: DARSLAR.filter((d) => d.modul === m.raqam).length })),
+  },
+];
+const jamiDars = KURSLAR.reduce((s, k) => s + darsSoni(k), 0) + DARSLAR.length;
+const ikki = (n: number) => String(n).padStart(2, '0');
 ---
 <BolimQobiq
   title="Kurslar · Top Admission"
@@ -30,81 +37,69 @@ const resurslar = [
   holat="qoralama"
   yol={["Qo'llanmalar"]}
 >
-  <div class="ichki kh" data-kurslar data-kalit={KURS_KALIT} data-darslar={eskiJson}>
-    <header class="kh-bosh">
-      <p class="adm-eyebrow">Top Admission · Kurslar</p>
-      <h1 class="kh-h1">Chet el universitetiga <span class="adm-urgu">bosqichma-bosqich</span> topshiring</h1>
-      <p class="kh-lid">Ikki yangi kurs: biri qayerga va qanday topshirishni, ikkinchisi esse, tavsiyanoma va CV yozishni o'rgatadi. Darslar bosqichma-bosqich qo'shiladi.</p>
-      <ul class="kh-faktlar">
-        <li><Ikon nom="kitob" /> 3 kurs</li>
+  <div class="ichki ks" data-kurslar data-kalit={KURS_KALIT} data-darslar={eskiJson}>
+    <header class="ks-bosh">
+      <p class="adm-eyebrow">Top Admission</p>
+      <h1 class="ks-h1">Kurslar</h1>
+      <p class="ks-lid">Chet el universitetiga topshirishni bosqichma-bosqich o'rganing: qayerga va qanday topshirish, esse, tavsiyanoma va CV. Yangi darslar bosqichma-bosqich qo'shiladi.</p>
+      <ul class="ks-faktlar">
+        <li><Ikon nom="kitob" /> {qatorlar.length} kurs</li>
         <li><Ikon nom="dars" /> {jamiDars} dars</li>
         <li><Ikon nom="bepul" /> Bepul</li>
         <li><Ikon nom="til" /> O'zbek tilida</li>
       </ul>
     </header>
 
-    <section class="kh-bolim" aria-labelledby="kh-kurslar">
-      <h2 id="kh-kurslar" class="kh-h2">Kurslar</h2>
-      <div class="kh-kurslar">
-        {kurslar.map((k) => (
-          <article class="adm-karta kh-kurs">
-            <div class="kh-kurs-tepa">
-              <span class="kh-kurs-ikon"><Ikon nom={k.ikon} /></span>
-              <span class="kh-kurs-raqam">{k.raqam}-kurs</span>
-            </div>
-            <h3 class="kh-kurs-nom"><a href={yol(`/uz/top-admission/kurslar/${k.slug}/`)}>{k.nom}</a></h3>
-            <p class="kh-kurs-matn">{k.tavsif}</p>
-            <ul class="kh-meta">
-              <li><Ikon nom="modul" /> {k.modullar.length} modul</li>
-              <li><Ikon nom="dars" /> {k.jami} dars</li>
-            </ul>
-            <div class="kh-organ">
-              <p class="kh-organ-sarlavha">Nimalarni o'rganasiz</p>
-              <ul>{k.organasiz.map((o) => <li><Ikon nom="chek" /> {o}</li>)}</ul>
-            </div>
-            <div class="kh-kurs-past">
-              <span class="kh-teg">{k.tayyor ? `${k.tayyor} / ${k.jami} dars tayyor` : 'Darslar tez orada'}</span>
-              <span class="kh-kurs-cta" aria-hidden="true">Dasturni ko'rish <Ikon nom="strelka" /></span>
-            </div>
-          </article>
-        ))}
-
-        <article class="adm-karta kh-kurs kh-eski">
-          <div class="kh-kurs-tepa">
-            <span class="kh-kurs-ikon"><Ikon nom="qalpoq" /></span>
-            <span class="kh-teg kh-teg-urgu">Hozir o'qish mumkin</span>
+    <div class="ks-tana">
+      <aside class="ks-yon" aria-label="Holat">
+        <div class="adm-karta ks-panel">
+          <div class="ks-holat-blok">
+            <p class="ks-kichik">Hozir o'qish mumkin</p>
+            <p class="ks-keyingi-nom">{KURS_NOMI}</p>
+            <div class="ks-chiziq" aria-hidden="true"><span data-chiziq style="width:0"></span></div>
+            <p class="ks-kichik" data-soni>{eskiTayyor.length} ta dars</p>
           </div>
-          <h3 class="kh-kurs-nom"><a href={yol('/uz/top-admission/kurs/')}>{KURS_NOMI}</a></h3>
-          <p class="kh-kurs-matn">Kuchli STEM profilini dalillangan arizaga aylantirish: maqsad, esse, CV, Statement of Purpose, grant va suhbat. Bakalavr va magistratura uchun.</p>
-          <ul class="kh-meta">
-            <li><Ikon nom="modul" /> {MODULLAR.length} modul</li>
-            <li><Ikon nom="dars" /> {DARSLAR.length} dars</li>
-          </ul>
-          <div class="kh-kurs-past">
-            <div class="kh-progress">
-              <div class="kh-chiziq" aria-hidden="true"><span data-chiziq></span></div>
-              <span class="kh-progress-soni" data-kurs-soni>{eskiTayyor.length} ta dars</span>
-            </div>
-            <span class="kh-kurs-cta" aria-hidden="true"><span data-eski-cta>Kursni ochish</span> <Ikon nom="strelka" /></span>
-          </div>
-        </article>
-      </div>
-    </section>
+          <a class="t-tugma adm-tugma--urgu ks-tugma" href={yol('/uz/top-admission/kurs/')}><span data-cta>Boshlash</span> <Ikon nom="strelka" /></a>
+        </div>
+        <a class="adm-karta ks-yordam" href={yol('/uz/top-admission/kurs/shablonlar/')}>
+          <span class="ks-yordam-ikon"><Ikon nom="shablon" /></span>
+          <span><strong>Ish shablonlari</strong><small>Tayyor shablonlar, o'zbekcha va inglizcha</small></span>
+        </a>
+        <a class="adm-karta ks-yordam" href={yol('/uz/top-admission/kurs/namunalar/')}>
+          <span class="ks-yordam-ikon"><Ikon nom="namuna" /></span>
+          <span><strong>Yozuv namunalari</strong><small>Esse va CV namunalari izoh bilan</small></span>
+        </a>
+        <a class="adm-karta ks-yordam" href={yol('/uz/top-admission/platformalar/')}>
+          <span class="ks-yordam-ikon"><Ikon nom="xarita" /></span>
+          <span><strong>Platformalar xaritasi</strong><small>Common App, UCAS va portallar</small></span>
+        </a>
+      </aside>
 
-    <section class="kh-bolim" aria-labelledby="kh-res">
-      <h2 id="kh-res" class="kh-h2">Hamma kurslar uchun</h2>
-      <ul class="kh-resurslar">
-        {resurslar.map((r) => (
-          <li>
-            <a class="adm-karta kh-res" href={yol(r.href)}>
-              <span class="kh-res-ikon"><Ikon nom={r.ikon} /></span>
-              <span class="kh-res-matn"><strong>{r.nom}</strong><small>{r.izoh}</small></span>
-              <Ikon nom="strelka" />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
+      <section class="ks-asosiy" aria-labelledby="ks-kurslar-h">
+        <h2 id="ks-kurslar-h" class="ks-h2">Hamma kurslar</h2>
+        <div class="adm-karta ks-ro">
+          {qatorlar.map((q, i) => (
+            <details class="ks-modul" open={i === 0}>
+              <summary>
+                <span class="ks-raqam">{ikki(q.raqam)}</span>
+                <span class="ks-modul-matn">
+                  <span class="ks-modul-nom">{q.nom}</span>
+                  <span class="ks-modul-meta"><span>{q.meta}</span><span class:list={['ks-teg', { 'ks-teg-urgu': q.urgu }]}>{q.teg}</span></span>
+                </span>
+                <Ikon nom="pastga" class="ks-chevron" />
+              </summary>
+              <div class="kl-ichi">
+                <p class="ks-kichik kl-tavsif">{q.tavsif}</p>
+                <ol class="kl-modullar">
+                  {q.modullar.map((m) => <li><span class="kl-modul-nom">{m.nom}</span><span class="ks-kichik">{m.soni} dars</span></li>)}
+                </ol>
+                <a class="t-tugma t-tugma--ikkinchi ks-tugma kl-ochish" href={yol(q.href)}>{q.urgu ? 'Kursni ochish' : "Kurs dasturini ko'rish"} <Ikon nom="strelka" /></a>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+    </div>
   </div>
 </BolimQobiq>
 
@@ -117,64 +112,19 @@ const resurslar = [
     const darslar = JSON.parse(ildiz.dataset.darslar ?? '[]') as { slug: string; mezonlar: string[] }[];
     const n = bajarilganSoni(progressniTozala(holatOqi<unknown>(ildiz.dataset.kalit!, {})), darslar);
     ildiz.querySelector<HTMLElement>('[data-chiziq]')!.style.width = `${darslar.length ? (n / darslar.length) * 100 : 0}%`;
-    ildiz.querySelector('[data-kurs-soni]')!.textContent = `${darslar.length} ta darsdan ${n} tasi bajarildi`;
-    if (n > 0) ildiz.querySelector('[data-eski-cta]')!.textContent = 'Davom etish';
+    ildiz.querySelector('[data-soni]')!.textContent = `${darslar.length} ta darsdan ${n} tasi bajarildi`;
+    if (n > 0) ildiz.querySelector('[data-cta]')!.textContent = 'Davom etish';
   }
 </script>
 
 <style>
-  .kh { display: grid; gap: var(--space-10); padding-block: var(--space-2) var(--space-12); }
-  .kh :global(svg) { width: 20px; height: 20px; flex: none; }
-  .kh-bosh { display: grid; gap: var(--space-4); max-width: 760px; }
-  .kh-h1 { margin: 0; font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance; }
-  .kh-lid { margin: 0; font-size: 1.1875rem; line-height: 1.55; color: var(--color-adm-text-muted); max-width: 58ch; }
-  .kh-faktlar { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); font-weight: var(--font-weight-semibold); }
-  .kh-faktlar li { display: inline-flex; align-items: center; gap: var(--space-2); }
-  .kh-faktlar :global(svg) { color: var(--color-adm-accent-text); }
-
-  .kh-kichik { margin: 0; font-size: var(--text-small-size); color: var(--color-adm-text-muted); }
-  .kh-bolim { display: grid; gap: var(--space-5); }
-  .kh-h2 { margin: 0; font-size: var(--text-h2-size); line-height: 1.2; letter-spacing: -0.02em; }
-  .kh-kurslar { display: grid; gap: var(--space-5); }
-  @media (min-width: 900px) { .kh-kurslar { grid-template-columns: 1fr 1fr; } }
-  .kh-eski { grid-template-rows: auto; }
-  @media (min-width: 900px) { .kh-eski { grid-column: 1 / -1; } }
-  .kh-teg { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--color-adm-chip); color: var(--color-adm-text); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); }
-  .kh-teg-urgu { background: var(--color-adm-accent-subtle); color: var(--color-adm-accent-text); }
-  .kh-kurs { position: relative; display: grid; gap: var(--space-4); grid-template-rows: auto auto 1fr auto auto auto; padding: var(--space-6); }
-  .kh-kurs-tepa { display: flex; align-items: center; justify-content: space-between; }
-  .kh-kurs-ikon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--radius-lg); background: var(--color-adm-accent-subtle); color: var(--color-adm-accent-text); }
-  .kh .kh-kurs-ikon :global(svg) { width: 24px; height: 24px; }
-  .kh-kurs-raqam { font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-adm-text-muted); }
-  .kh-kurs-nom { margin: 0; font-size: 1.625rem; line-height: 1.2; letter-spacing: -0.02em; }
-  .kh-kurs-nom a { color: inherit; text-decoration: none; }
-  .kh-kurs-nom a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
-  .kh-kurs-nom a:focus-visible { outline: none; }
-  .kh-kurs:has(a:focus-visible) { outline: 3px solid var(--color-focus-ring, var(--color-adm-accent-text)); outline-offset: 3px; }
-  .kh-kurs-matn { margin: 0; color: var(--color-adm-text-muted); line-height: 1.55; }
-  .kh-meta { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: var(--text-small-size); font-weight: var(--font-weight-semibold); }
-  .kh-meta li { display: inline-flex; align-items: center; gap: var(--space-2); }
-  .kh-meta :global(svg) { color: var(--color-adm-text-muted); }
-  .kh-organ { padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-adm-sunken); }
-  .kh-organ-sarlavha { margin: 0 0 var(--space-2); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-adm-text-muted); }
-  .kh-organ ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); font-size: var(--text-small-size); }
-  .kh-organ li { display: flex; gap: var(--space-2); align-items: flex-start; }
-  .kh-organ :global(svg) { width: 18px; height: 18px; color: var(--color-adm-accent-text); margin-top: 1px; }
-  .kh-kurs-past { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); padding-top: var(--space-4); border-top: var(--border-width-1) solid var(--color-adm-line); }
-  .kh-progress { flex: 1; min-width: 180px; display: grid; gap: var(--space-2); max-width: 280px; }
-  .kh-chiziq { height: 6px; border-radius: var(--radius-full); background: var(--progress-track); overflow: hidden; }
-  .kh-chiziq span { display: block; width: 0; height: 100%; background: var(--progress-fill); }
-  .kh-progress-soni { font-size: var(--text-caption-size); color: var(--color-adm-text-muted); }
-  .kh-kurs-cta { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--font-weight-bold); color: var(--color-adm-accent-text); white-space: nowrap; }
-  .kh-kurs-cta :global(svg) { transition: transform var(--harakat-tez) var(--harakat-egri); }
-  @media (hover: hover) and (pointer: fine) { .kh-kurs:hover { border-color: var(--color-adm-line-strong); } .kh-kurs:hover .kh-kurs-cta :global(svg) { transform: translateX(3px); } }
-
-  .kh-resurslar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
-  @media (min-width: 720px) { .kh-resurslar { grid-template-columns: 1fr 1fr; } }
-  .kh-res { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); color: var(--color-adm-text); text-decoration: none; min-height: 76px; }
-  .kh-res-ikon { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--color-adm-sunken); color: var(--color-adm-accent-text); }
-  .kh-res-matn { flex: 1; display: grid; gap: 2px; min-width: 0; }
-  .kh-res-matn small { font-size: var(--text-small-size); color: var(--color-adm-text-muted); }
-  @media (hover: hover) and (pointer: fine) { .kh-res:hover { border-color: var(--color-adm-line-strong); } }
-
+  .kl-ichi { display: grid; gap: var(--space-4); padding: 0 var(--space-5) var(--space-5) calc(var(--space-5) + 44px + var(--space-4)); }
+  @media (max-width: 599px) { .kl-ichi { padding-inline: var(--space-4); } }
+  .kl-tavsif { line-height: 1.55; max-width: 60ch; }
+  .kl-modullar { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 var(--space-6); counter-reset: m; }
+  @media (min-width: 720px) { .kl-modullar { grid-template-columns: 1fr 1fr; } }
+  .kl-modullar li .ks-kichik { white-space: nowrap; }
+  .kl-modullar li { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: var(--border-width-1) solid var(--color-adm-line); }
+  .kl-modul-nom { font-weight: var(--font-weight-semibold); }
+  .kl-ochish { justify-self: start; }
 </style>
