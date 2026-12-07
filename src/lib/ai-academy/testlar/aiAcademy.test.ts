@@ -114,3 +114,19 @@ test('user_state shakli: dars va kun yozuvlari, qayta yig\'ish', () => {
   assert.deepEqual([...y.keys()].sort(), ['dars\tk/a', 'dars\tk/b', 'kun\t2026-12-06', 'kun\t2026-12-07']);
   assert.deepEqual(boshQiymat('tayanch:ai-progress'), { versiya: 1, darslar: {}, kunlar: [] });
 });
+
+test('Prompt Engineering darslari: sxema, fayl nomi, bepul, tartib', async () => {
+  const { readdirSync } = await import('node:fs');
+  const papka = new URL('../../../data/ai-academy/prompt-engineering/', import.meta.url);
+  const fayllar = readdirSync(papka).filter((f) => f.endsWith('.json')).sort();
+  assert.ok(fayllar.length >= 2);
+  fayllar.forEach((f, i) => {
+    const r = darsniTekshir(JSON.parse(readFileSync(new URL(f, papka), 'utf8')));
+    assert.equal(r.ok, true, r.ok ? '' : `${f}: ${r.xatolar.join('; ')}`);
+    if (!r.ok) return;
+    assert.equal(f, `${String(r.dars.tartib).padStart(2, '0')}-${r.dars.slug}.json`);
+    assert.equal(r.dars.tartib, i + 1);
+    assert.equal(r.dars.bepul, true, 'pullik dars repoga yozilmaydi');
+    assert.equal(r.dars.kurs, 'prompt-engineering');
+  });
+});

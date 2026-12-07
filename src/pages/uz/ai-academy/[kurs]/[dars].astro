@@ -1,0 +1,37 @@
+---
+// AI Academy bepul darsi: /uz/ai-academy/<kurs>/<dars>/. Kontent src/data/ai-academy/<kurs>/*.json.
+// Kurs `tez-orada` ekan sahifa noindex (holat="qoralama"); kurs ochilganda (4-bosqich) chop etiladi.
+import Asosiy from '../../../../layouts/Asosiy.astro';
+import AiDars from '../../../../components/ai-academy/AiDars.astro';
+import { aiDarslar, kursDarslari, aiDarsManzili } from '../../../../data/ai-academy/darslar';
+import { aiKurslar, aiKursManzili } from '../../../../data/aiAcademy';
+import type { AiDars as Dars } from '../../../../lib/ai-academy/darsSxema';
+
+export function getStaticPaths() {
+  return aiDarslar.map((dars) => ({ params: { kurs: dars.kurs, dars: dars.slug }, props: { dars } }));
+}
+
+const { dars } = Astro.props as { dars: Dars };
+const kurs = aiKurslar.find((k) => k.slug === dars.kurs);
+if (!kurs) throw new Error(`AI Academy: ${dars.kurs} kursi src/data/aiAcademy.ts da yo'q`);
+const royxat = kursDarslari(dars.kurs);
+const keyingiDars = royxat[royxat.findIndex((d) => d.slug === dars.slug) + 1];
+---
+<Asosiy
+  title={`${dars.nomi} · ${kurs.nomi}`}
+  description={`${kurs.nomi}, ${dars.tartib}-dars: ${dars.maqsad[0]}`}
+  turi="qollanma"
+  bolim="ai-academy"
+  holat={kurs.holat === 'ochiq' ? 'chop-etilgan' : 'qoralama'}
+  tekshirilgan="2026-12-07"
+  keyingiTekshiruv="2027-03-07"
+  tekshirilmagan={["Dars matni muallif ko'rigidan o'tmagan."]}
+>
+  <div class="ichki">
+    <AiDars
+      dars={dars}
+      ortga={{ nomi: kurs.nomi, href: aiKursManzili(kurs) }}
+      keyingi={keyingiDars ? { nomi: keyingiDars.nomi, href: aiDarsManzili(keyingiDars) } : undefined}
+    />
+  </div>
+</Asosiy>

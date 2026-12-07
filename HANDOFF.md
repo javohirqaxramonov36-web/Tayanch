@@ -91,7 +91,7 @@ Muhim: lokal papka nomi `Tayanch-SAT prep`, lekin unda **butun sayt** turibdi (5
 | 3 | SAT prep | `/uz/sat/` | ochiq | To'liq bo'lim |
 | 4 | IELTS prep | `/uz/ielts/` | ochiq | To'liq bo'lim |
 | 5 | EYUF prep | `/uz/eyuf/` | tez-orada | Faqat "qavat qurilmoqda" sahifasi |
-| 6 | AI Academy | `/uz/ai-academy/` | ochiq (kurs holati `src/data/aiAcademy.ts` da) | Kirish sahifasi (qoralama, noindex), Prompt Engineering "tez-orada"; darslar, tarif va hisob yo'q (PR #190). Reja va qarorlar: ADR 007, `docs/ai-academy-reja.md` (2026-12-07) |
+| 6 | AI Academy | `/uz/ai-academy/` | ochiq (kurs holati `src/data/aiAcademy.ts` da) | Kirish sahifasi (qoralama, noindex), Prompt Engineering "tez-orada"; darslar, tarif va hisob yo'q (PR #190). Reja va qarorlar: ADR 007, `docs/ai-academy-reja.md` (2026-12-07). Dars dvigateli PR #327 (namuna `/uz/ai-academy/namuna/`). Prompt Engineering 1–2 dars (bepul) va kurs sahifasi `/uz/ai-academy/prompt-engineering/` noindex, muallif ko'rigida (2-bosqich) |
 
 ## 2. Nima qurilgan (hammasi `main`da va saytda)
 

@@ -1,0 +1,112 @@
+{
+  "kurs": "prompt-engineering",
+  "slug": "prompt-qismlari",
+  "tartib": 2,
+  "nomi": "Yaxshi promptning to'rt qismi",
+  "daqiqa": 15,
+  "bepul": true,
+  "maqsad": [
+    "Promptning to'rt qismini ajrata olasiz: rol, kontekst, vazifa, format.",
+    "Zaif promptda nima yetishmasligini topib, uni kuchaytirasiz.",
+    "O'z ishingiz yoki o'qishingiz uchun to'rt qismli prompt yozib, saqlab qo'yasiz."
+  ],
+  "qadamlar": [
+    {
+      "id": "tanishtiruv",
+      "tur": "matn",
+      "sarlavha": "Nega bir xil savolga har xil javob?",
+      "matn": [
+        "AI sizni ko'rmaydi va vaziyatingizni bilmaydi: u faqat siz yozgan matnga qarab javob tuzadi.",
+        "Prompt qisqa va umumiy bo'lsa, AI bo'sh joylarni taxmin bilan to'ldiradi. Natijada javob umumiy, keragidan uzun yoki sizga mos bo'lmaydi.",
+        "Bu darsda promptni to'rt qismga bo'lib yozishni o'rganasiz: rol, kontekst, vazifa va format. Mashqni o'zingizning ChatGPT, Claude yoki Gemini hisobingizda bajarasiz."
+      ]
+    },
+    {
+      "id": "esse-misol",
+      "tur": "misol",
+      "sarlavha": "Bir vazifa, ikki prompt",
+      "yomon": "Esse yozib ber.",
+      "yaxshi": "Sen ingliz tili o'qituvchisi sifatida javob ber. Men 11-sinf o'quvchisiman, IELTS Writing Task 2 ga tayyorlanyapman. \"Texnologiya odamlarni bir-biriga yaqinlashtiradimi?\" mavzusida esse rejasini tuz: kirish, ikki asosiy fikr va xulosa uchun 4 ta band. Har band bitta gapdan oshmasin.",
+      "nega": "Ikkinchi promptda AI kim sifatida javob berishi (rol), siz kimligingiz va maqsadingiz (kontekst), nima qilish kerakligi (vazifa) va javob shakli (format) aniq yozilgan. Yana muhim farq: AI esseni siz uchun yozmaydi, faqat reja tuzadi, esseni o'zingiz yozasiz."
+    },
+    {
+      "id": "rol-kontekst",
+      "tur": "matn",
+      "sarlavha": "Rol va kontekst",
+      "matn": [
+        "Rol AI'ga qaysi nuqtai nazardan javob berishni aytadi: \"tajribali muharrir sifatida\", \"sabrli matematika o'qituvchisi sifatida\", \"HR mutaxassisi sifatida\". Rol javob uslubi va chuqurligini o'zgartiradi.",
+        "Kontekst sizning vaziyatingiz: siz kimsiz, darajangiz qanday, javob nima uchun kerak, nimani allaqachon bilasiz yoki sinab ko'rgansiz.",
+        "Kontekst qancha aniq bo'lsa, AI shuncha kam taxmin qiladi. \"Men boshlovchiman\" va \"Men bu mavzuni bilaman, faqat formulalarni eslatib o't\" butunlay boshqa javob beradi."
+      ]
+    },
+    {
+      "id": "vazifa-format",
+      "tur": "matn",
+      "sarlavha": "Vazifa va format",
+      "matn": [
+        "Vazifa aniq fe'l bilan boshlanadi: yoz, tushuntir, taqqosla, qisqartir, reja tuz. \"Menga ... haqida\" kabi noaniq so'rovdan qoching.",
+        "Format javob qanday ko'rinishda bo'lishini aytadi: ro'yxat, jadval, 3 band, 1 paragraf, savol-javob.",
+        "Cheklov formatning bir qismi: \"ko'pi bilan 100 so'z\", \"faqat oddiy so'zlar bilan\", \"misolsiz\". Cheklov javobni ixcham va foydali qiladi."
+      ]
+    },
+    {
+      "id": "nima-yetishmaydi",
+      "tur": "tanlov",
+      "sarlavha": "Nima yetishmaydi?",
+      "savol": "\"Sen dietolog sifatida menga haftalik ovqatlanish rejasini tuz.\" Bu promptda qaysi qismlar yozilmagan?",
+      "variantlar": ["Rol", "Vazifa", "Kontekst va format", "Hamma qism bor"],
+      "togri": 2,
+      "izoh": "Rol bor (dietolog) va vazifa ham bor (reja tuz). Lekin siz haqingizda (yosh, maqsad, sog'liq cheklovlari, byudjet) va javob shakli (jadval, kunlar bo'yicha) yozilmagan, shuning uchun reja umumiy chiqadi. \"Hamma qism bor\" noto'g'ri, chunki kontekst va format yo'q."
+    },
+    {
+      "id": "qaysi-qism",
+      "tur": "tanlov",
+      "sarlavha": "Qaysi qism?",
+      "savol": "Promptdagi \"jadval ko'rinishida ber, 3 ustun: kun, ovqat, taxminiy vaqt\" bo'lagi qaysi qism?",
+      "variantlar": ["Rol", "Kontekst", "Vazifa", "Format"],
+      "togri": 3,
+      "izoh": "Bu bo'lak javob shaklini belgilaydi, demak format. Rol AI kim sifatida javob berishini, kontekst sizning vaziyatingizni, vazifa esa nima qilish kerakligini aytadi; bu bo'lakda ularning hech biri yo'q."
+    },
+    {
+      "id": "xat-misol",
+      "tur": "misol",
+      "sarlavha": "Ish uchun xat",
+      "yomon": "Ish uchun xat yoz.",
+      "yaxshi": "Sen HR mutaxassisi sifatida javob ber. Men kompyuter savodxonligi kursini endi tugatdim va ofis administratori lavozimiga ariza beryapman, ish tajribam yo'q. Qisqa motivatsion xat yoz: 3 paragraf, rasmiy uslubda, ko'pi bilan 150 so'z. Tajribam yo'qligini yashirma, tez o'rganishga tayyorligimni ta'kidla.",
+      "nega": "Kuchli promptda to'rt qism ham bor: rol (HR mutaxassisi), kontekst (kurs tugagan, tajriba yo'q, lavozim), vazifa (motivatsion xat yoz), format va cheklov (3 paragraf, rasmiy, 150 so'z). Oxirgi gap esa AI'ga nimani ta'kidlash kerakligini aytadi. Tayyor xatni yuborishdan oldin o'zingiz o'qib, o'z so'zlaringiz bilan tuzating."
+    },
+    {
+      "id": "tort-qismli-prompt",
+      "tur": "prompt-mashq",
+      "sarlavha": "O'z promptingiz",
+      "topshiriq": "Ishingiz yoki o'qishingizdagi haqiqiy bir vazifa uchun prompt yozing: rol, kontekst, vazifa, format va cheklovni qo'shing. Keyin uni AI'da sinab ko'ring.",
+      "qolip": "Sen ... sifatida javob ber. Men ... . Menga ... kerak, chunki ... . ... yoz (tuz, tushuntir). Javobni ... ko'rinishida ber, ko'pi bilan ... .",
+      "qoidalar": ["rol", "kontekst", "vazifa", "format", "cheklov", "uzunlik"],
+      "minSoz": 25,
+      "tekshiruv": [
+        "Javob men so'ragan formatda va chegarada keldi.",
+        "Javob mening vaziyatimni hisobga oldi.",
+        "Javobdagi aniq faktlarni tekshirdim yoki ularda tekshiriladigan fakt yo'q."
+      ]
+    },
+    {
+      "id": "kutubxona",
+      "tur": "loyiha",
+      "sarlavha": "Prompt kutubxonasining birinchi yozuvi",
+      "topshiriq": "Yaxshi ishlagan promptingizni eslatmalar ilovasi yoki hujjatga saqlang. Keyingi safar faqat kontekstni o'zgartirib, qayta ishlatasiz. Shaxsiy ma'lumotni \"[ism]\", \"[sana]\" kabi belgi bilan almashtiring.",
+      "natija": "Shaxsiy prompt kutubxonangizdagi birinchi yozuv.",
+      "tekshiruv": [
+        "Promptni eslatma yoki hujjatga saqladim.",
+        "Unga qisqa, tushunarli nom berdim.",
+        "Shaxsiy ma'lumotlarni belgi bilan almashtirdim."
+      ]
+    }
+  ],
+  "xulosa": [
+    "AI faqat siz yozgan matnni biladi: vaziyatni o'zingiz yozing.",
+    "Yaxshi prompt: rol, kontekst, vazifa va format (cheklov bilan).",
+    "Vazifani aniq fe'l bilan boshlang, javob shaklini oldindan ayting.",
+    "Javobni doim tekshiring va o'z so'zlaringiz bilan tuzating.",
+    "Ishlagan promptni saqlang va qayta ishlating."
+  ]
+}

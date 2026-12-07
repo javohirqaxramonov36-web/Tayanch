@@ -1,0 +1,90 @@
+---
+// AI Academy kurs sahifasi: /uz/ai-academy/<kurs>/. Darslar ro'yxati (bepullari havola, qolgani "obuna bilan, tez orada").
+// Statik: progress va "Davom etish" keyingi bosqichda (alohida spetsifikatsiya bilan).
+// Kurs `tez-orada` ekan noindex; ochish src/data/aiAcademy.ts dagi `holat` bilan (4-bosqich).
+import Asosiy from '../../../../layouts/Asosiy.astro';
+import { aiKurslar, type AiKurs } from '../../../../data/aiAcademy';
+import { kursDarslari, aiDarsManzili } from '../../../../data/ai-academy/darslar';
+import { yol } from '../../../../lib/yol';
+
+export function getStaticPaths() {
+  return aiKurslar.filter((k) => kursDarslari(k.slug).length > 0).map((kurs) => ({ params: { kurs: kurs.slug }, props: { kurs } }));
+}
+
+const { kurs } = Astro.props as { kurs: AiKurs };
+const darslar = kursDarslari(kurs.slug);
+const qolgan = kurs.jamiDarslar ? kurs.jamiDarslar - darslar.length : 0;
+const birinchi = darslar[0];
+---
+<Asosiy
+  title={kurs.nomi}
+  description={`AI Academy: ${kurs.izoh}`}
+  turi="qollanma"
+  bolim="ai-academy"
+  holat={kurs.holat === 'ochiq' ? 'chop-etilgan' : 'qoralama'}
+  tekshirilgan="2026-12-07"
+  keyingiTekshiruv="2027-03-07"
+  tekshirilmagan={["Dars matnlari muallif ko'rigidan o'tmagan."]}
+>
+  <section class="ichki ai-kurs" data-floor="6" aria-labelledby="kurs-h">
+    <a class="orqaga" href={yol('/uz/ai-academy/')}>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+      AI Academy
+    </a>
+    <h1 id="kurs-h">{kurs.nomi}</h1>
+    <p class="tavsif">{kurs.izoh}</p>
+    <p class="meta">
+      {kurs.jamiDarslar ? `${kurs.jamiDarslar} dars` : `${darslar.length} dars`}
+      {kurs.bepulDarslar ? `, birinchi ${kurs.bepulDarslar} tasi bepul` : ''}. Darslar Tayanch hisobi bilan ochiladi, amaliyotni o'z AI hisobingizda (ChatGPT, Claude yoki Gemini) bajarasiz.
+    </p>
+    {birinchi && <a class="t-tugma boshlash" href={yol(aiDarsManzili(birinchi))}>Boshlash: 1-dars</a>}
+
+    <section aria-labelledby="darslar-h">
+      <h2 id="darslar-h">Darslar</h2>
+      <ol class="darslar" role="list">
+        {darslar.map((d) => (
+          <li>
+            <a class="ds-karta dars-karta" data-floor="6" href={yol(aiDarsManzili(d))}>
+              <span class="raqam">{d.tartib}-dars</span>
+              <span class="nom">{d.nomi}</span>
+              <span class="izoh">{d.qadamlar.length} qadam, ~{d.daqiqa} daqiqa · Bepul</span>
+            </a>
+          </li>
+        ))}
+        {qolgan > 0 && (
+          <li>
+            <div class="ds-karta dars-karta dars-karta--yopiq">
+              <span class="raqam">{darslar.length + 1}–{kurs.jamiDarslar}-darslar</span>
+              <span class="nom">Obuna bilan</span>
+              <span class="izoh">Tez orada</span>
+            </div>
+          </li>
+        )}
+      </ol>
+    </section>
+  </section>
+</Asosiy>
+
+<style>
+  .ai-kurs { display: flex; flex-direction: column; gap: var(--b-5); padding-block: var(--b-6) var(--b-8); max-width: 72ch; }
+  .orqaga {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-2);
+    min-block-size: var(--size-touch-min); color: var(--rang-havola); font-weight: 700; text-decoration: none;
+  }
+  @media (hover: hover) and (pointer: fine) { .orqaga:hover { text-decoration: underline; } }
+  h1 { margin: 0; font-weight: 900; letter-spacing: var(--oraliq-sarlavha); }
+  h2 { margin: 0 0 var(--b-4); font-size: var(--matn-h3); }
+  .tavsif { margin: 0; font-size: var(--matn-katta); color: var(--matn-ikkinchi); }
+  .meta { margin: 0; color: var(--matn-ikkinchi); line-height: 1.6; }
+  .boshlash { align-self: flex-start; }
+  .darslar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--b-3); }
+  .dars-karta {
+    display: grid; gap: var(--space-1); padding: var(--card-pad); text-decoration: none; color: inherit;
+    border-inline-start: var(--border-width-3) solid var(--floor-fill);
+  }
+  .dars-karta--yopiq { border-inline-start-color: var(--chiziq-kuchli); }
+  .raqam { font-size: var(--text-caption-size); font-weight: 700; color: var(--floor-text); }
+  .dars-karta--yopiq .raqam { color: var(--matn-ikkinchi); }
+  .nom { font-weight: 800; font-size: var(--matn-h3); }
+  .izoh { color: var(--matn-ikkinchi); }
+</style>
