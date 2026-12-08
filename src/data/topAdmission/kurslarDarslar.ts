@@ -276,6 +276,206 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     havolalar: [CA_BIRINCHI, CA_XALQARO],
     tekshirildi: T,
   },
+
+  // ---------- 1-kurs, 6-modul: Moliyaviy yordam ----------
+  'topshirish/6-1': {
+    slug: 'need-based-va-merit',
+    tushuntirish: [
+      "Moliyaviy yordamning ikki asosiy turi bor. Need-based yordam oilangiz qancha to'lay olishiga qarab beriladi: universitet oila daromadi va mulkini o'rganib, farqni grant bilan yopadi. Merit yordam esa yutuq, baho yoki iste'dodga qarab beriladi va oila daromadiga bog'liq emas.",
+      "Xalqaro talaba uchun muhim savol: universitet qabulda moliyaviy ehtiyojni hisobga oladimi. Need-blind universitet qaror qilishda yordam so'raganingizga qaramaydi; need-aware universitet esa buni omillardan biri sifatida ko'radi. Masalan, Cornell xalqaro bakalavr qabulini rasmiy sahifasida \"need-aware\" deb yozadi.",
+      "Bu ma'lumot har universitetning moliyaviy yordam (financial aid) sahifasida, ko'pincha \"international students\" bo'limida bo'ladi. Uni ro'yxatingizdagi har universitet uchun yozing: yordam turi, need-blind yoki need-aware, qaysi shakllar kerak.",
+    ],
+    misol: {
+      matn: "X universiteti: need-based, xalqaro uchun need-aware, CSS Profile kerak (manba). Y universiteti: faqat merit, alohida ariza yo'q, qabul arizasi asosida ko'riladi (manba). Z universiteti: xalqaro talabaga institutsional yordam yo'q → ro'yxatda faqat to'liq to'lay olsam.",
+      izoh: "Universitet nomlari namuna. Har qator rasmiy sahifadan to'ldiriladi.",
+    },
+    mashq: "Ro'yxatingizdagi har universitet uchun jadval tuzing: yordam turi (need-based, merit, ikkalasi, yo'q), need-blind yoki need-aware, kerakli shakllar, manba havolasi.",
+    mezonlar: [
+      { id: 'tur', matn: "Har universitet uchun yordam turi yozilgan." },
+      { id: 'aware', matn: "Need-blind yoki need-aware ekani manba bilan belgilangan." },
+      { id: 'shakl', matn: "Har universitet so'raydigan shakllar ro'yxati bor." },
+    ],
+    keyingi: "Keyingi darsda eng ko'p so'raladigan ikki shakl: CSS Profile va xalqaro moliyaviy yordam arizasi.",
+    havolalar: [{ nom: 'Cornell: International first-year and transfer students (financial aid)', url: 'https://finaid.cornell.edu/first-year-and-transfer-students-international' }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/6-2': {
+    slug: 'css-profile-va-isfaa',
+    tushuntirish: [
+      "CSS Profile — College Board'ning onlayn moliyaviy yordam arizasi. Ko'p AQSH universitetlari xalqaro talabadan ham uni so'raydi. Ariza o'quv yili bo'yicha ataladi: masalan, 2027-yil kuzida o'qishni boshlaydigan talaba 2027–28 CSS Profile'ni to'ldiradi. Cornell sahifasiga ko'ra bu ariza 2026-yil 1-oktabrdan keyin ochiladi va har qabul rejasi uchun o'z muddati bor.",
+      "Diqqat: 2026-yil 7-dekabr holatiga ko'ra College Board ruxsatsiz faollik sababli CSS Profile va IDOC tizimlarini vaqtincha o'chirgan. Universitetingiz sahifasidagi yangi muddat va ko'rsatmalarni kuzating.",
+      "Ba'zi universitetlar CSS Profile o'rniga yoki unga qo'shimcha o'zining xalqaro talaba moliyaviy yordam arizasini so'raydi (nomi har xil: ISFAA, ISAFA va boshqalar). Bu odatda PDF shakl bo'lib, oila daromadi va xarajatlari so'raladi. Qaysi shakl kerakligini faqat universitet sahifasi aytadi.",
+    ],
+    misol: {
+      matn: "X universiteti: CSS Profile, ED muddati [rasmiy sana], keyin IDOC orqali hujjatlar so'ralishi mumkin. Y universiteti: o'z PDF shakli (international financial aid application), RD muddati bilan birga. Z universiteti: hech qanday shakl yo'q (faqat merit).",
+      izoh: "Sanalar ataylab yozilmagan: har universitet uchun rasmiy sahifadan olasiz.",
+    },
+    mashq: "Ro'yxatingizdagi har universitet uchun kerakli moliyaviy shakl (CSS Profile, o'z shakli yoki yo'q) va uning muddatini yozing. Muddatlarni 0-moduldagi taqvimga qo'shing.",
+    mezonlar: [
+      { id: 'shakl', matn: "Har universitet uchun kerakli shakl aniqlangan." },
+      { id: 'muddat', matn: "Har shaklning rasmiy muddati manba bilan yozilgan." },
+      { id: 'taqvim', matn: "Muddatlar taqvimga kiritilgan." },
+    ],
+    keyingi: "Keyingi darsda shu shakllar uchun oiladan qanday hujjatlar kerakligini tayyorlaysiz.",
+    havolalar: [
+      { nom: 'CSS Profile: Frequently asked questions', url: 'https://cssprofile.collegeboard.org/frequently-asked-questions' },
+      { nom: 'Cornell: International financial aid', url: 'https://finaid.cornell.edu/first-year-and-transfer-students-international' },
+      { nom: 'Bates: International Student Application for Financial Assistance (namuna shakl)', url: 'https://www.bates.edu/financial-services/files/2024/10/2025-26-ISAFA.pdf' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/6-3': {
+    slug: 'moliyaviy-hujjatlar',
+    tushuntirish: [
+      "Moliyaviy yordam arizasidagi raqamlar hujjat bilan tasdiqlanadi. Ko'pincha ota-onaning daromad ma'lumotnomasi (ish joyidan), soliq yoki pensiya hujjatlari, bank hisob ma'lumotnomasi so'raladi. CSS Profile so'ragan universitetlar qo'shimcha hujjatlarni IDOC tizimi orqali so'rashi mumkin.",
+      "Faqat so'ralgan hujjatni yuklang. Cornell sahifasi so'ralmagan hujjatlarni yuklash ko'rib chiqishni sekinlashtirishini yozadi. Hujjat o'zbek yoki rus tilida bo'lsa, inglizcha tarjima kerak bo'ladi.",
+      "Raqamlar bir-biriga mos bo'lishi kerak: arizadagi daromad, ma'lumotnomadagi summa va bank hujjati bir xil davrni ko'rsatsin. Summani so'mda yozsangiz, qaysi kursda dollarga o'girganingizni yozib qo'ying.",
+    ],
+    misol: {
+      matn: "Otaning ish joyidan yillik daromad ma'lumotnomasi (o'zbekcha) + inglizcha tarjima. Onaning daromadi yo'q → bu haqda qisqa izoh. Bank hisobi ma'lumotnomasi. Arizadagi summalar ma'lumotnomalar bilan bir xil, kurs va sana yozilgan.",
+      izoh: "Hujjatlar ro'yxati namuna. Universitet so'ragan ro'yxat ustun turadi.",
+    },
+    mashq: "Oilangiz bilan birga moliyaviy hujjatlar papkasini tuzing: har hujjat, kim beradi, tarjima kerakmi, qachon tayyor bo'ladi.",
+    mezonlar: [
+      { id: 'royxat', matn: "Kerakli moliyaviy hujjatlar ro'yxati tuzilgan." },
+      { id: 'tarjima', matn: "Har hujjat uchun tarjima kerak-kerakmasligi belgilangan." },
+      { id: 'moslik', matn: "Ariza raqamlari hujjatlar bilan solishtirilgan." },
+    ],
+    keyingi: "Keyingi darsda universitetdan tashqari grant va stipendiyalarni qidirasiz.",
+    havolalar: [{ nom: 'Cornell: International financial aid (IDOC)', url: 'https://finaid.cornell.edu/first-year-and-transfer-students-international' }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/6-4': {
+    slug: 'grant-qidirish',
+    tushuntirish: [
+      "Universitet yordamidan tashqari davlat grantlari (Türkiye Bursları, Stipendium Hungaricum va boshqalar), xalqaro jamg'arma stipendiyalari va O'zbekistondagi dasturlar bor. Har birining o'z arizasi, muddati va talablari bor.",
+      "Grantni faqat rasmiy saytidan tekshiring. Pul evaziga \"grant kafolatlaydigan\" xizmatlardan ehtiyot bo'ling: rasmiy grant dasturi ariza uchun vositachi talab qilmaydi. Har grant uchun talab, muddat va qoplanadigan xarajatlarni yozing.",
+      "Grant esselari (scholarship essay) alohida yoziladi: ularni 2-kurs \"Yozish va hujjatlar\"dagi \"Scholarship va grant esselari\" darsida o'rganasiz.",
+    ],
+    misol: {
+      matn: "Türkiye Bursları: bakalavr, ariza [rasmiy muddat], qoplaydi: o'qish, yotoqxona, oylik (rasmiy sahifa). Stipendium Hungaricum: [rasmiy muddat], avval O'zbekiston nomzodligi kerakmi → tekshirish kerak. X jamg'armasi: faqat magistratura → mos emas.",
+      izoh: "Kvadrat qavsdagi muddatlar rasmiy sahifadan to'ldiriladi.",
+    },
+    mashq: "Sizga mos 3–5 grant yoki stipendiyani toping. Har biri uchun rasmiy sayt, talablar, muddat va qoplanadigan xarajatlarni yozing.",
+    mezonlar: [
+      { id: 'royxat', matn: "Kamida 3 grant topilgan va rasmiy sayti yozilgan." },
+      { id: 'talab', matn: "Har grantning talabi va muddati manba bilan yozilgan." },
+      { id: 'xavf', matn: "Pullik vositachisiz, rasmiy yo'l bilan ariza berish rejalangan." },
+    ],
+    keyingi: "Moliyaviy yordam moduli tugadi. Keyingi: Hujjatlar moduli (transkript, tarjima, apostil, WES).",
+    havolalar: [
+      { nom: 'Grantlar katalogi', url: '/uz/top-admission/grantlar/', ichki: true },
+      { nom: 'Türkiye Bursları', url: '/uz/top-admission/turkiye-burslari/', ichki: true },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 1-kurs, 7-modul: Hujjatlar ----------
+  'topshirish/7-1': {
+    slug: 'transkript-va-attestat',
+    tushuntirish: [
+      "Transkript — o'qigan yillaringizdagi fanlar va baholar ro'yxati. O'zbekistonda bu odatda attestat ilovasi yoki maktab beradigan baholar ko'chirmasi. Chet el universiteti ko'pincha so'nggi 3–4 yil baholarini so'raydi; aniq talab universitet sahifasida.",
+      "Common App'da rasmiy transkriptni maktab (counselor) yuboradi. Boshqa tizimlarda (portal, UCAS) o'zingiz yuklaysiz yoki maktab yuboradi: har universitet qoidasini o'qing.",
+      "Attestat hali berilmagan bo'lsa (11-sinfda topshirayotgan bo'lsangiz), joriy baholar bilan topshirasiz va bitirgandan keyin yakuniy hujjatni yuborasiz. Bu shartli qabulning odatiy holati.",
+    ],
+    misol: {
+      matn: "Maktabdan: 9–11-sinf baholari ko'chirmasi, direktor imzosi va muhri bilan. Attestat: 2027-yil iyunda beriladi → qabuldan keyin yuboriladi. Har universitet talabi: X — 3 yil, Y — 4 yil (manba).",
+      izoh: "Yillar soni namuna; har universitet uchun o'zingiz tekshirasiz.",
+    },
+    mashq: "Maktabingizdan baholar ko'chirmasini qanday va qancha vaqtda olish mumkinligini aniqlang. Ro'yxatdagi har universitet necha yillik transkript so'rashini yozing.",
+    mezonlar: [
+      { id: 'maktab', matn: "Ko'chirmani kim, qanday va qancha vaqtda berishi aniqlangan." },
+      { id: 'yillar', matn: "Har universitetning transkript talabi yozilgan." },
+      { id: 'yakuniy', matn: "Yakuniy attestatni yuborish rejasi bor." },
+    ],
+    keyingi: "Keyingi darsda hujjatlarni tarjima qilish va notarial tasdiqlash.",
+    havolalar: [CA_XALQARO, { nom: 'Hujjat chamadoni', url: '/uz/top-admission/vosita/hujjat-chamadoni/', ichki: true }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/7-2': {
+    slug: 'tarjima-va-notarius',
+    tushuntirish: [
+      "Ingliz tilida bo'lmagan hujjatlar uchun tarjima kerak bo'ladi. Universitetlar tarjimaga turli talab qo'yadi: maktab tomonidan tasdiqlangan tarjima, sertifikatlangan tarjimon tarjimasi yoki notarial tasdiq. Qaysi biri kerakligini universitet sahifasidan oling.",
+      "Tarjima so'zma-so'z bo'lsin: baholarni \"yaxshilab\" yoki boshqa tizimga o'girib yozmang. Fan nomlari, baho shkalasi (masalan 5 ballik) va sanalar asl hujjatdagidek qolsin. Baho shkalasini izohlash kerak bo'lsa, buni maktab alohida xatda yozadi.",
+      "Bir nechta universitetga topshirsangiz, bitta sifatli tarjimani hammasiga ishlatish mumkin, agar talablari bir xil bo'lsa. Asl hujjat va tarjimani birga skanerlab saqlang.",
+    ],
+    misol: {
+      matn: "Attestat ilovasi (o'zbekcha) → notariusda tasdiqlangan inglizcha tarjima. Fan nomi: \"Algebra va analiz asoslari\" → \"Algebra and Fundamentals of Analysis\". Baho \"5\" → \"5\" (5 ballik shkala, izoh maktab xatida).",
+      izoh: "Baho boshqa shkalaga o'girilmagan, faqat izohlangan.",
+    },
+    mashq: "Ro'yxatdagi har universitetning tarjima talabini yozing. Bitta hujjatni (masalan, baholar ko'chirmasi) tarjimaga topshirish rejasini tuzing: kim tarjima qiladi, notarius kerakmi, narx va muddatni joyida so'rang.",
+    mezonlar: [
+      { id: 'talab', matn: "Har universitetning tarjima talabi yozilgan." },
+      { id: 'sozma-soz', matn: "Tarjima baholarni o'zgartirmasdan, so'zma-so'z qilinishi rejalangan." },
+      { id: 'reja', matn: "Tarjimon, notarius va muddat aniqlangan." },
+    ],
+    keyingi: "Keyingi darsda apostil: qachon kerak va qanday olinadi.",
+    havolalar: [CA_XALQARO],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/7-3': {
+    slug: 'apostil',
+    tushuntirish: [
+      "Apostil — hujjatning haqiqiyligini xalqaro miqyosda tasdiqlovchi belgi. U 1961-yilgi Gaaga Apostil konvensiyasi bo'yicha ishlaydi. O'zbekiston bu konvensiyaga qo'shilgan (HCCH ma'lumoti: qo'shilish hujjati 2011-yil 25-iyulda topshirilgan), shuning uchun O'zbekistonda berilgan hujjatlarga apostil qo'yish mumkin.",
+      "Hamma universitet apostil so'ramaydi. Ko'p AQSH universitetlari Common App orqali maktab yuborgan hujjat bilan kifoyalanadi. Apostil ko'proq ba'zi Yevropa universitetlari, davlat grantlari va viza jarayonlarida so'raladi.",
+      "Apostilni qaysi idora qo'yishi hujjat turiga bog'liq (ta'lim hujjati, notarial hujjat). Joriy tartib, narx va muddatni O'zbekistondagi vakolatli idoraning rasmiy sahifasidan yoki ariza berishdan oldin bevosita so'rab aniqlang.",
+    ],
+    misol: {
+      matn: "X universiteti (Vengriya): attestatga apostil kerak (manba). Y universiteti (AQSH): apostil so'ralmaydi. Grant: tasdiqlangan nusxa yetarli (manba). → Apostil faqat attestatga, bitta nusxa.",
+      izoh: "Har qarordan oldin rasmiy talab o'qilgan, keraksiz apostil qilinmagan.",
+    },
+    mashq: "Ro'yxatdagi har universitet va grant apostil so'rashini tekshiring. Kerak bo'lsa, qaysi hujjatga va qayerda qo'yilishini aniqlang.",
+    mezonlar: [
+      { id: 'talab', matn: "Har universitet va grant uchun apostil talabi tekshirilgan." },
+      { id: 'hujjat', matn: "Apostil qo'yiladigan hujjatlar ro'yxati bor." },
+      { id: 'idora', matn: "Apostil qo'yadigan idora va tartib rasmiy manbadan aniqlangan." },
+    ],
+    keyingi: "Keyingi darsda attestatni baholash xizmatlari (WES) bilan tanishasiz.",
+    havolalar: [{ nom: 'HCCH: Apostille Convention, Uzbekistan', url: 'https://www.hcch.net/en/news-archive/?tag=Uzbekistan' }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/7-4': {
+    slug: 'wes-baholash',
+    tushuntirish: [
+      "Ba'zi universitetlar (ko'proq AQSH va Kanadada) chet el hujjatini o'z tizimiga moslab baholashni talab qiladi. Buni WES kabi baholash xizmatlari qiladi. Bu har universitetda shart emas: talab bo'lsagina buyurtma bering.",
+      "WES qoidasi: rasmiy akademik hujjatlarni o'quvchi emas, hujjat bergan ta'lim muassasasi yuboradi. Raqamli hamkorlik bo'lmasa, maktab hujjatni yopiq konvertda, yopilgan joyida muhr yoki imzo bilan, to'g'ridan-to'g'ri WES'ga jo'natadi. Konvertda maktab nomi va WES ma'lumot raqamingiz yoziladi.",
+      "Hujjatlar ingliz tiliga tarjima qilingan bo'lishi kerak, WES tarjima xizmatini ko'rsatmaydi. Diplom nusxasi va tarjimani WES hisobingizga yuklash mumkin. Asl hujjatni so'ralmaguncha yubormang: u qaytarilmaydi.",
+    ],
+    misol: {
+      matn: "X universiteti: course-by-course baholash talab qilinadi (manba) → WES'da hisob ochildi, maktab hujjatni yopiq konvertda jo'natadi. Y va Z universitetlari: baholash talab qilinmaydi → buyurtma yo'q.",
+      izoh: "Baholash faqat talab qilgan universitet uchun buyurtma qilingan.",
+    },
+    mashq: "Ro'yxatdagi universitetlardan qaysilari hujjat baholashni talab qilishini tekshiring. Talab bo'lsa, maktab bilan hujjatni qanday yuborishni kelishing.",
+    mezonlar: [
+      { id: 'talab', matn: "Har universitetning baholash talabi tekshirilgan." },
+      { id: 'maktab', matn: "Maktab hujjatni qanday yuborishi kelishilgan (kerak bo'lsa)." },
+      { id: 'tarjima', matn: "Tarjima tayyorligi tekshirilgan." },
+    ],
+    keyingi: "Keyingi darsda hamma hujjatlarni bitta papkaga yig'asiz.",
+    havolalar: [{ nom: 'WES: Understanding WES required documents', url: 'https://www.wes.org/advisor-blog/understanding-wes-required-documents/' }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/7-5': {
+    slug: 'hujjatlar-papkasi',
+    tushuntirish: [
+      "Ariza davomida bir xil hujjat ko'p marta kerak bo'ladi: universitetlarga, grantlarga, keyin vizaga. Hamma hujjatni bitta tartibli papkada saqlang: asl nusxa skani, tarjima, notarial yoki apostil nusxasi alohida fayl.",
+      "Fayl nomini tushunarli qiling: hujjat, til, sana. Pasportdagi ism yozilishi hamma hujjatda bir xil bo'lishini tekshiring: farq bo'lsa (masalan, \"Kh\" va \"X\"), buni oldindan izohlang.",
+      "Har hujjatning amal qilish muddatini yozing: pasport, til testi natijasi, bank ma'lumotnomasi ma'lum vaqtdan keyin eskiradi.",
+    ],
+    misol: {
+      matn: "01-pasport_2026.pdf · 02-attestat_uz.pdf · 02-attestat_en_notarial.pdf · 03-baholar_9-11_en.pdf · 04-IELTS_2026-10.pdf (amal qilish muddati: rasmiy sahifa) · 05-bank_2026-12.pdf.",
+      izoh: "Raqamli prefiks tartibni saqlaydi, til va sana nomda bor.",
+    },
+    mashq: "\"Hujjat chamadoni\" vositasi yordamida hujjatlar ro'yxatini tuzing va papkangizni shu tartibda yig'ing. Har hujjatning amal qilish muddatini yozing.",
+    mezonlar: [
+      { id: 'papka', matn: "Hamma hujjatlar bitta papkada, tushunarli nomlar bilan." },
+      { id: 'ism', matn: "Ism yozilishi hamma hujjatda tekshirilgan." },
+      { id: 'muddat', matn: "Amal qilish muddati bor hujjatlar belgilangan." },
+    ],
+    keyingi: "Hujjatlar moduli tugadi. Keyingi: Qabul xatidan keyin moduli (offer, I-20/CAS, viza).",
+    havolalar: [{ nom: 'Hujjat chamadoni', url: '/uz/top-admission/vosita/hujjat-chamadoni/', ichki: true }],
+    tekshirildi: '2026-12-08',
+  },
 };
 
 /** Dars mazmuni kaliti */
