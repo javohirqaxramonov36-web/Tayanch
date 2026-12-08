@@ -1,0 +1,26 @@
+{
+  "kurs": "prompt-engineering",
+  "slug": "few-shot",
+  "tartib": 3,
+  "nomi": "Misol bilan so'rash: few-shot",
+  "daqiqa": 15,
+  "bepul": false,
+  "maqsad": [
+    "Promptga misol qo'shib, AI javobining uslubi va shaklini boshqarasiz.",
+    "Bitta va bir nechta misol (one-shot, few-shot) qachon kerakligini ajratasiz.",
+    "O'z vazifangiz uchun ikki misolli prompt yozasiz."
+  ],
+  "qadamlar": [
+    {
+      "id": "tanishtiruv",
+      "tur": "matn",
+      "sarlavha": "Tasvirlash qiyin bo'lsa, ko'rsating",
+      "matn": [
+        "Ba'zan kerakli uslubni so'z bilan tushuntirish qiyin: \"qisqa, lekin iliq\", \"rasmiy, lekin quruq emas\". AI bunday tavsifni har xil tushunadi.",
+        "Bunday holatda bitta-ikkita tayyor namuna ko'rsatish yaxshiroq ishlaydi. AI namunadagi uzunlik, ohang va tuzilishni takrorlaydi.",
+        "Bu usul few-shot (bir nechta misol bilan so'rash) deyiladi. Bu darsda misolni qanday tanlash va promptga qanday qo'yishni o'rganasiz."
+      ]
+    }
+  ],
+  "qadamSoni": 8
+}

@@ -1,0 +1,26 @@
+{
+  "kurs": "prompt-engineering",
+  "slug": "bosqichma-bosqich",
+  "tartib": 4,
+  "nomi": "Katta vazifani bo'lib so'rash",
+  "daqiqa": 15,
+  "bepul": false,
+  "maqsad": [
+    "Katta vazifani bir nechta kichik promptga bo'lasiz.",
+    "AI'dan avval reja, keyin har qismni alohida so'raysiz.",
+    "Bir vazifani 3 qadamli prompt zanjiriga aylantirasiz."
+  ],
+  "qadamlar": [
+    {
+      "id": "tanishtiruv",
+      "tur": "matn",
+      "sarlavha": "Hammasini bir promptda so'rasangiz",
+      "matn": [
+        "\"Biznes reja yoz\", \"butun kurs dasturini tuz\" kabi katta so'rovga AI uzun, lekin yuzaki javob beradi: har qism bor, lekin hech biri chuqur emas.",
+        "Katta ishni odam ham bo'lib qiladi: avval reja, keyin har qism, oxirida tekshirish. AI bilan ham shunday ishlash yaxshi natija beradi.",
+        "Bu darsda vazifani qadamlarga bo'lish, har qadamni alohida so'rash va oldingi javobni keyingi promptda ishlatishni o'rganasiz."
+      ]
+    }
+  ],
+  "qadamSoni": 8
+}
