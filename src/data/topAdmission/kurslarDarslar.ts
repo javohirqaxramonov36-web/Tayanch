@@ -757,6 +757,137 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     tekshirildi: '2026-12-08',
   },
+
+  // ---------- 2-kurs "Yozish va hujjatlar", 1-modul: Hikoyani topish ----------
+  'yozish/1-1': {
+    slug: 'dalillar-inventari',
+    tushuntirish: [
+      "Yaxshi esse g'oyadan emas, materialdan boshlanadi. Avval yozmasdan oldin hayotingizdagi dalillarni yig'ing: nima qilgansiz, nimani o'rgangansiz, nima sizni o'zgartirgan. Bu ro'yxat keyin personal statement, supplemental, grant essesi va suhbat uchun ham ishlatiladi.",
+      "Dalil — aniq voqea yoki narsa: sana, joy, odam, raqam bilan. \"Men mehnatkashman\" dalil emas; \"9-sinfda har shanba ukamga matematikadan dars berdim va u chorakni 3 dan 5 ga chiqardi\" — dalil.",
+      "Inventarni besh ustunda tuzing: o'qish, faoliyat va loyihalar, oila va mas'uliyat, qiziqish va o'qigan narsalar, qiyinchilik va o'zgarish. Har ustunga kamida 3 ta voqea yozing.",
+    ],
+    misol: {
+      matn: "O'qish: fizika olimpiadasi viloyat bosqichi, 2025-yil fevral, 3-o'rin. Faoliyat: maktabda robototexnika to'garagini tikladim, 12 a'zo. Oila: otamning do'konida yozgi ta'til davomida hisob yuritdim. Qiziqish: suv tanqisligi haqida 3 ta kitob o'qidim. O'zgarish: 8-sinfda ingliz tilidan imtihonda yiqildim, keyin har kuni 30 daqiqa mashq qildim.",
+      izoh: "Har qator aniq, sana yoki raqam bor. Voqealar namuna.",
+    },
+    mashq: "Besh ustunli dalillar inventarini tuzing, har ustunga kamida 3 ta aniq voqea yozing.",
+    mezonlar: [
+      { id: 'ustun', matn: "Beshala ustun to'ldirilgan." },
+      { id: 'soni', matn: "Har ustunda kamida 3 ta voqea bor." },
+      { id: 'aniq', matn: "Har voqeada sana, joy, odam yoki raqam bor." },
+    ],
+    keyingi: "Keyingi darsda shu inventardan esse mavzusini tanlaysiz.",
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/1-2': {
+    slug: 'mavzu-tanlash',
+    tushuntirish: [
+      "Mavzu — voqea emas, voqea orqali ko'rinadigan siz. Inventardagi har voqea uchun so'rang: bu menda nimani ko'rsatadi, qanday o'zgardim, bundan keyin nima qildim.",
+      "Uch savolli sinov: (1) bu mavzu arizaning boshqa qismida (baholar, activities) allaqachon ko'rinmaydimi; (2) buni faqat men yozishim mumkinmi, yoki har kim yoza oladimi; (3) 2–3 ta aniq sahna bilan ko'rsata olamanmi. Uchala savolga \"ha\" javobi bo'lgan mavzu kuchli.",
+      "Katta yutuq shart emas. Kichik, kundalik voqea ham chuqur fikr bilan kuchli esse bo'ladi. Muhimi — o'zingiz qanday o'ylashingiz va o'zgarishingiz ko'rinsin.",
+    ],
+    misol: {
+      matn: "Nomzod 1: olimpiada 3-o'rni → activities'da bor, takror. Nomzod 2: do'konda hisob yuritish → noyob, sahnalar bor (qarz daftari, birinchi xato, Excel jadvali), qiziqishim (iqtisodiyot) bilan bog'langan → tanlandi.",
+      izoh: "Tanlov uch savolli sinov asosida.",
+    },
+    mashq: "Inventardan 3 ta nomzod mavzu tanlang va har birini uch savolli sinovdan o'tkazing. Bittasini tanlab, unga 3 ta sahna yozing.",
+    mezonlar: [
+      { id: 'nomzod', matn: "3 ta nomzod mavzu yozilgan." },
+      { id: 'sinov', matn: "Har biri uch savolli sinovdan o'tkazilgan." },
+      { id: 'sahna', matn: "Tanlangan mavzuga 3 ta aniq sahna bor." },
+    ],
+    keyingi: "Keyingi darsda xavfli va klishe mavzulardan qochishni o'rganasiz.",
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/1-3': {
+    slug: 'klishe-va-xavfli-mavzular',
+    tushuntirish: [
+      "Klishe — ko'p o'quvchi yozadigan va o'quvchiga yangi narsa bermaydigan mavzu yoki gap: \"bolaligimdan shifokor bo'lishni orzu qilganman\", sport musobaqasida yutqazib saboq olish, ko'ngillilik safari. Bu mavzular taqiq emas, lekin faqat noyob tafsilot va chuqur fikr bilan ishlaydi.",
+      "Xavfli mavzular: boshqa odam haqida ko'p yozish (esse siz haqingizda bo'lishi kerak), shikoyat yoki birovni ayblash, juda shaxsiy travmani fikrsiz tasvirlash, siyosat yoki dinni da'vat sifatida yozish. Qiyin voqea haqida yozsangiz, asosiy qism sizning javobingiz va o'sishingizga bag'ishlansin.",
+      "Tekshirish usuli: essedagi \"men\" so'zi bor gaplarni sanang. Agar essening yarmidan ko'pi boshqa odam yoki voqea tavsifi bo'lsa, fokusni o'zingizga qaytaring.",
+    ],
+    misol: {
+      matn: "Avval: \"Buvim menga hayotdagi eng muhim saboqlarni o'rgatgan. U juda mehnatkash edi...\" (3 paragraf buvi haqida). Keyin: \"Buvim ketgach, uning qarz daftarini men yuritdim. Birinchi oy 40 ming so'm xato qildim...\" (fokus o'quvchida, aniq sahna).",
+      izoh: "Mavzu o'sha, lekin markazda o'quvchi va uning harakati.",
+    },
+    mashq: "Tanlagan mavzuingizni klishe va xavf ro'yxati bo'yicha tekshiring. Muammo bo'lsa, fokusni o'zingizga qaratib, birinchi paragrafni qayta yozing.",
+    mezonlar: [
+      { id: 'klishe', matn: "Mavzu klishe ro'yxati bo'yicha tekshirilgan." },
+      { id: 'fokus', matn: "Essening asosiy qismi o'zingiz haqida." },
+      { id: 'qayta', matn: "Kerak bo'lsa, birinchi paragraf qayta yozilgan." },
+    ],
+    keyingi: "Hikoyani topish moduli tugadi. Keyingi: Personal statement moduli.",
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 2-kurs, 2-modul: Personal statement ----------
+  'yozish/2-1': {
+    slug: 'qoralamadan-tahrirgacha',
+    tushuntirish: [
+      "Esse bir o'tirishda yozilmaydi. Ishlaydigan tartib: (1) tez, tahrirsiz birinchi qoralama; (2) bir-ikki kun tanaffus; (3) tuzilish tahriri: qaysi qism ortiqcha, qaysi joyda sahna yetishmaydi; (4) gap darajasidagi tahrir; (5) ovoz chiqarib o'qish.",
+      "Fikr bildiruvchi odamni ehtiyotkorlik bilan tanlang: bitta-ikkita ishonchli o'quvchi yetarli. Ulardan \"yaxshimi?\" emas, aniq savol so'rang: \"O'qib bo'lgach, men haqimda qanday 3 narsani bilib oldingiz?\" Javob siz aytmoqchi bo'lgan narsaga mos kelsin.",
+      "Essening hamma so'zi sizniki bo'lishi kerak. Boshqa odam yoki AI yozgan matnni o'zingizniki qilib topshirish ko'p universitet qoidalariga zid. AI'ni faqat imlo tekshiruvi kabi yordamchi sifatida ishlating va universitet siyosatini o'qing.",
+    ],
+    misol: {
+      matn: "1-qoralama: 900 so'z, 2 kunda. Tuzilish tahriri: kirish qismi 3 paragrafdan 1 taga qisqardi, oxiriga yangi sahna qo'shildi. O'quvchi savoliga javob: \"mas'uliyatli, raqamlarni yaxshi ko'radi, xatosidan qochmaydi\" → maqsadga mos.",
+      izoh: "Tahrir bosqichlari alohida, har biri o'z maqsadi bilan.",
+    },
+    mashq: "Tanlagan mavzuingiz bo'yicha birinchi qoralamani yozing. Bir kundan keyin tuzilish tahririni qiling va bitta o'quvchiga \"men haqimda 3 narsa\" savolini bering.",
+    mezonlar: [
+      { id: 'qoralama', matn: "Birinchi qoralama yozilgan." },
+      { id: 'tuzilish', matn: "Tuzilish tahriri alohida qilingan." },
+      { id: 'fikr', matn: "Bitta o'quvchidan \"3 narsa\" javobi olingan va solishtirilgan." },
+    ],
+    keyingi: "Keyingi darsda Common App essesining tuzilishi va ovozi.",
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/2-2': {
+    slug: 'common-app-essay',
+    tushuntirish: [
+      "Common App personal essay barcha universitetlarga boradi. 2026–2027 mavsumida 7 mavzu (prompt) bor, ulardan biri \"istalgan mavzu\". Common App essening maqsadini shunday ta'riflaydi: kurslar, baholar va test ballaridan tashqari siz haqingizda nimani bilishni istashingiz. So'z chegarasi Common App muharririda ko'rsatiladi.",
+      "Ishlaydigan tuzilish: aniq sahna bilan boshlang (o'quvchini voqea ichiga olib kiring), keyin kontekst, so'ng o'zgarish yoki fikringiz va oxirida bu sizni qanday odam qilganini ko'rsating. Xulosada \"shuning uchun men shu universitetga mosman\" deb yozmang: esse hamma universitetga boradi.",
+      "Ovoz — sizning gapirish uslubingiz. Lug'atdan murakkab so'z qidirmang. Agar gapni do'stingizga og'zaki shunday aytmasangiz, soddaroq yozing.",
+    ],
+    misol: {
+      matn: "\"The ledger smelled like dust and onions. On my first day running my father's shop, I found 47 names in it, each followed by a number nobody had paid in months.\" → kontekst: do'kon va qarzlar → o'zgarish: qarz tizimini qayta tuzish → xulosa: raqamlar ortidagi odamlarni ko'rishni o'rgandim.",
+      izoh: "Kirish sahnadan boshlanadi, xulosa universitetni emas, o'quvchini ko'rsatadi. Matn namuna.",
+      til: 'en',
+    },
+    mashq: "Essengizni sahna → kontekst → o'zgarish → xulosa tuzilishiga solib qayta tartiblang. Kirish gapini 3 xil variantda yozing va eng aniq sahnalisini tanlang.",
+    mezonlar: [
+      { id: 'sahna', matn: "Esse aniq sahna bilan boshlanadi." },
+      { id: 'tuzilish', matn: "To'rt qism (sahna, kontekst, o'zgarish, xulosa) ko'rinadi." },
+      { id: 'ovoz', matn: "Murakkab so'zlar soddalashtirilgan, ovoz sizniki." },
+    ],
+    keyingi: "Keyingi darsda UCAS personal statement'ning farqi.",
+    havolalar: [CA_ESSE, { nom: 'Common App: Essays resource', url: 'https://www.commonapp.org/static/ff69a4ea4ce044fe419826e26803aa65/Resource_FY_Essays_ENG_2025.06.25_0.pdf' }],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/2-3': {
+    slug: 'ucas-personal-statement-yozish',
+    tushuntirish: [
+      "UCAS personal statement Common App essesidan farq qiladi: u fanga qaratilgan. 3 savol bor: nega shu fan, bilim va o'qish sizni qanday tayyorlagan, ta'limdan tashqari nima qilgansiz. Umumiy chegara probellar bilan 4 000 belgi, har javob kamida 350 belgi.",
+      "Har javobda \"nima qildim → nimani o'rgandim → bu kursga qanday bog'liq\" zanjiri bo'lsin. Kitob yoki kursni faqat nomlash yetmaydi: undan qaysi fikr sizni qiziqtirganini yozing.",
+      "Hajm taqsimoti: 1-savolga kamroq, 2 va 3-savollarga ko'proq dalil. UCAS Personal statement builder vositasi belgilar sonini sanaydi.",
+    ],
+    misol: {
+      matn: "2-savol: \"In my school economics club, I compared bread prices across three Tashkent markets for six weeks. The data showed that prices moved faster in the market with fewer sellers, which led me to read about market concentration...\"",
+      izoh: "Zanjir ko'rinadi: qildi → o'rgandi → fanga bog'ladi. Matn namuna.",
+      til: 'en',
+    },
+    mashq: "1-kursdagi UCAS darsida yig'gan dalillaringiz bilan 3 savolga javob qoralamasini yozing. Har javobda \"qildim → o'rgandim → bog'liq\" zanjirini belgilang.",
+    mezonlar: [
+      { id: 'zanjir', matn: "Har javobda qildim → o'rgandim → bog'liq zanjiri bor." },
+      { id: 'chegara', matn: "4 000 belgidan oshmaydi, har javob kamida 350 belgi." },
+      { id: 'fan', matn: "Hamma tanlovlarga mos, fanga qaratilgan." },
+    ],
+    keyingi: "Personal statement moduli tugadi. Keyingi: Supplemental esselar moduli.",
+    havolalar: [
+      { nom: 'UCAS: How to write your personal statement', url: 'https://www.ucas.com/applying/applying-to-university/writing-your-personal-statement/how-to-write-your-personal-statement' },
+      { nom: 'UCAS: Personal statement builder', url: 'https://www.ucas.com/applying/applying-to-university/writing-personal-statement/personal-statement-builder' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
 };
 
 /** Dars mazmuni kaliti */

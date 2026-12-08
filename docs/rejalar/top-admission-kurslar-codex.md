@@ -87,8 +87,8 @@ Har PR = 1 modul (yoki 2 ta kichik modul). Har PR'dan keyin muallif ko'radi. Yan
 ### 2-kurs "Yozish va hujjatlar" (hamma modullar "hamma uchun")
 | Modul | Darslar |
 | --- | --- |
-| 1 Hikoyani topish | Dalillar inventari; Mavzu tanlash; Klishe va xavfli mavzular |
-| 2 Personal statement | Qoralamadan tahrirgacha; Common App essay: tuzilish va ovoz; UCAS personal statement |
+| 1 Hikoyani topish | Dalillar inventari; Mavzu tanlash; Klishe va xavfli mavzular — Qurilgan (branch, 2026-12-08) |
+| 2 Personal statement | Qoralamadan tahrirgacha; Common App essay: tuzilish va ovoz; UCAS personal statement — Qurilgan (branch, 2026-12-08) |
 | 3 Supplemental esselar | Supplemental nima va qanday o'qiladi; "Why this college"; "Why this major" |
 | 4 Maxsus esselar | Scholarship va grant esselari; Gap year essesi; Transfer essesi; Additional information |
 | 5 Tavsiyanomalar | Kimdan va qachon so'rash; O'qituvchi uchun "brag sheet"; Maslahatchi xati va School Report |
@@ -97,8 +97,7 @@ Har PR = 1 modul (yoki 2 ta kichik modul). Har PR'dan keyin muallif ko'radi. Yan
 
 ### Tavsiya etilgan PR tartibi
 1. PR A: branch `claude/ta-kurs-darslar-1796666337` (0 va 1-modul) — muallif ruxsati bilan och.
-2. (6, 7 va 8-modul ham shu branch'da, 2026-12-08 qo'shilgan: jami 24 dars; 4-modul UCAS ham qo'shildi: jami 29 dars; 5-modul ham: jami 32 dars. 1-kursda faqat Kaplan modullari qoldi.)
-7. PR G: 2-kurs 1 va 2-modul.
+2. (6, 7 va 8-modul ham shu branch'da, 2026-12-08 qo'shilgan: jami 24 dars; 4-modul UCAS ham qo'shildi: jami 29 dars; 5-modul ham: jami 32 dars. 1-kursda faqat Kaplan modullari qoldi. 2-kurs 1 va 2-modul ham qo'shildi: jami 38 dars.)
 8. PR H: 2-kurs 3 va 4-modul (gap year, transfer, scholarship esselari shu yerda).
 9. PR I: 2-kurs 5, 6 va 7-modul.
 10. PR J: 1-kurs 2 va 3-modul (Kaplan) — faqat muallif javobidan keyin.
