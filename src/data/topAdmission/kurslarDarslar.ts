@@ -476,6 +476,99 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     havolalar: [{ nom: 'Hujjat chamadoni', url: '/uz/top-admission/vosita/hujjat-chamadoni/', ichki: true }],
     tekshirildi: '2026-12-08',
   },
+
+  // ---------- 1-kurs, 8-modul: Qabul xatidan keyin ----------
+  'topshirish/8-1': {
+    slug: 'offerlarni-solishtirish',
+    tushuntirish: [
+      "Qabul xati (offer yoki admission letter) kelganda birinchi navbatda shartlarini o'qing: shartsiz (unconditional) yoki shartli (conditional) — masalan, yakuniy attestat yoki til natijasini yuborish sharti bilan. Shartli offer'da har shart va uning muddatini yozib oling.",
+      "Bir nechta offer bo'lsa, ularni bir jadvalda solishtiring: yillik umumiy xarajat, moliyaviy yordam (grant va qarz alohida), qolgan to'lanadigan summa, dastur va joylashuv. Grant bir yillikmi yoki har yil yangilanadimi, qanday shart bilan — shuni ham yozing.",
+      "Moliyaviy yordam taklifi yetmasa, universitetning moliyaviy yordam bo'limiga murojaat qilib, holatingiz o'zgargan bo'lsa qayta ko'rib chiqishni so'rash mumkin. Bu imkon har universitetda bor-yo'qligini uning sahifasidan tekshiring.",
+    ],
+    misol: {
+      matn: "X universiteti: shartsiz offer, umumiy xarajat [rasmiy summa], grant [summa, har yil yangilanadi], oila to'laydi: [hisob]. Y universiteti: shartli (IELTS natijasini [sana]gacha yuborish), grant yo'q, oila to'laydi: [hisob]. → X tanlanadi: qolgan summa oila imkoniyatiga sig'adi.",
+      izoh: "Qaror summalar va shartlar asosida, kvadrat qavsdagilar offer xatidan olinadi.",
+    },
+    mashq: "Olgan (yoki kutayotgan) offer'laringiz uchun solishtirish jadvali tuzing: shartlar, umumiy xarajat, grant, qolgan summa, javob berish muddati.",
+    mezonlar: [
+      { id: 'shart', matn: "Har offer'ning shartlari va muddatlari yozilgan." },
+      { id: 'pul', matn: "Har offer uchun oila to'laydigan qolgan summa hisoblangan." },
+      { id: 'qaror', matn: "Tanlov sababi bilan yozilgan." },
+    ],
+    keyingi: "Keyingi darsda tanlovni rasmiylashtirasiz: depozit va qolgan universitetlarga javob.",
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/8-2': {
+    slug: 'depozit-va-rad-etish',
+    tushuntirish: [
+      "Tanlagan universitetga javob berish muddati offer xatida yoki portalda yoziladi. Ko'p universitet joyni band qilish uchun depozit (enrollment deposit) so'raydi; uning summasi, qaytarilishi va to'lash usulini universitet sahifasidan o'qing.",
+      "Bir vaqtda bir nechta universitetga depozit to'lash (double deposit) ko'p universitetlarda taqiqlangan yoki qabulni bekor qilishga sabab bo'lishi mumkin. Early Decision bilan qabul qilingan bo'lsangiz, boshqa arizalarni qaytarib olishingiz shart.",
+      "Qolgan universitetlarga qisqa va xushmuomala rad etish xati yozing yoki portalda \"decline\" tugmasini bosing. Bu joyingizni navbatda kutayotgan boshqa talabaga beradi.",
+    ],
+    misol: {
+      matn: "Dear Admissions Committee, thank you for offering me a place in the Class of 2031. After careful consideration, I have decided to enroll at another university. I am grateful for your time and wish you all the best. Sincerely, [Ism]",
+      izoh: "Qisqa, minnatdorchilik bilan, sabab tafsilotisiz. Ism va yil namuna.",
+      til: 'en',
+    },
+    mashq: "Tanlagan universitetning depozit summasi, muddati va to'lash usulini yozing. Qolgan universitetlar uchun rad etish xatini tayyorlang yoki portaldagi \"decline\" yo'lini toping.",
+    mezonlar: [
+      { id: 'depozit', matn: "Depozit summasi, muddati va to'lash usuli yozilgan." },
+      { id: 'bitta', matn: "Faqat bitta universitetga depozit rejalangan." },
+      { id: 'rad', matn: "Qolgan universitetlarga javob tayyor." },
+    ],
+    keyingi: "Keyingi darsda viza uchun asosiy hujjat: AQSH uchun I-20, Buyuk Britaniya uchun CAS.",
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/8-3': {
+    slug: 'i-20-va-cas',
+    tushuntirish: [
+      "AQSH: SEVP sertifikatiga ega universitetga qabul qilingach, universitetning mas'ul xodimi (DSO) sizga Form I-20 yuboradi. Buning uchun universitet odatda o'qish xarajatlarini qoplay olishingizni ko'rsatuvchi moliyaviy hujjatlarni so'raydi. I-20 olgach, vizadan oldin I-901 SEVIS to'lovini to'laysiz: qoidaga ko'ra, Davlat departamenti vizani bu to'lovsiz bermaydi.",
+      "Buyuk Britaniya: shartsiz offer olgach, litsenziyali universitet sizga CAS (Confirmation of Acceptance for Studies) raqamini yuboradi. Bu raqam Student visa arizasiga yoziladi. GOV.UK qoidasi: vizaga CAS olinganidan keyin 6 oy ichida ariza berish kerak.",
+      "I-20 yoki CAS'dagi ism, tug'ilgan sana va dastur ma'lumotlarini pasport bilan solishtiring. Xato bo'lsa, viza arizasidan oldin universitetdan tuzatishni so'rang.",
+    ],
+    misol: {
+      matn: "AQSH: depozit to'landi → universitet moliyaviy hujjatlarni so'radi → I-20 keldi, ism pasportdagidek → I-901 SEVIS to'lovi to'landi, kvitansiya saqlandi → viza arizasiga o'tildi.",
+      izoh: "Ketma-ketlik muhim: SEVIS to'lovi vizadan oldin.",
+    },
+    mashq: "Tanlagan davlatingiz uchun (AQSH yoki Buyuk Britaniya) I-20 yoki CAS olish bosqichlarini universitet sahifasidan yozing: qanday hujjat so'raladi, qachon yuboriladi.",
+    mezonlar: [
+      { id: 'bosqich', matn: "I-20 yoki CAS olish bosqichlari yozilgan." },
+      { id: 'hujjat', matn: "Universitet so'raydigan moliyaviy hujjatlar aniqlangan." },
+      { id: 'tekshiruv', matn: "Hujjatdagi ma'lumotlarni pasport bilan solishtirish rejalangan." },
+    ],
+    keyingi: "Oxirgi darsda viza arizasi va suhbatga tayyorlanasiz.",
+    havolalar: [
+      { nom: 'Study in the States: F-1 postsecondary guide', url: 'https://studyinthestates.dhs.gov/guide/f-1/f-1-postsecondary' },
+      { nom: 'GOV.UK: Student visa, your course (CAS)', url: 'https://www.gov.uk/student-visa/course' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/8-4': {
+    slug: 'viza-intervyusi',
+    tushuntirish: [
+      "AQSH: talaba vizasiga AQSH elchixonasi yoki konsulligi orqali ariza beriladi. Ariza va suhbat tartibi, navbat va kerakli hujjatlar elchixona sahifasida. I-20 dagi dastur boshlanish sanasidan 30 kun oldingacha AQSHga kirish mumkin. Chegarada CBP xodimi qo'shimcha savol berishi mumkin.",
+      "Buyuk Britaniya: Student visa arizasi onlayn, CAS raqami bilan. Shaxsni tasdiqlash, ingliz tili, kerak bo'lsa sil (tuberkulyoz) tekshiruvi va ba'zi kurslar uchun ATAS talab qilinadi. Kerakli dalillar ro'yxati GOV.UK'da.",
+      "Suhbatda (bo'lsa) aniq va qisqa javob bering: nima o'qiysiz, nega shu universitet, kim to'laydi, o'qishdan keyingi rejangiz. Javoblar hujjatlaringizga mos bo'lsin. Yodlangan matn emas, o'z so'zlaringiz.",
+    ],
+    misol: {
+      matn: "Savol: Why this university? Javob: I will study Computer Science; the program offers undergraduate research in machine learning from the second year, which matches my project on crop data. Savol: Who is paying? Javob: My university grant covers most of the cost; my parents cover the rest, as shown in the bank statement.",
+      izoh: "Javob qisqa, aniq, hujjatlar bilan mos. Mazmun namuna: o'z holatingizni yozing.",
+      til: 'en',
+    },
+    mashq: "Davlatingiz elchixonasi yoki GOV.UK sahifasidan viza bosqichlari va hujjatlar ro'yxatini yozing. Suhbatdagi 4 asosiy savolga (nima, nega, kim to'laydi, keyin nima) o'z javoblaringizni tayyorlang.",
+    mezonlar: [
+      { id: 'bosqich', matn: "Viza bosqichlari va hujjatlar rasmiy sahifadan yozilgan." },
+      { id: 'javob', matn: "4 asosiy savolga o'z javoblaringiz tayyor." },
+      { id: 'moslik', matn: "Javoblar hujjatlaringiz bilan solishtirilgan." },
+    ],
+    keyingi: "Topshirish yo'llari kursining asosiy qismi tugadi. Esse, tavsiyanoma va suhbat uchun 2-kurs \"Yozish va hujjatlar\"ga o'ting.",
+    havolalar: [
+      { nom: 'Study in the States: F-1 postsecondary guide', url: 'https://studyinthestates.dhs.gov/guide/f-1/f-1-postsecondary' },
+      { nom: 'U.S. Department of State: Student visa', url: 'https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html' },
+      { nom: 'GOV.UK: Student visa', url: 'https://www.gov.uk/student-visa' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
 };
 
 /** Dars mazmuni kaliti */

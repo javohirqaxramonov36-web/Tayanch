@@ -40,7 +40,7 @@ Muallif 2026-12-07 da qaror qilgan (master reja: https://claude.ai/artifact/SutP
 **Branch `claude/ta-kurs-darslar-1796666337` (push qilingan, PR HALI OCHILMAGAN):**
 - 1-kurs 0-modul "Yo'lni tanlash" — 4 dars mazmuni.
 - 1-kurs 1-modul "Common App (AQSH)" — 7 dars mazmuni.
-- 1-kurs 6-modul "Moliyaviy yordam" (4) va 7-modul "Hujjatlar" (5) — 2026-12-08. Eslatma: 2026-12-07 holatiga College Board CSS Profile va IDOC'ni vaqtincha o'chirgan (6-2 darsda yozilgan); qayta ochilganda darsni yangilang.
+- 1-kurs 6-modul "Moliyaviy yordam" (4), 7-modul "Hujjatlar" (5) va 8-modul "Qabul xatidan keyin" (4) — 2026-12-08. Eslatma: 2026-12-07 holatiga College Board CSS Profile va IDOC'ni vaqtincha o'chirgan (6-2 darsda yozilgan); qayta ochilganda darsni yangilang.
 - Dars sahifasi qolipi `src/pages/uz/top-admission/kurslar/[kurs]/[dars].astro` (qoralama).
 - Kurs sahifasida bajarilgan darslar belgisi.
 - Test 501/501, `astro check` 0 xato, build 178 sahifa, a11y (`--yol=/uz/top-admission/kurslar/`) xatosiz.
@@ -82,7 +82,7 @@ Har PR = 1 modul (yoki 2 ta kichik modul). Har PR'dan keyin muallif ko'radi. Yan
 | 5 Portallar va davlat grantlari (turkiya, vengriya, boshqa) | Universitetning o'z portali; Türkiye Bursları va Stipendium Hungaricum; Grant arizasi bosqichlari | Navbatda (8-mavzu: portallar). Mavjud sahifalar: `/uz/top-admission/turkiye-burslari/`, `/grantlar/` |
 | 6 Moliyaviy yordam (hamma) | Need-based va merit; CSS Profile va ISFAA; Moliyaviy hujjatlar; Grant va stipendiya qidirish | Qurilgan (branch, 2026-12-08) |
 | 7 Hujjatlar (hamma) | Transkript va attestat; Tarjima va notarius; Apostil; Attestatni baholash (WES); Hujjatlar papkasi | Qurilgan (branch, 2026-12-08) |
-| 8 Qabul xatidan keyin (hamma) | Offer'larni solishtirish va tanlash; Depozit va rad etish xati; I-20 va CAS; Viza intervyusi | Navbatda (8-mavzu) |
+| 8 Qabul xatidan keyin (hamma) | Offer'larni solishtirish va tanlash; Depozit va rad etish xati; I-20 va CAS; Viza intervyusi | Qurilgan (branch, 2026-12-08) |
 
 ### 2-kurs "Yozish va hujjatlar" (hamma modullar "hamma uchun")
 | Modul | Darslar |
@@ -97,8 +97,7 @@ Har PR = 1 modul (yoki 2 ta kichik modul). Har PR'dan keyin muallif ko'radi. Yan
 
 ### Tavsiya etilgan PR tartibi
 1. PR A: branch `claude/ta-kurs-darslar-1796666337` (0 va 1-modul) — muallif ruxsati bilan och.
-2. (6 va 7-modul ham shu branch'da, 2026-12-08 qo'shilgan: jami 20 dars.)
-4. PR D: 1-kurs 8-modul Qabul xatidan keyin.
+2. (6, 7 va 8-modul ham shu branch'da, 2026-12-08 qo'shilgan: jami 24 dars.)
 5. PR E: 1-kurs 4-modul UCAS.
 6. PR F: 1-kurs 5-modul Portallar va davlat grantlari.
 7. PR G: 2-kurs 1 va 2-modul.
