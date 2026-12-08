@@ -25,7 +25,10 @@ Muallif 2026-12-07 da qaror qilgan (master reja: https://claude.ai/artifact/SutP
 5. **Muallif qo'shishni so'ragan 8 mavzu** (hammasi rejada bor, pastdagi jadvalga qara): UCAS va universitet portallari; "Why this college"/supplemental; activities list va mukofotlar; moliyaviy yordam (CSS Profile, ISFAA, grant esselari); suhbatga tayyorgarlik; hujjatlar (transkript, tarjima, apostil, WES); qabuldan keyin (offer, I-20/CAS, viza); oyma-oy taqvim.
 6. **Vizual uslub — standart**: "Topshirish yo'llari" kurs sahifasining hozirgi ko'rinishi (Coursera kabi toza va tartibli: chapda modullar, o'ngda holat paneli, ikonkali kartalar; qorong'i mavzuda ham). Muallif aynan shuni yoqtirgan. Hamma yangi kurs/dars sahifalari shu uslubda: `src/styles/ta-kurs.css` (`.ks-*` klasslar), `KursSahifa.astro`, `KursIkon.astro`. Yangi uslub o'ylab topma.
 
-### Ochiq savol (muallifga eslat, javobsiz qurma)
+### Kaplan savoli (HAL QILINGAN, 2026-12-08)
+- Muallif javobi: "Kaplan orqali qabul" va "Kaplan International Pathways" BITTA yo'l. Ikki modul bitta 2-modul "Kaplan International Pathways" (4 dars) ga birlashtirildi, keyingi modullar raqami bittaga surildi (UCAS 3, Portallar 4, Moliyaviy yordam 5, Hujjatlar 6, Qabuldan keyin 7). Pastdagi eski matn tarix uchun.
+
+### (Eski) Ochiq savol
 - **"Kaplan orqali qabul" (2-modul) va "Kaplan International Pathways" (3-modul) farqi.** Muallif hali javob bermagan. Bu ikki modulni qurishdan oldin muallifdan so'ra: ular alohida xizmatmi (masalan, Kaplan'ning universitetga to'g'ridan-to'g'ri ariza yordami va Kaplan International Pathways'ning foundation/pathway dasturlari), yoki bitta modulga birlashtirilsinmi. Javob kelguncha boshqa modullarni qur.
 
 ---
@@ -97,7 +100,7 @@ Har PR = 1 modul (yoki 2 ta kichik modul). Har PR'dan keyin muallif ko'radi. Yan
 
 ### Tavsiya etilgan PR tartibi
 1. PR A: branch `claude/ta-kurs-darslar-1796666337` (0 va 1-modul) — muallif ruxsati bilan och.
-2. (6, 7 va 8-modul ham shu branch'da, 2026-12-08 qo'shilgan: jami 24 dars; 4-modul UCAS ham qo'shildi: jami 29 dars; 5-modul ham: jami 32 dars. 1-kursda faqat Kaplan modullari qoldi. 2-kurs 1 va 2-modul ham qo'shildi: jami 38 dars; 3 va 4-modul ham: jami 45 dars; 2-kurs 5, 6, 7-modul ham: jami 53 dars. Faqat Kaplan modullari (7 dars) qoldi.)
+2. (6, 7 va 8-modul ham shu branch'da, 2026-12-08 qo'shilgan: jami 24 dars; 4-modul UCAS ham qo'shildi: jami 29 dars; 5-modul ham: jami 32 dars. 1-kursda faqat Kaplan modullari qoldi. 2-kurs 1 va 2-modul ham qo'shildi: jami 38 dars; 3 va 4-modul ham: jami 45 dars; 2-kurs 5, 6, 7-modul ham: jami 53 dars. Kaplan moduli ham qurildi (4 dars): JAMI 57 DARS, hamma reja tugadi.)
 10. PR J: 1-kurs 2 va 3-modul (Kaplan) — faqat muallif javobidan keyin.
 11. PR K (yakuniy, faqat muallif "ochamiz" desa): `/kurslar/` sahifalarini `holat="chop-etilgan"` qilish, Top Admission kirish sahifasi va yon panelga "Kurslar" havolasini qo'shish, sitemap/noindex tekshiruvi, `HANDOFF.md` va `CLAUDE.md` "Joriy holat" yangilash.
 

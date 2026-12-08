@@ -277,8 +277,8 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     tekshirildi: T,
   },
 
-  // ---------- 1-kurs, 6-modul: Moliyaviy yordam ----------
-  'topshirish/6-1': {
+  // ---------- 1-kurs, 5-modul: Moliyaviy yordam ----------
+  'topshirish/5-1': {
     slug: 'need-based-va-merit',
     tushuntirish: [
       "Moliyaviy yordamning ikki asosiy turi bor. Need-based yordam oilangiz qancha to'lay olishiga qarab beriladi: universitet oila daromadi va mulkini o'rganib, farqni grant bilan yopadi. Merit yordam esa yutuq, baho yoki iste'dodga qarab beriladi va oila daromadiga bog'liq emas.",
@@ -299,7 +299,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     havolalar: [{ nom: 'Cornell: International first-year and transfer students (financial aid)', url: 'https://finaid.cornell.edu/first-year-and-transfer-students-international' }],
     tekshirildi: '2026-12-08',
   },
-  'topshirish/6-2': {
+  'topshirish/5-2': {
     slug: 'css-profile-va-isfaa',
     tushuntirish: [
       "CSS Profile — College Board'ning onlayn moliyaviy yordam arizasi. Ko'p AQSH universitetlari xalqaro talabadan ham uni so'raydi. Ariza o'quv yili bo'yicha ataladi: masalan, 2027-yil kuzida o'qishni boshlaydigan talaba 2027–28 CSS Profile'ni to'ldiradi. Cornell sahifasiga ko'ra bu ariza 2026-yil 1-oktabrdan keyin ochiladi va har qabul rejasi uchun o'z muddati bor.",
@@ -324,7 +324,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     tekshirildi: '2026-12-08',
   },
-  'topshirish/6-3': {
+  'topshirish/5-3': {
     slug: 'moliyaviy-hujjatlar',
     tushuntirish: [
       "Moliyaviy yordam arizasidagi raqamlar hujjat bilan tasdiqlanadi. Ko'pincha ota-onaning daromad ma'lumotnomasi (ish joyidan), soliq yoki pensiya hujjatlari, bank hisob ma'lumotnomasi so'raladi. CSS Profile so'ragan universitetlar qo'shimcha hujjatlarni IDOC tizimi orqali so'rashi mumkin.",
@@ -345,7 +345,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     havolalar: [{ nom: 'Cornell: International financial aid (IDOC)', url: 'https://finaid.cornell.edu/first-year-and-transfer-students-international' }],
     tekshirildi: '2026-12-08',
   },
-  'topshirish/6-4': {
+  'topshirish/5-4': {
     slug: 'grant-qidirish',
     tushuntirish: [
       "Universitet yordamidan tashqari davlat grantlari (Türkiye Bursları, Stipendium Hungaricum va boshqalar), xalqaro jamg'arma stipendiyalari va O'zbekistondagi dasturlar bor. Har birining o'z arizasi, muddati va talablari bor.",
@@ -370,8 +370,8 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     tekshirildi: '2026-12-08',
   },
 
-  // ---------- 1-kurs, 7-modul: Hujjatlar ----------
-  'topshirish/7-1': {
+  // ---------- 1-kurs, 6-modul: Hujjatlar ----------
+  'topshirish/6-1': {
     slug: 'transkript-va-attestat',
     tushuntirish: [
       "Transkript — o'qigan yillaringizdagi fanlar va baholar ro'yxati. O'zbekistonda bu odatda attestat ilovasi yoki maktab beradigan baholar ko'chirmasi. Chet el universiteti ko'pincha so'nggi 3–4 yil baholarini so'raydi; aniq talab universitet sahifasida.",
@@ -392,7 +392,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     havolalar: [CA_XALQARO, { nom: 'Hujjat chamadoni', url: '/uz/top-admission/vosita/hujjat-chamadoni/', ichki: true }],
     tekshirildi: '2026-12-08',
   },
-  'topshirish/7-2': {
+  'topshirish/6-2': {
     slug: 'tarjima-va-notarius',
     tushuntirish: [
       "Ingliz tilida bo'lmagan hujjatlar uchun tarjima kerak bo'ladi. Universitetlar tarjimaga turli talab qo'yadi: maktab tomonidan tasdiqlangan tarjima, sertifikatlangan tarjimon tarjimasi yoki notarial tasdiq. Qaysi biri kerakligini universitet sahifasidan oling.",
@@ -413,7 +413,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     havolalar: [CA_XALQARO],
     tekshirildi: '2026-12-08',
   },
-  'topshirish/7-3': {
+  'topshirish/6-3': {
     slug: 'apostil',
     tushuntirish: [
       "Apostil — hujjatning haqiqiyligini xalqaro miqyosda tasdiqlovchi belgi. U 1961-yilgi Gaaga Apostil konvensiyasi bo'yicha ishlaydi. O'zbekiston bu konvensiyaga qo'shilgan (HCCH ma'lumoti: qo'shilish hujjati 2011-yil 25-iyulda topshirilgan), shuning uchun O'zbekistonda berilgan hujjatlarga apostil qo'yish mumkin.",
@@ -434,7 +434,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     havolalar: [{ nom: 'HCCH: Apostille Convention, Uzbekistan', url: 'https://www.hcch.net/en/news-archive/?tag=Uzbekistan' }],
     tekshirildi: '2026-12-08',
   },
-  'topshirish/7-4': {
+  'topshirish/6-4': {
     slug: 'wes-baholash',
     tushuntirish: [
       "Ba'zi universitetlar (ko'proq AQSH va Kanadada) chet el hujjatini o'z tizimiga moslab baholashni talab qiladi. Buni WES kabi baholash xizmatlari qiladi. Bu har universitetda shart emas: talab bo'lsagina buyurtma bering.",
@@ -455,7 +455,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     havolalar: [{ nom: 'WES: Understanding WES required documents', url: 'https://www.wes.org/advisor-blog/understanding-wes-required-documents/' }],
     tekshirildi: '2026-12-08',
   },
-  'topshirish/7-5': {
+  'topshirish/6-5': {
     slug: 'hujjatlar-papkasi',
     tushuntirish: [
       "Ariza davomida bir xil hujjat ko'p marta kerak bo'ladi: universitetlarga, grantlarga, keyin vizaga. Hamma hujjatni bitta tartibli papkada saqlang: asl nusxa skani, tarjima, notarial yoki apostil nusxasi alohida fayl.",
@@ -477,8 +477,8 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     tekshirildi: '2026-12-08',
   },
 
-  // ---------- 1-kurs, 8-modul: Qabul xatidan keyin ----------
-  'topshirish/8-1': {
+  // ---------- 1-kurs, 7-modul: Qabul xatidan keyin ----------
+  'topshirish/7-1': {
     slug: 'offerlarni-solishtirish',
     tushuntirish: [
       "Qabul xati (offer yoki admission letter) kelganda birinchi navbatda shartlarini o'qing: shartsiz (unconditional) yoki shartli (conditional) — masalan, yakuniy attestat yoki til natijasini yuborish sharti bilan. Shartli offer'da har shart va uning muddatini yozib oling.",
@@ -498,7 +498,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     keyingi: "Keyingi darsda tanlovni rasmiylashtirasiz: depozit va qolgan universitetlarga javob.",
     tekshirildi: '2026-12-08',
   },
-  'topshirish/8-2': {
+  'topshirish/7-2': {
     slug: 'depozit-va-rad-etish',
     tushuntirish: [
       "Tanlagan universitetga javob berish muddati offer xatida yoki portalda yoziladi. Ko'p universitet joyni band qilish uchun depozit (enrollment deposit) so'raydi; uning summasi, qaytarilishi va to'lash usulini universitet sahifasidan o'qing.",
@@ -519,7 +519,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     keyingi: "Keyingi darsda viza uchun asosiy hujjat: AQSH uchun I-20, Buyuk Britaniya uchun CAS.",
     tekshirildi: '2026-12-08',
   },
-  'topshirish/8-3': {
+  'topshirish/7-3': {
     slug: 'i-20-va-cas',
     tushuntirish: [
       "AQSH: SEVP sertifikatiga ega universitetga qabul qilingach, universitetning mas'ul xodimi (DSO) sizga Form I-20 yuboradi. Buning uchun universitet odatda o'qish xarajatlarini qoplay olishingizni ko'rsatuvchi moliyaviy hujjatlarni so'raydi. I-20 olgach, vizadan oldin I-901 SEVIS to'lovini to'laysiz: qoidaga ko'ra, Davlat departamenti vizani bu to'lovsiz bermaydi.",
@@ -543,7 +543,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     tekshirildi: '2026-12-08',
   },
-  'topshirish/8-4': {
+  'topshirish/7-4': {
     slug: 'viza-intervyusi',
     tushuntirish: [
       "AQSH: talaba vizasiga AQSH elchixonasi yoki konsulligi orqali ariza beriladi. Ariza va suhbat tartibi, navbat va kerakli hujjatlar elchixona sahifasida. I-20 dagi dastur boshlanish sanasidan 30 kun oldingacha AQSHga kirish mumkin. Chegarada CBP xodimi qo'shimcha savol berishi mumkin.",
@@ -570,8 +570,104 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     tekshirildi: '2026-12-08',
   },
 
-  // ---------- 1-kurs, 4-modul: UCAS (Buyuk Britaniya) ----------
-  'topshirish/4-1': {
+  // ---------- 1-kurs, 2-modul: Kaplan International Pathways (muallif qarori 2026-12-08: "Kaplan orqali qabul" va KIP bitta yo'l) ----------
+  'topshirish/2-1': {
+    slug: 'kaplan-pathways-qanday-ishlaydi',
+    tushuntirish: [
+      "Kaplan International Pathways — universitet qabul talabiga hali yetmagan xalqaro o'quvchilar uchun tayyorlov (pathway) dasturlari. Kaplan hamkor universitetlar bilan ishlaydi: Buyuk Britaniyada Angliya va Shotlandiyadagi 16 ta hamkor universitet bor, AQSH, Avstraliya va Yangi Zelandiyada ham dasturlar mavjud.",
+      "Asosiy dastur turlari: Foundation — bakalavr 1-kursiga tayyorlaydi; International Year One (IYO) — universitet 1-kursiga teng o'qish, tugatgach 2-kursga o'tasiz (IYO hozircha faqat Buyuk Britaniyada); Pre-Master's — magistraturaga tayyorlov. AQSHda bunday dasturlar hamkor universitetlarda foundation ko'rinishida (masalan, Pace University va Arizona State University).",
+      "Kaplan'ning yana bir xizmati — University Placement Service: u Buyuk Britaniyadagi 75 dan ortiq universitetga to'g'ridan-to'g'ri arizada yordam beradi. Shuning uchun Kaplan bilan ikki yo'l bor: pathway dasturi orqali yoki ularning yordamida to'g'ridan-to'g'ri ariza.",
+    ],
+    misol: {
+      matn: "Holat: attestat bor (11 yil), IELTS 5.0, Computer Science'ni aniq tanlagan → IYO (Buyuk Britaniya) mos: tugatsa 2-kursga. Boshqa holat: IELTS 6.5, attestat talabga yetadi → pathway shart emas, UCAS orqali to'g'ridan-to'g'ri (Kaplan placement yordami bilan yoki o'zi).",
+      izoh: "Pathway faqat to'g'ridan-to'g'ri qabul imkoni bo'lmaganda kerak. Ballar namuna.",
+    },
+    mashq: "O'zingiz uchun uch variantni solishtiring: to'g'ridan-to'g'ri qabul, Foundation, International Year One. Har biri uchun talabingizga mosligini va qancha vaqt qo'shilishini yozing.",
+    mezonlar: [
+      { id: 'tur', matn: "Foundation, IYO va Pre-Master's farqi yozilgan." },
+      { id: 'moslik', matn: "Uch variant o'zingizning holatingizga solishtirilgan." },
+      { id: 'zarurat', matn: "Pathway nega kerak (yoki kerak emas) asoslangan." },
+    ],
+    keyingi: "Keyingi darsda kirish talablari va ariza tartibi.",
+    havolalar: [
+      { nom: 'Kaplan: UK university guidance for counselors', url: 'https://www.kaplanpathways.com/us/counselors/' },
+      { nom: 'Kaplan: International Year One', url: 'https://www.kaplanpathways.com/study-options/degree-preparation/bachelors/international-year-one/' },
+      { nom: 'Platformalar xaritasi: Pathway', url: '/uz/top-admission/platformalar/', ichki: true },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/2-2': {
+    slug: 'kaplan-kirish-talablari',
+    tushuntirish: [
+      "Kaplan rasmiy sahifasiga ko'ra International Year One uchun kamida 12 yillik ta'lim va UKVI IELTS 4.0–5.5 (yoki qabul qilinadigan ekvivalent) kerak; aniq talab universitet va fanga bog'liq. Dastur davomiyligi ingliz tili va akademik tayyorgarligingizga qarab 6 oydan 18 oygacha.",
+      "Diqqat: O'zbekistonda umumiy o'rta ta'lim 11 yil. 12 yillik talabni qanday qoplash (masalan, Foundation orqali yoki kollej/litsey hujjati bilan) har dastur uchun alohida — ariza berishdan oldin Kaplan maslahatchisidan yozma tasdiq oling.",
+      "Ariza Kaplan'ning o'z tizimi orqali beriladi (UCAS emas). Odatda pasport, attestat va baholar (tarjimasi bilan), ingliz tili natijasi so'raladi. Buyuk Britaniyadagi pathway uchun ingliz tili testi \"UKVI\" turi bo'lishi kerakligini ham tekshiring: viza uchun muhim.",
+    ],
+    misol: {
+      matn: "Dastur: IYO Computing, [universitet] International College. Talab (rasmiy sahifa): 12 yillik ta'lim, UKVI IELTS [ball]. Mening holatim: 11 yil + IELTS Academic 5.5 (UKVI emas) → savollar Kaplan'ga: 11 yillik attestat qabul qilinadimi? UKVI IELTS qayta topshirish kerakmi?",
+      izoh: "Mos kelmaydigan joylar ochiq savol sifatida yozilgan, taxmin qilinmagan.",
+    },
+    mashq: "Tanlagan Kaplan dasturingiz uchun rasmiy talablarni yozing va o'z hujjatlaringiz bilan solishtiring. Mos kelmagan har band uchun Kaplan'ga savol tayyorlang.",
+    mezonlar: [
+      { id: 'talab', matn: "Dasturning ta'lim va til talablari manba bilan yozilgan." },
+      { id: 'solishtir', matn: "O'z hujjatlaringiz har talab bilan solishtirilgan." },
+      { id: 'savol', matn: "11 yillik attestat va UKVI test bo'yicha savollar yozma so'ralgan." },
+    ],
+    keyingi: "Keyingi darsda pathway'dan universitetga o'tish (progression) shartlari.",
+    havolalar: [{ nom: 'Kaplan: International Year One', url: 'https://www.kaplanpathways.com/study-options/degree-preparation/bachelors/international-year-one/' }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/2-3': {
+    slug: 'kaplan-progression',
+    tushuntirish: [
+      "Progression — pathway dasturidan universitet darajasiga o'tish. Kaplan \"kafolatlangan joy\" deydi, lekin shart bilan: dasturni talab qilingan baholar bilan va yaxshi davomat bilan tugatsangiz. Foundation'dan keyin 1-kursga, IYO'dan keyin 2-kursga o'tasiz.",
+      "Har universitet va fan uchun progression talabi alohida (masalan, ma'lum o'rtacha baho). Raqobatli fanlarda talab yuqoriroq bo'lishi mumkin. Bu raqamni ariza berishdan oldin yozma ko'rinishda oling.",
+      "Agar birinchi tanlovingiz talabiga yetmasangiz, Kaplan University Placement Service orqali boshqa variantlar bo'yicha maslahat beradi. Bu zaxira — lekin boshqa universitet yoki fan bo'lishi mumkin, buni oldindan hisobga oling.",
+    ],
+    misol: {
+      matn: "Dastur: IYO Business. Progression (rasmiy jadval): [universitet], Business Management, 2-kurs, talab [o'rtacha baho] va davomat. Zaxira: shu fan boshqa hamkor universitetda, talab pastroq (manba). Xavf: talabga yetmasam, boshqa shahar.",
+      izoh: "Progression raqami taxmin emas, rasmiy jadvaldan.",
+    },
+    mashq: "Tanlagan dasturingiz uchun progression talablari, kafolat shartlari va zaxira variantlarni yozing.",
+    mezonlar: [
+      { id: 'talab', matn: "Progression baho va davomat talabi yozilgan." },
+      { id: 'shart', matn: "Kafolat shartlari tushunilgan va yozilgan." },
+      { id: 'zaxira', matn: "Talabga yetmaslik holati uchun zaxira reja bor." },
+    ],
+    keyingi: "Oxirgi darsda narx, xavflar va Kaplan taklifini baholash.",
+    havolalar: [
+      { nom: 'Kaplan: International Year One', url: 'https://www.kaplanpathways.com/study-options/degree-preparation/bachelors/international-year-one/' },
+      { nom: 'Kaplan: UK university guidance', url: 'https://www.kaplanpathways.com/us/counselors/' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/2-4': {
+    slug: 'kaplan-narx-va-xavflar',
+    tushuntirish: [
+      "Pathway dasturi pullik va odatda universitet to'lovidan alohida. Kaplan narxlarni har college va dastur sahifasidagi \"Fees and dates\" bo'limida beradi; IYO sahifasida eski (2023–24) boshlang'ich narx ko'rsatilgan — joriy narxni albatta har dasturning o'z sahifasidan oling. Yashash, viza va sug'urta xarajati alohida.",
+      "Umumiy xarajatni hisoblang: pathway yili + qolgan universitet yillari + yashash. IYO 1-kursning o'rnini bosadi, Foundation esa o'qishga bir yil qo'shadi. Kaplan'ning progression stipendiyalari bor: shartlarini rasmiy sahifadan tekshiring.",
+      "Xavflar: progression talabiga yetmaslik, to'lovni qaytarish shartlari, vizaning dastur bilan bog'liqligi. Taklifni (offer) qabul qilishdan oldin uchta hujjatni o'qing: progression jadvali, to'lov va qaytarish qoidasi, CAS yoki I-20 qachon beriladi.",
+    ],
+    misol: {
+      matn: "Variant A (IYO, Buyuk Britaniya): pathway yili [rasmiy narx] + 2 yil universitet [rasmiy narx] + yashash → jami [hisob]. Variant B (Foundation + 3 yil): jami [hisob], 1 yil uzoq. Variant C (to'g'ridan-to'g'ri, IELTS'ni oshirib, keyingi yil): jami [hisob], 1 yil kutish. → Qaror oila byudjeti va vaqtga qarab.",
+      izoh: "Narxlar ataylab yozilmagan: faqat rasmiy \"Fees and dates\" sahifasidan.",
+    },
+    mashq: "Kaplan pathway, to'g'ridan-to'g'ri qabul va bir yil kutib IELTS'ni oshirish variantlarining umumiy narxi va vaqtini jadvalda solishtiring. Offer'dagi progression, qaytarish va CAS/I-20 shartlarini yozing.",
+    mezonlar: [
+      { id: 'narx', matn: "Har variantning umumiy narxi rasmiy manbadan hisoblangan." },
+      { id: 'vaqt', matn: "Har variant necha yil olishi yozilgan." },
+      { id: 'xavf', matn: "Progression, qaytarish va viza shartlari o'qilgan." },
+    ],
+    keyingi: "Kaplan moduli tugadi. Buyuk Britaniya uchun UCAS moduliga yoki Moliyaviy yordam moduliga o'ting.",
+    havolalar: [
+      { nom: 'Kaplan: Fees and dates (KIC London namunasi)', url: 'https://www.kaplanpathways.com/where-to-study/kaplan-international-college-london/fees-and-dates/' },
+      { nom: 'Kaplan: UK progression scholarships', url: 'https://www.kaplanpathways.com/how-to-apply/fees-and-costs/scholarships-for-international-students/uk-progression-scolarships/' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 1-kurs, 3-modul: UCAS (Buyuk Britaniya) ----------
+  'topshirish/3-1': {
     slug: 'ucas-hub-va-tanlovlar',
     tushuntirish: [
       "UCAS — Buyuk Britaniya universitetlariga bakalavr arizasi tizimi. Bitta arizada 5 tagacha tanlov (choice) qo'shasiz: bir xil yoki turli kurslar, bir yoki turli universitetlar. 2027-yil qabuli uchun ariza 2026-yil 12-mayda ochilgan, ariza to'lovi 5 tagacha tanlov uchun £34.50.",
@@ -595,7 +691,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     tekshirildi: '2026-12-08',
   },
-  'topshirish/4-2': {
+  'topshirish/3-2': {
     slug: 'ucas-personal-statement',
     tushuntirish: [
       "UCAS personal statement endi 3 savolga javob ko'rinishida: (1) nega shu kurs yoki fanni o'qimoqchisiz; (2) bilim va o'qishingiz sizni bu kursga qanday tayyorlagan; (3) ta'limdan tashqari yana nima qilgansiz va bu tajriba nega foydali.",
@@ -620,7 +716,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     tekshirildi: '2026-12-08',
   },
-  'topshirish/4-3': {
+  'topshirish/3-3': {
     slug: 'ucas-reference',
     tushuntirish: [
       "Har UCAS arizasi reference (tavsiya) talab qiladi. Uni oila a'zosi, do'st yoki sherik yozolmaydi. Odatda maktab yoki kollej yozadi; maktab orqali emas, mustaqil topshirsangiz, maktab, kollej yoki UCAS'da ro'yxatdan o'tgan markazdan so'rashingiz mumkin.",
@@ -641,7 +737,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     havolalar: [{ nom: 'UCAS: Filling in your undergraduate application', url: 'https://www.ucas.com/applying/applying-to-university/filling-in-your-ucas-undergraduate-application' }],
     tekshirildi: '2026-12-08',
   },
-  'topshirish/4-4': {
+  'topshirish/3-4': {
     slug: 'ucas-offer-turlari',
     tushuntirish: [
       "Universitetlar UCAS orqali javob beradi: unconditional offer (joy berildi, shart yo'q), conditional offer (shartlar bajarilsa joy beriladi, masalan yakuniy baho yoki IELTS) yoki rad etish. Natijalar UCAS Hub'da ko'rinadi.",
@@ -662,7 +758,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     havolalar: [{ nom: 'UCAS: Filling in your undergraduate application', url: 'https://www.ucas.com/applying/applying-to-university/filling-in-your-ucas-undergraduate-application' }],
     tekshirildi: '2026-12-08',
   },
-  'topshirish/4-5': {
+  'topshirish/3-5': {
     slug: 'firm-va-insurance',
     tushuntirish: [
       "Hamma javoblar kelgach, offer'lardan ikkitasini tanlaysiz: firm (birinchi tanlov) va insurance (zaxira). Qolganlarini rad etasiz. Firm shartlarini bajarsangiz, o'sha universitetga borasiz; bajarmasangiz va insurance shartlarini bajarsangiz, insurance'ga.",
@@ -684,9 +780,9 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     tekshirildi: '2026-12-08',
   },
 
-  // ---------- 1-kurs, 5-modul: Portallar va davlat grantlari ----------
+  // ---------- 1-kurs, 4-modul: Portallar va davlat grantlari ----------
   // Türkiye Bursları va Stipendium Hungaricum faktlari: src/data/manbalar.ts TB01–TB05, SH01 (rasmiy, 2026-11-05/09).
-  'topshirish/5-1': {
+  'topshirish/4-1': {
     slug: 'universitet-portali',
     tushuntirish: [
       "Ko'p Yevropa, Osiyo va boshqa davlat universitetlari umumiy tizim (Common App, UCAS) ishlatmaydi: ariza universitetning o'z onlayn portali orqali beriladi. Har portalda alohida hisob, alohida hujjat yuklash va ko'pincha alohida ariza to'lovi bo'ladi.",
@@ -707,7 +803,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     havolalar: [{ nom: 'Platformalar xaritasi', url: '/uz/top-admission/platformalar/', ichki: true }],
     tekshirildi: '2026-12-08',
   },
-  'topshirish/5-2': {
+  'topshirish/4-2': {
     slug: 'turkiye-burslari-va-stipendium-hungaricum',
     tushuntirish: [
       "Türkiye Bursları — Türkiye davlat granti. Rasmiy taqvimga ko'ra umumiy ariza har yili 10-yanvardan 20-fevralgacha TBBS onlayn tizimida, keyin baholash, intervyu (aprel–iyun) va natija (avgust boshi). Bakalavr uchun minimal o'zlashtirish 70% (tibbiyot, stomatologiya, farmatsiya 90%), yosh 21 dan kichik. Arizada 12 tagacha tanlov.",
@@ -733,7 +829,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     tekshirildi: '2026-12-08',
   },
-  'topshirish/5-3': {
+  'topshirish/4-3': {
     slug: 'grant-arizasi-bosqichlari',
     tushuntirish: [
       "Davlat granti arizasi odatda bir necha bosqichdan iborat: onlayn ariza va hujjatlar, hujjat tanlovi, intervyu yoki imtihon, natija va joylashtirish (qaysi universitetga). Har bosqichning muddati bor va oldingisidan o'tmasangiz keyingisi bo'lmaydi.",
