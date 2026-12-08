@@ -888,6 +888,156 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     tekshirildi: '2026-12-08',
   },
+
+  // ---------- 2-kurs, 3-modul: Supplemental esselar ----------
+  'yozish/3-1': {
+    slug: 'supplemental-nima',
+    tushuntirish: [
+      "Supplemental — universitetning o'z savollari, personal essay'ga qo'shimcha. Common App'da ular har universitetning My Colleges bo'limida, savollar ro'yxatini \"Writing requirements by college\" sahifasidan oldindan ko'rish mumkin. Ba'zi universitetlarda supplement yo'q, ba'zilarida bir nechta qisqa savol.",
+      "Supplemental odatda uch turga bo'linadi: \"Why us\" (nega shu universitet), \"Why major\" (nega shu yo'nalish) va qisqa shaxsiy savollar (jamoa, qiziqish, sevimli kitob va h.k.). Har bir savol bitta narsani so'raydi: shu narsaga javob bering.",
+      "Supplemental'da personal essay'ni takrorlamang. Bu yangi dalil ko'rsatish uchun imkoniyat: inventaringizdagi boshqa voqealardan foydalaning.",
+    ],
+    misol: {
+      matn: "X universiteti: \"Why us\" (qisqa esse) + 3 ta qisqa savol. Y universiteti: \"Why major\" + jamoa haqida savol. Z universiteti: supplement yo'q. → Har savolga inventardan alohida dalil biriktirildi, takror yo'q.",
+      izoh: "Universitet nomlari namuna; savollar har yili o'zgarishi mumkin.",
+    },
+    mashq: "Ro'yxatingizdagi universitetlarning supplemental savollarini turlarga ajrating va har biriga inventaringizdan bitta takrorlanmaydigan dalil biriktiring.",
+    mezonlar: [
+      { id: 'royxat', matn: "Hamma supplemental savollar yozilgan." },
+      { id: 'tur', matn: "Har savol turi (why us, why major, qisqa) belgilangan." },
+      { id: 'dalil', matn: "Har savolga takrorlanmaydigan dalil biriktirilgan." },
+    ],
+    keyingi: "Keyingi darsda eng ko'p uchraydigan savol: \"Why this college\".",
+    havolalar: [CA_YOZUV_TALAB],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/3-2': {
+    slug: 'why-this-college',
+    tushuntirish: [
+      "\"Why this college\" savoli universitetga qiziqishingiz qanchalik aniq ekanini tekshiradi. Reyting, ob-havo, shahar yoki \"mashhur universitet\" javob emas. Javob — siz bilan universitetning aniq imkoniyati orasidagi bog'lanish.",
+      "Tadqiqot: universitetning rasmiy sahifasidan 2–3 ta aniq narsa toping: kurs, dastur, tadqiqot markazi, talaba tashkiloti, o'qitish usuli. Har biri uchun yozing: bu menga nega kerak, men unga nima olib kelaman.",
+      "Sinov: universitet nomini boshqa universitet nomiga almashtirsangiz, esse baribir to'g'ri bo'lib qolsa, u juda umumiy. Har gap faqat shu universitetga tegishli bo'lsin.",
+    ],
+    misol: {
+      matn: "Umumiy: \"X University has excellent academics and a diverse community.\" Aniq: \"X's undergraduate research program in water systems would let me continue my project on irrigation losses in Khorezm; I would also join the student-run engineering club that builds low-cost filters.\"",
+      izoh: "Aniq variantda universitet imkoniyati o'quvchining tajribasi bilan bog'langan. Nomlar namuna.",
+      til: 'en',
+    },
+    mashq: "Bitta universitet uchun rasmiy sahifadan 3 ta aniq imkoniyat toping va \"Why us\" qoralamasini yozing. Nom almashtirish sinovidan o'tkazing.",
+    mezonlar: [
+      { id: 'imkoniyat', matn: "3 ta aniq imkoniyat rasmiy sahifadan topilgan." },
+      { id: 'boglanish', matn: "Har imkoniyat sizning tajribangiz bilan bog'langan." },
+      { id: 'sinov', matn: "Esse nom almashtirish sinovidan o'tgan." },
+    ],
+    keyingi: "Keyingi darsda \"Why this major\" savoli.",
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/3-3': {
+    slug: 'why-this-major',
+    tushuntirish: [
+      "\"Why this major\" savolida qiziqishingiz qayerdan boshlangani va qanday chuqurlashganini ko'rsatasiz. Bitta \"uyg'onish lahzasi\" emas, harakatlar zanjiri: birinchi qiziqish → o'zingiz nima qildingiz → nimani tushundingiz → endi nimani o'rganmoqchisiz.",
+      "Yo'nalishingizdagi bitta aniq savol yoki muammoni nomlang. \"Kompyuter fanini yaxshi ko'raman\" emas, \"kichik qishloq maktablarida internet sekin bo'lganda ta'lim ilovalari qanday ishlashi meni qiziqtiradi\".",
+      "Hali aniq yo'nalish tanlamagan bo'lsangiz (undecided), buni yashirmang: qaysi ikki-uch soha sizni qiziqtirayotganini va nega ekanini yozing.",
+    ],
+    misol: {
+      matn: "Qiziqish: maktab ilovasi qishloqda ochilmadi → harakat: oflayn rejimli oddiy test ilovasini yozdim → tushuncha: dastur emas, foydalanuvchi sharoiti muhim → savol: past tarmoqli hududlar uchun dasturiy ta'minot qanday loyihalanadi.",
+      izoh: "Zanjir to'rt bo'g'inli, oxirida aniq savol. Voqea namuna.",
+    },
+    mashq: "Tanlagan yo'nalishingiz uchun to'rt bo'g'inli zanjirni yozing va uni qisqa esse qoralamasiga aylantiring.",
+    mezonlar: [
+      { id: 'zanjir', matn: "Qiziqish → harakat → tushuncha → savol zanjiri bor." },
+      { id: 'savol', matn: "Yo'nalishdagi aniq savol yoki muammo nomlangan." },
+      { id: 'harakat', matn: "Kamida bitta o'zingiz qilgan ish ko'rsatilgan." },
+    ],
+    keyingi: "Supplemental moduli tugadi. Keyingi: Maxsus esselar moduli (grant, gap year, transfer).",
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 2-kurs, 4-modul: Maxsus esselar ----------
+  'yozish/4-1': {
+    slug: 'scholarship-esselari',
+    tushuntirish: [
+      "Grant va stipendiya essesi personal essay'dan farq qiladi: u grant beruvchining maqsadiga javob beradi. Avval grantning rasmiy maqsadini o'qing (masalan, yetakchilik, davlatlararo hamkorlik, ma'lum sohani rivojlantirish) va essengiz shu maqsadga qanday mos kelishini ko'rsating.",
+      "Kuchli grant essesining uch qismi: siz kimsiz va nima qilgansiz (dalil bilan), grant sizga nima beradi (aniq dastur va imkoniyat), grantdan keyin nima qilasiz (aniq reja, ayniqsa O'zbekistonga yoki jamiyatga foyda).",
+      "Har grant uchun essani moslang. Bitta essani hamma grantga yuborish ko'rinib qoladi. So'z yoki belgi chegarasini rasmiy talabdan oling.",
+    ],
+    misol: {
+      matn: "Grant maqsadi: hamkor davlat bilan ta'lim aloqalari. Esse: (1) maktabda turk tili to'garagini tashkil qildim, 15 a'zo; (2) muhandislik dasturi va 1 yillik til kursi; (3) qaytgach, viloyatimda suv tejash loyihalarida ishlash va ikki davlat universitetlari o'rtasida talaba almashinuviga yordam.",
+      izoh: "Uch qism grant maqsadiga bog'langan. Mazmun namuna.",
+    },
+    mashq: "Bitta grant tanlang, uning rasmiy maqsadini yozing va uch qismli esse rejasini tuzing. So'ng qoralama yozing.",
+    mezonlar: [
+      { id: 'maqsad', matn: "Grantning rasmiy maqsadi yozilgan." },
+      { id: 'uch', matn: "Uch qism (dalil, grant beradigani, keyingi reja) bor." },
+      { id: 'moslik', matn: "Esse shu grant maqsadiga moslangan." },
+    ],
+    keyingi: "Keyingi darsda gap year essesi.",
+    havolalar: [{ nom: 'Grantlar katalogi', url: '/uz/top-admission/grantlar/', ichki: true }],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/4-2': {
+    slug: 'gap-year-essesi',
+    tushuntirish: [
+      "Gap year — maktab va universitet orasidagi tanaffus yili. Uni yashirish kerak emas: universitetlar bu yilda nima qilganingizni bilmoqchi. Common App 2026–2027 mavsumida Activities bo'limi \"Activities and experiences\" deb nomlandi va maktabdan keyingi majburiyatlarni ham qamraydi.",
+      "Gap year essesi yoki izohida: nega tanaffus qildingiz (sabab qisqa va halol), bu yilda nima qildingiz (ish, o'qish, test tayyorgarligi, oila mas'uliyati, loyiha) va nimani o'rgandingiz. Har faoliyat uchun vaqt va natija yozing.",
+      "Universitet alohida gap year savoli bermasa, bu ma'lumotni Activities va Additional information'da bering. Tanaffus sababini uzoq tushuntirmang: asosiy qism siz qilgan ishga bag'ishlansin.",
+    ],
+    misol: {
+      matn: "Sabab: birinchi yilgi arizalarimda moliyaviy yordam yetmadi. Yil davomida: IELTS 5.5 → 7.0 (6 oy), oilaviy do'konda buxgalteriya (haftasiga 20 soat), onlayn statistika kursi (sertifikat). O'rgandim: vaqtni rejalash va pulni hisoblash.",
+      izoh: "Sabab bitta gap, qolgani faoliyat va natija. Raqamlar namuna.",
+    },
+    mashq: "Gap year'ingiz (yoki rejalashtirilgan) uchun sabab, faoliyatlar (vaqt va natija bilan) va o'rganganlaringizni yozing. Ularni Activities va qisqa esse ko'rinishiga keltiring.",
+    mezonlar: [
+      { id: 'sabab', matn: "Sabab qisqa va halol yozilgan." },
+      { id: 'faoliyat', matn: "Har faoliyat vaqt va natija bilan." },
+      { id: 'joy', matn: "Ma'lumot qaysi bo'limga (esse, Activities, Additional information) borishi aniqlangan." },
+    ],
+    keyingi: "Keyingi darsda transfer essesi.",
+    havolalar: [CA_YANGI],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/4-3': {
+    slug: 'transfer-essesi',
+    tushuntirish: [
+      "Transfer — bir universitetdan boshqasiga o'tish. Common App'da transfer talabalar uchun alohida ariza bor (Common App for transfer). Har universitetning transfer talablari, qabul qilinadigan kreditlar va muddatlari alohida, ko'pincha birinchi kursnikidan farq qiladi.",
+      "Transfer essesining asosiy savoli: nega o'tmoqchisiz va nega aynan shu universitetga. Hozirgi universitetingizni yomonlamang. O'rniga: hozirgi joyda nimani o'rgandingiz, qaysi aniq imkoniyat (dastur, kurs, tadqiqot) u yerda yo'q va yangi universitetda bor.",
+      "Universitet darajasidagi baholaringiz endi asosiy dalil. Ular yaxshilangan bo'lsa yoki maktab baholaridan kuchliroq bo'lsa, buni ko'rsating. Qaysi kreditlaringiz o'tishi mumkinligini qabul bo'limidan so'rang.",
+    ],
+    misol: {
+      matn: "Hozir: O'zbekistonda iqtisodiyot 1-kurs, GPA [rasmiy]. O'rgandim: ekonometrika asoslari, birinchi tadqiqot loyihasi. Yetishmaydi: rivojlanish iqtisodiyoti bo'yicha tadqiqot imkoniyati. Yangi universitetda: shu sohadagi bakalavr tadqiqot dasturi va kurslar (rasmiy sahifa).",
+      izoh: "Hozirgi universitet yomonlanmagan, sabab aniq imkoniyatga asoslangan.",
+    },
+    mashq: "Transfer qilmoqchi bo'lgan universitet uchun \"hozir o'rgandim → yetishmaydi → yangi joyda bor\" jadvalini tuzing va esse qoralamasini yozing. Transfer talablari va muddatini rasmiy sahifadan yozing.",
+    mezonlar: [
+      { id: 'jadval', matn: "O'rgandim → yetishmaydi → bor jadvali tuzilgan." },
+      { id: 'hurmat', matn: "Hozirgi universitet yomonlanmagan." },
+      { id: 'talab', matn: "Transfer talablari, kreditlar va muddat rasmiy manbadan yozilgan." },
+    ],
+    keyingi: "Keyingi darsda Additional information bo'limi.",
+    havolalar: [{ nom: 'Common App: Transfer international resource', url: 'https://www.commonapp.org/static/c89a50d357fb5d5e8e9ddb911ffed933/Resource_TR_International_ENG_2025.06.25_1.pdf' }],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/4-4': {
+    slug: 'additional-information',
+    tushuntirish: [
+      "Additional information — Common App Writing bo'limidagi ixtiyoriy maydon. U arizaning boshqa joyiga sig'magan muhim kontekst uchun: masalan, maktabingizda qaysi fanlar yo'qligi, baholar tizimi, oila sharoiti tufayli baholar pasaygan davr yoki Activities maydonlariga sig'magan muhim tafsilot.",
+      "Bu ikkinchi esse emas. Qisqa, faktga asoslangan, ko'pincha ro'yxat yoki bir necha gap. Agar universitet o'qiganda biror narsani noto'g'ri tushunishi mumkin bo'lsa, shu yerda tushuntiring.",
+      "Bo'sh qoldirish ham normal. Faqat haqiqatan kerak bo'lsa yozing.",
+    ],
+    misol: {
+      matn: "1) Maktabimda AP yoki IB yo'q; eng yuqori matematika kursi — \"Algebra va analiz asoslari\". 2) O'zbekiston baholash tizimi 5 ballik; 5 — eng yuqori baho. 3) 10-sinf 2-choragida otam kasal bo'lgani uchun do'konni yuritdim, shu chorakda fizika bahom 4 ga tushdi.",
+      izoh: "Uchala band qisqa va o'quvchiga kontekst beradi.",
+    },
+    mashq: "Arizangizni o'qib, noto'g'ri tushunilishi mumkin bo'lgan joylarni toping. Kerak bo'lsa, 1–3 bandli Additional information yozing.",
+    mezonlar: [
+      { id: 'tekshiruv', matn: "Ariza kontekst yetishmasligi bo'yicha tekshirilgan." },
+      { id: 'qisqa', matn: "Matn qisqa va faktga asoslangan (yoki ataylab bo'sh)." },
+      { id: 'takror', matn: "Personal essay takrorlanmagan." },
+    ],
+    keyingi: "Maxsus esselar moduli tugadi. Keyingi: Tavsiyanomalar moduli.",
+    havolalar: [CA_BIRINCHI],
+    tekshirildi: '2026-12-08',
+  },
 };
 
 /** Dars mazmuni kaliti */
