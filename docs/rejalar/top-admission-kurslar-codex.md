@@ -1,5 +1,7 @@
 # Top Admission kurslari: Codex uchun to'liq ish prompti
 
+> **HAMMA ISH BAJARILDI (2026-12-08).** Kaplan moduli qurildi, PR #326 va PR #330 merge qilindi (main `10cdc66b`), 57 dars saytda chop etilgan. Bu fayl endi tarix uchun; qolgan ish yo'q. Keyingi ishlar (magistratura, shablonlar, takrorlash) faqat muallif so'rasa.
+
 Holat sanasi: 2026-12-07. Muallif: Javohir (loyiha egasi). Bu faylni Codex'ga to'liq bering yoki "docs/rejalar/top-admission-kurslar-codex.md ni o'qi va bajar" deb ayting.
 
 ---
@@ -47,7 +49,7 @@ Muallif 2026-12-07 da qaror qilgan (master reja: https://claude.ai/artifact/SutP
 - Dars sahifasi qolipi `src/pages/uz/top-admission/kurslar/[kurs]/[dars].astro` (qoralama).
 - Kurs sahifasida bajarilgan darslar belgisi.
 - Test 501/501, `astro check` 0 xato, build 178 sahifa, a11y (`--yol=/uz/top-admission/kurslar/`) xatosiz.
-- **Birinchi ish:** shu branch'ni main bilan solishtir, muallifdan "PR ochaymi?" deb so'ra, ruxsat bo'lsa PR och. Muallif ko'rmaguncha 11 dars matni ham "muallif ko'rigida".
+- ~~**Birinchi ish:** shu branch'ni main bilan solishtir~~ **BAJARILDI:** PR #330 merge qilindi (2026-12-08). Eski matn:, muallifdan "PR ochaymi?" deb so'ra, ruxsat bo'lsa PR och. Muallif ko'rmaguncha 11 dars matni ham "muallif ko'rigida".
 
 **Muhim fayllar:**
 | Fayl | Nima |
@@ -70,7 +72,7 @@ Muallif 2026-12-07 da qaror qilgan (master reja: https://claude.ai/artifact/SutP
 
 ---
 
-## 3. Qolgan ish: dars ro'yxati va PR tartibi
+## 3. Qolgan ish: dars ro'yxati va PR tartibi (BAJARILDI, 2026-12-08)
 
 Har PR = 1 modul (yoki 2 ta kichik modul). Har PR'dan keyin muallif ko'radi. Yangi dars qo'shish uchun faqat `kurslarDarslar.ts` ga yozuv qo'shasan; sahifa, havola, filtr va progress o'zi ishlaydi.
 
@@ -79,8 +81,8 @@ Har PR = 1 modul (yoki 2 ta kichik modul). Har PR'dan keyin muallif ko'radi. Yan
 | --- | --- | --- |
 | 0 Yo'lni tanlash (hamma) | Qaysi yo'l kimga mos; Universitetlar ro'yxatini tuzish; Byudjet va grant asoslari; Umumiy taqvim: qaysi oyda nima qilinadi (8-mavzu: oyma-oy taqvim) | Qurilgan (branch) |
 | 1 Common App (aqsh) | Hisob va profil; Education va transkript; Testlar: SAT, IELTS va test-optional; Activities bo'limi; Writing bo'limi; ED, EA, RD va muddatlar; Topshirish va universitet portallari | Qurilgan (branch) |
-| 2 Kaplan orqali qabul (aqsh, uk, boshqa) | Xizmat qanday ishlaydi; Hujjatlar va bosqichlar; Taklifni baholash | **Kaplan savoli javobidan keyin** |
-| 3 Kaplan International Pathways (aqsh, uk, boshqa) | Foundation, Year One va pre-master; Kirish va progression shartlari; Pathway'dan universitetga; Narx va xavflar | **Kaplan savoli javobidan keyin** |
+| 2 Kaplan orqali qabul (aqsh, uk, boshqa) | Xizmat qanday ishlaydi; Hujjatlar va bosqichlar; Taklifni baholash | Bajarildi: KIP bilan bitta 2-modulga birlashtirildi (PR #330) |
+| 3 Kaplan International Pathways (aqsh, uk, boshqa) | Foundation, Year One va pre-master; Kirish va progression shartlari; Pathway'dan universitetga; Narx va xavflar | Bajarildi: 2-modul "Kaplan International Pathways", 4 dars (PR #330) |
 | 4 UCAS (uk) | UCAS Hub va tanlovlar; Personal statement; Referee va predicted grades; Offer turlari; Firm va insurance | Qurilgan (branch, 2026-12-08) |
 | 5 Portallar va davlat grantlari (turkiya, vengriya, boshqa) | Universitetning o'z portali; Türkiye Bursları va Stipendium Hungaricum; Grant arizasi bosqichlari | Qurilgan (branch, 2026-12-08) |
 | 6 Moliyaviy yordam (hamma) | Need-based va merit; CSS Profile va ISFAA; Moliyaviy hujjatlar; Grant va stipendiya qidirish | Qurilgan (branch, 2026-12-08) |
@@ -99,10 +101,10 @@ Har PR = 1 modul (yoki 2 ta kichik modul). Har PR'dan keyin muallif ko'radi. Yan
 | 7 Suhbat | Suhbat turlari va savollar; Onlayn suhbat texnikasi — Qurilgan (branch, 2026-12-08) |
 
 ### Tavsiya etilgan PR tartibi
-1. PR A: branch `claude/ta-kurs-darslar-1796666337` (0 va 1-modul) — muallif ruxsati bilan och.
+1. ~~PR A: branch `claude/ta-kurs-darslar-1796666337` (0 va 1-modul) — muallif ruxsati bilan och.~~ Bajarildi: PR #330.
 2. (6, 7 va 8-modul ham shu branch'da, 2026-12-08 qo'shilgan: jami 24 dars; 4-modul UCAS ham qo'shildi: jami 29 dars; 5-modul ham: jami 32 dars. 1-kursda faqat Kaplan modullari qoldi. 2-kurs 1 va 2-modul ham qo'shildi: jami 38 dars; 3 va 4-modul ham: jami 45 dars; 2-kurs 5, 6, 7-modul ham: jami 53 dars. Kaplan moduli ham qurildi (4 dars): JAMI 57 DARS, hamma reja tugadi.)
-10. PR J: 1-kurs 2 va 3-modul (Kaplan) — faqat muallif javobidan keyin.
-11. PR K (yakuniy, faqat muallif "ochamiz" desa): `/kurslar/` sahifalarini `holat="chop-etilgan"` qilish, Top Admission kirish sahifasi va yon panelga "Kurslar" havolasini qo'shish, sitemap/noindex tekshiruvi, `HANDOFF.md` va `CLAUDE.md` "Joriy holat" yangilash.
+10. ~~PR J: 1-kurs 2 va 3-modul (Kaplan) — faqat muallif javobidan keyin.~~ Bajarildi: bitta Kaplan moduli, PR #330.
+11. ~~PR K (yakuniy)~~ Bajarildi: PR #330 da sahifalar `chop-etilgan`, kirish plitkasi va yon panelda "Kurslar", HANDOFF yangilangan. Eski matn: `/kurslar/` sahifalarini `holat="chop-etilgan"` qilish, Top Admission kirish sahifasi va yon panelga "Kurslar" havolasini qo'shish, sitemap/noindex tekshiruvi, `HANDOFF.md` va `CLAUDE.md` "Joriy holat" yangilash.
 
 Keyin (bu prompt doirasidan tashqari, faqat muallif so'rasa): magistratura yo'li, ishlangan shablonlar (`shablonlar.json` uslubida), Top Admission takrorlash.
 
@@ -150,9 +152,9 @@ Mac'da build: `PATH=/opt/homebrew/bin:$PATH npm run build` (Node 22+). Telefon (
 - Hisobot qisqa: nima o'zgardi, qaysi faylda, nima sinalmagan, keyingi qadam.
 
 ## 8. Unutma ro'yxati
-- [ ] Kaplan savolini muallifga eslat (2 va 3-modul undan keyin).
+- [x] Kaplan savolini muallifga eslat (hal qilingan 2026-12-08, bitta modul).
 - [ ] Eski 16 darsli kursga tegma.
-- [ ] Hamma yangi sahifalar `qoralama` — ochish faqat muallif qarori bilan (PR K).
+- [x] Hamma yangi sahifalar `qoralama` — ochish faqat muallif qarori bilan (PR K). Ochildi: PR #330.
 - [ ] 8 qo'shimcha mavzu: taqvim (0-4 ✓), UCAS (4-modul), portallar (5), supplemental (2-kurs 3), activities va mukofotlar (1-4 ✓, 2-kurs 6), moliyaviy yordam (6), suhbat (2-kurs 7), hujjatlar (7), qabuldan keyin (8).
 - [ ] Har faktda manba va sana; raqam topilmasa yozilmaydi.
 - [ ] Bepul, to'lov qo'shilmaydi. Magistratura keyin.
