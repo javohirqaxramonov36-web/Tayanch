@@ -2,7 +2,8 @@
 // qolgan qadamlar shu yerda JSON'dan chiziladi: keyin pullik dars RPC javobi ham shu kod bilan chiziladi (3-bosqich).
 // Matn faqat textContent bilan qo'yiladi (innerHTML yo'q). Xatti-harakat: tasdiqlangan 1-bosqich spetsifikatsiyasi
 // (docs/ai-academy-reja.md, docs/interaktiv-dars-standarti.md 10-bo'lim).
-import { darsId, type AiDars, type Qadam, type TanlovQadam, type PromptMashqQadam, type LoyihaQadam } from './darsSxema.ts';
+import { darsId, tanishtiruvmi, type AiDars, type AiDarsYoki, type Qadam, type TanlovQadam, type PromptMashqQadam, type LoyihaQadam } from './darsSxema.ts';
+import { pullikDarsniYukla } from './aiDarsApi.ts';
 import { promptniTekshir, hammasiBajarildi, sozSoni, STANDART_MIN_SOZ } from './promptTekshir.ts';
 import {
   PROGRESS_KALIT, progressniTozala, qadamniBajar, xatoniQayd, joyniYoz, darsniTugat, jamiXp, qadamXp, XP, type AiProgress,
@@ -31,9 +32,11 @@ function el<K extends keyof HTMLElementTagNameMap>(teg: K, sinf?: string, matn?:
 export function aiDarsniBoshla(ildiz: HTMLElement) {
   const manba = ildiz.querySelector<HTMLScriptElement>('script[data-ai-dars]');
   if (!manba) return;
-  const dars = JSON.parse(manba.textContent ?? '{}') as AiDars;
+  const sahifaDars = JSON.parse(manba.textContent ?? '{}') as AiDarsYoki;
+  // Pullik darsda sahifada faqat tanishtiruv: to'liq dars serverdan kelgach almashtiriladi
+  let dars = sahifaDars as AiDars;
   const id = darsId(dars);
-  const n = dars.qadamlar.length;
+  let n = tanishtiruvmi(sahifaDars) ? sahifaDars.qadamSoni : sahifaDars.qadamlar.length;
 
   const $ = <T extends HTMLElement>(s: string) => ildiz.querySelector(s) as T;
   const qadamlarJoy = $<HTMLElement>('[data-qadamlar]');
@@ -51,11 +54,12 @@ export function aiDarsniBoshla(ildiz: HTMLElement) {
   const elon = $<HTMLElement>('[data-elon]');
   const saqlashXato = $<HTMLElement>('[data-saqlash-xato]');
 
-  // Dev'da sinov uchun: ?mock=kirgan | kirmagan | obunasiz (prod build'da e'tiborsiz)
+  // Dev'da sinov uchun (prod build'da e'tiborsiz): ?mock=kirgan | kirmagan | obunasiz; pullik darsda yana obunali | xato.
+  // kirmagandan boshqa har mock kirgan foydalanuvchi deb hisoblanadi.
   const mock = import.meta.env.DEV ? new URLSearchParams(location.search).get('mock') : null;
-  const kirgan = mock === 'kirgan' || mock === 'obunasiz' ? true : mock === 'kirmagan' ? false : kirganFoydalanuvchi() !== null;
-  // 1-bosqichda pullik dars yo'q; obuna tekshiruvi 3-bosqichda RPC (ai_dars_ol) bilan keladi
-  const holat: Darvoza = !kirgan ? 'kirish' : (!dars.bepul || mock === 'obunasiz') ? 'obuna' : 'yoq';
+  const kirgan = mock === 'kirmagan' ? false : mock ? true : kirganFoydalanuvchi() !== null;
+  // Pullik darsda obunani server tekshiradi (ai_dars_ol); bepul darsda ?mock=obunasiz faqat darvozani ko'rish uchun
+  const holat: Darvoza = !kirgan ? 'kirish' : (dars.bepul && mock === 'obunasiz') ? 'obuna' : 'yoq';
 
   const oqi = (): AiProgress => progressniTozala(holatOqi(PROGRESS_KALIT, null));
   const yoz = (p: AiProgress) => {
@@ -73,9 +77,11 @@ export function aiDarsniBoshla(ildiz: HTMLElement) {
 
   // ---------- qadamlarni chizish ----------
   const bolimlar: HTMLElement[] = [$<HTMLElement>('[data-qadam="0"]')];
-  const tayyor: boolean[] = dars.qadamlar.map((q) => q.tur === 'matn' || q.tur === 'misol');
-  const bajarilganlar = new Set(oqi().darslar[id]?.bajarilgan ?? []);
-  dars.qadamlar.forEach((q, i) => { if (bajarilganlar.has(q.id)) tayyor[i] = true; });
+  let tayyor: boolean[] = [];
+  function tayyorniHisobla() {
+    const bajarilganlar = new Set(oqi().darslar[id]?.bajarilgan ?? []);
+    tayyor = dars.qadamlar.map((q) => q.tur === 'matn' || q.tur === 'misol' || bajarilganlar.has(q.id));
+  }
 
   function qadamQobiq(q: Qadam, i: number) {
     const s = el('section', 'ai-qadam');
@@ -273,6 +279,7 @@ export function aiDarsniBoshla(ildiz: HTMLElement) {
     keyingi.disabled = !tayyor[joriy];
     shart.textContent = tayyor[joriy] ? '' : SHART[dars.qadamlar[joriy].tur];
     shart.hidden = tayyor[joriy];
+    korsatkich.max = n;
     korsatkich.value = xulosada ? n : joriy + 1;
     korsatkichMatn.textContent = xulosada ? `${n} / ${n}` : `${joriy + 1} / ${n}`;
   }
@@ -333,31 +340,69 @@ export function aiDarsniBoshla(ildiz: HTMLElement) {
   });
 
   // ---------- boshlash ----------
-  statChiz();
-  if (holat !== 'yoq') {
+  const yuklash = $<HTMLElement>('[data-yuklash]');
+  const yuklashMatn = $<HTMLElement>('[data-yuklash-matn]');
+  const qayta = $<HTMLButtonElement>('[data-qayta]');
+  const xulosaRoyxat = $<HTMLUListElement>('[data-xulosa-royxat]');
+
+  function darvozaniOch(h: Exclude<Darvoza, 'yoq'>) {
     darvoza.hidden = false;
-    darvoza.dataset.holat = holat;
+    darvoza.dataset.holat = h;
     nav.hidden = true;
     kirishHavola.href = `${hisobYoli('kirish')}?keyin=${encodeURIComponent(location.pathname)}`;
-    return;
   }
+
+  statChiz();
+  if (holat !== 'yoq') { darvozaniOch(holat); return; }
   darvoza.hidden = true;
   ildiz.dataset.kirgan = '';
-  dars.qadamlar.slice(1).forEach((q, j) => {
-    const s = qadamChiz(q, j + 1);
-    qadamlarJoy.append(s);
-    bolimlar.push(s);
-  });
-  korsat(Math.min(oqi().darslar[id]?.qadam ?? 0, n - 1), false);
-
-  // Hisob sinxroni (user_state): boshqa qurilmadagi progress kelsa, foydalanuvchi hali harakat qilmagan bo'lsa joyiga o'tadi
-  let harakat = false;
-  ildiz.addEventListener('click', () => { harakat = true; }, { once: true, capture: true });
-  addEventListener('tayanch:holat-yangilandi', (e) => {
-    const k = (e as CustomEvent<{ kalitlar: string[] }>).detail?.kalitlar ?? [];
-    if (!k.includes(PROGRESS_KALIT)) return;
-    statChiz();
-    if (!harakat) korsat(Math.min(oqi().darslar[id]?.qadam ?? 0, n - 1), false);
-  });
   void hisobniUla().catch(() => { /* hisob ishlamasa progress brauzerda qoladi */ });
+
+  if (!tanishtiruvmi(sahifaDars)) { ishgaTushir(); return; }
+  const tanishtiruv = sahifaDars;
+
+  async function yukla() {
+    yuklash.hidden = false;
+    qayta.hidden = true;
+    yuklashMatn.textContent = 'Dars yuklanmoqda…';
+    const r = await pullikDarsniYukla(tanishtiruv, mock);
+    if (r.holat === 'ok') {
+      yuklash.hidden = true;
+      yuklashMatn.textContent = '';
+      dars = r.dars;
+      n = dars.qadamlar.length;
+      xulosaRoyxat.replaceChildren(...dars.xulosa.map((x) => el('li', undefined, x)));
+      ishgaTushir();
+    } else if (r.holat === 'xato') {
+      yuklashMatn.textContent = "Dars yuklanmadi. Internetni tekshirib, qayta urinib ko'ring.";
+      qayta.hidden = false;
+    } else {
+      yuklash.hidden = true;
+      darvozaniOch(r.holat);
+    }
+  }
+  qayta.addEventListener('click', () => { void yukla(); });
+  void yukla();
+
+  // Qadamlarni chizish va boshlash (bepul darsda darhol, pullik darsda server javobidan keyin)
+  function ishgaTushir() {
+    tayyorniHisobla();
+    dars.qadamlar.slice(1).forEach((q, j) => {
+      const s = qadamChiz(q, j + 1);
+      qadamlarJoy.append(s);
+      bolimlar.push(s);
+    });
+    bolimlar[0].querySelector('.qadam-raqam')!.textContent = `Qadam 1 / ${n}`;
+    korsat(Math.min(oqi().darslar[id]?.qadam ?? 0, n - 1), false);
+
+    // Hisob sinxroni (user_state): boshqa qurilmadagi progress kelsa, foydalanuvchi hali harakat qilmagan bo'lsa joyiga o'tadi
+    let harakat = false;
+    ildiz.addEventListener('click', () => { harakat = true; }, { once: true, capture: true });
+    addEventListener('tayanch:holat-yangilandi', (e) => {
+      const k = (e as CustomEvent<{ kalitlar: string[] }>).detail?.kalitlar ?? [];
+      if (!k.includes(PROGRESS_KALIT)) return;
+      statChiz();
+      if (!harakat) korsat(Math.min(oqi().darslar[id]?.qadam ?? 0, n - 1), false);
+    });
+  }
 }

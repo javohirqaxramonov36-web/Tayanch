@@ -11,6 +11,8 @@ export interface AiKurs {
   izoh: string;
   /** Bepul darslar soni; darslar yozilmaguncha null */
   bepulDarslar: number | null;
+  /** Rejadagi jami darslar soni (ADR 007); noma'lum bo'lsa null */
+  jamiDarslar: number | null;
 }
 
 export const aiKurslar: AiKurs[] = [
@@ -19,7 +21,8 @@ export const aiKurslar: AiKurs[] = [
     nomi: 'Prompt Engineering',
     holat: 'tez-orada',
     izoh: "AI'dan aniq va foydali javob olish uchun prompt yozish.",
-    bepulDarslar: null,
+    bepulDarslar: 2,
+    jamiDarslar: 6,
   },
 ];
 
