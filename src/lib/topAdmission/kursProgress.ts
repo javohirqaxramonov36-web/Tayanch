@@ -3,6 +3,8 @@
 // O'qish/yozish sahifa skriptida `darsSaqlash.ts` (oqi/yoz, try/catch) orqali.
 
 export const KURS_KALIT = 'tayanch:top-admission-kurs-progress';
+/** Yangi kurslar (Topshirish yo'llari, Yozish va hujjatlar): kalit ichida `<kurs>/<dars-slug>`. */
+export const KURSLAR_KALIT = 'tayanch:top-admission-kurslar-progress';
 
 export type KursProgress = Record<string, string[]>;
 

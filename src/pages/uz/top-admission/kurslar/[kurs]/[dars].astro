@@ -1,0 +1,174 @@
+---
+// Top Admission yangi kurslar: dars sahifasi /kurslar/<kurs>/<dars>/ (2026-12-07). Qoralama: muallif ko'rigida.
+// Tartib eski kurs darsi bilan bir xil (muallif tasdiqlagan Admission H): Tushuntirish → Ishlangan misol ("Namuna")
+// → Mashq → Tekshiruv mezonlari → Keyingi qadam → Rasmiy manbalar. Ko'rinish: "Topshirish yo'llari" uslubi (ta-kurs.css).
+// Mezonlar <input type="checkbox">: hammasi belgilansa dars "bajarildi". Ball/XP yo'q.
+// Saqlash: localStorage `tayanch:top-admission-kurslar-progress` ({ "<kurs>/<dars>": ["mezon", ...] }), try/catch.
+// JS'siz: belgilash ishlaydi, faqat eslab qolinmaydi.
+import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
+import AdmRoyxat from '../../../../../components/topAdmission/AdmRoyxat.astro';
+import { KURSLAR, type Kurs, type Modul, type Dars } from '../../../../../data/topAdmission/kurslar';
+import type { DarsMazmun } from '../../../../../data/topAdmission/kurslarDarslar';
+import { KURSLAR_KALIT } from '../../../../../lib/topAdmission/kursProgress';
+import { yol } from '../../../../../lib/yol';
+import '../../../../../styles/adm.css';
+import '../../../../../styles/ta-kurs.css';
+
+export function getStaticPaths() {
+  return KURSLAR.flatMap((kurs) => {
+    const tayyor = kurs.modullar.flatMap((m) => m.darslar.map((d, i) => ({ m, d, i }))).filter((x) => x.d.mazmun);
+    return tayyor.map((x, n) => ({
+      params: { kurs: kurs.slug, dars: x.d.mazmun!.slug },
+      props: { kurs, modul: x.m, dars: x.d, tartib: x.i + 1, oldingi: tayyor[n - 1]?.d, keyingi: tayyor[n + 1]?.d },
+    }));
+  });
+}
+
+interface Props { kurs: Kurs; modul: Modul; dars: Dars; tartib: number; oldingi?: Dars; keyingi?: Dars }
+const { kurs, modul, dars, tartib, oldingi, keyingi } = Astro.props;
+const mz = dars.mazmun as DarsMazmun;
+const kursHref = yol(`/uz/top-admission/kurslar/${kurs.slug}/`);
+const kalitDars = `${kurs.slug}/${mz.slug}`;
+const sana = new Intl.DateTimeFormat('uz-Latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(mz.tekshirildi));
+---
+<BolimQobiq
+  title={`${dars.nom} · ${kurs.nom}`}
+  description={`${kurs.nom}, ${modul.nom}: ${dars.nom}. Tushuntirish, namuna, mashq va tekshiruv mezonlari.`}
+  turi="qollanma"
+  bolim="top-admission"
+  holat="chop-etilgan"
+  yol={[kurs.nom]}
+  ota={kursHref}
+>
+  <article class="ichki ks kd" data-kurs-dars={kalitDars} data-mezonlar={mz.mezonlar.map((m) => m.id).join(' ')} data-kalit={KURSLAR_KALIT}>
+    <header class="ks-bosh">
+      <a class="ks-orqaga" href={kursHref}>{kurs.nom}</a>
+      <p class="adm-eyebrow">{modul.raqam}-modul · {modul.nom} · {tartib}-dars</p>
+      <h1 class="ks-h1">{dars.nom}</h1>
+      <p class="kd-holat" data-holat aria-live="polite"></p>
+    </header>
+
+    <div class="ks-tana">
+      <div class="kd-asosiy">
+        <section class="kd-bolak" aria-labelledby="kd-tush">
+          <h2 id="kd-tush">Tushuntirish</h2>
+          {mz.tushuntirish.map((p) => <p>{p}</p>)}
+        </section>
+
+        <section class="kd-bolak kd-misol" aria-labelledby="kd-misol">
+          <div class="kd-misol-bosh">
+            <h2 id="kd-misol">Ishlangan misol</h2>
+            <span class="ks-teg">Namuna</span>
+          </div>
+          <blockquote class="kd-iqtibos" lang={mz.misol.til}>{mz.misol.matn.split('\n').map((q) => <p>{q}</p>)}</blockquote>
+          {mz.misol.izoh && <p class="kd-sust">{mz.misol.izoh}</p>}
+        </section>
+
+        <section class="kd-bolak" aria-labelledby="kd-mashq">
+          <h2 id="kd-mashq">Mashq</h2>
+          <p class="kd-mashq">{mz.mashq}</p>
+        </section>
+
+        <section class="kd-bolak" aria-labelledby="kd-mezon">
+          <h2 id="kd-mezon">Tekshiruv mezonlari</h2>
+          <p class="kd-sust">Mashqni bajarib, mos bandlarni belgilang. Hammasi belgilansa, dars bajarilgan hisoblanadi.</p>
+          <AdmRoyxat yorliq="Tekshiruv mezonlari" qatorlar={mz.mezonlar.map((m) => ({ matn: m.matn, data: { mezon: m.id } }))} />
+          <p class="kd-sust" data-saqlanmaydi hidden>Belgilar saqlanmaydi: brauzer saqlashga ruxsat bermadi. Sahifa baribir ishlaydi.</p>
+        </section>
+
+        <section class="kd-bolak" aria-labelledby="kd-keyingi">
+          <h2 id="kd-keyingi">Keyingi qadam</h2>
+          <p>{mz.keyingi}</p>
+          <nav class="kd-nav" aria-label="Darslar">
+            {oldingi ? <a class="t-tugma t-tugma--ikkinchi" href={yol(oldingi.href!)}>Oldingi: {oldingi.nom}</a> : <span />}
+            {keyingi
+              ? <a class="t-tugma adm-tugma--urgu" href={yol(keyingi.href!)}>Keyingi: {keyingi.nom}</a>
+              : <a class="t-tugma adm-tugma--urgu" href={kursHref}>Kurs dasturi</a>}
+          </nav>
+        </section>
+      </div>
+
+      <aside class="ks-yon" aria-label="Dars haqida">
+        <div class="adm-karta ks-panel">
+          <p class="kd-sust">Modul</p>
+          <p class="kd-panel-nom">{modul.raqam}. {modul.nom}</p>
+          <ol class="kd-modul-darslar">
+            {modul.darslar.map((d, i) => (
+              <li aria-current={d === dars ? 'step' : undefined}>
+                {d.href && d !== dars ? <a href={yol(d.href)}>{i + 1}. {d.nom}</a> : <span>{i + 1}. {d.nom}{!d.href && ' (tez orada)'}</span>}
+              </li>
+            ))}
+          </ol>
+        </div>
+        {mz.havolalar && mz.havolalar.length > 0 && (
+          <div class="adm-karta ks-panel">
+            <h2 class="kd-panel-nom">Manbalar</h2>
+            <ul class="kd-havolalar">
+              {mz.havolalar.map((h) => (
+                <li>{h.ichki
+                  ? <a href={yol(h.url)}>{h.nom}</a>
+                  : <a href={h.url} rel="noopener" lang="en">{h.nom}</a>}</li>
+              ))}
+            </ul>
+            <p class="kd-sust kd-kichik">Tekshirilgan: {sana}. Talab va muddatlarni har qabul yili uchun rasmiy sahifada qayta tekshiring.</p>
+          </div>
+        )}
+      </aside>
+    </div>
+  </article>
+</BolimQobiq>
+
+<script>
+  import { holatOqi, holatYoz } from '../../../../../lib/holat';
+  import { darsBajarildimi, mezonniAlmashtir, progressniTozala } from '../../../../../lib/topAdmission/kursProgress';
+
+  const ildiz = document.querySelector<HTMLElement>('[data-kurs-dars]');
+  if (ildiz) {
+    const dars = ildiz.dataset.kursDars!;
+    const kalit = ildiz.dataset.kalit!;
+    const idlar = (ildiz.dataset.mezonlar ?? '').split(' ').filter(Boolean);
+    const qutilar = [...ildiz.querySelectorAll<HTMLInputElement>('input[data-mezon]')];
+    const holat = ildiz.querySelector<HTMLElement>('[data-holat]')!;
+    const saqlanmaydi = ildiz.querySelector<HTMLElement>('[data-saqlanmaydi]')!;
+    let p = progressniTozala(holatOqi<unknown>(kalit, {}));
+    const belgilangan = new Set(p[dars] ?? []);
+    qutilar.forEach((q) => { q.checked = belgilangan.has(q.dataset.mezon!); });
+
+    const chiz = () => {
+      const n = qutilar.filter((q) => q.checked).length;
+      const tayyor = darsBajarildimi(p, dars, idlar);
+      holat.textContent = tayyor ? 'Dars bajarildi' : n > 0 ? `${idlar.length} tadan ${n} ta mezon belgilangan` : '';
+      holat.dataset.tayyor = tayyor ? '1' : '';
+    };
+    qutilar.forEach((q) => q.addEventListener('change', () => {
+      p = mezonniAlmashtir(p, dars, q.dataset.mezon!, q.checked);
+      saqlanmaydi.hidden = holatYoz(kalit, p);
+      chiz();
+    }));
+    chiz();
+  }
+</script>
+
+<style>
+  .kd .ks-panel { gap: var(--space-3); }
+  .kd-holat { margin: 0; min-height: 1.5em; font-weight: var(--font-weight-semibold); color: var(--color-adm-text-muted); }
+  .kd-holat[data-tayyor="1"] { color: var(--color-adm-text); }
+  .kd-asosiy { display: grid; gap: var(--space-5); min-width: 0; }
+  .kd-bolak { display: grid; gap: var(--space-3); padding: var(--space-6); border: var(--border-width-1) solid var(--color-adm-line); border-radius: var(--radius-lg); background: var(--color-adm-surface); }
+  @media (max-width: 760px) { .kd-bolak { padding: var(--space-5); } }
+  .kd-bolak h2 { margin: 0; font-size: var(--text-h4-size, 1.25rem); }
+  .kd-bolak p { margin: 0; max-width: 72ch; }
+  .kd-misol { background: var(--color-adm-sunken); }
+  .kd-misol-bosh { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+  .kd-iqtibos { margin: 0; padding-left: var(--space-4); border-left: 3px solid var(--color-adm-accent); display: grid; gap: var(--space-2); font-weight: var(--font-weight-semibold); }
+  .kd-mashq { font-weight: var(--font-weight-semibold); }
+  .kd-sust { color: var(--color-adm-text-muted); }
+  .kd-kichik { font-size: var(--text-caption-size); }
+  .kd-nav { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+  .kd-panel-nom { margin: 0; font-size: var(--text-body-size); font-weight: var(--font-weight-bold); }
+  .kd-modul-darslar, .kd-havolalar { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); }
+  .kd-modul-darslar li { padding: var(--space-2) var(--space-3); margin-inline: calc(-1 * var(--space-3)); border-radius: var(--radius-md); color: var(--color-adm-text-muted); }
+  .kd-modul-darslar li[aria-current] { background: var(--color-adm-sunken); color: var(--color-adm-text); font-weight: var(--font-weight-semibold); }
+  .kd-modul-darslar a, .kd-havolalar a { color: var(--color-link); font-weight: var(--font-weight-semibold); }
+  .kd-havolalar li { padding: var(--space-1) 0; }
+</style>

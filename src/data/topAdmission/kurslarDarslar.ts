@@ -1,0 +1,1313 @@
+// Top Admission yangi kurslari: dars mazmuni (master reja, muallif qarori 2026-12-07).
+// Kalit: `<kurs-slug>/<modul-raqam>-<dars-tartibi>` (tartib 1 dan), masalan `topshirish/1-3`.
+// Dars tartibi eski kurs bilan bir xil: Tushuntirish → Ishlangan misol ("Namuna") → Mashq → Tekshiruv mezonlari → Keyingi qadam → Rasmiy manbalar.
+// Faktlar faqat rasmiy manbadan, `tekshirildi` sanasi bilan. Raqam yoki muddat rasmiy sahifada topilmasa, matnda yozilmaydi:
+// o'quvchiga rasmiy sahifani tekshirish aytiladi. Hammasi muallif ko'rigida (sahifalar "Qoralama").
+// Common App manbalari (2026-12-07 tekshirilgan): commonapp.org/apply/first-time-students, "What's new 2026–2027" webinar,
+// "Activities" va "International" resurslari (PDF), essay-prompts sahifasi.
+
+export interface DarsHavola { nom: string; url: string; ichki?: boolean }
+export interface DarsMezon { id: string; matn: string }
+export interface DarsMazmun {
+  slug: string;
+  tushuntirish: string[];
+  misol: { matn: string; izoh?: string; til?: 'en' };
+  mashq: string;
+  mezonlar: DarsMezon[];
+  keyingi: string;
+  havolalar?: DarsHavola[];
+  /** Faktlar tekshirilgan sana (YYYY-MM-DD) */
+  tekshirildi: string;
+}
+
+const CA_BIRINCHI = { nom: 'Common App: Application guide for first-year students', url: 'https://www.commonapp.org/apply/first-time-students' };
+const CA_YANGI = { nom: "Common App: What's new, first-year 2026–2027", url: 'https://commonapp.org/files/webinar_decks/Whats-New-with-Common-App-First-Year-2026-2027.pdf' };
+const CA_XALQARO = { nom: 'Common App: International students resource', url: 'https://www.commonapp.org/static/86c21eb1e58b9961d498aa931e04d31c/Resource_FY_International_ENG_2025.06.24_0.pdf' };
+const CA_ACTIVITIES = { nom: 'Common App: Activities resource', url: 'https://www.commonapp.org/static/f133e7d8d4aa22598e58fdafd14c0e4c/Resource_FY_Activities_ENG_2025.06.25.pdf' };
+const CA_ESSE = { nom: 'Common App: Essay prompts', url: 'https://www.commonapp.org/apply/essay-prompts' };
+const CA_YOZUV_TALAB = { nom: 'Common App: Writing requirements by college', url: 'https://appsupport.commonapp.org/applicantsupport/s/writing-requirements' };
+const T = '2026-12-07';
+
+export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
+  // ---------- 1-kurs, 0-modul: Yo'lni tanlash ----------
+  'topshirish/0-1': {
+    slug: 'qaysi-yol-kimga-mos',
+    tushuntirish: [
+      "Chet el universitetiga bitta umumiy yo'l yo'q. Har davlat va universitet arizani o'z tizimi orqali qabul qiladi: AQSHda ko'pincha Common App, Buyuk Britaniyada UCAS, ko'p Yevropa va Osiyo universitetlarida universitetning o'z portali, davlat grantlarida esa grant dasturining portali (masalan, Türkiye Bursları).",
+      "Yana bir yo'l: pathway (foundation yoki birinchi kurs) dasturlari. Ular to'g'ridan-to'g'ri qabul talabiga hali yetmagan o'quvchi uchun ko'prik. Bunday dasturdan keyin universitetga o'tish o'z shartlariga bog'liq va narxi odatda alohida to'lanadi.",
+      "Yo'lni uch savol bilan tanlang: qaysi davlat (yoki davlatlar), qaysi daraja (bakalavr yoki magistratura) va qancha moliyaviy yordam kerak. Shu uch javob qaysi modullarni o'qishingizni belgilaydi.",
+    ],
+    misol: {
+      matn: "Davlat: AQSH va Turkiya. Daraja: bakalavr. Moliya: to'liq grant kerak. → O'qiladigan modullar: Common App (AQSH), Portallar va davlat grantlari (Türkiye Bursları), Moliyaviy yordam, Hujjatlar. Kaplan va UCAS modullari hozircha kerak emas.",
+      izoh: "Har yo'l uchun bitta sabab yozilgan. Keraksiz modullar ochiq qoldirilgan, lekin rejaga kiritilmagan.",
+    },
+    mashq: "\"Topshirish yo'li\" vositasida uch savolga javob bering. Natijadagi davlatlar uchun qaysi ariza tizimi (Common App, UCAS, portal yoki grant) ishlatilishini va sizga qaysi modullar kerakligini bir ro'yxatga yozing.",
+    mezonlar: [
+      { id: 'uch-savol', matn: "Davlat, daraja va moliya savollariga javob yozilgan." },
+      { id: 'tizim', matn: "Har tanlangan davlat uchun ariza tizimi aniqlangan." },
+      { id: 'modullar', matn: "O'qiladigan modullar ro'yxati tuzilgan." },
+    ],
+    keyingi: "Keyingi darsda tanlangan yo'l bo'yicha universitetlar ro'yxatini tuzasiz.",
+    havolalar: [
+      { nom: "Topshirish yo'li vositasi", url: '/uz/top-admission/vosita/topshirish-yoli/', ichki: true },
+      { nom: 'Platformalar xaritasi', url: '/uz/top-admission/platformalar/', ichki: true },
+    ],
+    tekshirildi: T,
+  },
+  'topshirish/0-2': {
+    slug: 'universitetlar-royxati',
+    tushuntirish: [
+      "Universitetlar ro'yxati reytingdan emas, talablardan boshlanadi. Har universitet uchun uchta narsani rasmiy sahifadan yozing: sizning attestatingiz qabul qilinadimi, til va test talablari qanday, xalqaro talabaga moliyaviy yordam bormi.",
+      "Ro'yxatni guruhlarga ajrating: talabga to'liq mos, talabga yaqin (bir narsa yetishmaydi) va tekshirish kerak (ma'lumot topilmadi). Faqat bitta guruhdan iborat ro'yxat xavfli: hammasi juda qiyin yoki hammasi bir xil bo'lib qoladi.",
+      "Har qatorga manba havolasi va tekshirilgan sana qo'ying. Talablar har qabul yili o'zgarishi mumkin.",
+    ],
+    misol: {
+      matn: "X universiteti · Computer Science · attestat: qabul qilinadi (manba, 2026-12) · til: IELTS talabi bor (manba) · xalqaro yordam: need-based bor (manba) → guruh: talabga mos.\nY universiteti · Economics · attestat: sahifada aniq yozilmagan → qabul bo'limiga savol yuborildi → guruh: tekshirish kerak.",
+      izoh: "Raqamlar ataylab yozilmagan: har universitet uchun ularni rasmiy sahifadan o'zingiz olasiz.",
+    },
+    mashq: "8–12 universitetdan iborat ro'yxat tuzing. Har biriga attestat, til va test, moliyaviy yordam ustunlarini manba bilan to'ldiring va uch guruhga ajrating.",
+    mezonlar: [
+      { id: 'royxat', matn: "Kamida 8 universitet ro'yxatga kiritilgan." },
+      { id: 'manba', matn: "Har talab yonida rasmiy manba havolasi va sana bor." },
+      { id: 'guruh', matn: "Har universitet uch guruhdan biriga ajratilgan." },
+    ],
+    keyingi: "Keyingi darsda shu ro'yxatni byudjet va grant imkoniyatlari bilan solishtirasiz.",
+    havolalar: [
+      { nom: 'Universitetlar katalogi', url: '/uz/top-admission/universitetlar/', ichki: true },
+      { nom: 'Davlatlar', url: '/uz/top-admission/davlatlar/', ichki: true },
+    ],
+    tekshirildi: T,
+  },
+  'topshirish/0-3': {
+    slug: 'byudjet-va-grant',
+    tushuntirish: [
+      "O'qish narxi faqat kontrakt emas. Yillik byudjetga o'qish to'lovi (tuition), yashash, sug'urta, viza va yo'l xarajatlari kiradi. Ko'p universitet o'z sahifasida \"cost of attendance\" yoki taxminiy yillik xarajatni yozadi: shu raqamni oling.",
+      "Moliyaviy yordam ikki asosiy turda bo'ladi: need-based (oilaning moliyaviy holatiga qarab) va merit (yutuqqa qarab). Davlat grantlari (Türkiye Bursları, Stipendium Hungaricum va boshqalar) alohida dastur bo'lib, o'z arizasi va muddati bor.",
+      "Byudjetni oldindan bilish ro'yxatni o'zgartiradi: oilangiz to'lay oladigan summa va kerakli yordam miqdori har universitet qatorida turishi kerak.",
+    ],
+    misol: {
+      matn: "Oila yiliga to'lay oladi: [summa]. X universiteti: cost of attendance [rasmiy summa], xalqaro need-based yordam bor → farq: [hisob]. Y universiteti: yordam yo'q, faqat merit → farq to'liq qoplanmasligi mumkin → ro'yxatda qoladi, lekin \"xavf\" belgisi bilan.",
+      izoh: "Kvadrat qavsdagi joylarni o'z raqamlaringiz bilan to'ldirasiz. Namuna summasi ataylab yozilmagan.",
+    },
+    mashq: "Ro'yxatingizdagi har universitet uchun cost of attendance, yordam turi va oilangiz to'lay oladigan summa orasidagi farqni yozing. Kamida bitta davlat granti yoki arzon yo'lni ko'rib chiqing.",
+    mezonlar: [
+      { id: 'xarajat', matn: "Har universitet uchun rasmiy yillik xarajat yozilgan." },
+      { id: 'yordam', matn: "Yordam turi (need-based, merit yoki yo'q) belgilangan." },
+      { id: 'grant', matn: "Kamida bitta davlat granti yoki arzon yo'l ko'rib chiqilgan." },
+    ],
+    keyingi: "Keyingi darsda hammasini oyma-oy taqvimga joylaysiz.",
+    havolalar: [
+      { nom: 'Grantlar', url: '/uz/top-admission/grantlar/', ichki: true },
+      { nom: "Arzon yo'llar", url: '/uz/top-admission/arzon-yollar/', ichki: true },
+    ],
+    tekshirildi: T,
+  },
+  'topshirish/0-4': {
+    slug: 'umumiy-taqvim',
+    tushuntirish: [
+      "Ariza bir oyda tayyorlanmaydi. Testlar (SAT, IELTS), hujjatlar tarjimasi, tavsiyanomalar va esselar har biri bir necha hafta oladi. Shuning uchun muddatdan orqaga qarab reja tuziladi.",
+      "Avval har universitet va grantning rasmiy muddatini yozing. Keyin har muddatdan oldin: test natijasi qachon tayyor bo'lishi kerak, tavsiyanoma qachon so'raladi, hujjatlar qachon tarjima qilinadi.",
+      "Taqvimni oyma-oy yuriting: har oy uchun 2–4 aniq ish. \"Esse yozish\" emas, \"personal statement birinchi qoralamasi\" kabi tugallanadigan ish.",
+    ],
+    misol: {
+      matn: "Muddat: [universitet rasmiy muddati]. 3 oy oldin: IELTS natijasi tayyor. 2 oy oldin: o'qituvchilardan tavsiyanoma so'ralgan. 6 hafta oldin: attestat tarjimasi tayyor. 1 oy oldin: esse yakuniy tahrir. 1 hafta oldin: ariza tekshiruvi va topshirish.",
+      izoh: "Oraliqlar namuna. O'zingiz test sanasi va hujjat tayyorlash muddatiga qarab moslaysiz.",
+    },
+    mashq: "Ro'yxatingizdagi eng yaqin uchta muddat uchun orqaga qarab oyma-oy reja tuzing. Har oyga 2–4 tugallanadigan ish yozing.",
+    mezonlar: [
+      { id: 'muddat', matn: "Eng yaqin uchta rasmiy muddat manba bilan yozilgan." },
+      { id: 'orqaga', matn: "Har muddat uchun test, tavsiyanoma, hujjat va esse sanalari belgilangan." },
+      { id: 'oyma-oy', matn: "Har oyda 2–4 aniq, tugallanadigan ish bor." },
+    ],
+    keyingi: "0-modul tugadi. Endi tanlagan yo'lingiz modulini oching (AQSH uchun Common App).",
+    havolalar: [
+      { nom: 'Ariza zinapoyasi', url: '/uz/top-admission/qollanma/ariza-zinapoyasi/', ichki: true },
+      { nom: 'Hujjat chamadoni', url: '/uz/top-admission/vosita/hujjat-chamadoni/', ichki: true },
+    ],
+    tekshirildi: T,
+  },
+
+  // ---------- 1-kurs, 1-modul: Common App (AQSH) ----------
+  'topshirish/1-1': {
+    slug: 'common-app-hisob-va-profil',
+    tushuntirish: [
+      "Common App — AQSHdagi ko'p universitetlarga bitta umumiy ariza orqali topshirish tizimi. Har yili 1-avgustda yangi qabul mavsumi uchun ochiladi. 2026–2027 mavsumidan boshlab yangi hisob ochishda email manzilni tasdiqlash shart.",
+      "Hisob uchun doim tekshiradigan, uzoq ishlatiladigan shaxsiy email tanlang: universitetlar xatlari shu manzilga keladi. Ism va familiyani pasportdagidek yozing, chunki keyin I-20 va viza hujjatlari bilan mos kelishi kerak.",
+      "Profile bo'limida manzil, fuqarolik va til ma'lumotlari so'raladi. Xalqaro o'quvchi ham Common App ariza to'lovidan ozod qilinishni (fee waiver) so'rashi mumkin, lekin 2026–2027 dan har universitet fee waiver'ni hammaga, faqat AQSH talabalariga yoki hech kimga qabul qilmasligini o'zi belgilaydi.",
+    ],
+    misol: {
+      matn: "Email: shaxsiy Gmail (maktab emaili emas). Ism: pasportdagidek lotin harflarida. Fee waiver: ro'yxatdagi 8 universitetdan har birining sahifasida fee waiver siyosati tekshirildi, 3 tasida xalqaro talabaga ariza to'lovi yo'q.",
+      izoh: "\"3 tasida\" namuna: sizning ro'yxatingizda bu son boshqacha bo'ladi.",
+    },
+    mashq: "Common App hisobini oching (yoki mavjudini tekshiring), Profile bo'limini to'ldiring. Ro'yxatdagi har universitet uchun ariza to'lovi va fee waiver siyosatini yozing.",
+    mezonlar: [
+      { id: 'hisob', matn: "Hisob ochilgan va email tasdiqlangan." },
+      { id: 'profil', matn: "Profile bo'limi pasport ma'lumotlariga mos to'ldirilgan." },
+      { id: 'tolov', matn: "Har universitet uchun ariza to'lovi va fee waiver siyosati yozilgan." },
+    ],
+    keyingi: "Keyingi darsda Education bo'limi va maktab hujjatlari bilan ishlaysiz.",
+    havolalar: [CA_BIRINCHI, CA_YANGI, CA_XALQARO],
+    tekshirildi: T,
+  },
+  'topshirish/1-2': {
+    slug: 'common-app-education',
+    tushuntirish: [
+      "Education bo'limida maktabingiz, baholaringiz va hozir o'qiyotgan fanlaringiz yoziladi. Ba'zi universitetlar transkriptni o'zingiz kiritishingizni ham so'raydi: bu Courses & Grades bo'limi, u faqat shuni talab qilgan universitet bo'lsa chiqadi.",
+      "Rasmiy transkript va maktab shakllarini (School Report) maslahatchi (counselor) yuboradi. Maktabingizda counselor lavozimi bo'lmasa, Common App akademik hujjatlaringizga kirishi bor istalgan maktab xodimini taklif qilishga ruxsat beradi, eng yaxshisi baholaringiz haqida gapira oladigan odam.",
+      "O'zbek tilidagi attestat va baholarni tarjima qilish talabi universitetga bog'liq. Common App bu savolni universitetga yo'naltiradi: har universitet sahifasida aloqa ma'lumoti bor.",
+    ],
+    misol: {
+      matn: "Counselor: maktab direktorining o'quv ishlari bo'yicha o'rinbosari (baholarimni biladi). Kelishilgan: transkript inglizcha tarjimasi bilan, maktab muhri bilan yuboriladi. Courses & Grades: ro'yxatdagi 2 universitet talab qiladi.",
+      izoh: "Kim counselor bo'lishi oldindan og'zaki kelishib olingan, keyin tizimda taklif yuborilgan.",
+    },
+    mashq: "Maktabingizda kim counselor bo'lishini aniqlang va u bilan gaplashing. Ro'yxatdagi universitetlardan qaysilari Courses & Grades va transkript tarjimasini talab qilishini yozing.",
+    mezonlar: [
+      { id: 'counselor', matn: "Counselor (yoki maktab xodimi) tanlangan va rozi bo'lgan." },
+      { id: 'education', matn: "Education bo'limi to'ldirilgan." },
+      { id: 'tarjima', matn: "Har universitetning transkript va tarjima talabi yozilgan." },
+    ],
+    keyingi: "Keyingi darsda Testing bo'limi: SAT, IELTS va test-optional.",
+    havolalar: [CA_BIRINCHI, CA_XALQARO, { nom: 'Hujjat chamadoni', url: '/uz/top-admission/vosita/hujjat-chamadoni/', ichki: true }],
+    tekshirildi: T,
+  },
+  'topshirish/1-3': {
+    slug: 'common-app-testlar',
+    tushuntirish: [
+      "Testing bo'limida SAT, ACT va boshqa test natijalari o'zingiz tomondan kiritiladi (self-report). Qaysi test kerakligini har universitet o'zi belgilaydi: test talab qiladigan, ixtiyoriy (test-optional) va testni umuman ko'rmaydigan universitetlar bor.",
+      "Ingliz tili testlari ham shu bo'limda. 2026–2027 mavsumida Duolingo English Test, PTE Academic va TOEFL iBT maydonlari yangilangan. IELTS va boshqa testlarni qaysi universitet qabul qilishini uning sahifasidan tekshiring.",
+      "Test-optional universitetda ballni yuborish-yubormaslik qarori sizniki. Qaror uchun universitet o'zi e'lon qilgan qabul qilinganlar ballari oralig'iga (agar e'lon qilgan bo'lsa) solishtiring.",
+    ],
+    misol: {
+      matn: "X universiteti: test talab qilinadi → SAT kiritiladi. Y universiteti: test-optional, e'lon qilingan oraliq rasmiy sahifada bor, mening ballim oraliqdan past → ball yuborilmaydi. Til: har uchala universitet IELTS qabul qiladi (manbalar bilan).",
+      izoh: "Qaror har universitet uchun alohida va manbaga asoslangan.",
+    },
+    mashq: "Ro'yxatdagi har universitet uchun test siyosati va qabul qilinadigan til testlarini yozing. Test-optional universitetlar uchun ball yuborish qarorini sababi bilan yozing.",
+    mezonlar: [
+      { id: 'siyosat', matn: "Har universitetning test siyosati manba bilan yozilgan." },
+      { id: 'til', matn: "Har universitet qabul qiladigan til testlari yozilgan." },
+      { id: 'qaror', matn: "Test-optional universitetlar uchun yuborish qarori sababi bilan bor." },
+    ],
+    keyingi: "Keyingi darsda Activities bo'limini to'ldirasiz.",
+    havolalar: [CA_BIRINCHI, CA_YANGI],
+    tekshirildi: T,
+  },
+  'topshirish/1-4': {
+    slug: 'common-app-activities',
+    tushuntirish: [
+      "Activities bo'limiga 10 tagacha faoliyat yoziladi. 2026–2027 mavsumida bo'lim nomi \"Activities and experiences\" bo'ldi va maktabdan tashqari majburiyatlarni ham qamraydi. Hammasini to'ldirish shart emas: hikoyangizni eng yaxshi aytadiganlarini tanlang.",
+      "Maydonlar qisqa: lavozim 50 belgi, tashkilot nomi 100 belgi, tavsif 150 belgi. Shuning uchun so'zlarni qisqartiring va grammatikani soddalashtiring. Haftasiga soat va yiliga hafta alohida maydonga yoziladi, ularni tavsifga takrorlamang.",
+      "Tartib muhim: eng muhim faoliyat birinchi. Sizga ko'p vaqt olgan, natija bergan yoki boshqalarga ta'sir qilgan ish oldinda tursin. Oilaga yordam yoki ish ham faoliyat hisoblanadi.",
+    ],
+    misol: {
+      matn: "Position: Founder, Math Circle (25 belgi). Organization: School No. 12, Tashkent. Description: Started weekly olympiad club; 18 members; wrote 40 practice sets; 3 members reached regional round.",
+      izoh: "Tavsif fe'l bilan boshlanadi, raqamlar bor, vaqt tavsifda takrorlanmagan. Ism va raqamlar namuna.",
+      til: 'en',
+    },
+    mashq: "Barcha faoliyatlaringizni yozing, keyin eng muhim 10 tasini tanlab tartiblang. Har biriga 150 belgigacha tavsif yozing.",
+    mezonlar: [
+      { id: 'royxat', matn: "Faoliyatlar ro'yxati tuzilgan va muhimlik bo'yicha tartiblangan." },
+      { id: 'chegara', matn: "Har tavsif 150 belgidan oshmaydi va fe'l bilan boshlanadi." },
+      { id: 'raqam', matn: "Har tavsifda kamida bitta aniq natija yoki raqam bor." },
+    ],
+    keyingi: "Keyingi darsda Writing bo'limi: personal essay va universitet savollari.",
+    havolalar: [CA_ACTIVITIES, CA_YANGI],
+    tekshirildi: T,
+  },
+  'topshirish/1-5': {
+    slug: 'common-app-writing',
+    tushuntirish: [
+      "Writing bo'limida bitta personal essay barcha universitetlarga boradi. 2026–2027 mavsumida 7 ta mavzu (prompt) oldingi yildagidek qoldi, ulardan biri \"istalgan mavzu\". So'z chegarasi muharrir oynasida ko'rsatiladi.",
+      "Har universitetning o'z savollari (supplement) My Colleges bo'limida bo'ladi. Ular universitetdan universitetga farq qiladi: ba'zilarida yo'q, ba'zilarida bir nechta qisqa esse. Common App ro'yxatini \"Writing requirements by college\" sahifasidan oldindan ko'rish mumkin.",
+      "Additional information maydoni boshqa joyga sig'magan muhim kontekst uchun: masalan Activities'ga sig'magan tafsilot. Uni ikkinchi esse sifatida ishlatmang.",
+    ],
+    misol: {
+      matn: "Personal essay: 1 ta, hamma universitetga. Supplement: X universiteti 2 ta qisqa savol, Y universiteti \"Why us\" essesi, Z universiteti supplementsiz. Additional information: maktabda AP fanlari yo'qligi haqida 2 gap.",
+      izoh: "Yozish texnikasi 2-kurs \"Yozish va hujjatlar\"da. Bu dars faqat bo'lim tuzilmasi haqida.",
+    },
+    mashq: "Ro'yxatdagi har universitetning supplement savollarini \"Writing requirements\" sahifasidan yozib chiqing va jadval qiling: savol, so'z chegarasi, muddat.",
+    mezonlar: [
+      { id: 'prompt', matn: "7 mavzu o'qilgan va bittasi tanlangan." },
+      { id: 'supplement', matn: "Har universitetning supplement savollari jadvalga yozilgan." },
+      { id: 'additional', matn: "Additional information kerak-kerakmasligi hal qilingan." },
+    ],
+    keyingi: "Keyingi darsda ED, EA va RD muddatlarini tanlaysiz.",
+    havolalar: [CA_ESSE, CA_YOZUV_TALAB],
+    tekshirildi: T,
+  },
+  'topshirish/1-6': {
+    slug: 'ed-ea-rd-muddatlar',
+    tushuntirish: [
+      "Universitetlar qabul rejalarini o'zi tanlaydi: Early Decision (ED), Early Action (EA), Regular Decision (RD) va Rolling. Muddatlar Common App'dagi Requirements jadvalida va Dashboard'da ko'rinadi.",
+      "ED majburiy: qabul qilinsangiz, o'sha universitetga borishga va boshqa arizalarni qaytarib olishga rozilik berasiz. ED uchun ota-onadan ham shakl so'raladi. Moliyaviy yordam taklifini solishtirish imkoni kam bo'lgani uchun xalqaro o'quvchi ED'ni ehtiyotkorlik bilan tanlashi kerak. EA esa majburiy emas.",
+      "Muddat sizning mahalliy vaqtingiz bilan soat 23:59 gacha. Shunga qaramay oxirgi kunni kutmang: sayt yuklamasi va to'lov muammolari bo'lishi mumkin.",
+    ],
+    misol: {
+      matn: "X universiteti: EA (majburiy emas) → erta topshiriladi. Y universiteti: ED bor, lekin moliyaviy yordam taklifini solishtirish kerak → RD tanlandi. Z universiteti: faqat RD.",
+      izoh: "Har tanlov yonida sabab bor. ED faqat eng birinchi tanlov va moliya aniq bo'lsa.",
+    },
+    mashq: "Ro'yxatdagi har universitetning qabul rejalari va muddatlarini Requirements jadvalidan yozing. Har biri uchun qaysi rejani tanlaganingiz va sababini yozing.",
+    mezonlar: [
+      { id: 'rejalar', matn: "Har universitetning qabul rejalari va muddatlari yozilgan." },
+      { id: 'tanlov', matn: "Har universitet uchun reja tanlangan va sababi yozilgan." },
+      { id: 'taqvim', matn: "Muddatlar 0-moduldagi taqvimga kiritilgan." },
+    ],
+    keyingi: "Oxirgi darsda arizani topshirasiz va universitet portallarini kuzatasiz.",
+    havolalar: [CA_XALQARO, CA_BIRINCHI],
+    tekshirildi: T,
+  },
+  'topshirish/1-7': {
+    slug: 'topshirish-va-portallar',
+    tushuntirish: [
+      "Topshirishdan oldin Review and submit bo'limi arizaning PDF ko'rinishini ko'rsatadi. Har sahifani o'qing: kesilgan matn, noto'g'ri sana yoki bo'sh maydon shu yerda ko'rinadi. Har universitet uchun ariza alohida topshiriladi.",
+      "Ba'zi universitetlarda writing supplement faqat shu universitetga ariza topshirilgandan keyin yuboriladi. Tavsiyanomalar va maktab shakllari ham alohida kuzatiladi: Common App'dagi holatni tekshirib boring.",
+      "Topshirgandan keyin ko'p universitet o'z portaliga kirish uchun email yuboradi. Portalda yetishmayotgan hujjatlar, moliyaviy yordam shakllari va qaror chiqadi. Har portal parolini xavfsiz saqlang va haftada bir kiring.",
+    ],
+    misol: {
+      matn: "X universiteti: topshirildi [sana] → portal xati keldi → portalda \"Missing: CSS Profile\" → moliyaviy yordam modulida bajariladi. Y universiteti: topshirildi → tavsiyanoma holati \"Not started\" → o'qituvchiga eslatma yuborildi.",
+      izoh: "Portal holatlari namuna. Har universitet portali boshqacha ko'rinadi.",
+    },
+    mashq: "Birinchi arizangiz uchun PDF ko'rinishni oxirigacha o'qing. Topshirgandan keyin portallar jadvalini tuzing: universitet, portal havolasi, oxirgi tekshiruv sanasi, yetishmayotgan narsa.",
+    mezonlar: [
+      { id: 'pdf', matn: "Ariza PDF ko'rinishi to'liq o'qilgan." },
+      { id: 'holat', matn: "Tavsiyanoma va maktab shakllari holati tekshirilgan." },
+      { id: 'portal', matn: "Portallar jadvali tuzilgan va haftalik tekshiruv rejalashtirilgan." },
+    ],
+    keyingi: "Common App moduli tugadi. Keyingi: Moliyaviy yordam (CSS Profile, ISFAA) va Hujjatlar modullari.",
+    havolalar: [CA_BIRINCHI, CA_XALQARO],
+    tekshirildi: T,
+  },
+
+  // ---------- 1-kurs, 5-modul: Moliyaviy yordam ----------
+  'topshirish/5-1': {
+    slug: 'need-based-va-merit',
+    tushuntirish: [
+      "Moliyaviy yordamning ikki asosiy turi bor. Need-based yordam oilangiz qancha to'lay olishiga qarab beriladi: universitet oila daromadi va mulkini o'rganib, farqni grant bilan yopadi. Merit yordam esa yutuq, baho yoki iste'dodga qarab beriladi va oila daromadiga bog'liq emas.",
+      "Xalqaro talaba uchun muhim savol: universitet qabulda moliyaviy ehtiyojni hisobga oladimi. Need-blind universitet qaror qilishda yordam so'raganingizga qaramaydi; need-aware universitet esa buni omillardan biri sifatida ko'radi. Masalan, Cornell xalqaro bakalavr qabulini rasmiy sahifasida \"need-aware\" deb yozadi.",
+      "Bu ma'lumot har universitetning moliyaviy yordam (financial aid) sahifasida, ko'pincha \"international students\" bo'limida bo'ladi. Uni ro'yxatingizdagi har universitet uchun yozing: yordam turi, need-blind yoki need-aware, qaysi shakllar kerak.",
+    ],
+    misol: {
+      matn: "X universiteti: need-based, xalqaro uchun need-aware, CSS Profile kerak (manba). Y universiteti: faqat merit, alohida ariza yo'q, qabul arizasi asosida ko'riladi (manba). Z universiteti: xalqaro talabaga institutsional yordam yo'q → ro'yxatda faqat to'liq to'lay olsam.",
+      izoh: "Universitet nomlari namuna. Har qator rasmiy sahifadan to'ldiriladi.",
+    },
+    mashq: "Ro'yxatingizdagi har universitet uchun jadval tuzing: yordam turi (need-based, merit, ikkalasi, yo'q), need-blind yoki need-aware, kerakli shakllar, manba havolasi.",
+    mezonlar: [
+      { id: 'tur', matn: "Har universitet uchun yordam turi yozilgan." },
+      { id: 'aware', matn: "Need-blind yoki need-aware ekani manba bilan belgilangan." },
+      { id: 'shakl', matn: "Har universitet so'raydigan shakllar ro'yxati bor." },
+    ],
+    keyingi: "Keyingi darsda eng ko'p so'raladigan ikki shakl: CSS Profile va xalqaro moliyaviy yordam arizasi.",
+    havolalar: [{ nom: 'Cornell: International first-year and transfer students (financial aid)', url: 'https://finaid.cornell.edu/first-year-and-transfer-students-international' }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/5-2': {
+    slug: 'css-profile-va-isfaa',
+    tushuntirish: [
+      "CSS Profile — College Board'ning onlayn moliyaviy yordam arizasi. Ko'p AQSH universitetlari xalqaro talabadan ham uni so'raydi. Ariza o'quv yili bo'yicha ataladi: masalan, 2027-yil kuzida o'qishni boshlaydigan talaba 2027–28 CSS Profile'ni to'ldiradi. Cornell sahifasiga ko'ra bu ariza 2026-yil 1-oktabrdan keyin ochiladi va har qabul rejasi uchun o'z muddati bor.",
+      "Diqqat: 2026-yil 7-dekabr holatiga ko'ra College Board ruxsatsiz faollik sababli CSS Profile va IDOC tizimlarini vaqtincha o'chirgan. Universitetingiz sahifasidagi yangi muddat va ko'rsatmalarni kuzating.",
+      "Ba'zi universitetlar CSS Profile o'rniga yoki unga qo'shimcha o'zining xalqaro talaba moliyaviy yordam arizasini so'raydi (nomi har xil: ISFAA, ISAFA va boshqalar). Bu odatda PDF shakl bo'lib, oila daromadi va xarajatlari so'raladi. Qaysi shakl kerakligini faqat universitet sahifasi aytadi.",
+    ],
+    misol: {
+      matn: "X universiteti: CSS Profile, ED muddati [rasmiy sana], keyin IDOC orqali hujjatlar so'ralishi mumkin. Y universiteti: o'z PDF shakli (international financial aid application), RD muddati bilan birga. Z universiteti: hech qanday shakl yo'q (faqat merit).",
+      izoh: "Sanalar ataylab yozilmagan: har universitet uchun rasmiy sahifadan olasiz.",
+    },
+    mashq: "Ro'yxatingizdagi har universitet uchun kerakli moliyaviy shakl (CSS Profile, o'z shakli yoki yo'q) va uning muddatini yozing. Muddatlarni 0-moduldagi taqvimga qo'shing.",
+    mezonlar: [
+      { id: 'shakl', matn: "Har universitet uchun kerakli shakl aniqlangan." },
+      { id: 'muddat', matn: "Har shaklning rasmiy muddati manba bilan yozilgan." },
+      { id: 'taqvim', matn: "Muddatlar taqvimga kiritilgan." },
+    ],
+    keyingi: "Keyingi darsda shu shakllar uchun oiladan qanday hujjatlar kerakligini tayyorlaysiz.",
+    havolalar: [
+      { nom: 'CSS Profile: Frequently asked questions', url: 'https://cssprofile.collegeboard.org/frequently-asked-questions' },
+      { nom: 'Cornell: International financial aid', url: 'https://finaid.cornell.edu/first-year-and-transfer-students-international' },
+      { nom: 'Bates: International Student Application for Financial Assistance (namuna shakl)', url: 'https://www.bates.edu/financial-services/files/2024/10/2025-26-ISAFA.pdf' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/5-3': {
+    slug: 'moliyaviy-hujjatlar',
+    tushuntirish: [
+      "Moliyaviy yordam arizasidagi raqamlar hujjat bilan tasdiqlanadi. Ko'pincha ota-onaning daromad ma'lumotnomasi (ish joyidan), soliq yoki pensiya hujjatlari, bank hisob ma'lumotnomasi so'raladi. CSS Profile so'ragan universitetlar qo'shimcha hujjatlarni IDOC tizimi orqali so'rashi mumkin.",
+      "Faqat so'ralgan hujjatni yuklang. Cornell sahifasi so'ralmagan hujjatlarni yuklash ko'rib chiqishni sekinlashtirishini yozadi. Hujjat o'zbek yoki rus tilida bo'lsa, inglizcha tarjima kerak bo'ladi.",
+      "Raqamlar bir-biriga mos bo'lishi kerak: arizadagi daromad, ma'lumotnomadagi summa va bank hujjati bir xil davrni ko'rsatsin. Summani so'mda yozsangiz, qaysi kursda dollarga o'girganingizni yozib qo'ying.",
+    ],
+    misol: {
+      matn: "Otaning ish joyidan yillik daromad ma'lumotnomasi (o'zbekcha) + inglizcha tarjima. Onaning daromadi yo'q → bu haqda qisqa izoh. Bank hisobi ma'lumotnomasi. Arizadagi summalar ma'lumotnomalar bilan bir xil, kurs va sana yozilgan.",
+      izoh: "Hujjatlar ro'yxati namuna. Universitet so'ragan ro'yxat ustun turadi.",
+    },
+    mashq: "Oilangiz bilan birga moliyaviy hujjatlar papkasini tuzing: har hujjat, kim beradi, tarjima kerakmi, qachon tayyor bo'ladi.",
+    mezonlar: [
+      { id: 'royxat', matn: "Kerakli moliyaviy hujjatlar ro'yxati tuzilgan." },
+      { id: 'tarjima', matn: "Har hujjat uchun tarjima kerak-kerakmasligi belgilangan." },
+      { id: 'moslik', matn: "Ariza raqamlari hujjatlar bilan solishtirilgan." },
+    ],
+    keyingi: "Keyingi darsda universitetdan tashqari grant va stipendiyalarni qidirasiz.",
+    havolalar: [{ nom: 'Cornell: International financial aid (IDOC)', url: 'https://finaid.cornell.edu/first-year-and-transfer-students-international' }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/5-4': {
+    slug: 'grant-qidirish',
+    tushuntirish: [
+      "Universitet yordamidan tashqari davlat grantlari (Türkiye Bursları, Stipendium Hungaricum va boshqalar), xalqaro jamg'arma stipendiyalari va O'zbekistondagi dasturlar bor. Har birining o'z arizasi, muddati va talablari bor.",
+      "Grantni faqat rasmiy saytidan tekshiring. Pul evaziga \"grant kafolatlaydigan\" xizmatlardan ehtiyot bo'ling: rasmiy grant dasturi ariza uchun vositachi talab qilmaydi. Har grant uchun talab, muddat va qoplanadigan xarajatlarni yozing.",
+      "Grant esselari (scholarship essay) alohida yoziladi: ularni 2-kurs \"Yozish va hujjatlar\"dagi \"Scholarship va grant esselari\" darsida o'rganasiz.",
+    ],
+    misol: {
+      matn: "Türkiye Bursları: bakalavr, ariza [rasmiy muddat], qoplaydi: o'qish, yotoqxona, oylik (rasmiy sahifa). Stipendium Hungaricum: [rasmiy muddat], avval O'zbekiston nomzodligi kerakmi → tekshirish kerak. X jamg'armasi: faqat magistratura → mos emas.",
+      izoh: "Kvadrat qavsdagi muddatlar rasmiy sahifadan to'ldiriladi.",
+    },
+    mashq: "Sizga mos 3–5 grant yoki stipendiyani toping. Har biri uchun rasmiy sayt, talablar, muddat va qoplanadigan xarajatlarni yozing.",
+    mezonlar: [
+      { id: 'royxat', matn: "Kamida 3 grant topilgan va rasmiy sayti yozilgan." },
+      { id: 'talab', matn: "Har grantning talabi va muddati manba bilan yozilgan." },
+      { id: 'xavf', matn: "Pullik vositachisiz, rasmiy yo'l bilan ariza berish rejalangan." },
+    ],
+    keyingi: "Moliyaviy yordam moduli tugadi. Keyingi: Hujjatlar moduli (transkript, tarjima, apostil, WES).",
+    havolalar: [
+      { nom: 'Grantlar katalogi', url: '/uz/top-admission/grantlar/', ichki: true },
+      { nom: 'Türkiye Bursları', url: '/uz/top-admission/turkiye-burslari/', ichki: true },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 1-kurs, 6-modul: Hujjatlar ----------
+  'topshirish/6-1': {
+    slug: 'transkript-va-attestat',
+    tushuntirish: [
+      "Transkript — o'qigan yillaringizdagi fanlar va baholar ro'yxati. O'zbekistonda bu odatda attestat ilovasi yoki maktab beradigan baholar ko'chirmasi. Chet el universiteti ko'pincha so'nggi 3–4 yil baholarini so'raydi; aniq talab universitet sahifasida.",
+      "Common App'da rasmiy transkriptni maktab (counselor) yuboradi. Boshqa tizimlarda (portal, UCAS) o'zingiz yuklaysiz yoki maktab yuboradi: har universitet qoidasini o'qing.",
+      "Attestat hali berilmagan bo'lsa (11-sinfda topshirayotgan bo'lsangiz), joriy baholar bilan topshirasiz va bitirgandan keyin yakuniy hujjatni yuborasiz. Bu shartli qabulning odatiy holati.",
+    ],
+    misol: {
+      matn: "Maktabdan: 9–11-sinf baholari ko'chirmasi, direktor imzosi va muhri bilan. Attestat: 2027-yil iyunda beriladi → qabuldan keyin yuboriladi. Har universitet talabi: X — 3 yil, Y — 4 yil (manba).",
+      izoh: "Yillar soni namuna; har universitet uchun o'zingiz tekshirasiz.",
+    },
+    mashq: "Maktabingizdan baholar ko'chirmasini qanday va qancha vaqtda olish mumkinligini aniqlang. Ro'yxatdagi har universitet necha yillik transkript so'rashini yozing.",
+    mezonlar: [
+      { id: 'maktab', matn: "Ko'chirmani kim, qanday va qancha vaqtda berishi aniqlangan." },
+      { id: 'yillar', matn: "Har universitetning transkript talabi yozilgan." },
+      { id: 'yakuniy', matn: "Yakuniy attestatni yuborish rejasi bor." },
+    ],
+    keyingi: "Keyingi darsda hujjatlarni tarjima qilish va notarial tasdiqlash.",
+    havolalar: [CA_XALQARO, { nom: 'Hujjat chamadoni', url: '/uz/top-admission/vosita/hujjat-chamadoni/', ichki: true }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/6-2': {
+    slug: 'tarjima-va-notarius',
+    tushuntirish: [
+      "Ingliz tilida bo'lmagan hujjatlar uchun tarjima kerak bo'ladi. Universitetlar tarjimaga turli talab qo'yadi: maktab tomonidan tasdiqlangan tarjima, sertifikatlangan tarjimon tarjimasi yoki notarial tasdiq. Qaysi biri kerakligini universitet sahifasidan oling.",
+      "Tarjima so'zma-so'z bo'lsin: baholarni \"yaxshilab\" yoki boshqa tizimga o'girib yozmang. Fan nomlari, baho shkalasi (masalan 5 ballik) va sanalar asl hujjatdagidek qolsin. Baho shkalasini izohlash kerak bo'lsa, buni maktab alohida xatda yozadi.",
+      "Bir nechta universitetga topshirsangiz, bitta sifatli tarjimani hammasiga ishlatish mumkin, agar talablari bir xil bo'lsa. Asl hujjat va tarjimani birga skanerlab saqlang.",
+    ],
+    misol: {
+      matn: "Attestat ilovasi (o'zbekcha) → notariusda tasdiqlangan inglizcha tarjima. Fan nomi: \"Algebra va analiz asoslari\" → \"Algebra and Fundamentals of Analysis\". Baho \"5\" → \"5\" (5 ballik shkala, izoh maktab xatida).",
+      izoh: "Baho boshqa shkalaga o'girilmagan, faqat izohlangan.",
+    },
+    mashq: "Ro'yxatdagi har universitetning tarjima talabini yozing. Bitta hujjatni (masalan, baholar ko'chirmasi) tarjimaga topshirish rejasini tuzing: kim tarjima qiladi, notarius kerakmi, narx va muddatni joyida so'rang.",
+    mezonlar: [
+      { id: 'talab', matn: "Har universitetning tarjima talabi yozilgan." },
+      { id: 'sozma-soz', matn: "Tarjima baholarni o'zgartirmasdan, so'zma-so'z qilinishi rejalangan." },
+      { id: 'reja', matn: "Tarjimon, notarius va muddat aniqlangan." },
+    ],
+    keyingi: "Keyingi darsda apostil: qachon kerak va qanday olinadi.",
+    havolalar: [CA_XALQARO],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/6-3': {
+    slug: 'apostil',
+    tushuntirish: [
+      "Apostil — hujjatning haqiqiyligini xalqaro miqyosda tasdiqlovchi belgi. U 1961-yilgi Gaaga Apostil konvensiyasi bo'yicha ishlaydi. O'zbekiston bu konvensiyaga qo'shilgan (HCCH ma'lumoti: qo'shilish hujjati 2011-yil 25-iyulda topshirilgan), shuning uchun O'zbekistonda berilgan hujjatlarga apostil qo'yish mumkin.",
+      "Hamma universitet apostil so'ramaydi. Ko'p AQSH universitetlari Common App orqali maktab yuborgan hujjat bilan kifoyalanadi. Apostil ko'proq ba'zi Yevropa universitetlari, davlat grantlari va viza jarayonlarida so'raladi.",
+      "Apostilni qaysi idora qo'yishi hujjat turiga bog'liq (ta'lim hujjati, notarial hujjat). Joriy tartib, narx va muddatni O'zbekistondagi vakolatli idoraning rasmiy sahifasidan yoki ariza berishdan oldin bevosita so'rab aniqlang.",
+    ],
+    misol: {
+      matn: "X universiteti (Vengriya): attestatga apostil kerak (manba). Y universiteti (AQSH): apostil so'ralmaydi. Grant: tasdiqlangan nusxa yetarli (manba). → Apostil faqat attestatga, bitta nusxa.",
+      izoh: "Har qarordan oldin rasmiy talab o'qilgan, keraksiz apostil qilinmagan.",
+    },
+    mashq: "Ro'yxatdagi har universitet va grant apostil so'rashini tekshiring. Kerak bo'lsa, qaysi hujjatga va qayerda qo'yilishini aniqlang.",
+    mezonlar: [
+      { id: 'talab', matn: "Har universitet va grant uchun apostil talabi tekshirilgan." },
+      { id: 'hujjat', matn: "Apostil qo'yiladigan hujjatlar ro'yxati bor." },
+      { id: 'idora', matn: "Apostil qo'yadigan idora va tartib rasmiy manbadan aniqlangan." },
+    ],
+    keyingi: "Keyingi darsda attestatni baholash xizmatlari (WES) bilan tanishasiz.",
+    havolalar: [{ nom: 'HCCH: Apostille Convention, Uzbekistan', url: 'https://www.hcch.net/en/news-archive/?tag=Uzbekistan' }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/6-4': {
+    slug: 'wes-baholash',
+    tushuntirish: [
+      "Ba'zi universitetlar (ko'proq AQSH va Kanadada) chet el hujjatini o'z tizimiga moslab baholashni talab qiladi. Buni WES kabi baholash xizmatlari qiladi. Bu har universitetda shart emas: talab bo'lsagina buyurtma bering.",
+      "WES qoidasi: rasmiy akademik hujjatlarni o'quvchi emas, hujjat bergan ta'lim muassasasi yuboradi. Raqamli hamkorlik bo'lmasa, maktab hujjatni yopiq konvertda, yopilgan joyida muhr yoki imzo bilan, to'g'ridan-to'g'ri WES'ga jo'natadi. Konvertda maktab nomi va WES ma'lumot raqamingiz yoziladi.",
+      "Hujjatlar ingliz tiliga tarjima qilingan bo'lishi kerak, WES tarjima xizmatini ko'rsatmaydi. Diplom nusxasi va tarjimani WES hisobingizga yuklash mumkin. Asl hujjatni so'ralmaguncha yubormang: u qaytarilmaydi.",
+    ],
+    misol: {
+      matn: "X universiteti: course-by-course baholash talab qilinadi (manba) → WES'da hisob ochildi, maktab hujjatni yopiq konvertda jo'natadi. Y va Z universitetlari: baholash talab qilinmaydi → buyurtma yo'q.",
+      izoh: "Baholash faqat talab qilgan universitet uchun buyurtma qilingan.",
+    },
+    mashq: "Ro'yxatdagi universitetlardan qaysilari hujjat baholashni talab qilishini tekshiring. Talab bo'lsa, maktab bilan hujjatni qanday yuborishni kelishing.",
+    mezonlar: [
+      { id: 'talab', matn: "Har universitetning baholash talabi tekshirilgan." },
+      { id: 'maktab', matn: "Maktab hujjatni qanday yuborishi kelishilgan (kerak bo'lsa)." },
+      { id: 'tarjima', matn: "Tarjima tayyorligi tekshirilgan." },
+    ],
+    keyingi: "Keyingi darsda hamma hujjatlarni bitta papkaga yig'asiz.",
+    havolalar: [{ nom: 'WES: Understanding WES required documents', url: 'https://www.wes.org/advisor-blog/understanding-wes-required-documents/' }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/6-5': {
+    slug: 'hujjatlar-papkasi',
+    tushuntirish: [
+      "Ariza davomida bir xil hujjat ko'p marta kerak bo'ladi: universitetlarga, grantlarga, keyin vizaga. Hamma hujjatni bitta tartibli papkada saqlang: asl nusxa skani, tarjima, notarial yoki apostil nusxasi alohida fayl.",
+      "Fayl nomini tushunarli qiling: hujjat, til, sana. Pasportdagi ism yozilishi hamma hujjatda bir xil bo'lishini tekshiring: farq bo'lsa (masalan, \"Kh\" va \"X\"), buni oldindan izohlang.",
+      "Har hujjatning amal qilish muddatini yozing: pasport, til testi natijasi, bank ma'lumotnomasi ma'lum vaqtdan keyin eskiradi.",
+    ],
+    misol: {
+      matn: "01-pasport_2026.pdf · 02-attestat_uz.pdf · 02-attestat_en_notarial.pdf · 03-baholar_9-11_en.pdf · 04-IELTS_2026-10.pdf (amal qilish muddati: rasmiy sahifa) · 05-bank_2026-12.pdf.",
+      izoh: "Raqamli prefiks tartibni saqlaydi, til va sana nomda bor.",
+    },
+    mashq: "\"Hujjat chamadoni\" vositasi yordamida hujjatlar ro'yxatini tuzing va papkangizni shu tartibda yig'ing. Har hujjatning amal qilish muddatini yozing.",
+    mezonlar: [
+      { id: 'papka', matn: "Hamma hujjatlar bitta papkada, tushunarli nomlar bilan." },
+      { id: 'ism', matn: "Ism yozilishi hamma hujjatda tekshirilgan." },
+      { id: 'muddat', matn: "Amal qilish muddati bor hujjatlar belgilangan." },
+    ],
+    keyingi: "Hujjatlar moduli tugadi. Keyingi: Qabul xatidan keyin moduli (offer, I-20/CAS, viza).",
+    havolalar: [{ nom: 'Hujjat chamadoni', url: '/uz/top-admission/vosita/hujjat-chamadoni/', ichki: true }],
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 1-kurs, 7-modul: Qabul xatidan keyin ----------
+  'topshirish/7-1': {
+    slug: 'offerlarni-solishtirish',
+    tushuntirish: [
+      "Qabul xati (offer yoki admission letter) kelganda birinchi navbatda shartlarini o'qing: shartsiz (unconditional) yoki shartli (conditional) — masalan, yakuniy attestat yoki til natijasini yuborish sharti bilan. Shartli offer'da har shart va uning muddatini yozib oling.",
+      "Bir nechta offer bo'lsa, ularni bir jadvalda solishtiring: yillik umumiy xarajat, moliyaviy yordam (grant va qarz alohida), qolgan to'lanadigan summa, dastur va joylashuv. Grant bir yillikmi yoki har yil yangilanadimi, qanday shart bilan — shuni ham yozing.",
+      "Moliyaviy yordam taklifi yetmasa, universitetning moliyaviy yordam bo'limiga murojaat qilib, holatingiz o'zgargan bo'lsa qayta ko'rib chiqishni so'rash mumkin. Bu imkon har universitetda bor-yo'qligini uning sahifasidan tekshiring.",
+    ],
+    misol: {
+      matn: "X universiteti: shartsiz offer, umumiy xarajat [rasmiy summa], grant [summa, har yil yangilanadi], oila to'laydi: [hisob]. Y universiteti: shartli (IELTS natijasini [sana]gacha yuborish), grant yo'q, oila to'laydi: [hisob]. → X tanlanadi: qolgan summa oila imkoniyatiga sig'adi.",
+      izoh: "Qaror summalar va shartlar asosida, kvadrat qavsdagilar offer xatidan olinadi.",
+    },
+    mashq: "Olgan (yoki kutayotgan) offer'laringiz uchun solishtirish jadvali tuzing: shartlar, umumiy xarajat, grant, qolgan summa, javob berish muddati.",
+    mezonlar: [
+      { id: 'shart', matn: "Har offer'ning shartlari va muddatlari yozilgan." },
+      { id: 'pul', matn: "Har offer uchun oila to'laydigan qolgan summa hisoblangan." },
+      { id: 'qaror', matn: "Tanlov sababi bilan yozilgan." },
+    ],
+    keyingi: "Keyingi darsda tanlovni rasmiylashtirasiz: depozit va qolgan universitetlarga javob.",
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/7-2': {
+    slug: 'depozit-va-rad-etish',
+    tushuntirish: [
+      "Tanlagan universitetga javob berish muddati offer xatida yoki portalda yoziladi. Ko'p universitet joyni band qilish uchun depozit (enrollment deposit) so'raydi; uning summasi, qaytarilishi va to'lash usulini universitet sahifasidan o'qing.",
+      "Bir vaqtda bir nechta universitetga depozit to'lash (double deposit) ko'p universitetlarda taqiqlangan yoki qabulni bekor qilishga sabab bo'lishi mumkin. Early Decision bilan qabul qilingan bo'lsangiz, boshqa arizalarni qaytarib olishingiz shart.",
+      "Qolgan universitetlarga qisqa va xushmuomala rad etish xati yozing yoki portalda \"decline\" tugmasini bosing. Bu joyingizni navbatda kutayotgan boshqa talabaga beradi.",
+    ],
+    misol: {
+      matn: "Dear Admissions Committee, thank you for offering me a place in the Class of 2031. After careful consideration, I have decided to enroll at another university. I am grateful for your time and wish you all the best. Sincerely, [Ism]",
+      izoh: "Qisqa, minnatdorchilik bilan, sabab tafsilotisiz. Ism va yil namuna.",
+      til: 'en',
+    },
+    mashq: "Tanlagan universitetning depozit summasi, muddati va to'lash usulini yozing. Qolgan universitetlar uchun rad etish xatini tayyorlang yoki portaldagi \"decline\" yo'lini toping.",
+    mezonlar: [
+      { id: 'depozit', matn: "Depozit summasi, muddati va to'lash usuli yozilgan." },
+      { id: 'bitta', matn: "Faqat bitta universitetga depozit rejalangan." },
+      { id: 'rad', matn: "Qolgan universitetlarga javob tayyor." },
+    ],
+    keyingi: "Keyingi darsda viza uchun asosiy hujjat: AQSH uchun I-20, Buyuk Britaniya uchun CAS.",
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/7-3': {
+    slug: 'i-20-va-cas',
+    tushuntirish: [
+      "AQSH: SEVP sertifikatiga ega universitetga qabul qilingach, universitetning mas'ul xodimi (DSO) sizga Form I-20 yuboradi. Buning uchun universitet odatda o'qish xarajatlarini qoplay olishingizni ko'rsatuvchi moliyaviy hujjatlarni so'raydi. I-20 olgach, vizadan oldin I-901 SEVIS to'lovini to'laysiz: qoidaga ko'ra, Davlat departamenti vizani bu to'lovsiz bermaydi.",
+      "Buyuk Britaniya: shartsiz offer olgach, litsenziyali universitet sizga CAS (Confirmation of Acceptance for Studies) raqamini yuboradi. Bu raqam Student visa arizasiga yoziladi. GOV.UK qoidasi: vizaga CAS olinganidan keyin 6 oy ichida ariza berish kerak.",
+      "I-20 yoki CAS'dagi ism, tug'ilgan sana va dastur ma'lumotlarini pasport bilan solishtiring. Xato bo'lsa, viza arizasidan oldin universitetdan tuzatishni so'rang.",
+    ],
+    misol: {
+      matn: "AQSH: depozit to'landi → universitet moliyaviy hujjatlarni so'radi → I-20 keldi, ism pasportdagidek → I-901 SEVIS to'lovi to'landi, kvitansiya saqlandi → viza arizasiga o'tildi.",
+      izoh: "Ketma-ketlik muhim: SEVIS to'lovi vizadan oldin.",
+    },
+    mashq: "Tanlagan davlatingiz uchun (AQSH yoki Buyuk Britaniya) I-20 yoki CAS olish bosqichlarini universitet sahifasidan yozing: qanday hujjat so'raladi, qachon yuboriladi.",
+    mezonlar: [
+      { id: 'bosqich', matn: "I-20 yoki CAS olish bosqichlari yozilgan." },
+      { id: 'hujjat', matn: "Universitet so'raydigan moliyaviy hujjatlar aniqlangan." },
+      { id: 'tekshiruv', matn: "Hujjatdagi ma'lumotlarni pasport bilan solishtirish rejalangan." },
+    ],
+    keyingi: "Oxirgi darsda viza arizasi va suhbatga tayyorlanasiz.",
+    havolalar: [
+      { nom: 'Study in the States: F-1 postsecondary guide', url: 'https://studyinthestates.dhs.gov/guide/f-1/f-1-postsecondary' },
+      { nom: 'GOV.UK: Student visa, your course (CAS)', url: 'https://www.gov.uk/student-visa/course' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/7-4': {
+    slug: 'viza-intervyusi',
+    tushuntirish: [
+      "AQSH: talaba vizasiga AQSH elchixonasi yoki konsulligi orqali ariza beriladi. Ariza va suhbat tartibi, navbat va kerakli hujjatlar elchixona sahifasida. I-20 dagi dastur boshlanish sanasidan 30 kun oldingacha AQSHga kirish mumkin. Chegarada CBP xodimi qo'shimcha savol berishi mumkin.",
+      "Buyuk Britaniya: Student visa arizasi onlayn, CAS raqami bilan. Shaxsni tasdiqlash, ingliz tili, kerak bo'lsa sil (tuberkulyoz) tekshiruvi va ba'zi kurslar uchun ATAS talab qilinadi. Kerakli dalillar ro'yxati GOV.UK'da.",
+      "Suhbatda (bo'lsa) aniq va qisqa javob bering: nima o'qiysiz, nega shu universitet, kim to'laydi, o'qishdan keyingi rejangiz. Javoblar hujjatlaringizga mos bo'lsin. Yodlangan matn emas, o'z so'zlaringiz.",
+    ],
+    misol: {
+      matn: "Savol: Why this university? Javob: I will study Computer Science; the program offers undergraduate research in machine learning from the second year, which matches my project on crop data. Savol: Who is paying? Javob: My university grant covers most of the cost; my parents cover the rest, as shown in the bank statement.",
+      izoh: "Javob qisqa, aniq, hujjatlar bilan mos. Mazmun namuna: o'z holatingizni yozing.",
+      til: 'en',
+    },
+    mashq: "Davlatingiz elchixonasi yoki GOV.UK sahifasidan viza bosqichlari va hujjatlar ro'yxatini yozing. Suhbatdagi 4 asosiy savolga (nima, nega, kim to'laydi, keyin nima) o'z javoblaringizni tayyorlang.",
+    mezonlar: [
+      { id: 'bosqich', matn: "Viza bosqichlari va hujjatlar rasmiy sahifadan yozilgan." },
+      { id: 'javob', matn: "4 asosiy savolga o'z javoblaringiz tayyor." },
+      { id: 'moslik', matn: "Javoblar hujjatlaringiz bilan solishtirilgan." },
+    ],
+    keyingi: "Topshirish yo'llari kursining asosiy qismi tugadi. Esse, tavsiyanoma va suhbat uchun 2-kurs \"Yozish va hujjatlar\"ga o'ting.",
+    havolalar: [
+      { nom: 'Study in the States: F-1 postsecondary guide', url: 'https://studyinthestates.dhs.gov/guide/f-1/f-1-postsecondary' },
+      { nom: 'U.S. Department of State: Student visa', url: 'https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html' },
+      { nom: 'GOV.UK: Student visa', url: 'https://www.gov.uk/student-visa' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 1-kurs, 2-modul: Kaplan International Pathways (muallif qarori 2026-12-08: "Kaplan orqali qabul" va KIP bitta yo'l) ----------
+  'topshirish/2-1': {
+    slug: 'kaplan-pathways-qanday-ishlaydi',
+    tushuntirish: [
+      "Kaplan International Pathways — universitet qabul talabiga hali yetmagan xalqaro o'quvchilar uchun tayyorlov (pathway) dasturlari. Kaplan hamkor universitetlar bilan ishlaydi: Buyuk Britaniyada Angliya va Shotlandiyadagi 16 ta hamkor universitet bor, AQSH, Avstraliya va Yangi Zelandiyada ham dasturlar mavjud.",
+      "Asosiy dastur turlari: Foundation — bakalavr 1-kursiga tayyorlaydi; International Year One (IYO) — universitet 1-kursiga teng o'qish, tugatgach 2-kursga o'tasiz (IYO hozircha faqat Buyuk Britaniyada); Pre-Master's — magistraturaga tayyorlov. AQSHda bunday dasturlar hamkor universitetlarda foundation ko'rinishida (masalan, Pace University va Arizona State University).",
+      "Kaplan'ning yana bir xizmati — University Placement Service: u Buyuk Britaniyadagi 75 dan ortiq universitetga to'g'ridan-to'g'ri arizada yordam beradi. Shuning uchun Kaplan bilan ikki yo'l bor: pathway dasturi orqali yoki ularning yordamida to'g'ridan-to'g'ri ariza.",
+    ],
+    misol: {
+      matn: "Holat: attestat bor (11 yil), IELTS 5.0, Computer Science'ni aniq tanlagan → IYO (Buyuk Britaniya) mos: tugatsa 2-kursga. Boshqa holat: IELTS 6.5, attestat talabga yetadi → pathway shart emas, UCAS orqali to'g'ridan-to'g'ri (Kaplan placement yordami bilan yoki o'zi).",
+      izoh: "Pathway faqat to'g'ridan-to'g'ri qabul imkoni bo'lmaganda kerak. Ballar namuna.",
+    },
+    mashq: "O'zingiz uchun uch variantni solishtiring: to'g'ridan-to'g'ri qabul, Foundation, International Year One. Har biri uchun talabingizga mosligini va qancha vaqt qo'shilishini yozing.",
+    mezonlar: [
+      { id: 'tur', matn: "Foundation, IYO va Pre-Master's farqi yozilgan." },
+      { id: 'moslik', matn: "Uch variant o'zingizning holatingizga solishtirilgan." },
+      { id: 'zarurat', matn: "Pathway nega kerak (yoki kerak emas) asoslangan." },
+    ],
+    keyingi: "Keyingi darsda kirish talablari va ariza tartibi.",
+    havolalar: [
+      { nom: 'Kaplan: UK university guidance for counselors', url: 'https://www.kaplanpathways.com/us/counselors/' },
+      { nom: 'Kaplan: International Year One', url: 'https://www.kaplanpathways.com/study-options/degree-preparation/bachelors/international-year-one/' },
+      { nom: 'Platformalar xaritasi: Pathway', url: '/uz/top-admission/platformalar/', ichki: true },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/2-2': {
+    slug: 'kaplan-kirish-talablari',
+    tushuntirish: [
+      "Kaplan rasmiy sahifasiga ko'ra International Year One uchun kamida 12 yillik ta'lim va UKVI IELTS 4.0–5.5 (yoki qabul qilinadigan ekvivalent) kerak; aniq talab universitet va fanga bog'liq. Dastur davomiyligi ingliz tili va akademik tayyorgarligingizga qarab 6 oydan 18 oygacha.",
+      "Diqqat: O'zbekistonda umumiy o'rta ta'lim 11 yil. 12 yillik talabni qanday qoplash (masalan, Foundation orqali yoki kollej/litsey hujjati bilan) har dastur uchun alohida — ariza berishdan oldin Kaplan maslahatchisidan yozma tasdiq oling.",
+      "Ariza Kaplan'ning o'z tizimi orqali beriladi (UCAS emas). Odatda pasport, attestat va baholar (tarjimasi bilan), ingliz tili natijasi so'raladi. Buyuk Britaniyadagi pathway uchun ingliz tili testi \"UKVI\" turi bo'lishi kerakligini ham tekshiring: viza uchun muhim.",
+    ],
+    misol: {
+      matn: "Dastur: IYO Computing, [universitet] International College. Talab (rasmiy sahifa): 12 yillik ta'lim, UKVI IELTS [ball]. Mening holatim: 11 yil + IELTS Academic 5.5 (UKVI emas) → savollar Kaplan'ga: 11 yillik attestat qabul qilinadimi? UKVI IELTS qayta topshirish kerakmi?",
+      izoh: "Mos kelmaydigan joylar ochiq savol sifatida yozilgan, taxmin qilinmagan.",
+    },
+    mashq: "Tanlagan Kaplan dasturingiz uchun rasmiy talablarni yozing va o'z hujjatlaringiz bilan solishtiring. Mos kelmagan har band uchun Kaplan'ga savol tayyorlang.",
+    mezonlar: [
+      { id: 'talab', matn: "Dasturning ta'lim va til talablari manba bilan yozilgan." },
+      { id: 'solishtir', matn: "O'z hujjatlaringiz har talab bilan solishtirilgan." },
+      { id: 'savol', matn: "11 yillik attestat va UKVI test bo'yicha savollar yozma so'ralgan." },
+    ],
+    keyingi: "Keyingi darsda pathway'dan universitetga o'tish (progression) shartlari.",
+    havolalar: [{ nom: 'Kaplan: International Year One', url: 'https://www.kaplanpathways.com/study-options/degree-preparation/bachelors/international-year-one/' }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/2-3': {
+    slug: 'kaplan-progression',
+    tushuntirish: [
+      "Progression — pathway dasturidan universitet darajasiga o'tish. Kaplan \"kafolatlangan joy\" deydi, lekin shart bilan: dasturni talab qilingan baholar bilan va yaxshi davomat bilan tugatsangiz. Foundation'dan keyin 1-kursga, IYO'dan keyin 2-kursga o'tasiz.",
+      "Har universitet va fan uchun progression talabi alohida (masalan, ma'lum o'rtacha baho). Raqobatli fanlarda talab yuqoriroq bo'lishi mumkin. Bu raqamni ariza berishdan oldin yozma ko'rinishda oling.",
+      "Agar birinchi tanlovingiz talabiga yetmasangiz, Kaplan University Placement Service orqali boshqa variantlar bo'yicha maslahat beradi. Bu zaxira — lekin boshqa universitet yoki fan bo'lishi mumkin, buni oldindan hisobga oling.",
+    ],
+    misol: {
+      matn: "Dastur: IYO Business. Progression (rasmiy jadval): [universitet], Business Management, 2-kurs, talab [o'rtacha baho] va davomat. Zaxira: shu fan boshqa hamkor universitetda, talab pastroq (manba). Xavf: talabga yetmasam, boshqa shahar.",
+      izoh: "Progression raqami taxmin emas, rasmiy jadvaldan.",
+    },
+    mashq: "Tanlagan dasturingiz uchun progression talablari, kafolat shartlari va zaxira variantlarni yozing.",
+    mezonlar: [
+      { id: 'talab', matn: "Progression baho va davomat talabi yozilgan." },
+      { id: 'shart', matn: "Kafolat shartlari tushunilgan va yozilgan." },
+      { id: 'zaxira', matn: "Talabga yetmaslik holati uchun zaxira reja bor." },
+    ],
+    keyingi: "Oxirgi darsda narx, xavflar va Kaplan taklifini baholash.",
+    havolalar: [
+      { nom: 'Kaplan: International Year One', url: 'https://www.kaplanpathways.com/study-options/degree-preparation/bachelors/international-year-one/' },
+      { nom: 'Kaplan: UK university guidance', url: 'https://www.kaplanpathways.com/us/counselors/' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/2-4': {
+    slug: 'kaplan-narx-va-xavflar',
+    tushuntirish: [
+      "Pathway dasturi pullik va odatda universitet to'lovidan alohida. Kaplan narxlarni har college va dastur sahifasidagi \"Fees and dates\" bo'limida beradi; IYO sahifasida eski (2023–24) boshlang'ich narx ko'rsatilgan — joriy narxni albatta har dasturning o'z sahifasidan oling. Yashash, viza va sug'urta xarajati alohida.",
+      "Umumiy xarajatni hisoblang: pathway yili + qolgan universitet yillari + yashash. IYO 1-kursning o'rnini bosadi, Foundation esa o'qishga bir yil qo'shadi. Kaplan'ning progression stipendiyalari bor: shartlarini rasmiy sahifadan tekshiring.",
+      "Xavflar: progression talabiga yetmaslik, to'lovni qaytarish shartlari, vizaning dastur bilan bog'liqligi. Taklifni (offer) qabul qilishdan oldin uchta hujjatni o'qing: progression jadvali, to'lov va qaytarish qoidasi, CAS yoki I-20 qachon beriladi.",
+    ],
+    misol: {
+      matn: "Variant A (IYO, Buyuk Britaniya): pathway yili [rasmiy narx] + 2 yil universitet [rasmiy narx] + yashash → jami [hisob]. Variant B (Foundation + 3 yil): jami [hisob], 1 yil uzoq. Variant C (to'g'ridan-to'g'ri, IELTS'ni oshirib, keyingi yil): jami [hisob], 1 yil kutish. → Qaror oila byudjeti va vaqtga qarab.",
+      izoh: "Narxlar ataylab yozilmagan: faqat rasmiy \"Fees and dates\" sahifasidan.",
+    },
+    mashq: "Kaplan pathway, to'g'ridan-to'g'ri qabul va bir yil kutib IELTS'ni oshirish variantlarining umumiy narxi va vaqtini jadvalda solishtiring. Offer'dagi progression, qaytarish va CAS/I-20 shartlarini yozing.",
+    mezonlar: [
+      { id: 'narx', matn: "Har variantning umumiy narxi rasmiy manbadan hisoblangan." },
+      { id: 'vaqt', matn: "Har variant necha yil olishi yozilgan." },
+      { id: 'xavf', matn: "Progression, qaytarish va viza shartlari o'qilgan." },
+    ],
+    keyingi: "Kaplan moduli tugadi. Buyuk Britaniya uchun UCAS moduliga yoki Moliyaviy yordam moduliga o'ting.",
+    havolalar: [
+      { nom: 'Kaplan: Fees and dates (KIC London namunasi)', url: 'https://www.kaplanpathways.com/where-to-study/kaplan-international-college-london/fees-and-dates/' },
+      { nom: 'Kaplan: UK progression scholarships', url: 'https://www.kaplanpathways.com/how-to-apply/fees-and-costs/scholarships-for-international-students/uk-progression-scolarships/' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 1-kurs, 3-modul: UCAS (Buyuk Britaniya) ----------
+  'topshirish/3-1': {
+    slug: 'ucas-hub-va-tanlovlar',
+    tushuntirish: [
+      "UCAS — Buyuk Britaniya universitetlariga bakalavr arizasi tizimi. Bitta arizada 5 tagacha tanlov (choice) qo'shasiz: bir xil yoki turli kurslar, bir yoki turli universitetlar. 2027-yil qabuli uchun ariza 2026-yil 12-mayda ochilgan, ariza to'lovi 5 tagacha tanlov uchun £34.50.",
+      "Muddatlar (2027-yil qabuli, Buyuk Britaniya vaqti 18:00): Oxford, Cambridge va ko'p tibbiyot, stomatologiya va veterinariya kurslari uchun 2026-yil 15-oktabr; ko'p kurslar uchun teng ko'rib chiqish muddati 2027-yil 13-yanvar; 30-iyungacha kelgan arizalar universitetlarga yuboriladi; Clearing 2027-yil 2-iyulda ochiladi.",
+      "Arizada 13 bo'lim bor: shaxsiy ma'lumot, fuqarolik, manzil, aloqa, qo'shimcha ma'lumot, moliya, diversity, ta'lim, ish, qo'shimcha faoliyat, personal statement va reference. Ta'lim bo'limida attestatingizning asl nomi va bahosini yozing, Buyuk Britaniya ekvivalentini emas.",
+    ],
+    misol: {
+      matn: "5 tanlov: 3 ta Computer Science (turli universitetlar, talabi har xil), 1 ta Data Science, 1 ta foundation year bilan Computer Science (zaxira). Oxford/Cambridge yo'q → muddat 2027-yil 13-yanvar. Ta'lim: \"Certificate of Complete Secondary Education (Uzbekistan)\", baholar attestatdagidek.",
+      izoh: "Universitetlar ataylab nomlanmagan. Attestat nomi inglizchada qanday yozilishini tarjimangizdan oling.",
+    },
+    mashq: "UCAS Hub'da hisob oching. 5 tanlovingizni talablari bilan jadvalga yozing va sizga qaysi muddat (15-oktabr yoki 13-yanvar) tegishli ekanini aniqlang.",
+    mezonlar: [
+      { id: 'tanlov', matn: "5 tanlov talablari bilan yozilgan." },
+      { id: 'muddat', matn: "Sizga tegishli UCAS muddati aniqlangan va taqvimga kiritilgan." },
+      { id: 'talim', matn: "Ta'lim bo'limi uchun attestat nomi va baholar tayyor." },
+    ],
+    keyingi: "Keyingi darsda UCAS personal statement: 3 savolli yangi format.",
+    havolalar: [
+      { nom: 'UCAS: Dates and deadlines', url: 'https://www.ucas.com/applying/applying-to-university/dates-and-deadlines-for-uni-applications' },
+      { nom: 'UCAS: Filling in your undergraduate application', url: 'https://www.ucas.com/applying/applying-to-university/filling-in-your-ucas-undergraduate-application' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/3-2': {
+    slug: 'ucas-personal-statement',
+    tushuntirish: [
+      "UCAS personal statement endi 3 savolga javob ko'rinishida: (1) nega shu kurs yoki fanni o'qimoqchisiz; (2) bilim va o'qishingiz sizni bu kursga qanday tayyorlagan; (3) ta'limdan tashqari yana nima qilgansiz va bu tajriba nega foydali.",
+      "Umumiy chegara probellar bilan 4 000 belgi, har javob kamida 350 belgi. Bitta statement 5 tanlovning hammasiga boradi, shuning uchun bitta universitet nomini yozmang va tanlovlaringiz bir-biriga yaqin fan bo'lsin.",
+      "AQSH essesidan farqi: UCAS statement fanga qaratilgan. Hikoya emas, kursga tayyorgarligingiz dalili: o'qigan kitob, loyiha, olimpiada, kurs va ulardan nimani o'rganganingiz. Yozish texnikasi 2-kurs \"Yozish va hujjatlar\"da.",
+    ],
+    misol: {
+      matn: "1-savol (Why this subject): \"I became interested in economics when I tried to explain why bread prices in our local market rose faster than wages...\" 2-savol: maktabdagi matematika va iqtisodiyot to'garagi, o'qilgan kitob. 3-savol: oilaviy do'konda hisob yuritish tajribasi va undan olingan xulosa.",
+      izoh: "Har javob kursga bog'langan. Matn namuna, o'zingiznikini yozasiz.",
+      til: 'en',
+    },
+    mashq: "Uch savol uchun dalillar ro'yxatini tuzing (har savolga 2–3 dalil). So'ng birinchi qoralamani yozing va belgilar sonini tekshiring.",
+    mezonlar: [
+      { id: 'dalil', matn: "Har savol uchun 2–3 aniq dalil bor." },
+      { id: 'chegara', matn: "Qoralama 4 000 belgidan oshmaydi, har javob kamida 350 belgi." },
+      { id: 'umumiy', matn: "Matnda bitta universitet nomi yo'q, hamma tanlovga mos." },
+    ],
+    keyingi: "Keyingi darsda reference va predicted grades.",
+    havolalar: [
+      { nom: 'UCAS: How to write your personal statement', url: 'https://www.ucas.com/applying/applying-to-university/writing-your-personal-statement/how-to-write-your-personal-statement' },
+      { nom: 'UCAS: Personal statement builder', url: 'https://www.ucas.com/applying/applying-to-university/writing-personal-statement/personal-statement-builder' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/3-3': {
+    slug: 'ucas-reference',
+    tushuntirish: [
+      "Har UCAS arizasi reference (tavsiya) talab qiladi. Uni oila a'zosi, do'st yoki sherik yozolmaydi. Odatda maktab yoki kollej yozadi; maktab orqali emas, mustaqil topshirsangiz, maktab, kollej yoki UCAS'da ro'yxatdan o'tgan markazdan so'rashingiz mumkin.",
+      "Reference odatda bashorat qilingan baholarni (predicted grades) ham o'z ichiga oladi: o'qituvchi yakuniy imtihonda qanday baho olishingizni kutadi. O'zbekiston attestati uchun universitetlar buni qanday ko'rishini har universitet sahifasidan yoki qabul bo'limidan so'rang.",
+      "UCAS reference'ni ta'lim bo'limini tugatishingiz bilan so'rashni maslahat beradi, chunki yozuvchiga vaqt kerak. Muddatdan kamida bir necha hafta oldin so'rang.",
+    ],
+    misol: {
+      matn: "Referee: sinf rahbari (ingliz tili o'qituvchisi), maktab nomidan. Unga berilgan: fanlar va baholar ro'yxati, tanlangan kurslar, personal statement qoralamasi, muddat. Predicted grades: maktab muhri bilan alohida xat ham tayyorlanadi (universitet so'rasa).",
+      izoh: "Referee'ga ish osonlashtiradigan materiallar oldindan berilgan.",
+    },
+    mashq: "Referee'ni tanlang, u bilan gaplashing va unga materiallar to'plamini (baholar, kurslar, statement qoralamasi, muddat) tayyorlang.",
+    mezonlar: [
+      { id: 'kim', matn: "Referee tanlangan va rozi bo'lgan (oila a'zosi emas)." },
+      { id: 'material', matn: "Referee uchun materiallar to'plami tayyor." },
+      { id: 'predicted', matn: "Predicted grades bo'yicha universitet talabi tekshirilgan." },
+    ],
+    keyingi: "Keyingi darsda offer turlari: conditional va unconditional.",
+    havolalar: [{ nom: 'UCAS: Filling in your undergraduate application', url: 'https://www.ucas.com/applying/applying-to-university/filling-in-your-ucas-undergraduate-application' }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/3-4': {
+    slug: 'ucas-offer-turlari',
+    tushuntirish: [
+      "Universitetlar UCAS orqali javob beradi: unconditional offer (joy berildi, shart yo'q), conditional offer (shartlar bajarilsa joy beriladi, masalan yakuniy baho yoki IELTS) yoki rad etish. Natijalar UCAS Hub'da ko'rinadi.",
+      "Conditional offer'dagi har shartni yozib oling: qaysi baho, qaysi test, qaysi sanagacha. Xalqaro talaba uchun ko'pincha ingliz tili sharti bo'ladi.",
+      "Natijalarni isbotlash: UCAS ba'zi natijalarni (masalan, IB) o'zi yuboradi, lekin ko'p xalqaro hujjatlarni universitetga o'zingiz yuborasiz. Har universitet qoidasi boshqacha.",
+    ],
+    misol: {
+      matn: "X universiteti: conditional — attestat o'rtacha bahosi [rasmiy talab] va IELTS [talab], [sana]gacha. Y universiteti: unconditional (foundation year bilan). Z universiteti: rad etish.",
+      izoh: "Shartlar offer matnidan so'zma-so'z ko'chiriladi.",
+    },
+    mashq: "Olgan (yoki kutayotgan) har offer uchun turi, shartlari va natijani qanday yuborishingizni jadvalga yozing.",
+    mezonlar: [
+      { id: 'tur', matn: "Har offer turi yozilgan." },
+      { id: 'shart', matn: "Har shart va uning muddati yozilgan." },
+      { id: 'isbot', matn: "Natijani universitetga yuborish yo'li aniqlangan." },
+    ],
+    keyingi: "Oxirgi darsda firm va insurance tanlovini qilasiz.",
+    havolalar: [{ nom: 'UCAS: Filling in your undergraduate application', url: 'https://www.ucas.com/applying/applying-to-university/filling-in-your-ucas-undergraduate-application' }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/3-5': {
+    slug: 'firm-va-insurance',
+    tushuntirish: [
+      "Hamma javoblar kelgach, offer'lardan ikkitasini tanlaysiz: firm (birinchi tanlov) va insurance (zaxira). Qolganlarini rad etasiz. Firm shartlarini bajarsangiz, o'sha universitetga borasiz; bajarmasangiz va insurance shartlarini bajarsangiz, insurance'ga.",
+      "Insurance odatda firm'dan pastroq shartli bo'ladi, aks holda zaxira ma'nosini yo'qotadi. Unconditional offer'ni firm qilsangiz, insurance tanlanmaydi.",
+      "Javob berish muddati UCAS Hub'da ko'rsatiladi. 2027-yil qabuli uchun reply swap (javobni almashtirish) uchun oxirgi kun 2027-yil 22-iyul. Moliya, viza (CAS) va yotoqxonani ham hisobga oling.",
+    ],
+    misol: {
+      matn: "Firm: X universiteti (conditional, IELTS [talab]). Insurance: Y universiteti (pastroq shart, foundation year bilan). Z universiteti: rad etildi. Sabab: X dasturi mos, Y xavfsiz zaxira, ikkalasida xarajat oila imkoniyatiga sig'adi.",
+      izoh: "Tanlov sababi bilan, zaxira pastroq shartli.",
+    },
+    mashq: "Offer'laringizdan firm va insurance'ni tanlang va sababini yozing. UCAS Hub'dagi javob muddatini taqvimga kiriting.",
+    mezonlar: [
+      { id: 'tanlov', matn: "Firm va insurance tanlangan." },
+      { id: 'zaxira', matn: "Insurance shartlari firm'dan yumshoqroq ekani tekshirilgan." },
+      { id: 'muddat', matn: "Javob muddati taqvimga kiritilgan." },
+    ],
+    keyingi: "UCAS moduli tugadi. Keyingi: Qabul xatidan keyin moduli (CAS va viza).",
+    havolalar: [{ nom: 'UCAS: Dates and deadlines', url: 'https://www.ucas.com/applying/applying-to-university/dates-and-deadlines-for-uni-applications' }],
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 1-kurs, 4-modul: Portallar va davlat grantlari ----------
+  // Türkiye Bursları va Stipendium Hungaricum faktlari: src/data/manbalar.ts TB01–TB05, SH01 (rasmiy, 2026-11-05/09).
+  'topshirish/4-1': {
+    slug: 'universitet-portali',
+    tushuntirish: [
+      "Ko'p Yevropa, Osiyo va boshqa davlat universitetlari umumiy tizim (Common App, UCAS) ishlatmaydi: ariza universitetning o'z onlayn portali orqali beriladi. Har portalda alohida hisob, alohida hujjat yuklash va ko'pincha alohida ariza to'lovi bo'ladi.",
+      "Portal arizasida odatda: shaxsiy ma'lumot, ta'lim va attestat (tarjimasi bilan), til sertifikati, motivatsion xat yoki esse, ba'zan tavsiyanoma va CV so'raladi. Hujjat formati (PDF, hajm) va nomlash talabini oldindan o'qing.",
+      "Har portal uchun login, parol (xavfsiz joyda), muddat va ariza holatini bitta jadvalda kuzating. Ariza topshirilgach, portaldan tasdiq xatini saqlang.",
+    ],
+    misol: {
+      matn: "X universiteti (portal): hisob ochildi, kerak: attestat + notarial tarjima, IELTS, motivatsion xat (sahifada hajm talabi bor), to'lov bor (rasmiy summa). Holat: 3/4 hujjat yuklandi. Muddat: [rasmiy sana].",
+      izoh: "Holat ustuni qaysi hujjat yetishmasligini ko'rsatadi.",
+    },
+    mashq: "Ro'yxatingizdagi portal orqali qabul qiladigan universitetlar uchun jadval tuzing: portal havolasi, kerakli hujjatlar, format, to'lov, muddat, holat.",
+    mezonlar: [
+      { id: 'jadval', matn: "Har portal uchun havola, hujjatlar va muddat yozilgan." },
+      { id: 'format', matn: "Hujjat formati va hajm talablari tekshirilgan." },
+      { id: 'holat', matn: "Ariza holatini kuzatish ustuni bor." },
+    ],
+    keyingi: "Keyingi darsda ikki katta davlat granti: Türkiye Bursları va Stipendium Hungaricum.",
+    havolalar: [{ nom: 'Platformalar xaritasi', url: '/uz/top-admission/platformalar/', ichki: true }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/4-2': {
+    slug: 'turkiye-burslari-va-stipendium-hungaricum',
+    tushuntirish: [
+      "Türkiye Bursları — Türkiye davlat granti. Rasmiy taqvimga ko'ra umumiy ariza har yili 10-yanvardan 20-fevralgacha TBBS onlayn tizimida, keyin baholash, intervyu (aprel–iyun) va natija (avgust boshi). Bakalavr uchun minimal o'zlashtirish 70% (tibbiyot, stomatologiya, farmatsiya 90%), yosh 21 dan kichik. Arizada 12 tagacha tanlov.",
+      "Grant o'qish to'lovi, bakalavrlar uchun yotoqxona, tibbiy sug'urta, bir martalik aviachipta va 1 yillik bepul turk tili kursini qoplaydi, oylik stipendiya ham bor (summasi rasmiy sahifada). C1 turkcha sertifikati bo'lmaganlar 1 yil turk tilini o'qiydi.",
+      "Stipendium Hungaricum — Vengriya davlat granti. O'zbekiston hamkor davlatlar ro'yxatida, yuboruvchi tashkilot — Oliy ta'lim vazirligi. Ariza va nomzodlik tartibi, muddatlari har yil e'lon qilinadi: stipendiumhungaricum.hu sahifasidan tekshiring.",
+    ],
+    misol: {
+      matn: "Türkiye Bursları: o'zlashtirish 92% (talab 70%), yosh 18 (talab 21 dan kichik) → mos. Tanlovlar: 12 tadan 8 tasi to'ldirildi. Hujjatlar TBBS uchun: pasport, foto, attestat yoki vaqtinchalik guvohnoma, transkript, IELTS (universitet talab qilsa).",
+      izoh: "Shaxsiy raqamlar namuna. Talablar 2026-11 dagi rasmiy sahifadan; 2027 e'lonida qayta tekshiring.",
+    },
+    mashq: "Ikkala grant uchun rasmiy sahifadan joriy yil talablari, muddatlar va hujjatlar ro'yxatini yozing. O'zingiz mos kelishingizni har talab bo'yicha tekshiring.",
+    mezonlar: [
+      { id: 'talab', matn: "Ikkala grant talablari manba va sana bilan yozilgan." },
+      { id: 'moslik', matn: "Har talab bo'yicha mos-mos emasligingiz belgilangan." },
+      { id: 'muddat', matn: "Muddatlar taqvimga kiritilgan." },
+    ],
+    keyingi: "Keyingi darsda grant arizasini bosqichma-bosqich tayyorlaysiz.",
+    havolalar: [
+      { nom: 'Türkiye Bursları sahifasi', url: '/uz/top-admission/turkiye-burslari/', ichki: true },
+      { nom: 'Türkiye Scholarships: Application calendar', url: 'https://www.turkiyeburslari.gov.tr/calendar' },
+      { nom: 'Türkiye Scholarships: Criteria', url: 'https://www.turkiyeburslari.gov.tr/scholarshipsprograms' },
+      { nom: 'Stipendium Hungaricum: Partners', url: 'https://stipendiumhungaricum.hu/partners/' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/4-3': {
+    slug: 'grant-arizasi-bosqichlari',
+    tushuntirish: [
+      "Davlat granti arizasi odatda bir necha bosqichdan iborat: onlayn ariza va hujjatlar, hujjat tanlovi, intervyu yoki imtihon, natija va joylashtirish (qaysi universitetga). Har bosqichning muddati bor va oldingisidan o'tmasangiz keyingisi bo'lmaydi.",
+      "Grant arizasida motivatsion xat yoki esse muhim: nega aynan shu davlat, shu dastur va grantdan keyin nima qilasiz. Uni 2-kursdagi \"Scholarship va grant esselari\" darsida yozasiz.",
+      "Intervyuga tayyorlanishda o'z arizangizni qayta o'qing: har javob arizadagi ma'lumot bilan mos bo'lsin. Natija kelgach, joylashtirilgan universitet va dasturni qabul qilish muddatini o'tkazib yubormang.",
+    ],
+    misol: {
+      matn: "Yanvar: TBBS hisobi, hujjatlar skani. Fevral: 8 tanlov va motivatsion xat, 20-fevraldan oldin topshirish. Mart–aprel: natijani kuzatish. Aprel–iyun: intervyu (taklif bo'lsa). Avgust: natija va rasmiylashtirish.",
+      izoh: "Oylar Türkiye Bursları rasmiy taqvimidan (2026-11-09 tekshirilgan).",
+    },
+    mashq: "Tanlagan grantingiz uchun bosqichlar taqvimini tuzing: har bosqich, muddat va unga nima tayyorlash kerak.",
+    mezonlar: [
+      { id: 'bosqich', matn: "Grant bosqichlari va muddatlari yozilgan." },
+      { id: 'esse', matn: "Motivatsion xat yozish rejasi bor." },
+      { id: 'intervyu', matn: "Intervyuga tayyorlanish vaqti taqvimda." },
+    ],
+    keyingi: "Portallar moduli tugadi. Keyingi: Moliyaviy yordam moduli.",
+    havolalar: [
+      { nom: 'Türkiye Scholarships: 5 steps to application', url: 'https://www.turkiyeburslari.gov.tr/applysteps' },
+      { nom: 'Grantlar katalogi', url: '/uz/top-admission/grantlar/', ichki: true },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 2-kurs "Yozish va hujjatlar", 1-modul: Hikoyani topish ----------
+  'yozish/1-1': {
+    slug: 'dalillar-inventari',
+    tushuntirish: [
+      "Yaxshi esse g'oyadan emas, materialdan boshlanadi. Avval yozmasdan oldin hayotingizdagi dalillarni yig'ing: nima qilgansiz, nimani o'rgangansiz, nima sizni o'zgartirgan. Bu ro'yxat keyin personal statement, supplemental, grant essesi va suhbat uchun ham ishlatiladi.",
+      "Dalil — aniq voqea yoki narsa: sana, joy, odam, raqam bilan. \"Men mehnatkashman\" dalil emas; \"9-sinfda har shanba ukamga matematikadan dars berdim va u chorakni 3 dan 5 ga chiqardi\" — dalil.",
+      "Inventarni besh ustunda tuzing: o'qish, faoliyat va loyihalar, oila va mas'uliyat, qiziqish va o'qigan narsalar, qiyinchilik va o'zgarish. Har ustunga kamida 3 ta voqea yozing.",
+    ],
+    misol: {
+      matn: "O'qish: fizika olimpiadasi viloyat bosqichi, 2025-yil fevral, 3-o'rin. Faoliyat: maktabda robototexnika to'garagini tikladim, 12 a'zo. Oila: otamning do'konida yozgi ta'til davomida hisob yuritdim. Qiziqish: suv tanqisligi haqida 3 ta kitob o'qidim. O'zgarish: 8-sinfda ingliz tilidan imtihonda yiqildim, keyin har kuni 30 daqiqa mashq qildim.",
+      izoh: "Har qator aniq, sana yoki raqam bor. Voqealar namuna.",
+    },
+    mashq: "Besh ustunli dalillar inventarini tuzing, har ustunga kamida 3 ta aniq voqea yozing.",
+    mezonlar: [
+      { id: 'ustun', matn: "Beshala ustun to'ldirilgan." },
+      { id: 'soni', matn: "Har ustunda kamida 3 ta voqea bor." },
+      { id: 'aniq', matn: "Har voqeada sana, joy, odam yoki raqam bor." },
+    ],
+    keyingi: "Keyingi darsda shu inventardan esse mavzusini tanlaysiz.",
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/1-2': {
+    slug: 'mavzu-tanlash',
+    tushuntirish: [
+      "Mavzu — voqea emas, voqea orqali ko'rinadigan siz. Inventardagi har voqea uchun so'rang: bu menda nimani ko'rsatadi, qanday o'zgardim, bundan keyin nima qildim.",
+      "Uch savolli sinov: (1) bu mavzu arizaning boshqa qismida (baholar, activities) allaqachon ko'rinmaydimi; (2) buni faqat men yozishim mumkinmi, yoki har kim yoza oladimi; (3) 2–3 ta aniq sahna bilan ko'rsata olamanmi. Uchala savolga \"ha\" javobi bo'lgan mavzu kuchli.",
+      "Katta yutuq shart emas. Kichik, kundalik voqea ham chuqur fikr bilan kuchli esse bo'ladi. Muhimi — o'zingiz qanday o'ylashingiz va o'zgarishingiz ko'rinsin.",
+    ],
+    misol: {
+      matn: "Nomzod 1: olimpiada 3-o'rni → activities'da bor, takror. Nomzod 2: do'konda hisob yuritish → noyob, sahnalar bor (qarz daftari, birinchi xato, Excel jadvali), qiziqishim (iqtisodiyot) bilan bog'langan → tanlandi.",
+      izoh: "Tanlov uch savolli sinov asosida.",
+    },
+    mashq: "Inventardan 3 ta nomzod mavzu tanlang va har birini uch savolli sinovdan o'tkazing. Bittasini tanlab, unga 3 ta sahna yozing.",
+    mezonlar: [
+      { id: 'nomzod', matn: "3 ta nomzod mavzu yozilgan." },
+      { id: 'sinov', matn: "Har biri uch savolli sinovdan o'tkazilgan." },
+      { id: 'sahna', matn: "Tanlangan mavzuga 3 ta aniq sahna bor." },
+    ],
+    keyingi: "Keyingi darsda xavfli va klishe mavzulardan qochishni o'rganasiz.",
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/1-3': {
+    slug: 'klishe-va-xavfli-mavzular',
+    tushuntirish: [
+      "Klishe — ko'p o'quvchi yozadigan va o'quvchiga yangi narsa bermaydigan mavzu yoki gap: \"bolaligimdan shifokor bo'lishni orzu qilganman\", sport musobaqasida yutqazib saboq olish, ko'ngillilik safari. Bu mavzular taqiq emas, lekin faqat noyob tafsilot va chuqur fikr bilan ishlaydi.",
+      "Xavfli mavzular: boshqa odam haqida ko'p yozish (esse siz haqingizda bo'lishi kerak), shikoyat yoki birovni ayblash, juda shaxsiy travmani fikrsiz tasvirlash, siyosat yoki dinni da'vat sifatida yozish. Qiyin voqea haqida yozsangiz, asosiy qism sizning javobingiz va o'sishingizga bag'ishlansin.",
+      "Tekshirish usuli: essedagi \"men\" so'zi bor gaplarni sanang. Agar essening yarmidan ko'pi boshqa odam yoki voqea tavsifi bo'lsa, fokusni o'zingizga qaytaring.",
+    ],
+    misol: {
+      matn: "Avval: \"Buvim menga hayotdagi eng muhim saboqlarni o'rgatgan. U juda mehnatkash edi...\" (3 paragraf buvi haqida). Keyin: \"Buvim ketgach, uning qarz daftarini men yuritdim. Birinchi oy 40 ming so'm xato qildim...\" (fokus o'quvchida, aniq sahna).",
+      izoh: "Mavzu o'sha, lekin markazda o'quvchi va uning harakati.",
+    },
+    mashq: "Tanlagan mavzuingizni klishe va xavf ro'yxati bo'yicha tekshiring. Muammo bo'lsa, fokusni o'zingizga qaratib, birinchi paragrafni qayta yozing.",
+    mezonlar: [
+      { id: 'klishe', matn: "Mavzu klishe ro'yxati bo'yicha tekshirilgan." },
+      { id: 'fokus', matn: "Essening asosiy qismi o'zingiz haqida." },
+      { id: 'qayta', matn: "Kerak bo'lsa, birinchi paragraf qayta yozilgan." },
+    ],
+    keyingi: "Hikoyani topish moduli tugadi. Keyingi: Personal statement moduli.",
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 2-kurs, 2-modul: Personal statement ----------
+  'yozish/2-1': {
+    slug: 'qoralamadan-tahrirgacha',
+    tushuntirish: [
+      "Esse bir o'tirishda yozilmaydi. Ishlaydigan tartib: (1) tez, tahrirsiz birinchi qoralama; (2) bir-ikki kun tanaffus; (3) tuzilish tahriri: qaysi qism ortiqcha, qaysi joyda sahna yetishmaydi; (4) gap darajasidagi tahrir; (5) ovoz chiqarib o'qish.",
+      "Fikr bildiruvchi odamni ehtiyotkorlik bilan tanlang: bitta-ikkita ishonchli o'quvchi yetarli. Ulardan \"yaxshimi?\" emas, aniq savol so'rang: \"O'qib bo'lgach, men haqimda qanday 3 narsani bilib oldingiz?\" Javob siz aytmoqchi bo'lgan narsaga mos kelsin.",
+      "Essening hamma so'zi sizniki bo'lishi kerak. Boshqa odam yoki AI yozgan matnni o'zingizniki qilib topshirish ko'p universitet qoidalariga zid. AI'ni faqat imlo tekshiruvi kabi yordamchi sifatida ishlating va universitet siyosatini o'qing.",
+    ],
+    misol: {
+      matn: "1-qoralama: 900 so'z, 2 kunda. Tuzilish tahriri: kirish qismi 3 paragrafdan 1 taga qisqardi, oxiriga yangi sahna qo'shildi. O'quvchi savoliga javob: \"mas'uliyatli, raqamlarni yaxshi ko'radi, xatosidan qochmaydi\" → maqsadga mos.",
+      izoh: "Tahrir bosqichlari alohida, har biri o'z maqsadi bilan.",
+    },
+    mashq: "Tanlagan mavzuingiz bo'yicha birinchi qoralamani yozing. Bir kundan keyin tuzilish tahririni qiling va bitta o'quvchiga \"men haqimda 3 narsa\" savolini bering.",
+    mezonlar: [
+      { id: 'qoralama', matn: "Birinchi qoralama yozilgan." },
+      { id: 'tuzilish', matn: "Tuzilish tahriri alohida qilingan." },
+      { id: 'fikr', matn: "Bitta o'quvchidan \"3 narsa\" javobi olingan va solishtirilgan." },
+    ],
+    keyingi: "Keyingi darsda Common App essesining tuzilishi va ovozi.",
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/2-2': {
+    slug: 'common-app-essay',
+    tushuntirish: [
+      "Common App personal essay barcha universitetlarga boradi. 2026–2027 mavsumida 7 mavzu (prompt) bor, ulardan biri \"istalgan mavzu\". Common App essening maqsadini shunday ta'riflaydi: kurslar, baholar va test ballaridan tashqari siz haqingizda nimani bilishni istashingiz. So'z chegarasi Common App muharririda ko'rsatiladi.",
+      "Ishlaydigan tuzilish: aniq sahna bilan boshlang (o'quvchini voqea ichiga olib kiring), keyin kontekst, so'ng o'zgarish yoki fikringiz va oxirida bu sizni qanday odam qilganini ko'rsating. Xulosada \"shuning uchun men shu universitetga mosman\" deb yozmang: esse hamma universitetga boradi.",
+      "Ovoz — sizning gapirish uslubingiz. Lug'atdan murakkab so'z qidirmang. Agar gapni do'stingizga og'zaki shunday aytmasangiz, soddaroq yozing.",
+    ],
+    misol: {
+      matn: "\"The ledger smelled like dust and onions. On my first day running my father's shop, I found 47 names in it, each followed by a number nobody had paid in months.\" → kontekst: do'kon va qarzlar → o'zgarish: qarz tizimini qayta tuzish → xulosa: raqamlar ortidagi odamlarni ko'rishni o'rgandim.",
+      izoh: "Kirish sahnadan boshlanadi, xulosa universitetni emas, o'quvchini ko'rsatadi. Matn namuna.",
+      til: 'en',
+    },
+    mashq: "Essengizni sahna → kontekst → o'zgarish → xulosa tuzilishiga solib qayta tartiblang. Kirish gapini 3 xil variantda yozing va eng aniq sahnalisini tanlang.",
+    mezonlar: [
+      { id: 'sahna', matn: "Esse aniq sahna bilan boshlanadi." },
+      { id: 'tuzilish', matn: "To'rt qism (sahna, kontekst, o'zgarish, xulosa) ko'rinadi." },
+      { id: 'ovoz', matn: "Murakkab so'zlar soddalashtirilgan, ovoz sizniki." },
+    ],
+    keyingi: "Keyingi darsda UCAS personal statement'ning farqi.",
+    havolalar: [CA_ESSE, { nom: 'Common App: Essays resource', url: 'https://www.commonapp.org/static/ff69a4ea4ce044fe419826e26803aa65/Resource_FY_Essays_ENG_2025.06.25_0.pdf' }],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/2-3': {
+    slug: 'ucas-personal-statement-yozish',
+    tushuntirish: [
+      "UCAS personal statement Common App essesidan farq qiladi: u fanga qaratilgan. 3 savol bor: nega shu fan, bilim va o'qish sizni qanday tayyorlagan, ta'limdan tashqari nima qilgansiz. Umumiy chegara probellar bilan 4 000 belgi, har javob kamida 350 belgi.",
+      "Har javobda \"nima qildim → nimani o'rgandim → bu kursga qanday bog'liq\" zanjiri bo'lsin. Kitob yoki kursni faqat nomlash yetmaydi: undan qaysi fikr sizni qiziqtirganini yozing.",
+      "Hajm taqsimoti: 1-savolga kamroq, 2 va 3-savollarga ko'proq dalil. UCAS Personal statement builder vositasi belgilar sonini sanaydi.",
+    ],
+    misol: {
+      matn: "2-savol: \"In my school economics club, I compared bread prices across three Tashkent markets for six weeks. The data showed that prices moved faster in the market with fewer sellers, which led me to read about market concentration...\"",
+      izoh: "Zanjir ko'rinadi: qildi → o'rgandi → fanga bog'ladi. Matn namuna.",
+      til: 'en',
+    },
+    mashq: "1-kursdagi UCAS darsida yig'gan dalillaringiz bilan 3 savolga javob qoralamasini yozing. Har javobda \"qildim → o'rgandim → bog'liq\" zanjirini belgilang.",
+    mezonlar: [
+      { id: 'zanjir', matn: "Har javobda qildim → o'rgandim → bog'liq zanjiri bor." },
+      { id: 'chegara', matn: "4 000 belgidan oshmaydi, har javob kamida 350 belgi." },
+      { id: 'fan', matn: "Hamma tanlovlarga mos, fanga qaratilgan." },
+    ],
+    keyingi: "Personal statement moduli tugadi. Keyingi: Supplemental esselar moduli.",
+    havolalar: [
+      { nom: 'UCAS: How to write your personal statement', url: 'https://www.ucas.com/applying/applying-to-university/writing-your-personal-statement/how-to-write-your-personal-statement' },
+      { nom: 'UCAS: Personal statement builder', url: 'https://www.ucas.com/applying/applying-to-university/writing-personal-statement/personal-statement-builder' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 2-kurs, 3-modul: Supplemental esselar ----------
+  'yozish/3-1': {
+    slug: 'supplemental-nima',
+    tushuntirish: [
+      "Supplemental — universitetning o'z savollari, personal essay'ga qo'shimcha. Common App'da ular har universitetning My Colleges bo'limida, savollar ro'yxatini \"Writing requirements by college\" sahifasidan oldindan ko'rish mumkin. Ba'zi universitetlarda supplement yo'q, ba'zilarida bir nechta qisqa savol.",
+      "Supplemental odatda uch turga bo'linadi: \"Why us\" (nega shu universitet), \"Why major\" (nega shu yo'nalish) va qisqa shaxsiy savollar (jamoa, qiziqish, sevimli kitob va h.k.). Har bir savol bitta narsani so'raydi: shu narsaga javob bering.",
+      "Supplemental'da personal essay'ni takrorlamang. Bu yangi dalil ko'rsatish uchun imkoniyat: inventaringizdagi boshqa voqealardan foydalaning.",
+    ],
+    misol: {
+      matn: "X universiteti: \"Why us\" (qisqa esse) + 3 ta qisqa savol. Y universiteti: \"Why major\" + jamoa haqida savol. Z universiteti: supplement yo'q. → Har savolga inventardan alohida dalil biriktirildi, takror yo'q.",
+      izoh: "Universitet nomlari namuna; savollar har yili o'zgarishi mumkin.",
+    },
+    mashq: "Ro'yxatingizdagi universitetlarning supplemental savollarini turlarga ajrating va har biriga inventaringizdan bitta takrorlanmaydigan dalil biriktiring.",
+    mezonlar: [
+      { id: 'royxat', matn: "Hamma supplemental savollar yozilgan." },
+      { id: 'tur', matn: "Har savol turi (why us, why major, qisqa) belgilangan." },
+      { id: 'dalil', matn: "Har savolga takrorlanmaydigan dalil biriktirilgan." },
+    ],
+    keyingi: "Keyingi darsda eng ko'p uchraydigan savol: \"Why this college\".",
+    havolalar: [CA_YOZUV_TALAB],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/3-2': {
+    slug: 'why-this-college',
+    tushuntirish: [
+      "\"Why this college\" savoli universitetga qiziqishingiz qanchalik aniq ekanini tekshiradi. Reyting, ob-havo, shahar yoki \"mashhur universitet\" javob emas. Javob — siz bilan universitetning aniq imkoniyati orasidagi bog'lanish.",
+      "Tadqiqot: universitetning rasmiy sahifasidan 2–3 ta aniq narsa toping: kurs, dastur, tadqiqot markazi, talaba tashkiloti, o'qitish usuli. Har biri uchun yozing: bu menga nega kerak, men unga nima olib kelaman.",
+      "Sinov: universitet nomini boshqa universitet nomiga almashtirsangiz, esse baribir to'g'ri bo'lib qolsa, u juda umumiy. Har gap faqat shu universitetga tegishli bo'lsin.",
+    ],
+    misol: {
+      matn: "Umumiy: \"X University has excellent academics and a diverse community.\" Aniq: \"X's undergraduate research program in water systems would let me continue my project on irrigation losses in Khorezm; I would also join the student-run engineering club that builds low-cost filters.\"",
+      izoh: "Aniq variantda universitet imkoniyati o'quvchining tajribasi bilan bog'langan. Nomlar namuna.",
+      til: 'en',
+    },
+    mashq: "Bitta universitet uchun rasmiy sahifadan 3 ta aniq imkoniyat toping va \"Why us\" qoralamasini yozing. Nom almashtirish sinovidan o'tkazing.",
+    mezonlar: [
+      { id: 'imkoniyat', matn: "3 ta aniq imkoniyat rasmiy sahifadan topilgan." },
+      { id: 'boglanish', matn: "Har imkoniyat sizning tajribangiz bilan bog'langan." },
+      { id: 'sinov', matn: "Esse nom almashtirish sinovidan o'tgan." },
+    ],
+    keyingi: "Keyingi darsda \"Why this major\" savoli.",
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/3-3': {
+    slug: 'why-this-major',
+    tushuntirish: [
+      "\"Why this major\" savolida qiziqishingiz qayerdan boshlangani va qanday chuqurlashganini ko'rsatasiz. Bitta \"uyg'onish lahzasi\" emas, harakatlar zanjiri: birinchi qiziqish → o'zingiz nima qildingiz → nimani tushundingiz → endi nimani o'rganmoqchisiz.",
+      "Yo'nalishingizdagi bitta aniq savol yoki muammoni nomlang. \"Kompyuter fanini yaxshi ko'raman\" emas, \"kichik qishloq maktablarida internet sekin bo'lganda ta'lim ilovalari qanday ishlashi meni qiziqtiradi\".",
+      "Hali aniq yo'nalish tanlamagan bo'lsangiz (undecided), buni yashirmang: qaysi ikki-uch soha sizni qiziqtirayotganini va nega ekanini yozing.",
+    ],
+    misol: {
+      matn: "Qiziqish: maktab ilovasi qishloqda ochilmadi → harakat: oflayn rejimli oddiy test ilovasini yozdim → tushuncha: dastur emas, foydalanuvchi sharoiti muhim → savol: past tarmoqli hududlar uchun dasturiy ta'minot qanday loyihalanadi.",
+      izoh: "Zanjir to'rt bo'g'inli, oxirida aniq savol. Voqea namuna.",
+    },
+    mashq: "Tanlagan yo'nalishingiz uchun to'rt bo'g'inli zanjirni yozing va uni qisqa esse qoralamasiga aylantiring.",
+    mezonlar: [
+      { id: 'zanjir', matn: "Qiziqish → harakat → tushuncha → savol zanjiri bor." },
+      { id: 'savol', matn: "Yo'nalishdagi aniq savol yoki muammo nomlangan." },
+      { id: 'harakat', matn: "Kamida bitta o'zingiz qilgan ish ko'rsatilgan." },
+    ],
+    keyingi: "Supplemental moduli tugadi. Keyingi: Maxsus esselar moduli (grant, gap year, transfer).",
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 2-kurs, 4-modul: Maxsus esselar ----------
+  'yozish/4-1': {
+    slug: 'scholarship-esselari',
+    tushuntirish: [
+      "Grant va stipendiya essesi personal essay'dan farq qiladi: u grant beruvchining maqsadiga javob beradi. Avval grantning rasmiy maqsadini o'qing (masalan, yetakchilik, davlatlararo hamkorlik, ma'lum sohani rivojlantirish) va essengiz shu maqsadga qanday mos kelishini ko'rsating.",
+      "Kuchli grant essesining uch qismi: siz kimsiz va nima qilgansiz (dalil bilan), grant sizga nima beradi (aniq dastur va imkoniyat), grantdan keyin nima qilasiz (aniq reja, ayniqsa O'zbekistonga yoki jamiyatga foyda).",
+      "Har grant uchun essani moslang. Bitta essani hamma grantga yuborish ko'rinib qoladi. So'z yoki belgi chegarasini rasmiy talabdan oling.",
+    ],
+    misol: {
+      matn: "Grant maqsadi: hamkor davlat bilan ta'lim aloqalari. Esse: (1) maktabda turk tili to'garagini tashkil qildim, 15 a'zo; (2) muhandislik dasturi va 1 yillik til kursi; (3) qaytgach, viloyatimda suv tejash loyihalarida ishlash va ikki davlat universitetlari o'rtasida talaba almashinuviga yordam.",
+      izoh: "Uch qism grant maqsadiga bog'langan. Mazmun namuna.",
+    },
+    mashq: "Bitta grant tanlang, uning rasmiy maqsadini yozing va uch qismli esse rejasini tuzing. So'ng qoralama yozing.",
+    mezonlar: [
+      { id: 'maqsad', matn: "Grantning rasmiy maqsadi yozilgan." },
+      { id: 'uch', matn: "Uch qism (dalil, grant beradigani, keyingi reja) bor." },
+      { id: 'moslik', matn: "Esse shu grant maqsadiga moslangan." },
+    ],
+    keyingi: "Keyingi darsda gap year essesi.",
+    havolalar: [{ nom: 'Grantlar katalogi', url: '/uz/top-admission/grantlar/', ichki: true }],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/4-2': {
+    slug: 'gap-year-essesi',
+    tushuntirish: [
+      "Gap year — maktab va universitet orasidagi tanaffus yili. Uni yashirish kerak emas: universitetlar bu yilda nima qilganingizni bilmoqchi. Common App 2026–2027 mavsumida Activities bo'limi \"Activities and experiences\" deb nomlandi va maktabdan keyingi majburiyatlarni ham qamraydi.",
+      "Gap year essesi yoki izohida: nega tanaffus qildingiz (sabab qisqa va halol), bu yilda nima qildingiz (ish, o'qish, test tayyorgarligi, oila mas'uliyati, loyiha) va nimani o'rgandingiz. Har faoliyat uchun vaqt va natija yozing.",
+      "Universitet alohida gap year savoli bermasa, bu ma'lumotni Activities va Additional information'da bering. Tanaffus sababini uzoq tushuntirmang: asosiy qism siz qilgan ishga bag'ishlansin.",
+    ],
+    misol: {
+      matn: "Sabab: birinchi yilgi arizalarimda moliyaviy yordam yetmadi. Yil davomida: IELTS 5.5 → 7.0 (6 oy), oilaviy do'konda buxgalteriya (haftasiga 20 soat), onlayn statistika kursi (sertifikat). O'rgandim: vaqtni rejalash va pulni hisoblash.",
+      izoh: "Sabab bitta gap, qolgani faoliyat va natija. Raqamlar namuna.",
+    },
+    mashq: "Gap year'ingiz (yoki rejalashtirilgan) uchun sabab, faoliyatlar (vaqt va natija bilan) va o'rganganlaringizni yozing. Ularni Activities va qisqa esse ko'rinishiga keltiring.",
+    mezonlar: [
+      { id: 'sabab', matn: "Sabab qisqa va halol yozilgan." },
+      { id: 'faoliyat', matn: "Har faoliyat vaqt va natija bilan." },
+      { id: 'joy', matn: "Ma'lumot qaysi bo'limga (esse, Activities, Additional information) borishi aniqlangan." },
+    ],
+    keyingi: "Keyingi darsda transfer essesi.",
+    havolalar: [CA_YANGI],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/4-3': {
+    slug: 'transfer-essesi',
+    tushuntirish: [
+      "Transfer — bir universitetdan boshqasiga o'tish. Common App'da transfer talabalar uchun alohida ariza bor (Common App for transfer). Har universitetning transfer talablari, qabul qilinadigan kreditlar va muddatlari alohida, ko'pincha birinchi kursnikidan farq qiladi.",
+      "Transfer essesining asosiy savoli: nega o'tmoqchisiz va nega aynan shu universitetga. Hozirgi universitetingizni yomonlamang. O'rniga: hozirgi joyda nimani o'rgandingiz, qaysi aniq imkoniyat (dastur, kurs, tadqiqot) u yerda yo'q va yangi universitetda bor.",
+      "Universitet darajasidagi baholaringiz endi asosiy dalil. Ular yaxshilangan bo'lsa yoki maktab baholaridan kuchliroq bo'lsa, buni ko'rsating. Qaysi kreditlaringiz o'tishi mumkinligini qabul bo'limidan so'rang.",
+    ],
+    misol: {
+      matn: "Hozir: O'zbekistonda iqtisodiyot 1-kurs, GPA [rasmiy]. O'rgandim: ekonometrika asoslari, birinchi tadqiqot loyihasi. Yetishmaydi: rivojlanish iqtisodiyoti bo'yicha tadqiqot imkoniyati. Yangi universitetda: shu sohadagi bakalavr tadqiqot dasturi va kurslar (rasmiy sahifa).",
+      izoh: "Hozirgi universitet yomonlanmagan, sabab aniq imkoniyatga asoslangan.",
+    },
+    mashq: "Transfer qilmoqchi bo'lgan universitet uchun \"hozir o'rgandim → yetishmaydi → yangi joyda bor\" jadvalini tuzing va esse qoralamasini yozing. Transfer talablari va muddatini rasmiy sahifadan yozing.",
+    mezonlar: [
+      { id: 'jadval', matn: "O'rgandim → yetishmaydi → bor jadvali tuzilgan." },
+      { id: 'hurmat', matn: "Hozirgi universitet yomonlanmagan." },
+      { id: 'talab', matn: "Transfer talablari, kreditlar va muddat rasmiy manbadan yozilgan." },
+    ],
+    keyingi: "Keyingi darsda Additional information bo'limi.",
+    havolalar: [{ nom: 'Common App: Transfer international resource', url: 'https://www.commonapp.org/static/c89a50d357fb5d5e8e9ddb911ffed933/Resource_TR_International_ENG_2025.06.25_1.pdf' }],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/4-4': {
+    slug: 'additional-information',
+    tushuntirish: [
+      "Additional information — Common App Writing bo'limidagi ixtiyoriy maydon. U arizaning boshqa joyiga sig'magan muhim kontekst uchun: masalan, maktabingizda qaysi fanlar yo'qligi, baholar tizimi, oila sharoiti tufayli baholar pasaygan davr yoki Activities maydonlariga sig'magan muhim tafsilot.",
+      "Bu ikkinchi esse emas. Qisqa, faktga asoslangan, ko'pincha ro'yxat yoki bir necha gap. Agar universitet o'qiganda biror narsani noto'g'ri tushunishi mumkin bo'lsa, shu yerda tushuntiring.",
+      "Bo'sh qoldirish ham normal. Faqat haqiqatan kerak bo'lsa yozing.",
+    ],
+    misol: {
+      matn: "1) Maktabimda AP yoki IB yo'q; eng yuqori matematika kursi — \"Algebra va analiz asoslari\". 2) O'zbekiston baholash tizimi 5 ballik; 5 — eng yuqori baho. 3) 10-sinf 2-choragida otam kasal bo'lgani uchun do'konni yuritdim, shu chorakda fizika bahom 4 ga tushdi.",
+      izoh: "Uchala band qisqa va o'quvchiga kontekst beradi.",
+    },
+    mashq: "Arizangizni o'qib, noto'g'ri tushunilishi mumkin bo'lgan joylarni toping. Kerak bo'lsa, 1–3 bandli Additional information yozing.",
+    mezonlar: [
+      { id: 'tekshiruv', matn: "Ariza kontekst yetishmasligi bo'yicha tekshirilgan." },
+      { id: 'qisqa', matn: "Matn qisqa va faktga asoslangan (yoki ataylab bo'sh)." },
+      { id: 'takror', matn: "Personal essay takrorlanmagan." },
+    ],
+    keyingi: "Maxsus esselar moduli tugadi. Keyingi: Tavsiyanomalar moduli.",
+    havolalar: [CA_BIRINCHI],
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 2-kurs, 5-modul: Tavsiyanomalar ----------
+  'yozish/5-1': {
+    slug: 'kimdan-va-qachon-sorash',
+    tushuntirish: [
+      "Common App'da tavsiyanoma beruvchilar turlari: counselor (butun sinf kontekstini beradi, School Report va transkriptni yuboradi), teacher (o'qituvchi: intellektual qiziqish va fikrlashingizni o'z ko'zi bilan ko'rgan), other recommender (murabbiy, ish beruvchi kabi). Qaysi va nechta tavsiya kerakligini har universitet o'zi belgilaydi.",
+      "O'qituvchini tanlashda eng yuqori baho emas, sizni eng yaxshi biladigan odam muhim: darsda savol bergan, loyiha qilgan, qiyinchilikni yengganingizni ko'rgan o'qituvchi. Yo'nalishingizga yaqin fan o'qituvchisi afzal.",
+      "Tavsiyani muddatdan ancha oldin so'rang: o'qituvchiga vaqt kerak va u bir nechta o'quvchiga yozishi mumkin. Avval og'zaki so'rang, rozilik olgach tizimda taklif yuboring.",
+    ],
+    misol: {
+      matn: "Counselor: o'quv ishlari bo'yicha direktor o'rinbosari. Teacher 1: fizika o'qituvchisi (olimpiadaga tayyorlagan, 2 yil). Teacher 2: ingliz tili o'qituvchisi (esse to'garagi). So'rash: muddatdan 2 oy oldin og'zaki, keyin Common App taklifi.",
+      izoh: "Har tanlov sababli, muddat oldindan rejalangan.",
+    },
+    mashq: "Ro'yxatdagi universitetlar qancha va qanday tavsiya so'rashini yozing. Har tur uchun odam tanlang va sababini yozing, so'rash sanasini taqvimga kiriting.",
+    mezonlar: [
+      { id: 'talab', matn: "Har universitetning tavsiya talabi yozilgan." },
+      { id: 'tanlov', matn: "Har tavsiyachi sababi bilan tanlangan." },
+      { id: 'sana', matn: "So'rash sanasi taqvimda." },
+    ],
+    keyingi: "Keyingi darsda o'qituvchiga yordam beradigan \"brag sheet\" tayyorlaysiz.",
+    havolalar: [CA_BIRINCHI],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/5-2': {
+    slug: 'brag-sheet',
+    tushuntirish: [
+      "\"Brag sheet\" — tavsiyachiga beriladigan bir sahifalik ma'lumot varaqasi. U o'qituvchiga aniq misollar eslatadi va tavsiyani umumiy maqtovdan aniq dalilga aylantiradi.",
+      "Unda: qaysi universitetlar va yo'nalish, muddatlar, siz bilan bog'liq 2–3 ta aniq voqea (aynan shu o'qituvchi darsida), qaysi fazilatingizni ta'kidlashni xohlaysiz, activities qisqacha. O'qituvchi inglizcha yozmasa, universitet talabini tekshiring va tarjima masalasini oldindan hal qiling.",
+      "Tavsiya matnini o'zingiz yozib bermang. Brag sheet faqat ma'lumot beradi, tavsiya o'qituvchining o'z so'zlari bo'ladi.",
+    ],
+    misol: {
+      matn: "Fizika o'qituvchisi uchun: 1) 10-sinfda laboratoriya ishida xatoni topib, tajribani qayta qildim. 2) Olimpiadaga tayyorgarlikda kichik sinflarga 3 ta mashg'ulot o'tdim. 3) Muddat: [universitet muddati], Common App orqali. Ta'kidlash: qiziquvchanlik va xatodan qo'rqmaslik.",
+      izoh: "Voqealar aynan shu o'qituvchi ko'rgan holatlar.",
+    },
+    mashq: "Har tavsiyachi uchun bir sahifalik brag sheet tayyorlang: universitetlar, muddatlar, 2–3 voqea, ta'kidlanadigan fazilat.",
+    mezonlar: [
+      { id: 'voqea', matn: "Har varaqda 2–3 ta shu o'qituvchi ko'rgan voqea bor." },
+      { id: 'muddat', matn: "Universitetlar va muddatlar yozilgan." },
+      { id: 'til', matn: "Tavsiya tili va tarjima masalasi hal qilingan." },
+    ],
+    keyingi: "Keyingi darsda counselor xati va School Report.",
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/5-3': {
+    slug: 'counselor-va-school-report',
+    tushuntirish: [
+      "Common App'da counselor School Report va transkriptni yuboradi hamda butun sinf kontekstini beradi. O'zbekiston maktablarida counselor lavozimi ko'pincha yo'q: Common App bunday holatda akademik hujjatlaringizga kirishi bor istalgan maktab xodimini taklif qilishga ruxsat beradi.",
+      "Counselor uchun ham qisqa varaqa tayyorlang: maktab haqida ma'lumot (sinfda necha o'quvchi, qaysi fanlar bor, baholash tizimi), siz haqingizda qisqa ma'lumot va muddatlar. Ko'p xodim Common App tizimini birinchi marta ko'radi: tizimdagi qadamlarni birga ko'rib chiqing.",
+      "Midyear report (o'quv yili o'rtasidagi baholar) ham counselor orqali yuboriladi; 2026–2027 mavsumida counselor uni matn ko'rinishida ham kirita oladi. Qaysi universitet so'rashini tekshiring.",
+    ],
+    misol: {
+      matn: "Counselor varaqasi: maktab — umumta'lim, 11-sinfda 28 o'quvchi, AP/IB yo'q, 5 ballik tizim. Men: fizika va matematika chuqurlashtirilgan guruhi. Kerak: School Report, transkript (inglizcha tarjima bilan), midyear report — 2 universitet so'raydi. Muddatlar ro'yxati ilova.",
+      izoh: "Maktab ma'lumotlari namuna.",
+    },
+    mashq: "Counselor bilan uchrashing, Common App'dagi vazifalarini birga ko'rib chiqing va unga maktab hamda muddatlar varaqasini bering.",
+    mezonlar: [
+      { id: 'kim', matn: "Counselor (yoki maktab xodimi) aniqlangan va tizimga taklif qilingan." },
+      { id: 'varaqa', matn: "Maktab va muddatlar varaqasi berilgan." },
+      { id: 'midyear', matn: "Midyear report talabi tekshirilgan." },
+    ],
+    keyingi: "Tavsiyanomalar moduli tugadi. Keyingi: Activities, mukofotlar va CV moduli.",
+    havolalar: [CA_BIRINCHI, CA_XALQARO, CA_YANGI],
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 2-kurs, 6-modul: Activities, mukofotlar va CV ----------
+  'yozish/6-1': {
+    slug: 'activities-list-tavsif',
+    tushuntirish: [
+      "Common App Activities bo'limida 10 tagacha faoliyat: lavozim 50 belgi, tashkilot 100 belgi, tavsif 150 belgi (1-kursdagi Common App darsiga qarang). Bu darsda tavsifni qanday kuchli yozishni o'rganasiz.",
+      "Formula: kuchli fe'l + nima qildingiz + natija yoki ko'lam (raqam bilan). \"Member of club\" emas, \"Led weekly sessions for 15 students; wrote 30 practice problems\". Vaqt (soat va hafta) alohida maydonda, tavsifda takrorlanmaydi.",
+      "Tartibni muhimlik bo'yicha qiling: eng ko'p vaqt, mas'uliyat yoki ta'sir bergan faoliyat birinchi. Oilaga yordam, ish va mustaqil loyihalar ham to'liq faoliyat.",
+    ],
+    misol: {
+      matn: "Zaif: \"I was a member of the robotics club and participated in competitions.\" Kuchli: \"Rebuilt dormant robotics club; recruited 12 members; designed line-following robot; placed 2nd in city contest.\"",
+      izoh: "Kuchli variant fe'l bilan boshlanadi, raqam va natija bor. Mazmun namuna.",
+      til: 'en',
+    },
+    mashq: "Har faoliyatingiz tavsifini formula bo'yicha qayta yozing va 150 belgidan oshmasligini tekshiring.",
+    mezonlar: [
+      { id: 'formula', matn: "Har tavsif fe'l + ish + natija formulasida." },
+      { id: 'raqam', matn: "Ko'p tavsiflarda raqam yoki ko'lam bor." },
+      { id: 'chegara', matn: "Hech bir tavsif 150 belgidan oshmaydi." },
+    ],
+    keyingi: "Keyingi darsda Honors va mukofotlar.",
+    havolalar: [CA_ACTIVITIES],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/6-2': {
+    slug: 'honors-va-mukofotlar',
+    tushuntirish: [
+      "Common App'da akademik mukofot va yutuqlar Activities'dan alohida bo'limda yoziladi. Bu yerga olimpiada o'rinlari, akademik tanlovlar, sertifikatlar va maktab mukofotlari kiradi. Maydonlar soni va belgi chegarasi tizimda ko'rsatiladi.",
+      "Har mukofot uchun darajasini to'g'ri belgilang: maktab, viloyat (state/regional), respublika (national) yoki xalqaro. O'zbekcha nomni tushunarli inglizchaga o'giring va kerak bo'lsa qisqa kontekst bering (masalan, nechta ishtirokchi).",
+      "Mukofot oz bo'lsa ham muammo emas. Kam, lekin haqiqiy mukofot ko'p, lekin ahamiyatsiz ro'yxatdan yaxshiroq.",
+    ],
+    misol: {
+      matn: "\"Regional Physics Olympiad, 3rd place (Tashkent region)\" — daraja: State/Regional, sinf: 10. \"School Best Student Award\" — daraja: School, sinf: 11.",
+      izoh: "Nom tushunarli, daraja to'g'ri belgilangan. Mukofotlar namuna.",
+      til: 'en',
+    },
+    mashq: "Mukofotlaringiz ro'yxatini tuzing, har birining inglizcha nomi, darajasi va sinfini yozing. Eng muhimlarini tanlang.",
+    mezonlar: [
+      { id: 'royxat', matn: "Mukofotlar ro'yxati tuzilgan." },
+      { id: 'daraja', matn: "Har mukofot darajasi to'g'ri belgilangan." },
+      { id: 'nom', matn: "Nomlar tushunarli inglizchada." },
+    ],
+    keyingi: "Keyingi darsda bakalavr uchun resume.",
+    havolalar: [CA_BIRINCHI],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/6-3': {
+    slug: 'bakalavr-resume',
+    tushuntirish: [
+      "Ba'zi universitetlar, grantlar va portal arizalari resume (CV) so'raydi yoki ixtiyoriy yuklashga ruxsat beradi. Bakalavr resume'si bir sahifa: ta'lim, testlar, faoliyatlar, mukofotlar, ko'nikmalar va tillar.",
+      "Activities ro'yxatingiz resume uchun tayyor material: tavsiflarni biroz kengaytirib, sanalar bilan yozing. Tartib — eng yangisi yuqorida. Shrift oddiy, bo'limlar aniq, foto va shaxsiy ma'lumot (tug'ilgan sana, oilaviy holat) odatda kerak emas, agar talab qilinmasa.",
+      "Resume universitet talab qilmasa yuklamang: arizadagi ma'lumotni takrorlash foyda bermaydi. Grant va portal arizalari uchun esa ko'pincha majburiy.",
+    ],
+    misol: {
+      matn: "EDUCATION: School No. 12, Tashkent, 2023–2027 (expected). TESTS: IELTS [ball, sana]. ACTIVITIES: Founder, Math Circle (2025–present) — weekly olympiad sessions for 18 students. HONORS: Regional Physics Olympiad, 3rd place (2025). SKILLS: Python (basic), Excel. LANGUAGES: Uzbek (native), Russian (fluent), English (C1).",
+      izoh: "Bir sahifa, bo'limlar aniq. Ma'lumotlar namuna.",
+      til: 'en',
+    },
+    mashq: "Activities va mukofotlaringiz asosida bir sahifalik resume tuzing. Qaysi universitet va grantlar uni so'rashini yozing.",
+    mezonlar: [
+      { id: 'sahifa', matn: "Resume bir sahifadan oshmaydi." },
+      { id: 'bolim', matn: "Ta'lim, testlar, faoliyat, mukofot, ko'nikma bo'limlari bor." },
+      { id: 'talab', matn: "Resume qayerga kerakligi aniqlangan." },
+    ],
+    keyingi: "Activities moduli tugadi. Keyingi: Suhbat moduli.",
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 2-kurs, 7-modul: Suhbat ----------
+  'yozish/7-1': {
+    slug: 'suhbat-turlari-va-savollar',
+    tushuntirish: [
+      "Suhbat (interview) har universitetda bo'lmaydi. Turlari: bitiruvchi (alumni) bilan suhbat, qabul xodimi bilan suhbat, grant intervyusi va viza suhbati. Ba'zilari ixtiyoriy, ba'zilari taklif bo'yicha. Qaysi universitetda qanday suhbat borligini rasmiy sahifadan tekshiring.",
+      "Ko'p uchraydigan savollar: o'zingiz haqingizda gapirib bering; nega shu universitet; nima o'qimoqchisiz va nega; sizni nima qiziqtiradi; qiyinchilikni qanday yengdingiz; bizga savolingiz bormi. Har biriga dalillar inventaringizdan 1–2 voqea tayyorlang.",
+      "Javoblar yodlangan matn emas, tayyorlangan nuqtalar bo'lsin. Oxirida suhbatdoshga beriladigan 2–3 ta aniq savol tayyorlang: bu qiziqishingizni ko'rsatadi.",
+    ],
+    misol: {
+      matn: "Savol: \"Tell me about yourself.\" Nuqtalar: Toshkentdanman; fizika va dasturlash; robototexnika to'garagini tikladim; qishloqlar uchun oflayn ilova g'oyasi. Suhbatdoshga savol: \"What do students in your engineering program usually do in their first summer?\"",
+      izoh: "Javob nuqtalar ko'rinishida, matn yodlanmagan. Mazmun namuna.",
+    },
+    mashq: "6 asosiy savolning har biriga 1–2 voqea va 3 nuqtali javob tayyorlang. Suhbatdoshga 3 ta savol yozing.",
+    mezonlar: [
+      { id: 'savol', matn: "6 asosiy savolga nuqtali javob tayyor." },
+      { id: 'voqea', matn: "Har javobda aniq voqea bor." },
+      { id: 'teskari', matn: "Suhbatdoshga 3 ta savol tayyor." },
+    ],
+    keyingi: "Keyingi darsda onlayn suhbat texnikasi.",
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/7-2': {
+    slug: 'onlayn-suhbat-texnikasi',
+    tushuntirish: [
+      "Xalqaro suhbatlar ko'pincha onlayn (Zoom, Teams va boshqalar). Texnik tayyorgarlik: internet tezligi, zaxira variant (telefon interneti), quloqchin, kamera ko'z darajasida, yuz yorug' tomondan yoritilgan, orqa fon tinch.",
+      "Vaqt zonasini ikki marta tekshiring: suhbat vaqti Toshkent vaqtida qachon ekanini yozib qo'ying. 10 daqiqa oldin ulaning. Platformani oldindan sinab ko'ring.",
+      "Mashq: do'st yoki o'qituvchi bilan sinov suhbati o'tkazing va uni yozib oling (ikkala tomon rozi bo'lsa). Yozuvni ko'rib, tez gapirish, \"umm\" so'zlari va ko'z kontaktini tahlil qiling.",
+    ],
+    misol: {
+      matn: "Suhbat: [universitet vaqti] = Toshkent vaqti 19:00. Tayyorgarlik: 18:30 internet va kamera sinovi, 18:50 ulanish. Zaxira: telefon interneti, suhbatdosh emaili qo'l ostida. Sinov suhbati: 2 marta, yozuvdan keyin javoblar 30% qisqartirildi.",
+      izoh: "Vaqt zonasi va zaxira oldindan yozilgan.",
+    },
+    mashq: "Texnik tekshiruv ro'yxatini bajaring va kamida bitta sinov suhbatini o'tkazing. Yozuvdan 3 ta yaxshilanadigan narsani yozing.",
+    mezonlar: [
+      { id: 'texnik', matn: "Internet, kamera, yorug'lik va zaxira tekshirilgan." },
+      { id: 'vaqt', matn: "Suhbat vaqti Toshkent vaqtiga o'girilgan." },
+      { id: 'sinov', matn: "Sinov suhbati o'tkazilgan va 3 ta xulosa yozilgan." },
+    ],
+    keyingi: "\"Yozish va hujjatlar\" kursi tugadi. Topshirish jarayonini kuzatish uchun 1-kurs \"Topshirish yo'llari\"ga qayting.",
+    tekshirildi: '2026-12-08',
+  },
+};
+
+/** Dars mazmuni kaliti */
+export const darsKalit = (kurs: string, modul: number, tartib: number) => `${kurs}/${modul}-${tartib}`;

@@ -3,12 +3,14 @@
 // (`kurs.ts`, /uz/top-admission/kurs/) o'z joyida qoladi va Kurslar sahifasida uchinchi karta bo'lib turadi.
 // Darslar hozircha reja (sahifada "Tez orada"); mazmun keyingi PR'larda `href` bilan qo'shiladi.
 
+import { DARS_MAZMUNI, darsKalit, type DarsMazmun } from './kurslarDarslar.ts';
+
 export type KursSlug = 'topshirish' | 'yozish';
 export type ModulTuri = 'hamma' | 'yol';
 /** Topshirish yo'li vositasidagi davlat id'lari (`topshirishYoli.ts` SAVOLLAR.davlat). */
 export type Davlat = 'aqsh' | 'uk' | 'turkiya' | 'vengriya' | 'boshqa';
 
-export interface Dars { nom: string; /** Dars sahifasi qurilganda (base'siz yo'l) */ href?: string }
+export interface Dars { nom: string; /** Dars sahifasi qurilganda (base'siz yo'l) */ href?: string; mazmun?: DarsMazmun }
 export interface Modul { raqam: number; nom: string; turi: ModulTuri; davlatlar?: Davlat[]; darslar: Dars[] }
 export interface Kurs { slug: KursSlug; raqam: number; nom: string; tavsif: string; organasiz: string[]; modullar: Modul[] }
 
@@ -22,13 +24,12 @@ export const KURSLAR: Kurs[] = [
     modullar: [
       { raqam: 0, nom: "Yo'lni tanlash", turi: 'hamma', darslar: [r("Qaysi yo'l kimga mos"), r("Universitetlar ro'yxatini tuzish"), r('Byudjet va grant asoslari'), r('Umumiy taqvim: qaysi oyda nima qilinadi')] },
       { raqam: 1, nom: 'Common App (AQSH)', turi: 'yol', davlatlar: ['aqsh'], darslar: [r('Hisob va profil'), r('Education va transkript'), r('Testlar: SAT, IELTS va test-optional'), r("Activities bo'limi"), r("Writing bo'limi"), r('ED, EA, RD va muddatlar'), r('Topshirish va universitet portallari')] },
-      { raqam: 2, nom: 'Kaplan orqali qabul', turi: 'yol', davlatlar: ['aqsh', 'uk', 'boshqa'], darslar: [r('Xizmat qanday ishlaydi'), r('Hujjatlar va bosqichlar'), r('Taklifni baholash')] },
-      { raqam: 3, nom: 'Kaplan International Pathways', turi: 'yol', davlatlar: ['aqsh', 'uk', 'boshqa'], darslar: [r('Foundation, Year One va pre-master'), r('Kirish va progression shartlari'), r("Pathway'dan universitetga"), r('Narx va xavflar')] },
-      { raqam: 4, nom: 'UCAS (Buyuk Britaniya)', turi: 'yol', davlatlar: ['uk'], darslar: [r('UCAS Hub va tanlovlar'), r('Personal statement'), r('Referee va predicted grades'), r('Offer turlari'), r('Firm va insurance')] },
-      { raqam: 5, nom: 'Portallar va davlat grantlari', turi: 'yol', davlatlar: ['turkiya', 'vengriya', 'boshqa'], darslar: [r("Universitetning o'z portali"), r('Türkiye Bursları va Stipendium Hungaricum'), r('Grant arizasi bosqichlari')] },
-      { raqam: 6, nom: 'Moliyaviy yordam', turi: 'hamma', darslar: [r('Need-based va merit'), r('CSS Profile va ISFAA'), r('Moliyaviy hujjatlar'), r('Grant va stipendiya qidirish')] },
-      { raqam: 7, nom: 'Hujjatlar', turi: 'hamma', darslar: [r('Transkript va attestat'), r('Tarjima va notarius'), r('Apostil'), r('Attestatni baholash (WES)'), r('Hujjatlar papkasi')] },
-      { raqam: 8, nom: 'Qabul xatidan keyin', turi: 'hamma', darslar: [r("Offer'larni solishtirish va tanlash"), r('Depozit va rad etish xati'), r('I-20 va CAS'), r('Viza intervyusi')] },
+      { raqam: 2, nom: 'Kaplan International Pathways', turi: 'yol', davlatlar: ['aqsh', 'uk', 'boshqa'], darslar: [r('Kaplan Pathways qanday ishlaydi'), r('Kirish talablari va ariza'), r("Progression: pathway'dan universitetga"), r('Narx, xavflar va taklifni baholash')] },
+      { raqam: 3, nom: 'UCAS (Buyuk Britaniya)', turi: 'yol', davlatlar: ['uk'], darslar: [r('UCAS Hub va tanlovlar'), r('Personal statement'), r('Referee va predicted grades'), r('Offer turlari'), r('Firm va insurance')] },
+      { raqam: 4, nom: 'Portallar va davlat grantlari', turi: 'yol', davlatlar: ['turkiya', 'vengriya', 'boshqa'], darslar: [r("Universitetning o'z portali"), r('Türkiye Bursları va Stipendium Hungaricum'), r('Grant arizasi bosqichlari')] },
+      { raqam: 5, nom: 'Moliyaviy yordam', turi: 'hamma', darslar: [r('Need-based va merit'), r('CSS Profile va ISFAA'), r('Moliyaviy hujjatlar'), r('Grant va stipendiya qidirish')] },
+      { raqam: 6, nom: 'Hujjatlar', turi: 'hamma', darslar: [r('Transkript va attestat'), r('Tarjima va notarius'), r('Apostil'), r('Attestatni baholash (WES)'), r('Hujjatlar papkasi')] },
+      { raqam: 7, nom: 'Qabul xatidan keyin', turi: 'hamma', darslar: [r("Offer'larni solishtirish va tanlash"), r('Depozit va rad etish xati'), r('I-20 va CAS'), r('Viza intervyusi')] },
     ],
   },
   {
@@ -46,6 +47,12 @@ export const KURSLAR: Kurs[] = [
     ],
   },
 ];
+
+// Mazmuni bor darslarga sahifa havolasi (kurslarDarslar.ts).
+for (const k of KURSLAR) for (const m of k.modullar) m.darslar.forEach((d, i) => {
+  const mz = DARS_MAZMUNI[darsKalit(k.slug, m.raqam, i + 1)];
+  if (mz) { d.href = `/uz/top-admission/kurslar/${k.slug}/${mz.slug}/`; d.mazmun = mz; }
+});
 
 export const darsSoni = (k: Kurs) => k.modullar.reduce((s, m) => s + m.darslar.length, 0);
 export const tayyorSoni = (k: Kurs) => k.modullar.reduce((s, m) => s + m.darslar.filter((d) => d.href).length, 0);
