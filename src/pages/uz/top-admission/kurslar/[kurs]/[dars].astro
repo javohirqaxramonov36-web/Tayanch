@@ -7,7 +7,6 @@
 // JS'siz: belgilash ishlaydi, faqat eslab qolinmaydi.
 import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
 import AdmRoyxat from '../../../../../components/topAdmission/AdmRoyxat.astro';
-import Ikon from '../../../../../components/topAdmission/KursIkon.astro';
 import { KURSLAR, type Kurs, type Modul, type Dars } from '../../../../../data/topAdmission/kurslar';
 import type { DarsMazmun } from '../../../../../data/topAdmission/kurslarDarslar';
 import { KURSLAR_KALIT } from '../../../../../lib/topAdmission/kursProgress';
@@ -38,12 +37,12 @@ const sana = new Intl.DateTimeFormat('uz-Latn', { day: 'numeric', month: 'long',
   turi="qollanma"
   bolim="top-admission"
   holat="qoralama"
-  yol={['Kurslar', kurs.nom]}
+  yol={[kurs.nom]}
   ota={kursHref}
 >
-  <article class="ks kd" data-kurs-dars={kalitDars} data-mezonlar={mz.mezonlar.map((m) => m.id).join(' ')} data-kalit={KURSLAR_KALIT}>
+  <article class="ichki ks kd" data-kurs-dars={kalitDars} data-mezonlar={mz.mezonlar.map((m) => m.id).join(' ')} data-kalit={KURSLAR_KALIT}>
     <header class="ks-bosh">
-      <a class="ks-orqaga" href={kursHref}><Ikon nom="strelka" class="kd-chap" /> {kurs.nom}</a>
+      <a class="ks-orqaga" href={kursHref}>{kurs.nom}</a>
       <p class="adm-eyebrow">{modul.raqam}-modul · {modul.nom} · {tartib}-dars</p>
       <h1 class="ks-h1">{dars.nom}</h1>
       <p class="kd-holat" data-holat aria-live="polite"></p>
@@ -90,7 +89,7 @@ const sana = new Intl.DateTimeFormat('uz-Latn', { day: 'numeric', month: 'long',
       </div>
 
       <aside class="ks-yon" aria-label="Dars haqida">
-        <div class="ks-panel">
+        <div class="adm-karta ks-panel">
           <p class="kd-sust">Modul</p>
           <p class="kd-panel-nom">{modul.raqam}. {modul.nom}</p>
           <ol class="kd-modul-darslar">
@@ -102,7 +101,7 @@ const sana = new Intl.DateTimeFormat('uz-Latn', { day: 'numeric', month: 'long',
           </ol>
         </div>
         {mz.havolalar && mz.havolalar.length > 0 && (
-          <div class="ks-panel">
+          <div class="adm-karta ks-panel">
             <h2 class="kd-panel-nom">Manbalar</h2>
             <ul class="kd-havolalar">
               {mz.havolalar.map((h) => (
@@ -151,7 +150,7 @@ const sana = new Intl.DateTimeFormat('uz-Latn', { day: 'numeric', month: 'long',
 </script>
 
 <style>
-  .kd-chap { transform: scaleX(-1); }
+  .kd .ks-panel { gap: var(--space-3); }
   .kd-holat { margin: 0; min-height: 1.5em; font-weight: var(--font-weight-semibold); color: var(--color-adm-text-muted); }
   .kd-holat[data-tayyor="1"] { color: var(--color-adm-text); }
   .kd-asosiy { display: grid; gap: var(--space-5); min-width: 0; }
