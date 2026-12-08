@@ -1,0 +1,117 @@
+{
+  "kurs": "prompt-engineering",
+  "slug": "ai-imkoniyatlari",
+  "tartib": 1,
+  "nomi": "AI nima qila oladi va nima qila olmaydi",
+  "daqiqa": 12,
+  "bepul": true,
+  "maqsad": [
+    "AI javobni qanday tuzishini oddiy tilda tushuntira olasiz.",
+    "AI qayerda adashishi mumkinligini bilasiz: uydirma fakt, eskirgan ma'lumot, hisob-kitob.",
+    "AI javobini tekshirish uchun uchta odat va bitta xavfsizlik qoidasini o'rganasiz."
+  ],
+  "qadamlar": [
+    {
+      "id": "tanishtiruv",
+      "tur": "matn",
+      "sarlavha": "AI qanday javob beradi?",
+      "matn": [
+        "ChatGPT, Claude va Gemini katta til modellari deb ataladi. Ular juda ko'p matn ustida o'qitilgan va savolingizga javobni so'zma-so'z, eng mos keladigan davomni tanlab tuzadi.",
+        "Shuning uchun javob doim ravon va ishonchli eshitiladi. Lekin ravon matn har doim to'g'ri degani emas: AI \"bilmayman\" deyish o'rniga ishonarli, ammo noto'g'ri javob ham yozishi mumkin.",
+        "Bu darsda AI qaysi ishda kuchli, qayerda adashadi va javobni qanday tekshirish kerakligini ko'rasiz."
+      ]
+    },
+    {
+      "id": "kuchli-tomonlar",
+      "tur": "matn",
+      "sarlavha": "AI nimada kuchli",
+      "matn": [
+        "Qoralama yozish: xat, e'lon, reja, esse rejasi. Bo'sh varaqdan boshlashdan ko'ra tayyor qoralamani tahrir qilish osonroq.",
+        "Matn bilan ishlash: qisqartirish, soddalashtirish, uslubni o'zgartirish, tarjima.",
+        "Tushuntirish: murakkab mavzuni sodda tilda, misollar bilan, sizning darajangizga moslab.",
+        "G'oya topish: taqdimot uchun mavzular, savollar ro'yxati, muammoga bir nechta yechim varianti.",
+        "Tartibga solish: tarqoq eslatmalarni reja, jadval yoki ro'yxatga aylantirish."
+      ]
+    },
+    {
+      "id": "zaif-tomonlar",
+      "tur": "matn",
+      "sarlavha": "AI qayerda adashadi",
+      "matn": [
+        "Uydirma (gallyutsinatsiya): mavjud bo'lmagan kitob, havola, raqam yoki iqtibosni ishonch bilan aytishi mumkin.",
+        "Eskirgan ma'lumot: model ma'lum sanagacha bo'lgan matnlardan o'rgangan. Internet qidiruvi yoqilmagan bo'lsa, yangi qoida, narx yoki muddatni bilmasligi mumkin.",
+        "Hisob-kitob va uzun mantiq: ko'p bosqichli hisobda yoki shartlar ko'p bo'lganda adashishi mumkin.",
+        "Sizni bilmaydi: vaziyatingizni, maqsadingizni va cheklovlaringizni siz yozmaguningizcha bilmaydi.",
+        "Rozi bo'lishga moyil: savolni \"to'g'rimi?\" deb bersangiz, ba'zan xato fikrga ham qo'shilib ketadi."
+      ]
+    },
+    {
+      "id": "fakt-misol",
+      "tur": "misol",
+      "sarlavha": "Faktni so'rash va yo'l so'rash",
+      "yomon": "Toshkentdagi eng yaxshi 5 ta universitetning o'tgan yilgi kirish ballarini yozib ber.",
+      "yaxshi": "Men 11-sinf o'quvchisiman. Toshkentdagi universitetlarning kirish ballarini qaysi rasmiy manbalardan topishim mumkinligini tushuntir. Raqamlarni o'zing yozma, men ularni rasmiy saytdan o'zim tekshiraman. Javobni 3 ta band qilib ber: manba, u yerdan nimani qidirish kerak, nimaga e'tibor berish kerak.",
+      "nega": "Birinchi promptda AI aniq raqamlarni xotiradan aytishga majbur bo'ladi va ularni uydirishi mumkin. Ikkinchisi AI'ni kuchli tomoniga yo'naltiradi: yo'l ko'rsatish va tushuntirish. Aniq raqamni esa siz rasmiy manbadan olasiz."
+    },
+    {
+      "id": "qachon-tekshirish",
+      "tur": "tanlov",
+      "sarlavha": "Qachon albatta tekshirish kerak?",
+      "savol": "Qaysi vazifada AI javobini rasmiy manbadan albatta tekshirish kerak?",
+      "variantlar": [
+        "Do'stingizga tug'ilgan kun tabrigining qoralamasi",
+        "Grant topshirish muddati va talab qilinadigan hujjatlar",
+        "O'z matningizni soddaroq qilib qayta yozish",
+        "Taqdimot uchun g'oyalar ro'yxati"
+      ],
+      "togri": 1,
+      "izoh": "Muddat va hujjatlar ro'yxati aniq fakt: AI eskirgan yoki uydirma ma'lumot berishi mumkin, xato esa arizangizga qimmatga tushadi. Tabrik, matnni soddalashtirish va g'oyalar ijodiy ish: natijani o'zingiz o'qib baholaysiz, xato bo'lsa zarari kichik."
+    },
+    {
+      "id": "odatlar",
+      "tur": "matn",
+      "sarlavha": "Uchta odat va bitta qoida",
+      "matn": [
+        "1. Aniq faktni tekshiring: sana, raqam, ism, narx, qoida va muddatni rasmiy manbadan solishtiring.",
+        "2. Manba so'rang va havolani o'zingiz oching: AI mavjud bo'lmagan havola ham berishi mumkin. Ochilmagan yoki boshqa narsa haqida bo'lgan havola manba emas.",
+        "3. AI'dan o'z javobini tanqid qilishni so'rang: \"Bu javobda qaysi joylar noaniq yoki tekshirilishi kerak?\"",
+        "Qoida: parol, karta raqami, pasport ma'lumoti va boshqa shaxsiy ma'lumotni promptga yozmang. Kerak bo'lsa, ularni \"[ism]\", \"[raqam]\" kabi belgi bilan almashtiring."
+      ]
+    },
+    {
+      "id": "kitob-tavsiyasi",
+      "tur": "tanlov",
+      "sarlavha": "Tavsiya qilingan kitob",
+      "savol": "AI sizga kitob tavsiya qildi va muallifi, yili, nashriyotini aytdi. Avval nima qilasiz?",
+      "variantlar": [
+        "Darhol kitobni sotib olaman",
+        "Kitob haqiqatan borligini qidiruv tizimida yoki kutubxona katalogida tekshiraman",
+        "AI'dan \"aniqmisan?\" deb so'rayman va javobiga ishonaman",
+        "Boshqa AI'dan so'rayman: ikkalasi bir xil desa, demak to'g'ri"
+      ],
+      "togri": 1,
+      "izoh": "Kitob, muallif va yil aniq fakt, ularni AI uydirishi mumkin, shuning uchun mustaqil manbada tekshirasiz. Darhol sotib olish tekshiruvni butunlay o'tkazib yuboradi. \"Aniqmisan?\" degan savolga AI ko'pincha yana ishonch bilan javob beradi, bu tekshiruv emas. Ikki AI bir xil xatoni takrorlashi mumkin, ular mustaqil manba emas."
+    },
+    {
+      "id": "tushuntirish-mashqi",
+      "tur": "prompt-mashq",
+      "sarlavha": "Tushuntirish va tekshirish ro'yxati",
+      "topshiriq": "O'zingizga qiziq bir mavzu bo'yicha AI'dan tushuntirish so'rang. Javob oxirida tekshirilishi kerak bo'lgan aniq faktlarni alohida ro'yxat qilib berishini ham so'rang.",
+      "qolip": "... mavzusini oddiy tilda tushuntir. Javob oxirida men tekshirishim kerak bo'lgan aniq faktlarni (sana, raqam, ism) alohida ro'yxat qilib yoz.",
+      "qoidalar": ["vazifa", "format", "uzunlik"],
+      "minSoz": 15,
+      "tekshiruv": [
+        "Javob oxirida tekshiriladigan faktlar ro'yxati bor.",
+        "Ro'yxatdagi kamida bitta faktni rasmiy yoki ishonchli manbada tekshirdim.",
+        "Javobda noaniq yoki shubhali joy bo'lsa, uni payqadim."
+      ]
+    }
+  ],
+  "xulosa": [
+    "AI ravon yozadi, lekin ravon javob har doim to'g'ri emas.",
+    "AI qoralama, tushuntirish, matn bilan ishlash va g'oya topishda kuchli.",
+    "Aniq faktni (sana, raqam, ism, muddat) doim rasmiy manbadan tekshiring.",
+    "Havolani o'zingiz oching; \"aniqmisan?\" degan savol tekshiruv emas.",
+    "Shaxsiy ma'lumotni promptga yozmang."
+  ]
+}

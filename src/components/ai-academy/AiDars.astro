@@ -7,11 +7,12 @@ import AiDarvoza from './AiDarvoza.astro';
 import { darsniTekshir, type MatnQadam } from '../../lib/ai-academy/darsSxema';
 import { yol } from '../../lib/yol';
 
-interface Props { dars: unknown; ortga: { nomi: string; href: string } }
+interface Havola { nomi: string; href: string }
+interface Props { dars: unknown; ortga: Havola; /** Xulosada "Keyingi dars" */ keyingi?: Havola }
 const r = darsniTekshir(Astro.props.dars);
 if (!r.ok) throw new Error(`AI Academy darsi noto'g'ri:\n${r.xatolar.join('\n')}`);
 const { dars } = r;
-const { ortga } = Astro.props;
+const { ortga, keyingi } = Astro.props;
 const kirish = dars.qadamlar[0] as MatnQadam;
 const n = dars.qadamlar.length;
 ---
@@ -57,7 +58,10 @@ const n = dars.qadamlar.length;
     <p class="qadam-raqam">Dars tugadi</p>
     <h2 id="xulosa-h" tabindex="-1">Xulosa</h2>
     <ul>{dars.xulosa.map((x) => <li>{x}</li>)}</ul>
-    <a class="t-tugma" href={yol(ortga.href)}>{ortga.nomi}</a>
+    <div class="xulosa-tugmalar">
+      {keyingi && <a class="t-tugma" href={yol(keyingi.href)}>Keyingi dars: {keyingi.nomi}</a>}
+      <a class:list={['t-tugma', { 't-tugma--ikkinchi': keyingi }]} href={yol(ortga.href)}>{ortga.nomi}</a>
+    </div>
   </section>
 
   <AiDarvoza />
@@ -125,6 +129,7 @@ const n = dars.qadamlar.length;
   .ai-dars .qadam-sarlavha:focus, .ai-dars .xulosa h2:focus { outline: none; }
   .ai-dars .qadam-sarlavha:focus-visible, .ai-dars .xulosa h2:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 4px; }
   .ai-dars .xulosa { justify-items: start; }
+  .ai-dars .xulosa-tugmalar { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 
   .ai-dars .misol { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-md); border-inline-start: var(--border-width-3) solid; }
   .ai-dars .misol--zaif { background: var(--color-error-subtle); border-color: var(--color-error-ui); }
