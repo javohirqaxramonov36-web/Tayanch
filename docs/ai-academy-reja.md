@@ -89,5 +89,5 @@ Har interaktiv bosqichdan oldin CLAUDE.md bo'yicha 5–8 qatorli xatti-harakat s
 ## 9. Sinalmagan / tekshirish kerak
 
 - Faqat hujjat; hech narsa qurilmagan.
-- `private.current_plan(user, 'ai-academy')` ning Free qatori yo'q bo'lganda nima qaytarishi tekshirish kerak (3-bosqichda).
+- Hal qilindi (3-bosqich, PR #329): `current_plan` kodi bo'sh, `free` yoki boshqa qavat bo'lsa `ai_dars_ol` `plan_required` beradi (SQL test AA03–AA05).
 - Tashqi AI'larda prompt bilan ochish havolasi (`?q=` kabi) har xizmatda ishlashi tekshirish kerak; ishlamasa faqat "Nusxa olish".
