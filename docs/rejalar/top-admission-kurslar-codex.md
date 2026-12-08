@@ -79,7 +79,7 @@ Har PR = 1 modul (yoki 2 ta kichik modul). Har PR'dan keyin muallif ko'radi. Yan
 | 2 Kaplan orqali qabul (aqsh, uk, boshqa) | Xizmat qanday ishlaydi; Hujjatlar va bosqichlar; Taklifni baholash | **Kaplan savoli javobidan keyin** |
 | 3 Kaplan International Pathways (aqsh, uk, boshqa) | Foundation, Year One va pre-master; Kirish va progression shartlari; Pathway'dan universitetga; Narx va xavflar | **Kaplan savoli javobidan keyin** |
 | 4 UCAS (uk) | UCAS Hub va tanlovlar; Personal statement; Referee va predicted grades; Offer turlari; Firm va insurance | Qurilgan (branch, 2026-12-08) |
-| 5 Portallar va davlat grantlari (turkiya, vengriya, boshqa) | Universitetning o'z portali; Türkiye Bursları va Stipendium Hungaricum; Grant arizasi bosqichlari | Navbatda (8-mavzu: portallar). Mavjud sahifalar: `/uz/top-admission/turkiye-burslari/`, `/grantlar/` |
+| 5 Portallar va davlat grantlari (turkiya, vengriya, boshqa) | Universitetning o'z portali; Türkiye Bursları va Stipendium Hungaricum; Grant arizasi bosqichlari | Qurilgan (branch, 2026-12-08) |
 | 6 Moliyaviy yordam (hamma) | Need-based va merit; CSS Profile va ISFAA; Moliyaviy hujjatlar; Grant va stipendiya qidirish | Qurilgan (branch, 2026-12-08) |
 | 7 Hujjatlar (hamma) | Transkript va attestat; Tarjima va notarius; Apostil; Attestatni baholash (WES); Hujjatlar papkasi | Qurilgan (branch, 2026-12-08) |
 | 8 Qabul xatidan keyin (hamma) | Offer'larni solishtirish va tanlash; Depozit va rad etish xati; I-20 va CAS; Viza intervyusi | Qurilgan (branch, 2026-12-08) |
@@ -97,8 +97,7 @@ Har PR = 1 modul (yoki 2 ta kichik modul). Har PR'dan keyin muallif ko'radi. Yan
 
 ### Tavsiya etilgan PR tartibi
 1. PR A: branch `claude/ta-kurs-darslar-1796666337` (0 va 1-modul) — muallif ruxsati bilan och.
-2. (6, 7 va 8-modul ham shu branch'da, 2026-12-08 qo'shilgan: jami 24 dars; 4-modul UCAS ham qo'shildi: jami 29 dars.)
-6. PR F: 1-kurs 5-modul Portallar va davlat grantlari.
+2. (6, 7 va 8-modul ham shu branch'da, 2026-12-08 qo'shilgan: jami 24 dars; 4-modul UCAS ham qo'shildi: jami 29 dars; 5-modul ham: jami 32 dars. 1-kursda faqat Kaplan modullari qoldi.)
 7. PR G: 2-kurs 1 va 2-modul.
 8. PR H: 2-kurs 3 va 4-modul (gap year, transfer, scholarship esselari shu yerda).
 9. PR I: 2-kurs 5, 6 va 7-modul.

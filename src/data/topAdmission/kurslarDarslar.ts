@@ -683,6 +683,80 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     havolalar: [{ nom: 'UCAS: Dates and deadlines', url: 'https://www.ucas.com/applying/applying-to-university/dates-and-deadlines-for-uni-applications' }],
     tekshirildi: '2026-12-08',
   },
+
+  // ---------- 1-kurs, 5-modul: Portallar va davlat grantlari ----------
+  // Türkiye Bursları va Stipendium Hungaricum faktlari: src/data/manbalar.ts TB01–TB05, SH01 (rasmiy, 2026-11-05/09).
+  'topshirish/5-1': {
+    slug: 'universitet-portali',
+    tushuntirish: [
+      "Ko'p Yevropa, Osiyo va boshqa davlat universitetlari umumiy tizim (Common App, UCAS) ishlatmaydi: ariza universitetning o'z onlayn portali orqali beriladi. Har portalda alohida hisob, alohida hujjat yuklash va ko'pincha alohida ariza to'lovi bo'ladi.",
+      "Portal arizasida odatda: shaxsiy ma'lumot, ta'lim va attestat (tarjimasi bilan), til sertifikati, motivatsion xat yoki esse, ba'zan tavsiyanoma va CV so'raladi. Hujjat formati (PDF, hajm) va nomlash talabini oldindan o'qing.",
+      "Har portal uchun login, parol (xavfsiz joyda), muddat va ariza holatini bitta jadvalda kuzating. Ariza topshirilgach, portaldan tasdiq xatini saqlang.",
+    ],
+    misol: {
+      matn: "X universiteti (portal): hisob ochildi, kerak: attestat + notarial tarjima, IELTS, motivatsion xat (sahifada hajm talabi bor), to'lov bor (rasmiy summa). Holat: 3/4 hujjat yuklandi. Muddat: [rasmiy sana].",
+      izoh: "Holat ustuni qaysi hujjat yetishmasligini ko'rsatadi.",
+    },
+    mashq: "Ro'yxatingizdagi portal orqali qabul qiladigan universitetlar uchun jadval tuzing: portal havolasi, kerakli hujjatlar, format, to'lov, muddat, holat.",
+    mezonlar: [
+      { id: 'jadval', matn: "Har portal uchun havola, hujjatlar va muddat yozilgan." },
+      { id: 'format', matn: "Hujjat formati va hajm talablari tekshirilgan." },
+      { id: 'holat', matn: "Ariza holatini kuzatish ustuni bor." },
+    ],
+    keyingi: "Keyingi darsda ikki katta davlat granti: Türkiye Bursları va Stipendium Hungaricum.",
+    havolalar: [{ nom: 'Platformalar xaritasi', url: '/uz/top-admission/platformalar/', ichki: true }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/5-2': {
+    slug: 'turkiye-burslari-va-stipendium-hungaricum',
+    tushuntirish: [
+      "Türkiye Bursları — Türkiye davlat granti. Rasmiy taqvimga ko'ra umumiy ariza har yili 10-yanvardan 20-fevralgacha TBBS onlayn tizimida, keyin baholash, intervyu (aprel–iyun) va natija (avgust boshi). Bakalavr uchun minimal o'zlashtirish 70% (tibbiyot, stomatologiya, farmatsiya 90%), yosh 21 dan kichik. Arizada 12 tagacha tanlov.",
+      "Grant o'qish to'lovi, bakalavrlar uchun yotoqxona, tibbiy sug'urta, bir martalik aviachipta va 1 yillik bepul turk tili kursini qoplaydi, oylik stipendiya ham bor (summasi rasmiy sahifada). C1 turkcha sertifikati bo'lmaganlar 1 yil turk tilini o'qiydi.",
+      "Stipendium Hungaricum — Vengriya davlat granti. O'zbekiston hamkor davlatlar ro'yxatida, yuboruvchi tashkilot — Oliy ta'lim vazirligi. Ariza va nomzodlik tartibi, muddatlari har yil e'lon qilinadi: stipendiumhungaricum.hu sahifasidan tekshiring.",
+    ],
+    misol: {
+      matn: "Türkiye Bursları: o'zlashtirish 92% (talab 70%), yosh 18 (talab 21 dan kichik) → mos. Tanlovlar: 12 tadan 8 tasi to'ldirildi. Hujjatlar TBBS uchun: pasport, foto, attestat yoki vaqtinchalik guvohnoma, transkript, IELTS (universitet talab qilsa).",
+      izoh: "Shaxsiy raqamlar namuna. Talablar 2026-11 dagi rasmiy sahifadan; 2027 e'lonida qayta tekshiring.",
+    },
+    mashq: "Ikkala grant uchun rasmiy sahifadan joriy yil talablari, muddatlar va hujjatlar ro'yxatini yozing. O'zingiz mos kelishingizni har talab bo'yicha tekshiring.",
+    mezonlar: [
+      { id: 'talab', matn: "Ikkala grant talablari manba va sana bilan yozilgan." },
+      { id: 'moslik', matn: "Har talab bo'yicha mos-mos emasligingiz belgilangan." },
+      { id: 'muddat', matn: "Muddatlar taqvimga kiritilgan." },
+    ],
+    keyingi: "Keyingi darsda grant arizasini bosqichma-bosqich tayyorlaysiz.",
+    havolalar: [
+      { nom: 'Türkiye Bursları sahifasi', url: '/uz/top-admission/turkiye-burslari/', ichki: true },
+      { nom: 'Türkiye Scholarships: Application calendar', url: 'https://www.turkiyeburslari.gov.tr/calendar' },
+      { nom: 'Türkiye Scholarships: Criteria', url: 'https://www.turkiyeburslari.gov.tr/scholarshipsprograms' },
+      { nom: 'Stipendium Hungaricum: Partners', url: 'https://stipendiumhungaricum.hu/partners/' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/5-3': {
+    slug: 'grant-arizasi-bosqichlari',
+    tushuntirish: [
+      "Davlat granti arizasi odatda bir necha bosqichdan iborat: onlayn ariza va hujjatlar, hujjat tanlovi, intervyu yoki imtihon, natija va joylashtirish (qaysi universitetga). Har bosqichning muddati bor va oldingisidan o'tmasangiz keyingisi bo'lmaydi.",
+      "Grant arizasida motivatsion xat yoki esse muhim: nega aynan shu davlat, shu dastur va grantdan keyin nima qilasiz. Uni 2-kursdagi \"Scholarship va grant esselari\" darsida yozasiz.",
+      "Intervyuga tayyorlanishda o'z arizangizni qayta o'qing: har javob arizadagi ma'lumot bilan mos bo'lsin. Natija kelgach, joylashtirilgan universitet va dasturni qabul qilish muddatini o'tkazib yubormang.",
+    ],
+    misol: {
+      matn: "Yanvar: TBBS hisobi, hujjatlar skani. Fevral: 8 tanlov va motivatsion xat, 20-fevraldan oldin topshirish. Mart–aprel: natijani kuzatish. Aprel–iyun: intervyu (taklif bo'lsa). Avgust: natija va rasmiylashtirish.",
+      izoh: "Oylar Türkiye Bursları rasmiy taqvimidan (2026-11-09 tekshirilgan).",
+    },
+    mashq: "Tanlagan grantingiz uchun bosqichlar taqvimini tuzing: har bosqich, muddat va unga nima tayyorlash kerak.",
+    mezonlar: [
+      { id: 'bosqich', matn: "Grant bosqichlari va muddatlari yozilgan." },
+      { id: 'esse', matn: "Motivatsion xat yozish rejasi bor." },
+      { id: 'intervyu', matn: "Intervyuga tayyorlanish vaqti taqvimda." },
+    ],
+    keyingi: "Portallar moduli tugadi. Keyingi: Moliyaviy yordam moduli.",
+    havolalar: [
+      { nom: 'Türkiye Scholarships: 5 steps to application', url: 'https://www.turkiyeburslari.gov.tr/applysteps' },
+      { nom: 'Grantlar katalogi', url: '/uz/top-admission/grantlar/', ichki: true },
+    ],
+    tekshirildi: '2026-12-08',
+  },
 };
 
 /** Dars mazmuni kaliti */
