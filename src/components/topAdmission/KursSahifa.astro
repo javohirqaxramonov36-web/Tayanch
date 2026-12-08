@@ -14,6 +14,7 @@ interface Props { kurs: Kurs }
 const { kurs } = Astro.props;
 const jami = darsSoni(kurs);
 const tayyor = tayyorSoni(kurs);
+const birinchi = kurs.modullar.flatMap((m) => m.darslar).find((d) => d.href);
 const yolliKurs = kurs.modullar.some((m) => m.turi === 'yol');
 const davlatNomlari = Object.fromEntries(SAVOLLAR.davlat.variantlar.map((v) => [v.id, v.nomi]));
 const ikki = (n: number) => String(n).padStart(2, '0');
@@ -36,15 +37,17 @@ const sozlama = JSON.stringify({ yolKalit: YOL_KALIT, davlatNomlari });
     <aside class="ks-yon" aria-label="Kurs holati">
       <div class="adm-karta ks-panel">
         <div class="ks-holat-blok">
-          <p class="ks-foiz">{tayyor} / {jami}</p>
-          <p class="ks-kichik">dars tayyor. Qolganlari yozilmoqda.</p>
-          <div class="ks-chiziq" aria-hidden="true"><span style={`width:${jami ? (tayyor / jami) * 100 : 0}%`}></span></div>
+          <p class="ks-foiz" data-bajarildi-son>0 / {jami}</p>
+          <p class="ks-kichik">dars bajarildi{tayyor < jami ? ` (${tayyor} tasi tayyor)` : ''}. Belgilar faqat shu brauzerda saqlanadi.</p>
+          <div class="ks-chiziq" aria-hidden="true"><span data-bajarildi-chiziq style="width:0%"></span></div>
         </div>
-        <div class="ks-keyingi">
-          <p class="ks-kichik">Hozir o'qish mumkin</p>
-          <p class="ks-keyingi-nom">Kuchli STEM profilidan arizaga: 16 dars</p>
-          <a class="t-tugma t-tugma--ikkinchi ks-tugma" href={yol('/uz/top-admission/kurs/')}>Kursni ochish <Ikon nom="strelka" /></a>
-        </div>
+        {birinchi && (
+          <div class="ks-keyingi">
+            <p class="ks-kichik">Keyingi dars</p>
+            <p class="ks-keyingi-nom" data-keyingi-nom>{birinchi.nom}</p>
+            <a class="t-tugma adm-tugma--urgu ks-tugma" href={yol(birinchi.href!)} data-keyingi-havola><span data-keyingi-yorliq>Boshlash</span> <Ikon nom="strelka" /></a>
+          </div>
+        )}
         {yolliKurs && (
           <p class="ks-yol-izoh" data-yol-izoh>
             <Ikon nom="xarita" />
@@ -53,6 +56,10 @@ const sozlama = JSON.stringify({ yolKalit: YOL_KALIT, davlatNomlari });
           </p>
         )}
       </div>
+      <a class="adm-karta ks-yordam" href={yol('/uz/top-admission/kurs/')}>
+        <span class="ks-yordam-ikon"><Ikon nom="kitob" /></span>
+        <span><strong>Kuchli STEM profilidan arizaga</strong><small>Alohida kurs: 16 dars</small></span>
+      </a>
       <a class="adm-karta ks-yordam" href={yol('/uz/top-admission/kurs/shablonlar/')}>
         <span class="ks-yordam-ikon"><Ikon nom="shablon" /></span>
         <span><strong>Ish shablonlari</strong><small>Darslar uchun tayyor shablonlar</small></span>
@@ -114,10 +121,31 @@ const sozlama = JSON.stringify({ yolKalit: YOL_KALIT, davlatNomlari });
   import { KURSLAR_KALIT, darsBajarildimi, progressniTozala } from '../../lib/topAdmission/kursProgress';
   {
     const p = progressniTozala(holatOqi<unknown>(KURSLAR_KALIT, {}));
-    document.querySelectorAll<HTMLElement>('[data-kd]').forEach((li) => {
+    const qatorlar = [...document.querySelectorAll<HTMLElement>('[data-kd]')];
+    let bajarildi = 0;
+    let keyingi: HTMLElement | undefined;
+    qatorlar.forEach((li) => {
       const idlar = (li.dataset.mezonlar ?? '').split(' ').filter(Boolean);
-      if (darsBajarildimi(p, li.dataset.kd!, idlar)) li.classList.add('ks-tugadi');
+      if (darsBajarildimi(p, li.dataset.kd!, idlar)) { li.classList.add('ks-tugadi'); bajarildi++; }
+      else if (!keyingi) keyingi = li;
     });
+    const jami = qatorlar.length ? Number(document.querySelector<HTMLElement>('[data-bajarildi-son]')?.textContent?.split('/')[1] ?? 0) : 0;
+    const son = document.querySelector<HTMLElement>('[data-bajarildi-son]');
+    const chiziq = document.querySelector<HTMLElement>('[data-bajarildi-chiziq]');
+    if (son && jami) son.textContent = `${bajarildi} / ${jami}`;
+    if (chiziq && jami) chiziq.style.width = `${(bajarildi / jami) * 100}%`;
+    const havola = keyingi?.querySelector<HTMLAnchorElement>('a');
+    const nom = document.querySelector<HTMLElement>('[data-keyingi-nom]');
+    const tugma = document.querySelector<HTMLAnchorElement>('[data-keyingi-havola]');
+    const yorliq = document.querySelector<HTMLElement>('[data-keyingi-yorliq]');
+    if (bajarildi > 0 && havola && nom && tugma && yorliq) {
+      nom.textContent = keyingi!.querySelector('.ks-dars-nom')?.textContent ?? nom.textContent;
+      tugma.href = havola.href;
+      yorliq.textContent = 'Davom etish';
+    } else if (bajarildi > 0 && !havola && nom && yorliq) {
+      nom.textContent = 'Hamma darslar bajarildi';
+      yorliq.textContent = 'Boshidan';
+    }
   }
 
 

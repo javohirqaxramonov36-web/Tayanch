@@ -7,26 +7,26 @@ import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
 import Ikon from '../../../../components/topAdmission/KursIkon.astro';
 import { KURSLAR, darsSoni, tayyorSoni } from '../../../../data/topAdmission/kurslar';
 import { DARSLAR, KURS_NOMI, MODULLAR } from '../../../../data/topAdmission/kurs';
-import { KURS_KALIT } from '../../../../lib/topAdmission/kursProgress';
 import { yol } from '../../../../lib/yol';
 import '../../../../styles/adm.css';
 import '../../../../styles/ta-kurs.css';
 
-const eskiTayyor = DARSLAR.filter((d) => d.tushuntirish);
-const eskiJson = JSON.stringify(eskiTayyor.map((d) => ({ slug: d.slug, mezonlar: d.mezonlar!.map((m) => m.id) })));
 const qatorlar = [
   ...KURSLAR.map((k) => ({
     raqam: k.raqam, nom: k.nom, tavsif: k.tavsif, href: `/uz/top-admission/kurslar/${k.slug}/`,
-    meta: `${k.modullar.length} modul · ${darsSoni(k)} dars`, teg: tayyorSoni(k) ? `${tayyorSoni(k)} dars tayyor` : 'Darslar tez orada', urgu: false,
+    meta: `${k.modullar.length} modul · ${darsSoni(k)} dars`, teg: tayyorSoni(k) === darsSoni(k) ? "Hozir o'qish mumkin" : tayyorSoni(k) ? `${tayyorSoni(k)} dars tayyor` : 'Darslar tez orada', urgu: tayyorSoni(k) === darsSoni(k),
     modullar: k.modullar.map((m) => ({ nom: m.nom, soni: m.darslar.length })),
   })),
   {
     raqam: 3, nom: KURS_NOMI, tavsif: "Kuchli STEM profilini dalillangan arizaga aylantirish: maqsad, esse, CV, Statement of Purpose, grant va suhbat. Bakalavr va magistratura uchun.",
-    href: '/uz/top-admission/kurs/', meta: `${MODULLAR.length} modul · ${DARSLAR.length} dars`, teg: "Hozir o'qish mumkin", urgu: true,
+    href: '/uz/top-admission/kurs/', meta: `${MODULLAR.length} modul · ${DARSLAR.length} dars`, teg: 'Alohida kurs', urgu: false,
     modullar: MODULLAR.map((m) => ({ nom: m.nom, soni: DARSLAR.filter((d) => d.modul === m.raqam).length })),
   },
 ];
 const jamiDars = KURSLAR.reduce((s, k) => s + darsSoni(k), 0) + DARSLAR.length;
+const k1 = KURSLAR[0];
+const d1 = k1.modullar.flatMap((m) => m.darslar).find((d) => d.href)!;
+const boshlash = { kurs: k1.nom, dars: d1.nom, href: d1.href! };
 const ikki = (n: number) => String(n).padStart(2, '0');
 ---
 <BolimQobiq
@@ -34,14 +34,14 @@ const ikki = (n: number) => String(n).padStart(2, '0');
   description="Top Admission kurslari: topshirish yo'llari (Common App, UCAS, Kaplan, portallar) va yozish (esse, tavsiyanoma, CV). Bepul, o'zbek tilida."
   turi="qollanma"
   bolim="top-admission"
-  holat="qoralama"
+  holat="chop-etilgan"
   yol={["Qo'llanmalar"]}
 >
-  <div class="ichki ks" data-kurslar data-kalit={KURS_KALIT} data-darslar={eskiJson}>
+  <div class="ichki ks" data-kurslar>
     <header class="ks-bosh">
       <p class="adm-eyebrow">Top Admission</p>
       <h1 class="ks-h1">Kurslar</h1>
-      <p class="ks-lid">Chet el universitetiga topshirishni bosqichma-bosqich o'rganing: qayerga va qanday topshirish, esse, tavsiyanoma va CV. Yangi darslar bosqichma-bosqich qo'shiladi.</p>
+      <p class="ks-lid">Chet el universitetiga topshirishni bosqichma-bosqich o'rganing: qayerga va qanday topshirish, esse, tavsiyanoma va CV. Har dars namuna, mashq va tekshiruv ro'yxati bilan.</p>
       <ul class="ks-faktlar">
         <li><Ikon nom="kitob" /> {qatorlar.length} kurs</li>
         <li><Ikon nom="dars" /> {jamiDars} dars</li>
@@ -54,12 +54,12 @@ const ikki = (n: number) => String(n).padStart(2, '0');
       <aside class="ks-yon" aria-label="Holat">
         <div class="adm-karta ks-panel">
           <div class="ks-holat-blok">
-            <p class="ks-kichik">Hozir o'qish mumkin</p>
-            <p class="ks-keyingi-nom">{KURS_NOMI}</p>
-            <div class="ks-chiziq" aria-hidden="true"><span data-chiziq style="width:0"></span></div>
-            <p class="ks-kichik" data-soni>{eskiTayyor.length} ta dars</p>
+            <p class="ks-kichik">Qayerdan boshlash</p>
+            <p class="ks-keyingi-nom">{boshlash.kurs}: {boshlash.dars}</p>
+            <p class="ks-kichik">Avval yo'lingizni tanlang, keyin kurs sizga kerakli modullarni ko'rsatadi.</p>
           </div>
-          <a class="t-tugma adm-tugma--urgu ks-tugma" href={yol('/uz/top-admission/kurs/')}><span data-cta>Boshlash</span> <Ikon nom="strelka" /></a>
+          <a class="t-tugma adm-tugma--urgu ks-tugma" href={yol(boshlash.href)}>Boshlash <Ikon nom="strelka" /></a>
+          <a class="t-tugma t-tugma--ikkinchi ks-tugma" href={yol('/uz/top-admission/vosita/topshirish-yoli/')}>Yo'lni tanlash</a>
         </div>
         <a class="adm-karta ks-yordam" href={yol('/uz/top-admission/kurs/shablonlar/')}>
           <span class="ks-yordam-ikon"><Ikon nom="shablon" /></span>
@@ -103,19 +103,6 @@ const ikki = (n: number) => String(n).padStart(2, '0');
   </div>
 </BolimQobiq>
 
-<script>
-  import { holatOqi } from '../../../../lib/holat';
-  import { bajarilganSoni, progressniTozala } from '../../../../lib/topAdmission/kursProgress';
-
-  const ildiz = document.querySelector<HTMLElement>('[data-kurslar]');
-  if (ildiz) {
-    const darslar = JSON.parse(ildiz.dataset.darslar ?? '[]') as { slug: string; mezonlar: string[] }[];
-    const n = bajarilganSoni(progressniTozala(holatOqi<unknown>(ildiz.dataset.kalit!, {})), darslar);
-    ildiz.querySelector<HTMLElement>('[data-chiziq]')!.style.width = `${darslar.length ? (n / darslar.length) * 100 : 0}%`;
-    ildiz.querySelector('[data-soni]')!.textContent = `${darslar.length} ta darsdan ${n} tasi bajarildi`;
-    if (n > 0) ildiz.querySelector('[data-cta]')!.textContent = 'Davom etish';
-  }
-</script>
 
 <style>
   .kl-ichi { display: grid; gap: var(--space-4); padding: 0 var(--space-5) var(--space-5) calc(var(--space-5) + 44px + var(--space-4)); }

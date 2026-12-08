@@ -33,7 +33,7 @@ export const navigatorSahifalar: NavigatorSahifa[] = [
   { id: 'ta-grantlar', maqsad: 'top-admission', nomi: 'Grantlar katalogi', izoh: "Davlat va daraja boʻyicha filtrlang, eng yaqin muddat birinchi.", manzil: '/uz/top-admission/grantlar/' },
   { id: 'ta-davlatlar', maqsad: 'top-admission', nomi: 'Davlatlarni taqqoslang', izoh: "Xarajat, til talabi va grant imkoniyati yonma-yon.", manzil: '/uz/top-admission/davlatlar/' },
   { id: 'ta-universitetlar', maqsad: 'top-admission', nomi: 'Menga mos universitet', izoh: "IELTS balingiz va byudjetingizni rasmiy talablar bilan solishtiring.", manzil: '/uz/top-admission/universitetlar/' },
-  { id: 'ta-kurs', maqsad: 'top-admission', nomi: 'Top Admission kursi', izoh: "Ariza tayyorlash darslari: hujjatlar, esse, tavsiyanoma.", manzil: '/uz/top-admission/kurs/' },
+  { id: 'ta-kurs', maqsad: 'top-admission', nomi: 'Top Admission kurslari', izoh: "Topshirish yo'llari (Common App, UCAS, Kaplan, grantlar) va yozish: esse, tavsiyanoma, CV, suhbat.", manzil: '/uz/top-admission/kurslar/' },
 
   // 3-qavat: SAT
   { id: 'sat-kirish', maqsad: 'sat', nomi: "SAT boʻlimini koʻring", izoh: "Boʻlimda nima borligi va qayerdan boshlash.", manzil: '/uz/sat/' },
