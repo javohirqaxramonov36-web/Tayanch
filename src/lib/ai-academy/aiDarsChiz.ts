@@ -54,10 +54,10 @@ export function aiDarsniBoshla(ildiz: HTMLElement) {
   const elon = $<HTMLElement>('[data-elon]');
   const saqlashXato = $<HTMLElement>('[data-saqlash-xato]');
 
-  // Dev'da sinov uchun: ?mock=kirgan | kirmagan | obunasiz (prod build'da e'tiborsiz)
+  // Dev'da sinov uchun (prod build'da e'tiborsiz): ?mock=kirgan | kirmagan | obunasiz; pullik darsda yana obunali | xato.
+  // kirmagandan boshqa har mock kirgan foydalanuvchi deb hisoblanadi.
   const mock = import.meta.env.DEV ? new URLSearchParams(location.search).get('mock') : null;
-  const kirgan = mock === 'kirgan' || mock === 'obunasiz' ? true : mock === 'kirmagan' ? false : kirganFoydalanuvchi() !== null;
-  // 1-bosqichda pullik dars yo'q; obuna tekshiruvi 3-bosqichda RPC (ai_dars_ol) bilan keladi
+  const kirgan = mock === 'kirmagan' ? false : mock ? true : kirganFoydalanuvchi() !== null;
   // Pullik darsda obunani server tekshiradi (ai_dars_ol); bepul darsda ?mock=obunasiz faqat darvozani ko'rish uchun
   const holat: Darvoza = !kirgan ? 'kirish' : (dars.bepul && mock === 'obunasiz') ? 'obuna' : 'yoq';
 
