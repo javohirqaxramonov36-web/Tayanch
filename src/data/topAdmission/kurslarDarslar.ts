@@ -569,6 +569,120 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     tekshirildi: '2026-12-08',
   },
+
+  // ---------- 1-kurs, 4-modul: UCAS (Buyuk Britaniya) ----------
+  'topshirish/4-1': {
+    slug: 'ucas-hub-va-tanlovlar',
+    tushuntirish: [
+      "UCAS — Buyuk Britaniya universitetlariga bakalavr arizasi tizimi. Bitta arizada 5 tagacha tanlov (choice) qo'shasiz: bir xil yoki turli kurslar, bir yoki turli universitetlar. 2027-yil qabuli uchun ariza 2026-yil 12-mayda ochilgan, ariza to'lovi 5 tagacha tanlov uchun £34.50.",
+      "Muddatlar (2027-yil qabuli, Buyuk Britaniya vaqti 18:00): Oxford, Cambridge va ko'p tibbiyot, stomatologiya va veterinariya kurslari uchun 2026-yil 15-oktabr; ko'p kurslar uchun teng ko'rib chiqish muddati 2027-yil 13-yanvar; 30-iyungacha kelgan arizalar universitetlarga yuboriladi; Clearing 2027-yil 2-iyulda ochiladi.",
+      "Arizada 13 bo'lim bor: shaxsiy ma'lumot, fuqarolik, manzil, aloqa, qo'shimcha ma'lumot, moliya, diversity, ta'lim, ish, qo'shimcha faoliyat, personal statement va reference. Ta'lim bo'limida attestatingizning asl nomi va bahosini yozing, Buyuk Britaniya ekvivalentini emas.",
+    ],
+    misol: {
+      matn: "5 tanlov: 3 ta Computer Science (turli universitetlar, talabi har xil), 1 ta Data Science, 1 ta foundation year bilan Computer Science (zaxira). Oxford/Cambridge yo'q → muddat 2027-yil 13-yanvar. Ta'lim: \"Certificate of Complete Secondary Education (Uzbekistan)\", baholar attestatdagidek.",
+      izoh: "Universitetlar ataylab nomlanmagan. Attestat nomi inglizchada qanday yozilishini tarjimangizdan oling.",
+    },
+    mashq: "UCAS Hub'da hisob oching. 5 tanlovingizni talablari bilan jadvalga yozing va sizga qaysi muddat (15-oktabr yoki 13-yanvar) tegishli ekanini aniqlang.",
+    mezonlar: [
+      { id: 'tanlov', matn: "5 tanlov talablari bilan yozilgan." },
+      { id: 'muddat', matn: "Sizga tegishli UCAS muddati aniqlangan va taqvimga kiritilgan." },
+      { id: 'talim', matn: "Ta'lim bo'limi uchun attestat nomi va baholar tayyor." },
+    ],
+    keyingi: "Keyingi darsda UCAS personal statement: 3 savolli yangi format.",
+    havolalar: [
+      { nom: 'UCAS: Dates and deadlines', url: 'https://www.ucas.com/applying/applying-to-university/dates-and-deadlines-for-uni-applications' },
+      { nom: 'UCAS: Filling in your undergraduate application', url: 'https://www.ucas.com/applying/applying-to-university/filling-in-your-ucas-undergraduate-application' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/4-2': {
+    slug: 'ucas-personal-statement',
+    tushuntirish: [
+      "UCAS personal statement endi 3 savolga javob ko'rinishida: (1) nega shu kurs yoki fanni o'qimoqchisiz; (2) bilim va o'qishingiz sizni bu kursga qanday tayyorlagan; (3) ta'limdan tashqari yana nima qilgansiz va bu tajriba nega foydali.",
+      "Umumiy chegara probellar bilan 4 000 belgi, har javob kamida 350 belgi. Bitta statement 5 tanlovning hammasiga boradi, shuning uchun bitta universitet nomini yozmang va tanlovlaringiz bir-biriga yaqin fan bo'lsin.",
+      "AQSH essesidan farqi: UCAS statement fanga qaratilgan. Hikoya emas, kursga tayyorgarligingiz dalili: o'qigan kitob, loyiha, olimpiada, kurs va ulardan nimani o'rganganingiz. Yozish texnikasi 2-kurs \"Yozish va hujjatlar\"da.",
+    ],
+    misol: {
+      matn: "1-savol (Why this subject): \"I became interested in economics when I tried to explain why bread prices in our local market rose faster than wages...\" 2-savol: maktabdagi matematika va iqtisodiyot to'garagi, o'qilgan kitob. 3-savol: oilaviy do'konda hisob yuritish tajribasi va undan olingan xulosa.",
+      izoh: "Har javob kursga bog'langan. Matn namuna, o'zingiznikini yozasiz.",
+      til: 'en',
+    },
+    mashq: "Uch savol uchun dalillar ro'yxatini tuzing (har savolga 2–3 dalil). So'ng birinchi qoralamani yozing va belgilar sonini tekshiring.",
+    mezonlar: [
+      { id: 'dalil', matn: "Har savol uchun 2–3 aniq dalil bor." },
+      { id: 'chegara', matn: "Qoralama 4 000 belgidan oshmaydi, har javob kamida 350 belgi." },
+      { id: 'umumiy', matn: "Matnda bitta universitet nomi yo'q, hamma tanlovga mos." },
+    ],
+    keyingi: "Keyingi darsda reference va predicted grades.",
+    havolalar: [
+      { nom: 'UCAS: How to write your personal statement', url: 'https://www.ucas.com/applying/applying-to-university/writing-your-personal-statement/how-to-write-your-personal-statement' },
+      { nom: 'UCAS: Personal statement builder', url: 'https://www.ucas.com/applying/applying-to-university/writing-personal-statement/personal-statement-builder' },
+    ],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/4-3': {
+    slug: 'ucas-reference',
+    tushuntirish: [
+      "Har UCAS arizasi reference (tavsiya) talab qiladi. Uni oila a'zosi, do'st yoki sherik yozolmaydi. Odatda maktab yoki kollej yozadi; maktab orqali emas, mustaqil topshirsangiz, maktab, kollej yoki UCAS'da ro'yxatdan o'tgan markazdan so'rashingiz mumkin.",
+      "Reference odatda bashorat qilingan baholarni (predicted grades) ham o'z ichiga oladi: o'qituvchi yakuniy imtihonda qanday baho olishingizni kutadi. O'zbekiston attestati uchun universitetlar buni qanday ko'rishini har universitet sahifasidan yoki qabul bo'limidan so'rang.",
+      "UCAS reference'ni ta'lim bo'limini tugatishingiz bilan so'rashni maslahat beradi, chunki yozuvchiga vaqt kerak. Muddatdan kamida bir necha hafta oldin so'rang.",
+    ],
+    misol: {
+      matn: "Referee: sinf rahbari (ingliz tili o'qituvchisi), maktab nomidan. Unga berilgan: fanlar va baholar ro'yxati, tanlangan kurslar, personal statement qoralamasi, muddat. Predicted grades: maktab muhri bilan alohida xat ham tayyorlanadi (universitet so'rasa).",
+      izoh: "Referee'ga ish osonlashtiradigan materiallar oldindan berilgan.",
+    },
+    mashq: "Referee'ni tanlang, u bilan gaplashing va unga materiallar to'plamini (baholar, kurslar, statement qoralamasi, muddat) tayyorlang.",
+    mezonlar: [
+      { id: 'kim', matn: "Referee tanlangan va rozi bo'lgan (oila a'zosi emas)." },
+      { id: 'material', matn: "Referee uchun materiallar to'plami tayyor." },
+      { id: 'predicted', matn: "Predicted grades bo'yicha universitet talabi tekshirilgan." },
+    ],
+    keyingi: "Keyingi darsda offer turlari: conditional va unconditional.",
+    havolalar: [{ nom: 'UCAS: Filling in your undergraduate application', url: 'https://www.ucas.com/applying/applying-to-university/filling-in-your-ucas-undergraduate-application' }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/4-4': {
+    slug: 'ucas-offer-turlari',
+    tushuntirish: [
+      "Universitetlar UCAS orqali javob beradi: unconditional offer (joy berildi, shart yo'q), conditional offer (shartlar bajarilsa joy beriladi, masalan yakuniy baho yoki IELTS) yoki rad etish. Natijalar UCAS Hub'da ko'rinadi.",
+      "Conditional offer'dagi har shartni yozib oling: qaysi baho, qaysi test, qaysi sanagacha. Xalqaro talaba uchun ko'pincha ingliz tili sharti bo'ladi.",
+      "Natijalarni isbotlash: UCAS ba'zi natijalarni (masalan, IB) o'zi yuboradi, lekin ko'p xalqaro hujjatlarni universitetga o'zingiz yuborasiz. Har universitet qoidasi boshqacha.",
+    ],
+    misol: {
+      matn: "X universiteti: conditional — attestat o'rtacha bahosi [rasmiy talab] va IELTS [talab], [sana]gacha. Y universiteti: unconditional (foundation year bilan). Z universiteti: rad etish.",
+      izoh: "Shartlar offer matnidan so'zma-so'z ko'chiriladi.",
+    },
+    mashq: "Olgan (yoki kutayotgan) har offer uchun turi, shartlari va natijani qanday yuborishingizni jadvalga yozing.",
+    mezonlar: [
+      { id: 'tur', matn: "Har offer turi yozilgan." },
+      { id: 'shart', matn: "Har shart va uning muddati yozilgan." },
+      { id: 'isbot', matn: "Natijani universitetga yuborish yo'li aniqlangan." },
+    ],
+    keyingi: "Oxirgi darsda firm va insurance tanlovini qilasiz.",
+    havolalar: [{ nom: 'UCAS: Filling in your undergraduate application', url: 'https://www.ucas.com/applying/applying-to-university/filling-in-your-ucas-undergraduate-application' }],
+    tekshirildi: '2026-12-08',
+  },
+  'topshirish/4-5': {
+    slug: 'firm-va-insurance',
+    tushuntirish: [
+      "Hamma javoblar kelgach, offer'lardan ikkitasini tanlaysiz: firm (birinchi tanlov) va insurance (zaxira). Qolganlarini rad etasiz. Firm shartlarini bajarsangiz, o'sha universitetga borasiz; bajarmasangiz va insurance shartlarini bajarsangiz, insurance'ga.",
+      "Insurance odatda firm'dan pastroq shartli bo'ladi, aks holda zaxira ma'nosini yo'qotadi. Unconditional offer'ni firm qilsangiz, insurance tanlanmaydi.",
+      "Javob berish muddati UCAS Hub'da ko'rsatiladi. 2027-yil qabuli uchun reply swap (javobni almashtirish) uchun oxirgi kun 2027-yil 22-iyul. Moliya, viza (CAS) va yotoqxonani ham hisobga oling.",
+    ],
+    misol: {
+      matn: "Firm: X universiteti (conditional, IELTS [talab]). Insurance: Y universiteti (pastroq shart, foundation year bilan). Z universiteti: rad etildi. Sabab: X dasturi mos, Y xavfsiz zaxira, ikkalasida xarajat oila imkoniyatiga sig'adi.",
+      izoh: "Tanlov sababi bilan, zaxira pastroq shartli.",
+    },
+    mashq: "Offer'laringizdan firm va insurance'ni tanlang va sababini yozing. UCAS Hub'dagi javob muddatini taqvimga kiriting.",
+    mezonlar: [
+      { id: 'tanlov', matn: "Firm va insurance tanlangan." },
+      { id: 'zaxira', matn: "Insurance shartlari firm'dan yumshoqroq ekani tekshirilgan." },
+      { id: 'muddat', matn: "Javob muddati taqvimga kiritilgan." },
+    ],
+    keyingi: "UCAS moduli tugadi. Keyingi: Qabul xatidan keyin moduli (CAS va viza).",
+    havolalar: [{ nom: 'UCAS: Dates and deadlines', url: 'https://www.ucas.com/applying/applying-to-university/dates-and-deadlines-for-uni-applications' }],
+    tekshirildi: '2026-12-08',
+  },
 };
 
 /** Dars mazmuni kaliti */
