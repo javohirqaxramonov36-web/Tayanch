@@ -144,6 +144,7 @@ kutilgan_rpc (imzo, anon, authenticated, service_role) as (values
   ('public.plan_skill_stats()', false, true, true),
   ('public.ai_tutor_status()', false, true, true),
   ('public.ai_recent_mistakes(integer)', false, true, true),
+  ('public.ai_dars_ol(text,text)', false, true, true),
   ('public.ai_begin(uuid,text,integer,integer)', false, false, true),
   ('public.ai_finish(bigint,integer,integer,integer,boolean,text)', false, false, true),
   ('public.ielts_writing_status()', false, true, true),

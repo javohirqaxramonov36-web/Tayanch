@@ -4,7 +4,7 @@
 // Kurs `tez-orada` ekan noindex; ochish src/data/aiAcademy.ts dagi `holat` bilan (4-bosqich).
 import Asosiy from '../../../../layouts/Asosiy.astro';
 import { aiKurslar, type AiKurs } from '../../../../data/aiAcademy';
-import { kursDarslari, aiDarsManzili } from '../../../../data/ai-academy/darslar';
+import { kursDarslari, aiDarsManzili, qadamSoni } from '../../../../data/ai-academy/darslar';
 import { yol } from '../../../../lib/yol';
 
 export function getStaticPaths() {
@@ -47,7 +47,7 @@ const birinchi = darslar[0];
             <a class="ds-karta dars-karta" data-floor="6" href={yol(aiDarsManzili(d))}>
               <span class="raqam">{d.tartib}-dars</span>
               <span class="nom">{d.nomi}</span>
-              <span class="izoh">{d.qadamlar.length} qadam, ~{d.daqiqa} daqiqa · Bepul</span>
+              <span class="izoh">{qadamSoni(d)} qadam, ~{d.daqiqa} daqiqa · {d.bepul ? 'Bepul' : 'Obuna bilan'}</span>
             </a>
           </li>
         ))}

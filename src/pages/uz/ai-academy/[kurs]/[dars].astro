@@ -5,7 +5,7 @@ import Asosiy from '../../../../layouts/Asosiy.astro';
 import AiDars from '../../../../components/ai-academy/AiDars.astro';
 import { aiDarslar, kursDarslari, aiDarsManzili } from '../../../../data/ai-academy/darslar';
 import { aiKurslar, aiKursManzili } from '../../../../data/aiAcademy';
-import type { AiDars as Dars } from '../../../../lib/ai-academy/darsSxema';
+import type { AiDarsYoki as Dars } from '../../../../lib/ai-academy/darsSxema';
 
 export function getStaticPaths() {
   return aiDarslar.map((dars) => ({ params: { kurs: dars.kurs, dars: dars.slug }, props: { dars } }));

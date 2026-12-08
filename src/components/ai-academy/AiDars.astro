@@ -1,7 +1,8 @@
 ---
 // AI Academy dars qobig'i (ADR 007, docs/ai-academy-reja.md 3-bo'lim, standart: docs/interaktiv-dars-standarti.md 10-bo'lim).
 // Server: sarlavha, maqsad, 1-qadam (tanishtiruv, hammaga ochiq va indekslanadi), darvoza, xulosa.
-// Brauzer: qolgan qadamlar JSON'dan aiDarsChiz.ts bilan chiziladi (bitta renderer, keyin RPC darslari uchun ham).
+// Brauzer: qolgan qadamlar JSON'dan aiDarsChiz.ts bilan chiziladi. Pullik darsda sahifada faqat tanishtiruv bor,
+// qolgan qadamlar va xulosa ai_dars_ol RPC'dan keladi (3-bosqich) va shu renderer bilan chiziladi.
 // Dars build'da darsniTekshir bilan tekshiriladi: xato bo'lsa build to'xtaydi.
 import AiDarvoza from './AiDarvoza.astro';
 import { darsniTekshir, type MatnQadam } from '../../lib/ai-academy/darsSxema';
@@ -9,12 +10,14 @@ import { yol } from '../../lib/yol';
 
 interface Havola { nomi: string; href: string }
 interface Props { dars: unknown; ortga: Havola; /** Xulosada "Keyingi dars" */ keyingi?: Havola }
-const r = darsniTekshir(Astro.props.dars);
+const kirishDars = Astro.props.dars as { bepul?: unknown } | null;
+const r = darsniTekshir(Astro.props.dars, kirishDars?.bepul === false ? 'tanishtiruv' : 'toliq');
 if (!r.ok) throw new Error(`AI Academy darsi noto'g'ri:\n${r.xatolar.join('\n')}`);
 const { dars } = r;
 const { ortga, keyingi } = Astro.props;
 const kirish = dars.qadamlar[0] as MatnQadam;
-const n = dars.qadamlar.length;
+const n = 'qadamSoni' in dars ? dars.qadamSoni : dars.qadamlar.length;
+const xulosa = 'xulosa' in dars ? dars.xulosa : [];
 ---
 <article class="ai-dars" data-floor="6" data-ai-dars-ildiz aria-labelledby="dars-h">
   <a class="orqaga" href={yol(ortga.href)}>
@@ -57,12 +60,17 @@ const n = dars.qadamlar.length;
   <section class="ai-qadam xulosa" data-xulosa hidden aria-labelledby="xulosa-h">
     <p class="qadam-raqam">Dars tugadi</p>
     <h2 id="xulosa-h" tabindex="-1">Xulosa</h2>
-    <ul>{dars.xulosa.map((x) => <li>{x}</li>)}</ul>
+    <ul data-xulosa-royxat>{xulosa.map((x) => <li>{x}</li>)}</ul>
     <div class="xulosa-tugmalar">
       {keyingi && <a class="t-tugma" href={yol(keyingi.href)}>Keyingi dars: {keyingi.nomi}</a>}
       <a class:list={['t-tugma', { 't-tugma--ikkinchi': keyingi }]} href={yol(ortga.href)}>{ortga.nomi}</a>
     </div>
   </section>
+
+  <div class="yuklash" data-yuklash hidden>
+    <p data-yuklash-matn role="status"></p>
+    <button type="button" class="t-tugma t-tugma--ikkinchi" data-qayta hidden>Qayta urinish</button>
+  </div>
 
   <AiDarvoza />
 
@@ -190,6 +198,8 @@ const n = dars.qadamlar.length;
   .ai-dars .nav-tugmalar [hidden] { display: none; }
   .ai-dars .shart { font-size: var(--matn-kichik); color: var(--matn-ikkinchi); }
   .ai-dars .saqlash-xato { color: var(--color-warning-text); }
+  .ai-dars .yuklash { display: grid; gap: var(--space-3); justify-items: start; }
+  .ai-dars .yuklash[hidden], .ai-dars .yuklash [hidden] { display: none; }
 
   @media (prefers-reduced-motion: reduce) { .ai-dars .variant { transition: none; } }
 </style>
