@@ -1038,6 +1038,179 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     havolalar: [CA_BIRINCHI],
     tekshirildi: '2026-12-08',
   },
+
+  // ---------- 2-kurs, 5-modul: Tavsiyanomalar ----------
+  'yozish/5-1': {
+    slug: 'kimdan-va-qachon-sorash',
+    tushuntirish: [
+      "Common App'da tavsiyanoma beruvchilar turlari: counselor (butun sinf kontekstini beradi, School Report va transkriptni yuboradi), teacher (o'qituvchi: intellektual qiziqish va fikrlashingizni o'z ko'zi bilan ko'rgan), other recommender (murabbiy, ish beruvchi kabi). Qaysi va nechta tavsiya kerakligini har universitet o'zi belgilaydi.",
+      "O'qituvchini tanlashda eng yuqori baho emas, sizni eng yaxshi biladigan odam muhim: darsda savol bergan, loyiha qilgan, qiyinchilikni yengganingizni ko'rgan o'qituvchi. Yo'nalishingizga yaqin fan o'qituvchisi afzal.",
+      "Tavsiyani muddatdan ancha oldin so'rang: o'qituvchiga vaqt kerak va u bir nechta o'quvchiga yozishi mumkin. Avval og'zaki so'rang, rozilik olgach tizimda taklif yuboring.",
+    ],
+    misol: {
+      matn: "Counselor: o'quv ishlari bo'yicha direktor o'rinbosari. Teacher 1: fizika o'qituvchisi (olimpiadaga tayyorlagan, 2 yil). Teacher 2: ingliz tili o'qituvchisi (esse to'garagi). So'rash: muddatdan 2 oy oldin og'zaki, keyin Common App taklifi.",
+      izoh: "Har tanlov sababli, muddat oldindan rejalangan.",
+    },
+    mashq: "Ro'yxatdagi universitetlar qancha va qanday tavsiya so'rashini yozing. Har tur uchun odam tanlang va sababini yozing, so'rash sanasini taqvimga kiriting.",
+    mezonlar: [
+      { id: 'talab', matn: "Har universitetning tavsiya talabi yozilgan." },
+      { id: 'tanlov', matn: "Har tavsiyachi sababi bilan tanlangan." },
+      { id: 'sana', matn: "So'rash sanasi taqvimda." },
+    ],
+    keyingi: "Keyingi darsda o'qituvchiga yordam beradigan \"brag sheet\" tayyorlaysiz.",
+    havolalar: [CA_BIRINCHI],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/5-2': {
+    slug: 'brag-sheet',
+    tushuntirish: [
+      "\"Brag sheet\" — tavsiyachiga beriladigan bir sahifalik ma'lumot varaqasi. U o'qituvchiga aniq misollar eslatadi va tavsiyani umumiy maqtovdan aniq dalilga aylantiradi.",
+      "Unda: qaysi universitetlar va yo'nalish, muddatlar, siz bilan bog'liq 2–3 ta aniq voqea (aynan shu o'qituvchi darsida), qaysi fazilatingizni ta'kidlashni xohlaysiz, activities qisqacha. O'qituvchi inglizcha yozmasa, universitet talabini tekshiring va tarjima masalasini oldindan hal qiling.",
+      "Tavsiya matnini o'zingiz yozib bermang. Brag sheet faqat ma'lumot beradi, tavsiya o'qituvchining o'z so'zlari bo'ladi.",
+    ],
+    misol: {
+      matn: "Fizika o'qituvchisi uchun: 1) 10-sinfda laboratoriya ishida xatoni topib, tajribani qayta qildim. 2) Olimpiadaga tayyorgarlikda kichik sinflarga 3 ta mashg'ulot o'tdim. 3) Muddat: [universitet muddati], Common App orqali. Ta'kidlash: qiziquvchanlik va xatodan qo'rqmaslik.",
+      izoh: "Voqealar aynan shu o'qituvchi ko'rgan holatlar.",
+    },
+    mashq: "Har tavsiyachi uchun bir sahifalik brag sheet tayyorlang: universitetlar, muddatlar, 2–3 voqea, ta'kidlanadigan fazilat.",
+    mezonlar: [
+      { id: 'voqea', matn: "Har varaqda 2–3 ta shu o'qituvchi ko'rgan voqea bor." },
+      { id: 'muddat', matn: "Universitetlar va muddatlar yozilgan." },
+      { id: 'til', matn: "Tavsiya tili va tarjima masalasi hal qilingan." },
+    ],
+    keyingi: "Keyingi darsda counselor xati va School Report.",
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/5-3': {
+    slug: 'counselor-va-school-report',
+    tushuntirish: [
+      "Common App'da counselor School Report va transkriptni yuboradi hamda butun sinf kontekstini beradi. O'zbekiston maktablarida counselor lavozimi ko'pincha yo'q: Common App bunday holatda akademik hujjatlaringizga kirishi bor istalgan maktab xodimini taklif qilishga ruxsat beradi.",
+      "Counselor uchun ham qisqa varaqa tayyorlang: maktab haqida ma'lumot (sinfda necha o'quvchi, qaysi fanlar bor, baholash tizimi), siz haqingizda qisqa ma'lumot va muddatlar. Ko'p xodim Common App tizimini birinchi marta ko'radi: tizimdagi qadamlarni birga ko'rib chiqing.",
+      "Midyear report (o'quv yili o'rtasidagi baholar) ham counselor orqali yuboriladi; 2026–2027 mavsumida counselor uni matn ko'rinishida ham kirita oladi. Qaysi universitet so'rashini tekshiring.",
+    ],
+    misol: {
+      matn: "Counselor varaqasi: maktab — umumta'lim, 11-sinfda 28 o'quvchi, AP/IB yo'q, 5 ballik tizim. Men: fizika va matematika chuqurlashtirilgan guruhi. Kerak: School Report, transkript (inglizcha tarjima bilan), midyear report — 2 universitet so'raydi. Muddatlar ro'yxati ilova.",
+      izoh: "Maktab ma'lumotlari namuna.",
+    },
+    mashq: "Counselor bilan uchrashing, Common App'dagi vazifalarini birga ko'rib chiqing va unga maktab hamda muddatlar varaqasini bering.",
+    mezonlar: [
+      { id: 'kim', matn: "Counselor (yoki maktab xodimi) aniqlangan va tizimga taklif qilingan." },
+      { id: 'varaqa', matn: "Maktab va muddatlar varaqasi berilgan." },
+      { id: 'midyear', matn: "Midyear report talabi tekshirilgan." },
+    ],
+    keyingi: "Tavsiyanomalar moduli tugadi. Keyingi: Activities, mukofotlar va CV moduli.",
+    havolalar: [CA_BIRINCHI, CA_XALQARO, CA_YANGI],
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 2-kurs, 6-modul: Activities, mukofotlar va CV ----------
+  'yozish/6-1': {
+    slug: 'activities-list-tavsif',
+    tushuntirish: [
+      "Common App Activities bo'limida 10 tagacha faoliyat: lavozim 50 belgi, tashkilot 100 belgi, tavsif 150 belgi (1-kursdagi Common App darsiga qarang). Bu darsda tavsifni qanday kuchli yozishni o'rganasiz.",
+      "Formula: kuchli fe'l + nima qildingiz + natija yoki ko'lam (raqam bilan). \"Member of club\" emas, \"Led weekly sessions for 15 students; wrote 30 practice problems\". Vaqt (soat va hafta) alohida maydonda, tavsifda takrorlanmaydi.",
+      "Tartibni muhimlik bo'yicha qiling: eng ko'p vaqt, mas'uliyat yoki ta'sir bergan faoliyat birinchi. Oilaga yordam, ish va mustaqil loyihalar ham to'liq faoliyat.",
+    ],
+    misol: {
+      matn: "Zaif: \"I was a member of the robotics club and participated in competitions.\" Kuchli: \"Rebuilt dormant robotics club; recruited 12 members; designed line-following robot; placed 2nd in city contest.\"",
+      izoh: "Kuchli variant fe'l bilan boshlanadi, raqam va natija bor. Mazmun namuna.",
+      til: 'en',
+    },
+    mashq: "Har faoliyatingiz tavsifini formula bo'yicha qayta yozing va 150 belgidan oshmasligini tekshiring.",
+    mezonlar: [
+      { id: 'formula', matn: "Har tavsif fe'l + ish + natija formulasida." },
+      { id: 'raqam', matn: "Ko'p tavsiflarda raqam yoki ko'lam bor." },
+      { id: 'chegara', matn: "Hech bir tavsif 150 belgidan oshmaydi." },
+    ],
+    keyingi: "Keyingi darsda Honors va mukofotlar.",
+    havolalar: [CA_ACTIVITIES],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/6-2': {
+    slug: 'honors-va-mukofotlar',
+    tushuntirish: [
+      "Common App'da akademik mukofot va yutuqlar Activities'dan alohida bo'limda yoziladi. Bu yerga olimpiada o'rinlari, akademik tanlovlar, sertifikatlar va maktab mukofotlari kiradi. Maydonlar soni va belgi chegarasi tizimda ko'rsatiladi.",
+      "Har mukofot uchun darajasini to'g'ri belgilang: maktab, viloyat (state/regional), respublika (national) yoki xalqaro. O'zbekcha nomni tushunarli inglizchaga o'giring va kerak bo'lsa qisqa kontekst bering (masalan, nechta ishtirokchi).",
+      "Mukofot oz bo'lsa ham muammo emas. Kam, lekin haqiqiy mukofot ko'p, lekin ahamiyatsiz ro'yxatdan yaxshiroq.",
+    ],
+    misol: {
+      matn: "\"Regional Physics Olympiad, 3rd place (Tashkent region)\" — daraja: State/Regional, sinf: 10. \"School Best Student Award\" — daraja: School, sinf: 11.",
+      izoh: "Nom tushunarli, daraja to'g'ri belgilangan. Mukofotlar namuna.",
+      til: 'en',
+    },
+    mashq: "Mukofotlaringiz ro'yxatini tuzing, har birining inglizcha nomi, darajasi va sinfini yozing. Eng muhimlarini tanlang.",
+    mezonlar: [
+      { id: 'royxat', matn: "Mukofotlar ro'yxati tuzilgan." },
+      { id: 'daraja', matn: "Har mukofot darajasi to'g'ri belgilangan." },
+      { id: 'nom', matn: "Nomlar tushunarli inglizchada." },
+    ],
+    keyingi: "Keyingi darsda bakalavr uchun resume.",
+    havolalar: [CA_BIRINCHI],
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/6-3': {
+    slug: 'bakalavr-resume',
+    tushuntirish: [
+      "Ba'zi universitetlar, grantlar va portal arizalari resume (CV) so'raydi yoki ixtiyoriy yuklashga ruxsat beradi. Bakalavr resume'si bir sahifa: ta'lim, testlar, faoliyatlar, mukofotlar, ko'nikmalar va tillar.",
+      "Activities ro'yxatingiz resume uchun tayyor material: tavsiflarni biroz kengaytirib, sanalar bilan yozing. Tartib — eng yangisi yuqorida. Shrift oddiy, bo'limlar aniq, foto va shaxsiy ma'lumot (tug'ilgan sana, oilaviy holat) odatda kerak emas, agar talab qilinmasa.",
+      "Resume universitet talab qilmasa yuklamang: arizadagi ma'lumotni takrorlash foyda bermaydi. Grant va portal arizalari uchun esa ko'pincha majburiy.",
+    ],
+    misol: {
+      matn: "EDUCATION: School No. 12, Tashkent, 2023–2027 (expected). TESTS: IELTS [ball, sana]. ACTIVITIES: Founder, Math Circle (2025–present) — weekly olympiad sessions for 18 students. HONORS: Regional Physics Olympiad, 3rd place (2025). SKILLS: Python (basic), Excel. LANGUAGES: Uzbek (native), Russian (fluent), English (C1).",
+      izoh: "Bir sahifa, bo'limlar aniq. Ma'lumotlar namuna.",
+      til: 'en',
+    },
+    mashq: "Activities va mukofotlaringiz asosida bir sahifalik resume tuzing. Qaysi universitet va grantlar uni so'rashini yozing.",
+    mezonlar: [
+      { id: 'sahifa', matn: "Resume bir sahifadan oshmaydi." },
+      { id: 'bolim', matn: "Ta'lim, testlar, faoliyat, mukofot, ko'nikma bo'limlari bor." },
+      { id: 'talab', matn: "Resume qayerga kerakligi aniqlangan." },
+    ],
+    keyingi: "Activities moduli tugadi. Keyingi: Suhbat moduli.",
+    tekshirildi: '2026-12-08',
+  },
+
+  // ---------- 2-kurs, 7-modul: Suhbat ----------
+  'yozish/7-1': {
+    slug: 'suhbat-turlari-va-savollar',
+    tushuntirish: [
+      "Suhbat (interview) har universitetda bo'lmaydi. Turlari: bitiruvchi (alumni) bilan suhbat, qabul xodimi bilan suhbat, grant intervyusi va viza suhbati. Ba'zilari ixtiyoriy, ba'zilari taklif bo'yicha. Qaysi universitetda qanday suhbat borligini rasmiy sahifadan tekshiring.",
+      "Ko'p uchraydigan savollar: o'zingiz haqingizda gapirib bering; nega shu universitet; nima o'qimoqchisiz va nega; sizni nima qiziqtiradi; qiyinchilikni qanday yengdingiz; bizga savolingiz bormi. Har biriga dalillar inventaringizdan 1–2 voqea tayyorlang.",
+      "Javoblar yodlangan matn emas, tayyorlangan nuqtalar bo'lsin. Oxirida suhbatdoshga beriladigan 2–3 ta aniq savol tayyorlang: bu qiziqishingizni ko'rsatadi.",
+    ],
+    misol: {
+      matn: "Savol: \"Tell me about yourself.\" Nuqtalar: Toshkentdanman; fizika va dasturlash; robototexnika to'garagini tikladim; qishloqlar uchun oflayn ilova g'oyasi. Suhbatdoshga savol: \"What do students in your engineering program usually do in their first summer?\"",
+      izoh: "Javob nuqtalar ko'rinishida, matn yodlanmagan. Mazmun namuna.",
+    },
+    mashq: "6 asosiy savolning har biriga 1–2 voqea va 3 nuqtali javob tayyorlang. Suhbatdoshga 3 ta savol yozing.",
+    mezonlar: [
+      { id: 'savol', matn: "6 asosiy savolga nuqtali javob tayyor." },
+      { id: 'voqea', matn: "Har javobda aniq voqea bor." },
+      { id: 'teskari', matn: "Suhbatdoshga 3 ta savol tayyor." },
+    ],
+    keyingi: "Keyingi darsda onlayn suhbat texnikasi.",
+    tekshirildi: '2026-12-08',
+  },
+  'yozish/7-2': {
+    slug: 'onlayn-suhbat-texnikasi',
+    tushuntirish: [
+      "Xalqaro suhbatlar ko'pincha onlayn (Zoom, Teams va boshqalar). Texnik tayyorgarlik: internet tezligi, zaxira variant (telefon interneti), quloqchin, kamera ko'z darajasida, yuz yorug' tomondan yoritilgan, orqa fon tinch.",
+      "Vaqt zonasini ikki marta tekshiring: suhbat vaqti Toshkent vaqtida qachon ekanini yozib qo'ying. 10 daqiqa oldin ulaning. Platformani oldindan sinab ko'ring.",
+      "Mashq: do'st yoki o'qituvchi bilan sinov suhbati o'tkazing va uni yozib oling (ikkala tomon rozi bo'lsa). Yozuvni ko'rib, tez gapirish, \"umm\" so'zlari va ko'z kontaktini tahlil qiling.",
+    ],
+    misol: {
+      matn: "Suhbat: [universitet vaqti] = Toshkent vaqti 19:00. Tayyorgarlik: 18:30 internet va kamera sinovi, 18:50 ulanish. Zaxira: telefon interneti, suhbatdosh emaili qo'l ostida. Sinov suhbati: 2 marta, yozuvdan keyin javoblar 30% qisqartirildi.",
+      izoh: "Vaqt zonasi va zaxira oldindan yozilgan.",
+    },
+    mashq: "Texnik tekshiruv ro'yxatini bajaring va kamida bitta sinov suhbatini o'tkazing. Yozuvdan 3 ta yaxshilanadigan narsani yozing.",
+    mezonlar: [
+      { id: 'texnik', matn: "Internet, kamera, yorug'lik va zaxira tekshirilgan." },
+      { id: 'vaqt', matn: "Suhbat vaqti Toshkent vaqtiga o'girilgan." },
+      { id: 'sinov', matn: "Sinov suhbati o'tkazilgan va 3 ta xulosa yozilgan." },
+    ],
+    keyingi: "\"Yozish va hujjatlar\" kursi tugadi. Topshirish jarayonini kuzatish uchun 1-kurs \"Topshirish yo'llari\"ga qayting.",
+    tekshirildi: '2026-12-08',
+  },
 };
 
 /** Dars mazmuni kaliti */
