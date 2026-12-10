@@ -46,6 +46,7 @@ const SUMMA_MAYDONLARI = ['amount', 'amount_uzs', 'price', 'price_uzs', 'summa',
 /** Faqat to'lov natijasi sahifasi tayyor qavatlar. Qavatni serverdagi tarif/to'lov belgilaydi. */
 const TOLOV_BOLIMLARI = new Map([
   ['sat', { nomi: 'SAT', natijaYoli: '/uz/sat/hisob/tolov-natija/' }],
+  ['ai-academy', { nomi: 'AI Academy', natijaYoli: '/uz/ai-academy/tolov-natija/' }],
 ]);
 
 interface YaratilganTolov {

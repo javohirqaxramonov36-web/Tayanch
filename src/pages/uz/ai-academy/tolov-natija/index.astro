@@ -1,0 +1,99 @@
+---
+import Asosiy from '../../../../layouts/Asosiy.astro';
+import { yol } from '../../../../lib/yol';
+---
+<Asosiy title="AI Academy to‘lov holati" description="AI Academy to‘lovingiz holati." turi="vosita" bolim="ai-academy" holat="qoralama">
+  <section class="ichki natija" data-ai-tolov aria-labelledby="natija-h">
+    <h1 id="natija-h">To‘lov holati</h1>
+    <p role="status" data-xabar>To‘lov tekshirilmoqda…</p>
+    <button type="button" class="t-tugma" data-qayta hidden>Qayta tekshirish</button>
+    <a class="t-tugma" href={yol('/uz/ai-academy/prompt-engineering/')} data-kurs hidden>Kursga o‘tish</a>
+    <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/ai-academy/obuna/')}>Obunaga qaytish</a>
+  </section>
+</Asosiy>
+<script>
+  import { hisobMijoz, hisobQorovul } from '../../../../lib/hisob';
+  import { funksiya } from '../../../../lib/funksiya';
+
+  const root = document.querySelector<HTMLElement>('[data-ai-tolov]')!;
+  const xabar = root.querySelector<HTMLElement>('[data-xabar]')!;
+  const qayta = root.querySelector<HTMLButtonElement>('[data-qayta]')!;
+  const kurs = root.querySelector<HTMLAnchorElement>('[data-kurs]')!;
+  const id = new URLSearchParams(location.search).get('tolov');
+  const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  let taymer: number | undefined;
+  let sorov: AbortController | undefined;
+
+  function xato(matn: string) {
+    xabar.textContent = matn;
+    qayta.hidden = false;
+  }
+
+  function toxtat() {
+    window.clearTimeout(taymer);
+    sorov?.abort();
+  }
+
+  async function tekshir() {
+    toxtat();
+    sorov = new AbortController();
+    const { signal } = sorov;
+    kurs.hidden = true;
+    qayta.hidden = true;
+    xabar.textContent = 'To‘lov tekshirilmoqda…';
+    if (!id || !uuid.test(id)) {
+      xabar.textContent = 'To‘lov raqami topilmadi.';
+      return;
+    }
+
+    try {
+      const mijoz = hisobMijoz();
+      if (!mijoz) {
+        xabar.textContent = 'Obuna xizmati hozircha mavjud emas.';
+        return;
+      }
+      if (!await hisobQorovul()) return;
+      const { data, error } = await mijoz.from('payments').select('id').eq('id', id).eq('bolim', 'ai-academy').maybeSingle();
+      if (signal.aborted) return;
+      if (error) throw new Error('tolov_yuklanmadi');
+      if (!data) {
+        xabar.textContent = 'Hisobingizda bu AI Academy to‘lovi topilmadi.';
+        return;
+      }
+
+      const tugash = Date.now() + 60_000;
+      async function sora() {
+        try {
+          const r = await funksiya<{ status: string }>('inpay-holat', { payment_id: id }, signal);
+          if (signal.aborted) return;
+          if (r.ok && r.data.status === 'success') {
+            xabar.textContent = 'To‘lov tasdiqlandi. AI Academy obunangiz faol.';
+            kurs.hidden = false;
+          } else if (r.ok && r.data.status === 'failed') {
+            xabar.textContent = 'To‘lov amalga oshmadi. Obuna sahifasidan qayta urinishingiz mumkin.';
+          } else if (r.ok && Date.now() < tugash) {
+            taymer = window.setTimeout(() => { void sora(); }, 3_000);
+          } else if (r.ok) {
+            xato('To‘lov hali tasdiqlanmadi.');
+          } else {
+            xato('To‘lov holatini yuklab bo‘lmadi.');
+          }
+        } catch {
+          if (!signal.aborted) xato('To‘lov holatini yuklab bo‘lmadi.');
+        }
+      }
+      await sora();
+    } catch {
+      if (!signal.aborted) xato('To‘lov holatini yuklab bo‘lmadi.');
+    }
+  }
+
+  qayta.addEventListener('click', () => { void tekshir(); });
+  window.addEventListener('pagehide', toxtat);
+  window.addEventListener('pageshow', (event) => { if (event.persisted) void tekshir(); });
+  void tekshir();
+</script>
+<style>
+  .natija { display: grid; justify-items: start; gap: var(--space-3); padding-block: var(--b-6) var(--b-8); }
+  h1, p { margin: 0; }
+</style>

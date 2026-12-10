@@ -16,12 +16,13 @@ import { yol } from '../../../../lib/yol';
           <h2 id="qavat-sarlavha">Qavat obunalari</h2>
           <ul class="obuna-royxat">{bolimlar.map(b => <li class="hisob-karta t-shisha t-shisha--zich" data-obuna-bolim={b.slug}>
             <h3>{b.nomi}</h3><p data-obuna-tarif></p><p data-obuna-muddat hidden></p>
+            {b.slug === 'ai-academy' && <a href={yol('/uz/ai-academy/obuna/')}>AI Academy tarifi</a>}
             {b.slug === 'sat' && <a href={yol('/uz/sat/hisob/obuna/')}>Tarifni o‘zgartirish</a>}
           </li>)}</ul>
         </section>
         <section class="obuna-tariflar" aria-labelledby="tariflar-sarlavha">
           <h2 id="tariflar-sarlavha">Tariflar</h2>
-          <p>Pullik tarif hozircha faqat SAT boʻlimida. Narx va toʻlov SAT tarif sahifasida.</p>
+          <p>SAT narxi va toʻlov shartlari SAT tarif sahifasida.</p>
           <TarifTanlov id="obuna-tarif" sarlavhaDarajasi={3} />
         </section>
         <section aria-labelledby="tarix-sarlavha">
