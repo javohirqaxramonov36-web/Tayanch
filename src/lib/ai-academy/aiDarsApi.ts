@@ -19,7 +19,12 @@ export function javobniTekshir(javob: unknown, tanishtiruv: AiDarsTanishtiruv): 
   if (!r.ok) return { holat: 'xato' };
   const d = r.dars;
   if (d.kurs !== tanishtiruv.kurs || d.slug !== tanishtiruv.slug || d.bepul) return { holat: 'xato' };
-  if (JSON.stringify(d.qadamlar[0]) !== JSON.stringify(tanishtiruv.qadamlar[0])) return { holat: 'xato' };
+  const qadam = d.qadamlar[0];
+  const stub = tanishtiruv.qadamlar[0];
+  // Postgres jsonb obyekt kalitlarini qayta tartiblaydi.
+  const kalitlar = Object.keys(qadam).sort();
+  if (kalitlar.length !== Object.keys(stub).length ||
+      JSON.stringify(qadam, kalitlar) !== JSON.stringify(stub, kalitlar)) return { holat: 'xato' };
   return { holat: 'ok', dars: d };
 }
 
