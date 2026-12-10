@@ -63,6 +63,10 @@ const uz = {
   yolXaritasi: "Sizning yoʻl xaritangiz",
   yolXaritasiRoyxat: "Yoʻl xaritasi qadamlari",
   qaytaTuzish: "Yoʻl xaritamni qayta tuzish",
+  ulashish: "Doʻstlarga ulashish",
+  ulashishNusxalandi: "Havola nusxalandi ✓",
+  ulashishSarlavha: "Tayanch: shaxsiy tayyorgarlik yoʻl xaritasi",
+  ulashishMatn: "Chet elda oʻqish, SAT, IELTS yoki El-Yurt Umidi boʻyicha 3 savol bilan bepul tayyorgarlik yoʻl xaritasini tuzdim:",
   tezOrada: 'Tez orada',
   /** NavYol holat yorliqlari: holat rang bilan yolg'iz aytilmaydi */
   holatHozir: 'Hozir',

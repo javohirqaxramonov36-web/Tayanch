@@ -57,6 +57,7 @@ const kanal = telegramKorsat ? telegram.kanal : '';
       <p class="yol-izoh" data-yol-saqlanmadi hidden>{m.saqlanmadi}</p>
       <div class="yol-tugmalar">
         <button type="button" class="t-tugma t-tugma--ikkinchi" data-yol-qayta>{m.qaytaTuzish}</button>
+        <button type="button" class="t-tugma t-tugma--ikkinchi" data-yol-ulashish>{m.ulashish}</button>
         {kanal && (
           <a class="t-tugma t-tugma--ikkinchi" href={`${kanal}?utm_source=sayt&utm_campaign=yol-tanlash`} target="_blank" rel="noopener">
             {matn.uz.yon.telegramKanal}<span class="ekranda-yoq"> {matn.uz.yon.yangiTab}</span>

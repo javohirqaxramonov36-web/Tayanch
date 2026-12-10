@@ -50,7 +50,8 @@ export default function sitemap() {
           if (yol) manzillar.push(new URL(yol.slice(1), ildiz).href);
         }
         manzillar.sort();
-        const body = manzillar.map((u) => `  <url><loc>${xml(u)}</loc></url>`).join('\n');
+        const bugun = new Date().toISOString().slice(0, 10);
+        const body = manzillar.map((u) => `  <url><loc>${xml(u)}</loc><lastmod>${bugun}</lastmod></url>`).join('\n');
         await writeFile(join(dist, 'sitemap.xml'),
           `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`);
         await writeFile(join(dist, 'robots.txt'),
