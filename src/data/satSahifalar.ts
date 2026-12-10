@@ -220,11 +220,12 @@ export const satGuruhlar: SatGuruh[] = [
     sahifalar: [
       {
         qism: 'mashq/kitoblar/',
+        tayyor: true,
         nomi: 'Books',
-        tavsif: 'A reading list for your prep. Only free or openly licensed materials, with links.',
+        tavsif: 'Free official reading and preparation resources for Digital SAT® Reading & Writing, plus Tayanch guides and vocabulary.',
         turi: 'mashq',
-        manbalar: [],
-        tekshirilmagan: [UMUMIY_TEKSHIRILMAGAN, 'The license of each material on the list is checked separately.'],
+        manbalar: ['CB02', 'CB06', 'CB20'],
+        tekshirilmagan: ['External open-license book lists have not been curated yet; only official free SAT® resources and Tayanch tools are listed here.'],
       },
       {
         qism: 'mashq/lugat/',
@@ -370,7 +371,7 @@ const s = (qism: string) => {
 };
 
 export const satYonGuruhlar: SatYonGuruh[] = [
-  { nomi: 'Practice', qismlar: [{ sahifalar: ['mashq/bank/', 'mashq/mock/', 'mashq/test/', 'mashq/lugat/'].map(s) }] },
+  { nomi: 'Practice', qismlar: [{ sahifalar: ['mashq/bank/', 'mashq/mock/', 'mashq/test/', 'mashq/lugat/', 'mashq/kitoblar/'].map(s) }] },
   {
     nomi: 'Learn',
     qismlar: [

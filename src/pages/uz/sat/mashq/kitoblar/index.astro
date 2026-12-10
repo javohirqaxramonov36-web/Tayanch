@@ -1,0 +1,138 @@
+---
+// "Books" sahifasi (/uz/sat/mashq/kitoblar/, SAT 3-qavat, inglizcha).
+// Faqat bepul va rasmiy ochiq resurslar: College Board (CB02, CB06, CB20) va Tayanch darslari.
+import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
+import ManbaBlok from '../../../../../components/ManbaBlok.astro';
+import { yol } from '../../../../../lib/yol';
+
+const domenlar = [
+  { nomi: 'Literature', izoh: 'Short fiction and literary excerpts (25–150 words per question).' },
+  { nomi: 'History & Social Studies', izoh: 'Historical arguments, economics, sociology and civic texts.' },
+  { nomi: 'Humanities', izoh: 'Art, music, philosophy and cultural essays.' },
+  { nomi: 'Science', izoh: 'Biology, chemistry, physics and earth science findings and hypotheses.' },
+];
+
+const resurslar = [
+  {
+    nomi: 'Official SAT® Prep on Khan Academy',
+    manba: 'Official · CB20',
+    tavsif: 'Free Reading & Writing lessons and quizzes at Foundations, Medium and Advanced levels, built with College Board.',
+    href: 'https://satsuite.collegeboard.org/practice/khan-academy',
+    tashqi: true,
+  },
+  {
+    nomi: 'College Board SAT® Practice Hub',
+    manba: 'Official · CB02, CB20',
+    tavsif: 'Official list of free study resources: Bluebook™ practice tests, Student Question Bank, Question of the Day and Schoolhouse.world peer tutoring.',
+    href: 'https://satsuite.collegeboard.org/practice',
+    tashqi: true,
+  },
+  {
+    nomi: 'SAT® Reading & Writing Guide',
+    manba: 'Tayanch',
+    tavsif: 'How the four Reading & Writing domains work and what to practise after a mistake.',
+    href: yol('/uz/sat/qollanma/reading-writing/'),
+    tashqi: false,
+  },
+  {
+    nomi: 'Vocabulary flashcards',
+    manba: 'Tayanch',
+    tavsif: 'Practise high-frequency academic words in context with spaced repetition.',
+    href: yol('/uz/sat/mashq/lugat/'),
+    tashqi: false,
+  },
+];
+---
+<BolimQobiq
+  sahifaSinfi="sat t-fon"
+  title="Books & Reading Resources · SAT"
+  description="Free official reading and preparation resources for Digital SAT® Reading & Writing, plus Tayanch lessons and vocabulary flashcards."
+  turi="mashq"
+  yol={['Reading']}
+  bolim="sat"
+  holat="qoralama"
+>
+  <div class="ichki kb">
+    <header class="bosh">
+      <p class="pill-qator"><span class="ustki-kok">Reading</span></p>
+      <h1>Books &amp; free reading resources</h1>
+      <p class="lead">Only free and official resources for Digital SAT® Reading &amp; Writing. No paid third-party books are listed unless checked separately.</p>
+    </header>
+
+    <p class="ogoh" role="note"><b>No score is guaranteed.</b> Digital SAT® Reading &amp; Writing uses short passages (25–150 words) rather than long passages, so daily focused reading and active mistake review matter more than memorizing book lists.</p>
+
+    <section class="bolim" aria-labelledby="mavzular-h">
+      <h2 id="mavzular-h">What kinds of texts appear on the SAT®</h2>
+      <p class="kichik"><span class="yorliq-rasmiy">Official · CB06</span></p>
+      <ul class="kartalar">
+        {domenlar.map((d) => (
+          <li class="karta">
+            <h3>{d.nomi}</h3>
+            <p>{d.izoh}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="bolim" aria-labelledby="resurs-h">
+      <h2 id="resurs-h">Free official &amp; Tayanch resources</h2>
+      <ul class="resurs-royxat">
+        {resurslar.map((r) => (
+          <li class="resurs">
+            <div class="resurs-bosh">
+              <span class="yorliq-rasmiy">{r.manba}</span>
+              <h3>
+                {r.tashqi
+                  ? <a href={r.href} target="_blank" rel="noopener noreferrer">{r.nomi}</a>
+                  : <a href={r.href}>{r.nomi}</a>}
+              </h3>
+            </div>
+            <p>{r.tavsif}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <ManbaBlok
+      manbalar={['CB02', 'CB06', 'CB20']}
+      tekshirilgan="2026-12-10"
+      keyingiTekshiruv="2027-01-10"
+      tekshirilmagan={[
+        'External open-license book lists (such as public-domain classics) have not been curated yet; only official free SAT® resources and Tayanch tools are listed here.',
+      ]}
+    />
+  </div>
+</BolimQobiq>
+
+<style>
+  .kb { padding-top: var(--space-10); display: flex; flex-direction: column; gap: var(--space-10); }
+  .bosh { display: flex; flex-direction: column; gap: var(--space-4); }
+  .pill-qator { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .ustki-kok { font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-sat-blue-text); }
+  h1 { font-size: var(--text-h1-size); line-height: 1.1; font-weight: var(--font-weight-extrabold); letter-spacing: var(--oraliq-sarlavha); }
+  h2 { font-size: var(--text-h2-size); }
+  h3 { font-size: var(--text-h3-size); font-weight: var(--font-weight-extrabold); margin: 0; }
+  .lead { font-size: var(--font-size-body-d); line-height: 1.6; color: var(--color-sat-text-muted); max-width: 62ch; }
+  .ogoh { background: var(--color-warning-subtle); color: var(--color-warning-text); border-radius: var(--radius-md); padding: var(--space-4) var(--space-5); line-height: 1.6; }
+  a { color: var(--color-sat-blue-text); font-weight: var(--font-weight-bold); }
+
+  .bolim { display: flex; flex-direction: column; gap: var(--space-4); }
+  .yorliq-rasmiy {
+    display: inline-block; padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); border: 1.5px solid var(--color-sat-blue-text);
+    color: var(--color-sat-blue-text); font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); letter-spacing: 0.02em;
+  }
+
+  .kartalar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .karta { border: 1.5px solid var(--color-sat-line-strong); border-radius: var(--radius-md); padding: var(--space-4) var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
+  .karta p { margin: 0; color: var(--color-sat-text-muted); line-height: 1.6; }
+
+  .resurs-royxat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+  .resurs { border: 1.5px solid var(--color-sat-line-strong); border-radius: var(--radius-md); padding: var(--space-4) var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
+  .resurs-bosh { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+  .resurs p { margin: 0; color: var(--color-sat-text-muted); line-height: 1.6; max-width: 68ch; }
+  .resurs a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  @media (max-width: 760px) {
+    .kartalar { grid-template-columns: 1fr; }
+  }
+</style>
