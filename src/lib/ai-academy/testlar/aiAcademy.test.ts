@@ -1,3 +1,4 @@
+import { javobniTekshir, soxtaDars } from '../aiDarsApi.ts';
 // AI Academy 1-bosqich: dars sxemasi, prompt tekshiruvi, progress/XP, seriya va user_state birlashtirish shakli.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -134,4 +135,17 @@ test('Prompt Engineering darslari: sxema, fayl nomi, tartib, pullik faqat tanish
     }
     assert.equal(r.dars.kurs, 'prompt-engineering');
   });
+});
+
+
+test('pullik dars: JSONB kalit tartibi qabul qilinadi, tanishtiruv matni farqi rad etiladi', () => {
+  const fayl = new URL('../../../data/ai-academy/prompt-engineering/03-few-shot.json', import.meta.url);
+  const stub = JSON.parse(readFileSync(fayl, 'utf8'));
+  const dars = soxtaDars(stub);
+  const qadam = Object.fromEntries(Object.entries(dars.qadamlar[0]).reverse());
+  const javob = { ...dars, qadamlar: [qadam, ...dars.qadamlar.slice(1)] };
+
+  assert.equal(javobniTekshir(javob, stub).holat, 'ok');
+  qadam.matn = ['Tanishtiruvda boshqa matn.'];
+  assert.equal(javobniTekshir(javob, stub).holat, 'xato');
 });
