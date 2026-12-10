@@ -1,0 +1,1 @@
+Object.freeze({muddatli:60,barqaror:180});
