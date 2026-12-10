@@ -260,11 +260,12 @@ export const satGuruhlar: SatGuruh[] = [
       },
       {
         qism: 'qollanma/math-desmos/',
+        tayyor: true,
         nomi: 'Math and Desmos',
-        tavsif: 'Ways to use the Desmos calculator and formulas in the Math section.',
+        tavsif: 'How the SAT® Math section is built, how to use the built-in Desmos calculator, and links to interactive Math labs.',
         turi: 'qollanma',
-        manbalar: ['CB26', 'DS01'],
-        tekshirilmagan: [UMUMIY_TEKSHIRILMAGAN, 'The official source used here does not say which Desmos modes are available or whether Desmos is in Bluebook practice tests: still to be checked.'],
+        manbalar: ['CB03', 'CB05', 'CB26', 'DS01'],
+        tekshirilmagan: ['The official source used here does not say which Desmos modes are available or whether Desmos is in Bluebook practice tests: still to be checked.'],
       },
       {
         qism: 'qollanma/reading-writing/',
@@ -373,7 +374,7 @@ export const satYonGuruhlar: SatYonGuruh[] = [
   {
     nomi: 'Learn',
     qismlar: [
-      { nomi: 'Guides', sahifalar: ['qollanma/qayerdan-boshlash/', 'qollanma/reading-writing/', 'qollanma/strategiya/', 'qollanma/vaqt/'].map(s) },
+      { nomi: 'Guides', sahifalar: ['qollanma/qayerdan-boshlash/', 'qollanma/math-desmos/', 'qollanma/reading-writing/', 'qollanma/strategiya/', 'qollanma/vaqt/'].map(s) },
       { nomi: 'Math lessons', sahifalar: ['hajm', 'grafik', 'birlik-aylana', 'statistika'].map((q) => s(`qollanma/math/${q}/`)) },
       { nomi: 'Reading & Writing lessons', sahifalar: ['xatoni-toping', 'dalil', 'otish-sozlari', 'lugat-kontekstda'].map((q) => s(`qollanma/reading-writing/${q}/`)) },
     ],

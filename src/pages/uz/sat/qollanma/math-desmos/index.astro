@@ -1,0 +1,124 @@
+---
+// "Math and Desmos" qo'llanma sahifasi (SAT 3-qavat, inglizcha).
+// Qoidalar: har da'vo yorlig'i (Official · CBxx / Tayanch calculation / Tayanch recommendation / Author's experience).
+import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
+import ManbaBlok from '../../../../../components/ManbaBlok.astro';
+import QollanmaBolim from '../../../../../components/sat/QollanmaBolim.astro';
+import { yol } from '../../../../../lib/yol';
+import {
+  MATH_DOMENLAR,
+  MATH_DESMOS_BOLIMLAR,
+  TEKSHIRILGAN_MATH_DESMOS,
+  KEYINGI_TEKSHIRUV_MATH_DESMOS,
+} from '../../../../../data/satMathDesmos';
+
+const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).map((b) => b.sarlavha);
+---
+<BolimQobiq
+  sahifaSinfi="sat t-fon"
+  title="Math and Desmos · SAT"
+  description="How the Digital SAT® Math section is structured, how to use the built-in Desmos calculator, and when graphing beats algebra. No score is guaranteed."
+  turi="qollanma"
+  yol={['Guides']}
+  bolim="sat"
+  holat="qoralama"
+>
+  <div class="ichki md">
+    <header class="bosh">
+      <p class="pill-qator"><span class="ustki-kok">Guide</span></p>
+      <h1>SAT® Math and Desmos</h1>
+      <p class="lead">What is on the Math section from official College Board pages, how the built-in Desmos calculator fits into your workflow, and links to interactive Math labs.</p>
+    </header>
+
+    <p class="ogoh" role="note"><b>No score is guaranteed.</b> Every claim has a label. "Official" means it is on a College Board page (the ID is listed at the bottom). "Author's experience" is one student's experience, not a rule.</p>
+
+    <section class="tuzilma" aria-labelledby="domen-h">
+      <h2 id="domen-h">What is on the Math section</h2>
+      <p class="kichik"><span class="yorliq-rasmiy">Official · CB03, CB05</span></p>
+      <table class="jadval">
+        <caption class="ekranda-yoq">SAT Math domains and question counts</caption>
+        <thead>
+          <tr><th scope="col">Domain</th><th scope="col">Questions</th><th scope="col">Focus</th></tr>
+        </thead>
+        <tbody>
+          {MATH_DOMENLAR.map((d) => (
+            <tr>
+              <th scope="row" data-l="Domain">{d.nomi}</th>
+              <td data-l="Questions">{d.savollar}</td>
+              <td data-l="Focus">{d.izoh}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr><th scope="row" data-l="Domain">Total</th><td data-l="Questions">44 (2 modules × 35 min)</td><td data-l="Focus">70 minutes total</td></tr>
+        </tfoot>
+      </table>
+      <p class="tashqi">
+        Open Desmos in a new tab: <a href="https://www.desmos.com/calculator" target="_blank" rel="noopener noreferrer">Desmos Graphing Calculator</a>.
+      </p>
+    </section>
+
+    {MATH_DESMOS_BOLIMLAR.map((b) => <QollanmaBolim bolim={b} />)}
+
+    <section class="keyingi" aria-labelledby="keyingi-h">
+      <h2 id="keyingi-h" class="h3">Next: interactive Math labs &amp; practice</h2>
+      <ul>
+        <li><a href={yol('/uz/sat/qollanma/math/grafik/')}>Function graphs</a>: straight lines, three forms of a parabola, and intersections.</li>
+        <li><a href={yol('/uz/sat/qollanma/math/hajm/')}>Volume lab</a>: 3D cylinder, cone, sphere and prism formulas.</li>
+        <li><a href={yol('/uz/sat/qollanma/math/birlik-aylana/')}>Unit circle</a>: angles, degrees/radians, and sin/cos/tan.</li>
+        <li><a href={yol('/uz/sat/qollanma/math/statistika/')}>Statistics</a>: mean, median, and standard deviation.</li>
+        <li><a href={yol('/uz/sat/mashq/bank/')}>Question bank</a>: filter Math skills and start a timed or untimed session.</li>
+      </ul>
+    </section>
+
+    <ManbaBlok
+      manbalar={['CB03', 'CB05', 'CB26', 'DS01']}
+      tekshirilgan={TEKSHIRILGAN_MATH_DESMOS}
+      keyingiTekshiruv={KEYINGI_TEKSHIRUV_MATH_DESMOS}
+      tekshirilmagan={[
+        ...(muallifBosh.length > 0 ? [`Author's experience is not written yet: ${muallifBosh.join(', ')}.`] : []),
+        'The average time per question (about 95 seconds) is a Tayanch calculation (70 minutes divided by 44 questions), not an official number.',
+        'CB26 confirms Desmos access on the SAT, but whether graphing and scientific modes differ inside Bluebook practice tests was not checked inside the app.',
+        'DS01 was only checked for HTTP 200 availability; full Desmos terms and pricing were not reviewed.',
+      ]}
+    />
+  </div>
+</BolimQobiq>
+
+<style>
+  .md { padding-top: var(--space-10); display: flex; flex-direction: column; gap: var(--space-10); }
+  .bosh { display: flex; flex-direction: column; gap: var(--space-4); }
+  .pill-qator { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .ustki-kok { font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-sat-blue-text); }
+  h1 { font-size: var(--text-h1-size); line-height: 1.1; font-weight: var(--font-weight-extrabold); letter-spacing: var(--oraliq-sarlavha); }
+  h2 { font-size: var(--text-h2-size); }
+  .h3 { font-size: var(--text-h3-size); font-weight: var(--font-weight-extrabold); }
+  .lead { font-size: var(--font-size-body-d); line-height: 1.6; color: var(--color-sat-text-muted); max-width: 62ch; }
+  .ogoh { background: var(--color-warning-subtle); color: var(--color-warning-text); border-radius: var(--radius-md); padding: var(--space-4) var(--space-5); line-height: 1.6; }
+  a { color: var(--color-sat-blue-text); font-weight: var(--font-weight-bold); }
+
+  .tuzilma { display: flex; flex-direction: column; gap: var(--space-4); }
+  .yorliq-rasmiy {
+    display: inline-block; padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); border: 1.5px solid var(--color-sat-blue-text);
+    color: var(--color-sat-blue-text); font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); letter-spacing: 0.02em;
+  }
+  .tashqi { margin: 0; color: var(--color-sat-text-muted); line-height: 1.6; }
+  .tashqi a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .jadval { width: 100%; border-collapse: collapse; font-size: var(--text-small-size); line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .jadval th, .jadval td { text-align: left; vertical-align: top; padding: var(--space-3); border-bottom: 1px solid var(--color-sat-line); }
+  .jadval thead th { font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-sat-text-muted); border-bottom: 1.5px solid var(--color-sat-text); }
+  .jadval tbody th, .jadval tfoot th { font-weight: var(--font-weight-extrabold); }
+  .jadval tfoot td, .jadval tfoot th { border-bottom: 0; border-top: 1.5px solid var(--color-sat-text); font-weight: var(--font-weight-bold); }
+
+  .keyingi { display: flex; flex-direction: column; gap: var(--space-3); }
+  .keyingi ul { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); line-height: 1.6; }
+  .keyingi a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  @media (max-width: 760px) {
+    .jadval thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .jadval tr { display: block; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-sat-line); }
+    .jadval th, .jadval td { display: grid; grid-template-columns: 9.5rem 1fr; gap: var(--space-2); padding: var(--space-1) 0; border: 0; }
+    .jadval th::before, .jadval td::before { content: attr(data-l); color: var(--color-sat-text-muted); font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); }
+  }
+</style>
