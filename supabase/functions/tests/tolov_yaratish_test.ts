@@ -205,8 +205,20 @@ Deno.test('qavat so\'rov tanasidan olinmaydi: SAT tarifining server javobi ishla
   assert.equal(h.inpay[0].returnUrl, `${SAYT}/uz/sat/hisob/tolov-natija/?tolov=${PID}`);
 });
 
+Deno.test('AI Academy to‘lovi shu qavatdagi natija sahifasiga qaytadi', async () => {
+  const { d, h } = bogliqlik({
+    yaratish: {
+      data: { payment_id: PID, amount_uzs: 39000, period_days: 30, plan_code: 'ai_academy_pro', plan_name: 'Pro', bolim: 'ai-academy' },
+      error: null,
+    },
+  });
+  const r = await tolovYaratish(sorov({ tana: { plan_code: 'ai_academy_pro' } }), d);
+  assert.equal(r.status, 200);
+  assert.equal(h.inpay[0].returnUrl, `${SAYT}/uz/ai-academy/tolov-natija/?tolov=${PID}`);
+});
+
 Deno.test('RPC qavati qo\'llanmasa: inPAY chaqirilmaydi, yangi to\'lov failed uchun yopiladi', async () => {
-  for (const bolim of ['ielts', 'ai-academy', 'noma_lum', '__proto__', 'constructor']) {
+  for (const bolim of ['ielts', 'noma_lum', '__proto__', 'constructor']) {
     const { d, h } = bogliqlik({
       yaratish: {
         data: { payment_id: PID, amount_uzs: 1000, period_days: 30, plan_code: 'pro', plan_name: 'Pro', bolim },
@@ -257,7 +269,7 @@ Deno.test('RPC qavati yo\'q yoki yaroqsiz: 500, inPAY chaqirilmaydi', async () =
 });
 
 Deno.test('pending to\'lov qavati qo\'llanmasa: 409, havola berilmaydi va yozuv saqlanadi', async () => {
-  for (const bolim of ['ielts', 'ai-academy', 'noma_lum', '__proto__', 'constructor']) {
+  for (const bolim of ['ielts', 'noma_lum', '__proto__', 'constructor']) {
     const { d, h } = bogliqlik({
       ochiq: { payment_id: PID, checkout_url: 'https://inpay.uz/checkout/eski', bolim },
     });
