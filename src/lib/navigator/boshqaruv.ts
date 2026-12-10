@@ -275,6 +275,26 @@ export function navigatorniIshgaTushir(): void {
 
   qaytaBtn.addEventListener('click', () => och('qayta', qaytaBtn));
 
+  const ulashishBtn = blok.querySelector<HTMLButtonElement>('[data-yol-ulashish]');
+  let ulashishTimer: number | undefined;
+  ulashishBtn?.addEventListener('click', async () => {
+    const havola = new URL(yol('/uz/yol-tanlash/'), window.location.origin);
+    havola.searchParams.set('utm_source', 'ulashish');
+    const url = havola.href;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: m.ulashishSarlavha, text: m.ulashishMatn, url });
+        return;
+      } catch { /* foydalanuvchi bekor qilgan yoki brauzer rad etgan — nusxalashga o'tamiz */ }
+    }
+    try {
+      await navigator.clipboard.writeText(`${m.ulashishMatn} ${url}`);
+      ulashishBtn.textContent = m.ulashishNusxalandi;
+      window.clearTimeout(ulashishTimer);
+      ulashishTimer = window.setTimeout(() => { ulashishBtn.textContent = m.ulashish; }, 2500);
+    } catch { /* clipboard yopiq bo'lsa jim qolamiz */ }
+  });
+
   // ---------- "Boshlash" ----------
   /** Completed profile → go to the roadmap; no profile or a skipped one → open first-run onboarding. */
   function boshla(ochuvchi: HTMLElement | null) {
