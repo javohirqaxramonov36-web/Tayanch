@@ -1,0 +1,1 @@
+import{h as e,l as t,u as n,v as r}from"./hisob.B2u3seLK.js";var i=document.querySelector(`[data-qorovul-kutish]`),a=document.querySelector(`[data-qorovul-ichi]`);n()?i&&(i.hidden=!0):t().then(e=>{e&&(i&&(i.hidden=!0),a&&(a.hidden=!1))}).catch(()=>{i&&(i.hidden=!0),r(document.querySelector(`[data-qorovul-xato]`),e)});
