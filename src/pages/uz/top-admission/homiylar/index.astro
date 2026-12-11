@@ -1,6 +1,7 @@
 ---
 import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
 import { rasmiyManbalar } from '../../../../data/manbalar';
+import { talimAloqalari } from '../../../../data/topAdmission/talimAloqalari';
 import '../../../../styles/adm.css';
 
 const homiylar = [
@@ -34,22 +35,23 @@ const homiylar = [
     ],
     manbalar: ['TH05', 'TH06', 'TH07'],
   },
+  ...talimAloqalari,
 ];
 ---
 
 <BolimQobiq
   title="Taʼlim homiylari · Top Admission"
-  description="Xorijda oʻqish xarajatlarini moliyalashtirgan taʼlim homiylari va ularning ochiq murojaat yoʻllari."
+  description="Oʻqish xarajatlari uchun homiylar, stipendiyalar va moliyaviy yordam boʻlimlarining ochiq aloqalari."
   turi="qollanma"
   bolim="top-admission"
   holat="chop-etilgan"
-  tekshirilgan="2026-12-11"
+  tekshirilgan="2026-12-12"
   yol={["Qoʻllanmalar"]}
 >
   <div class="ichki homiy-sahifa">
     <header>
       <h1 class="adm-h1">Taʼlim homiylari</h1>
-      <p>Bu homiylar talabalarning xorijda oʻqishiga mablagʻ ajratgan. Har bir bandda qaysi xarajatlar qoplangani va qayerga murojaat qilish mumkinligi koʻrsatilgan.</p>
+      <p>Taʼlim homiylari, stipendiyalar va moliyaviy yordam boʻlimlari. Har bir bandda yordam turi, murojaat yoʻli va rasmiy manba bor.</p>
     </header>
 
     <ul class="homiylar" role="list">
