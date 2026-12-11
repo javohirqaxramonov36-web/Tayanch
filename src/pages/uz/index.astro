@@ -138,6 +138,11 @@ const tuzilganMalumot = {
   }
 </script>
 <style>
+  :global(.otish:focus) {
+    position: fixed;
+    inset-block-start: var(--space-2);
+    z-index: calc(var(--z-sticky) + var(--z-raised));
+  }
   /* Bloklar orasi space-12 (telefonda space-8). Hero sahnada matn faqat nav-on-stage (nur markazida 4.5:1+). */
   .home { max-width: var(--header-max); padding: var(--space-8); margin-inline: auto; display: grid; gap: var(--space-12); }
   .home-hero { display: grid; }

@@ -96,13 +96,11 @@ export function ishgaTushirTest(): void {
   // ---------- Messages ----------
 
   function holatXabar(matn: string, turi: 'yoq' | 'boshlash' | 'qayta' = 'yoq'): void {
-    const amal =
-      turi === 'boshlash'
-        ? `<a class="t-tugma ielts-tugma--urgu" href="${qoch(yol(READING_YOL.boshlash))}">${IM.boshlashSahifasi}</a>`
-        : turi === 'qayta'
-          ? `<button type="button" class="t-tugma ielts-tugma--urgu" data-qayta>${IM.qaytaUrin}</button>`
-          : '';
-    holatEl.innerHTML = `<p>${qoch(matn)}</p>${amal}`;
+    const qayta = turi === 'qayta'
+      ? `<button type="button" class="t-tugma ielts-tugma--urgu" data-qayta>${IM.qaytaUrin}</button>`
+      : '';
+    const katalog = turi === 'yoq' ? '' : `<a class="t-tugma ${turi === 'qayta' ? 't-tugma--ikkinchi' : 'ielts-tugma--urgu'}" href="${qoch(yol(READING_YOL.boshlash))}">${IM.boshlashSahifasi}</a>`;
+    holatEl.innerHTML = `<p>${qoch(matn)}</p>${qayta}${katalog}`;
     holatEl.hidden = false;
     ish.hidden = true;
     holatEl.querySelector('[data-qayta]')?.addEventListener('click', () => location.reload());

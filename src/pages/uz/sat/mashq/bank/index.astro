@@ -322,9 +322,9 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
     const bolim = s.filtr.section;
     const f = filtrJson(s.filtr);
     const kalit = JSON.stringify(f);
+    const raqam = ++sorovRaqami;
     const bor = kesh.get(kalit);
     if (bor) { s.sonlar[bolim] = bor; chiz(); return; }
-    const raqam = ++sorovRaqami;
     s.sonlar[bolim] = null;
     chiz();
     try {
@@ -343,9 +343,14 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
 
   /** Filtr o'zgarganda: boshqa bo'lim sonlari eskirdi, joriysi debounce bilan qayta so'raladi. */
   function filtrOzgardi() {
-    BOLIMLAR.forEach((b) => (s.sonlar[b] = null));
-    chiz();
+    sorovRaqami++;
     clearTimeout(kechikish);
+    BOLIMLAR.forEach((b) => (s.sonlar[b] = null));
+    if (s.holat === 'ready' && kesh.has(JSON.stringify(filtrJson(s.filtr)))) {
+      void sonlarniOl();
+      return;
+    }
+    chiz();
     kechikish = window.setTimeout(sonlarniOl, 300);
   }
 
@@ -357,6 +362,8 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
   }
 
   async function yukla() {
+    sorovRaqami++;
+    clearTimeout(kechikish);
     s.holat = 'loading';
     s.xato = null;
     kesh.clear();
@@ -365,13 +372,17 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
     try {
       const [asos, usage] = await Promise.all([api!.sonlar({}), api!.kvota().catch(() => null)]);
       s.jami = bolimJami(asos);
+      // Filtrsiz javob ikkala bo'limning skill sonlarini o'z ichiga oladi.
+      for (const section of BOLIMLAR) {
+        kesh.set(JSON.stringify({ section }), skillSonlari(asos, section));
+      }
       s.kvota = usage ? kvotaHolati(usage) : null;
       s.holat = Number(asos.total) > 0 ? 'ready' : 'empty';
     } catch (e) {
       xatoniKorsat(e);
     }
-    chiz();
     if (s.holat === 'ready') await sonlarniOl();
+    else chiz();
   }
 
   function haqiqiyApi(c: NonNullable<ReturnType<typeof hisobMijoz>>): Api {
@@ -440,11 +451,13 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
   const tablar = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
   const bolimTanla = (b: SavolBolim, fokus = false) => {
     if (s.filtr.section === b) return;
+    sorovRaqami++;
+    clearTimeout(kechikish);
     s.filtr.section = b;
     s.xato = null;
     chiz();
     if (fokus) tablar.find((t) => t.dataset.bolim === b)?.focus();
-    if (s.holat === 'ready' && !s.sonlar[b]) { clearTimeout(kechikish); sonlarniOl(); }
+    if (s.holat === 'ready' && !s.sonlar[b]) void sonlarniOl();
   };
   tablar.forEach((t, i) => {
     t.addEventListener('click', () => bolimTanla(t.dataset.bolim as SavolBolim));
