@@ -325,6 +325,20 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
   const menyuDetails = document.querySelector<HTMLDetailsElement>('.yon-orami')!;
   menyuDetails.addEventListener('toggle', () => { document.getElementById('panel-ochish')?.setAttribute('aria-expanded', String(menyuDetails.open)); });
   const ustki = document.querySelector<HTMLElement>('header.ustki-qator')!;
+  // CSS reading-flow yoʻq brauzerlarda DOM tartibini planshet qatorlariga mosla.
+  if (!CSS.supports('reading-flow', 'flex-visual')) {
+    const planshet = matchMedia('(768px <= width < 1200px)');
+    const navigatsiya = ustki.querySelector<HTMLElement>('.desktop-nav')!;
+    const amallar = ustki.querySelector<HTMLElement>('[data-header-amallar]')!;
+    const menyuniJoyla = () => {
+      const fokus = document.activeElement;
+      if (planshet.matches) amallar.after(navigatsiya);
+      else amallar.before(navigatsiya);
+      if (fokus instanceof HTMLElement && navigatsiya.contains(fokus)) fokus.focus({ preventScroll: true });
+    };
+    menyuniJoyla();
+    planshet.addEventListener('change', menyuniJoyla);
+  }
   ustki.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
@@ -615,6 +629,13 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
     .ustki-qator > .logo { width: calc(var(--space-10) * 2); }
     .mavzu-tugma { display: none; }
     .yon-past .mavzu-tugma { display: flex; }
+  }
+  @media (768px <= width < 1200px) {
+    .ustki-qator { flex-wrap: wrap; row-gap: 0; reading-flow: flex-visual; }
+    .ustki-qator > .logo { margin-inline-end: auto; }
+    .desktop-nav {
+      order: 1; flex: 0 0 100%; display: flex; justify-content: center;
+    }
   }
   @media (width < 768px) {
     .ustki-qator > .logo { margin-right: auto; width: var(--header-logo-mobile); }

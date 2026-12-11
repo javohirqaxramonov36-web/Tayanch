@@ -1,28 +1,31 @@
 ---
 // 1-qavat · Bosh sahifa: Navigator mini-DS (nav.css, DESIGN.md "Qavat mini-DS'lari").
-// Yangi mehmon yo'li (2026-12-06, muallif tasdig'i): hero "nima va kim uchun"ga javob beradi va bitta asosiy
-// harakat beradi (3 savolli yo'l tanlash). Keyin "Maqsadingizni tanlang": chet elda o'qish (Top Admission)
-// birinchi va keng, SAT, IELTS, El-Yurt Umidi unga qadam; AI Academy alohida "tez orada" qatorida.
-// So'ng "Qanday ishlaydi" (3 qadam), muallif bloki (asoschi natijalari, muallif brifi), progress (faqat progress bo'lsa),
-// bento, muddatlar, tariflar, yakuniy banner. Raqam va sharh uydirilmaydi.
 import onestLatin from '@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url';
 import onestSymbols from '@fontsource-variable/onest/files/onest-symbols-wght-normal.woff2?url';
 import Asosiy from '../../layouts/Asosiy.astro';
 import DeadlineRoyxati from '../../components/DeadlineRoyxati.astro';
 import BoshTariflar from '../../components/BoshTariflar.astro';
-import NavYorliq from '../../components/navigator/NavYorliq.astro';
 import BoshBento from '../../components/navigator/BoshBento.astro';
 import BoshYakun from '../../components/navigator/BoshYakun.astro';
 import BinoChiroqlari from '../../components/navigator/BinoChiroqlari.astro';
-import RaqamShrifti from '../../components/navigator/RaqamShrifti.astro';
-import { boshKartalar, asoschiNatijalari } from '../../data/boshSahifa';
+import { asoschiNatijalari } from '../../data/boshSahifa';
 import { qavatlar } from '../../data/qavatlar';
 import { yol } from '../../lib/yol';
 import { telegram } from '../../data/telegram';
 
-const qavat = (slug: string) => qavatlar.find((q) => q.slug === slug);
-const maqsadKartalar = boshKartalar.filter((k) => k.slug !== 'ai-academy');
-const aiKarta = boshKartalar.find((k) => k.slug === 'ai-academy');
+const yonalishIzohlari = {
+  'top-admission': 'Universitet tanlash, grant topish va ariza tayyorlash.',
+  sat: 'Math va Reading & Writing darslari, mashqlar va sinov testlari.',
+  ielts: 'Reading, Listening, Writing va Speaking bo‘yicha tayyorgarlik.',
+  eyuf: 'Hujjat, IQ test va suhbatga tayyorgarlik.',
+  'ai-academy': 'AI bilan ishlash kurslari.',
+};
+const yonalishlar = qavatlar.flatMap((q) => {
+  const { slug } = q;
+  if (slug === 'navigator') return [];
+  return [{ ...q, izoh: yonalishIzohlari[slug] }];
+});
+
 const strelka = '<path d="M5 12h14M13 6l6 6-6 6" />';
 
 // Qidiruv tizimlari uchun tuzilgan ma'lumot (schema.org): tashkilot va sayt. Faqat bosh sahifada.
@@ -56,38 +59,34 @@ const tuzilganMalumot = {
   turi="bosh-sahifa" bolim="umumiy" holat="chop-etilgan" sahifaOxiri={false}
 >
   <script type="application/ld+json" slot="bosh" set:html={JSON.stringify(tuzilganMalumot)} />
-  <Fragment slot="bosh"><link rel="preload" href={onestLatin} as="font" type="font/woff2" crossorigin /><link rel="preload" href={onestSymbols} as="font" type="font/woff2" crossorigin /><RaqamShrifti /></Fragment>
+  <Fragment slot="bosh"><link rel="preload" href={onestLatin} as="font" type="font/woff2" crossorigin /><link rel="preload" href={onestSymbols} as="font" type="font/woff2" crossorigin /></Fragment>
   <div class="home">
     <section class="nav-sahna t-fon home-hero" aria-labelledby="home-h1" data-home-hero>
       <div class="home-hero-matn">
-        <NavYorliq tur="sahna">Oʻzbek tilida · bepul boshlash</NavYorliq>
         <h1 id="home-h1" class="nav-hero">Chet elda oʻqishga <span>tayyorgarlik.</span></h1>
-        <p class="home-lead">Chet el universitetiga yoki El-Yurt Umidi grantiga topshirmoqchi boʻlgan oʻquvchilar uchun: universitet va grant tanlash, SAT, IELTS va muddatlar bitta joyda.</p>
+        <p class="home-lead">Universitet va grant tanlang, SAT yoki IELTSga tayyorlaning. Bepul boshlash uchun hisob shart emas.</p>
         <div class="home-harakat">
-          <a class="t-tugma home-asosiy" href={yol('/uz/yol-tanlash/')} data-home-yol>
-            <span data-yol-matn>Yoʻlimni aniqlash: 3 savol</span>
+          <a class="t-tugma home-asosiy" href={yol('/uz/yol-tanlash/?boshlash=1')} data-home-yol>
+            <span data-yol-matn>3 savolda yoʻlimni aniqlash</span>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={strelka} />
           </a>
-          <a class="home-help" href="#maqsad">Yoki maqsadingizni oʻzingiz tanlang</a>
+          <a class="home-help" href="#maqsad">Yoʻnalishlarni koʻrish</a>
         </div>
-        <p class="home-izoh">Roʻyxatdan oʻtmasdan ham boshlash mumkin.</p>
       </div>
     </section>
 
-    <section id="maqsad" class="home-sections" aria-labelledby="home-maqsad" data-home-kartalar>
-      <h2 id="home-maqsad" class="nav-nom">Maqsadingizni tanlang</h2>
+    <section id="qavatlar" class="home-sections" aria-labelledby="maqsad" tabindex="-1">
+      <h2 id="maqsad" class="nav-nom" tabindex="-1">Maqsadingizni tanlang</h2>
       <ul class="home-cards" role="list">
-        {maqsadKartalar.map((k, i) => <li class={i === 0 ? 'home-asosiy-li' : undefined}>
-          <a class:list={['home-card', { 'home-card--asosiy': i === 0 }]} href={yol(k.href)} data-qavat={k.slug}>
-            <span class="home-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={qavat(k.slug)?.ikonka} /></span>
-            <span class="home-bolim">{k.title}{k.free && ' · bepul qismi bor'}</span>
-            <h3 class="home-maqsad">{k.maqsad}</h3>
-            <p class="home-long">{k.line}</p>
-            <span class="home-cta">{k.harakat}<svg class="home-strelka" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={strelka} /></span>
+        {yonalishlar.map((q) => <li class:list={{ 'home-asosiy-li': q.slug === 'top-admission' }}>
+          <a class="home-card" href={yol(q.manzil)} data-qavat={q.slug} data-floor={q.raqam}>
+            <span class="home-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={q.ikonka} /></span>
+            <h3 class="home-maqsad">{q.slug === 'eyuf' ? 'El-Yurt Umidi' : q.nomi.replace(/ prep$/, '')}</h3>
+            <p class="home-long">{q.izoh}</p>
+            <svg class="home-strelka" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={strelka} />
           </a>
         </li>)}
       </ul>
-      {aiKarta && <p class="home-tez"><strong>{aiKarta.title}:</strong> {aiKarta.line} <a href={yol(aiKarta.href)}>{aiKarta.harakat}</a></p>}
     </section>
 
     <section class="home-qanday" aria-labelledby="home-qanday-h">
@@ -120,22 +119,25 @@ const tuzilganMalumot = {
   </div>
 </Asosiy>
 <script>
-  // Qaytgan mehmon: yo'l xaritasi bu brauzerda bor bo'lsa asosiy tugma uni ochadi (kalit profil.ts PROFIL_KALITI)
-  try {
-    if (localStorage.getItem('tayanch:navigator-yol:v1')) {
-      const m = document.querySelector<HTMLElement>('[data-home-yol] [data-yol-matn]');
-      if (m) m.textContent = 'Mening yoʻl xaritam';
-    }
-  } catch { /* localStorage yo'q: standart matn qoladi */ }
-  // Hero nur dog'i ekrandan chiqsa to'xtaydi
+  import { brauzerOmbori } from '../../lib/navigator/ombor';
+  import { PROFIL_KALITI, profilniOqi, profilToliqmi } from '../../lib/navigator/profil';
+
+  const matn = document.querySelector<HTMLElement>('[data-home-yol] [data-yol-matn]');
+  if (matn) {
+    const mehmonMatni = matn.textContent;
+    const yangila = () => {
+      matn.textContent = profilToliqmi(profilniOqi(brauzerOmbori())) ? 'Mening yoʻl xaritam' : mehmonMatni;
+    };
+    yangila();
+    window.addEventListener('pageshow', yangila);
+    window.addEventListener('storage', (e) => {
+      if (e.key === PROFIL_KALITI || e.key === null) yangila();
+    });
+  }
+
+  // Hero nur dogʻi ekrandan chiqsa toʻxtaydi.
   const hero = document.querySelector<HTMLElement>('[data-home-hero]');
   if (hero) new IntersectionObserver(([y]) => { hero.dataset.harakat = y.isIntersecting ? '' : 'toxta'; }).observe(hero);
-  // Qavat raqami shriftlari (Sora, Lexend, Playfair) kartalar ekranga yaqinlashganda yoqiladi: hero LCP bilan tarmoq talashmaydi
-  const kartalar = document.querySelector<HTMLElement>('[data-home-kartalar]');
-  if (kartalar) {
-    const kuz = new IntersectionObserver(([y]) => { if (y.isIntersecting) { kartalar.dataset.shrift = 'on'; kuz.disconnect(); } }, { rootMargin: '200px 0px' });
-    kuz.observe(kartalar);
-  }
 </script>
 <style>
   :global(.otish:focus) {
@@ -145,8 +147,8 @@ const tuzilganMalumot = {
   }
   /* Bloklar orasi space-12 (telefonda space-8). Hero sahnada matn faqat nav-on-stage (nur markazida 4.5:1+). */
   .home { max-width: var(--header-max); padding: var(--space-8); margin-inline: auto; display: grid; gap: var(--space-12); }
-  .home-hero { display: grid; }
-  .home-hero-matn { display: grid; gap: var(--space-6); justify-items: start; min-width: 0; }
+  .home-hero { display: grid; padding: var(--space-8); }
+  .home-hero-matn { display: grid; gap: var(--space-5); justify-items: start; min-width: 0; }
   .home-hero h1 { max-width: var(--home-hero-width); margin: 0; }
   .home-hero h1 span { color: var(--color-nav-lime); }
   .home-lead { margin: 0; max-width: var(--home-copy-width); color: var(--color-nav-on-stage); font-size: var(--text-body-size); line-height: var(--text-body-lh); }
@@ -155,49 +157,37 @@ const tuzilganMalumot = {
   .home-asosiy svg { transition: transform var(--duration-base) var(--ease-state); }
   .home-asosiy:is(:hover, :focus-visible) svg { transform: translateX(var(--nav-strelka-siljish)); }
   .home-hero .home-help { display: inline-flex; align-items: center; min-height: var(--size-touch-min); color: var(--color-link); font-size: var(--text-small-size); line-height: var(--text-small-lh); font-weight: var(--font-weight-medium); text-underline-offset: 0.25em; }
-  .home-izoh { margin: 0; color: var(--color-nav-on-stage-muted); font-size: var(--text-caption-size); line-height: var(--text-small-lh); }
   /* Hero nur dog'i (.t-fon::before): 6s sekin nafas, faqat transform/opacity */
   .home-hero.t-fon::before { animation: home-nur var(--nav-nur-davomi) ease-in-out infinite; }
   @keyframes home-nur { 50% { transform: scale(var(--nav-nur-masshtab)); opacity: calc(var(--fon-nur-opacity) * 0.75); } }
   .home-hero[data-harakat="toxta"]::before { animation-play-state: paused; }
 
-  .home-sections { display: grid; gap: var(--space-5); scroll-margin-top: var(--space-8); }
+  .home-sections { display: grid; gap: var(--space-4); }
+  .home-sections, .home-sections h2 { scroll-margin-top: var(--space-8); }
   .home-sections h2, .home-qanday h2, .home-muallif h2 { margin: 0; }
-  .home-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); list-style: none; padding: 0; margin: 0; }
-  .home-asosiy-li { grid-column: 1 / -1; }
+  .home-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); list-style: none; padding: 0; margin: 0; }
+  .home-asosiy-li { grid-column: span 2; }
   .home-card {
-    --karta-rang: var(--color-floor-admission-text); --karta-nur: var(--color-floor-admission-glow);
-    height: 100%; position: relative;
-    display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5);
-    border: var(--border-width-1) solid var(--color-nav-line); border-radius: var(--radius-lg);
-    background: var(--color-nav-surface); color: var(--color-nav-text); text-decoration: none;
-    transition: transform var(--duration-base) var(--ease-state);
+    height: 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: start;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-4);
+    border: var(--border-width-1) solid var(--color-nav-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-nav-surface);
+    color: var(--color-nav-text);
+    text-decoration: none;
   }
-  .home-card[data-qavat="sat"] { --karta-rang: var(--color-floor-sat-text); --karta-nur: var(--color-floor-sat-glow); }
-  .home-card[data-qavat="ielts"] { --karta-rang: var(--color-floor-ielts-text); --karta-nur: var(--color-floor-ielts-glow); }
-  .home-card[data-qavat="eyuf"] { --karta-rang: var(--color-floor-eyuf-text); --karta-nur: var(--color-floor-eyuf-glow); }
-  .home-card--asosiy { padding: var(--space-8); border-color: var(--karta-nur); }
-  /* Qavat nuri: alohida qatlam, faqat opacity o'zgaradi (soya animatsiya qilinmaydi) */
-  .home-card::after {
-    content: ''; position: absolute; inset: calc(-1 * var(--border-width-1)); border-radius: inherit; pointer-events: none;
-    border: var(--border-width-1) solid var(--karta-nur); box-shadow: 0 var(--space-6) var(--space-12) calc(-1 * var(--space-5)) var(--karta-nur);
-    opacity: 0; transition: opacity var(--duration-base) var(--ease-state);
-  }
-  .home-card:is(:hover, :focus-visible)::after { opacity: 1; }
-  @media (hover: hover) and (pointer: fine) { .home-card:hover { transform: translateY(var(--nav-karta-kotarilish)); } }
-  .home-card:focus-visible { transform: translateY(var(--nav-karta-kotarilish)); }
-  .home-card:active { transform: var(--bosilish); }
-  .home-icon { position: absolute; top: var(--space-5); right: var(--space-5); display: grid; place-items: center; color: var(--karta-rang); }
-  .home-bolim { color: var(--karta-rang); font-size: var(--text-caption-size); line-height: var(--text-small-lh); font-weight: var(--font-weight-bold); padding-right: var(--space-8); }
-  .home-maqsad { margin: 0; font-size: var(--text-h3-size); line-height: var(--text-h3-lh); color: var(--color-nav-text); }
-  .home-card--asosiy .home-maqsad { font-size: var(--text-h2-size); line-height: var(--text-h2-lh); }
-  .home-long { color: var(--color-nav-text-muted); font-size: var(--text-small-size); line-height: var(--text-small-lh); margin: 0; max-width: var(--home-copy-width); }
-  .home-card--asosiy .home-long { font-size: var(--text-body-size); line-height: var(--text-body-lh); }
-  .home-cta { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-nav-text); font-size: var(--text-small-size); font-weight: var(--font-weight-bold); margin-top: auto; padding-top: var(--space-3); }
-  .home-strelka { flex: none; width: var(--size-icon-md); height: var(--size-icon-md); transition: transform var(--duration-base) var(--ease-state); }
+  .home-card:is(:hover, :focus-visible) { border-color: var(--floor-text); }
+  .home-icon { display: grid; color: var(--floor-text); }
+  .home-icon svg, .home-strelka { width: var(--size-icon-md); height: var(--size-icon-md); }
+  .home-maqsad { grid-column: 2; margin: 0; font-size: var(--text-h3-size); line-height: var(--text-h3-lh); color: var(--color-nav-text); }
+  .home-long { grid-column: 2 / -1; margin: 0; color: var(--color-nav-text-muted); font-size: var(--text-small-size); line-height: var(--text-small-lh); }
+  .home-strelka { grid-column: 3; grid-row: 1; transition: transform var(--duration-base) var(--ease-state); }
   .home-card:is(:hover, :focus-visible) .home-strelka { transform: translateX(var(--nav-strelka-siljish)); }
-  .home-tez { margin: 0; color: var(--color-nav-text-muted); font-size: var(--text-small-size); line-height: var(--text-small-lh); }
-  .home-tez a { color: var(--color-link); }
 
   .home-qanday { display: grid; gap: var(--space-5); }
   .home-qadamlar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); list-style: none; padding: 0; margin: 0; }
@@ -218,20 +208,34 @@ const tuzilganMalumot = {
 
   @media (prefers-reduced-motion: reduce) {
     .home-hero.t-fon::before { animation: none; }
-    .home-card, .home-card::after, .home-strelka, .home-asosiy svg { transition: none; }
+    .home-strelka, .home-asosiy svg { transition: none; }
   }
   :global(:root[data-motion="reduced"]) .home-hero.t-fon::before { animation: none; }
 
   @media (width < 768px) {
     .home { padding: var(--space-4); gap: var(--space-8); }
-    .home-hero-matn { gap: var(--space-5); }
+    /* Mobil sarlavhada qavat chiplarining qoʻshimcha qatori bor. */
+    .home-hero { padding: var(--space-5); }
+    .home-hero-matn { gap: var(--space-3); }
+    .home-hero h1 { font-size: var(--text-h1-size); line-height: var(--text-h1-lh); }
     .home-lead { font-size: var(--text-small-size); line-height: var(--text-small-lh); }
-    .home-harakat { flex-direction: column; align-items: stretch; width: 100%; }
-    .home-asosiy { justify-content: center; }
-    .home-cards, .home-qadamlar { grid-template-columns: 1fr; gap: var(--space-2); }
-    .home-card, .home-card--asosiy { padding: var(--space-4); }
-    .home-card--asosiy .home-maqsad { font-size: var(--text-h3-size); line-height: var(--text-h3-lh); }
-    .home-card--asosiy .home-long { font-size: var(--text-small-size); line-height: var(--text-small-lh); }
+    .home-harakat { flex-direction: column; align-items: start; gap: var(--space-1); width: 100%; }
+    .home-asosiy { max-width: 100%; }
+    .home-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+    .home-card { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-2); padding: var(--space-3); }
+    .home-icon { display: none; }
+    .home-maqsad { grid-column: 1; font-size: var(--text-body-size); line-height: var(--text-body-lh); }
+    .home-long { grid-column: 1 / -1; }
+    .home-strelka { grid-column: 2; }
+    .home-qadamlar { grid-template-columns: 1fr; gap: var(--space-2); }
     .home-qadamlar li { padding: var(--space-4); }
+  }
+
+  @media (width < 768px) {
+    .home-sections, .home-sections h2 { scroll-margin-top: var(--space-16); }
+  }
+  @media (width < 360px) {
+    /* Eng tor ekranda ustki menyu yana bir qatorga o‘raladi. */
+    .home-sections, .home-sections h2 { scroll-margin-top: calc(var(--space-16) + var(--size-touch-min)); }
   }
 </style>

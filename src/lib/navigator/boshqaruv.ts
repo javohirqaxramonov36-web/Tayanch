@@ -7,7 +7,7 @@ import { navigatorMatni, type MuddatJavob } from '../../data/navigatorMatn.ts';
 import { MAQSADLAR, type Maqsad } from '../../data/navigatorSahifalar.ts';
 import { qoidalar, UMUMIY_REJA, type KunlikDaqiqa } from '../../data/yolXaritasiQoidalar.ts';
 import { brauzerOmbori } from './ombor.ts';
-import { PROFIL_KALITI, profilniOqi, profilniYoz, otkazilganProfil, sanaTogrimi, type YolProfil } from './profil.ts';
+import { PROFIL_KALITI, profilToliqmi, profilniOqi, profilniYoz, otkazilganProfil, sanaTogrimi, type YolProfil } from './profil.ts';
 import { mahalliySana, muddatHolati, qolganKun } from './qolganKun.ts';
 import { yolXaritasiTuz, type RoyxatSahifa } from './yolXaritasi.ts';
 import { KEYINGI_QADAM_HODISA, KEYINGI_QADAM_KALITI, oqiKeyingiQadam, tanlaKeyingiQadam } from './keyingiQadam.ts';
@@ -299,7 +299,7 @@ export function navigatorniIshgaTushir(): void {
   /** Completed profile → go to the roadmap; no profile or a skipped one → open first-run onboarding. */
   function boshla(ochuvchi: HTMLElement | null) {
     if (dialog!.open) return;
-    if (profil && !profil.skipped) {
+    if (profilToliqmi(profil)) {
       const tinch = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       blok!.scrollIntoView({ behavior: tinch ? 'auto' : 'smooth', block: 'start' });
       salomEl.focus({ preventScroll: true });
@@ -327,10 +327,11 @@ export function navigatorniIshgaTushir(): void {
 
   // ---------- roadmap rendering ----------
   function chiz() {
-    const yolHolati = profil?.skipped ? 'umumiy' : profil ? 'bor' : 'yoq';
+    const toliq = profilToliqmi(profil);
+    const yolHolati = toliq ? 'bor' : profil ? 'umumiy' : 'yoq';
     document.documentElement.setAttribute('data-yol', yolHolati);
     // "Boshlash" opens a dialog unless the profile is complete (then it is an in-page jump).
-    const dialogOchadi = !profil || profil.skipped;
+    const dialogOchadi = !toliq;
     boshlashlar().forEach((b) => (dialogOchadi ? b.setAttribute('aria-haspopup', 'dialog') : b.removeAttribute('aria-haspopup')));
     if (!profil) return;
     const hozir = new Date();

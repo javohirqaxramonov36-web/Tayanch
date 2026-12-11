@@ -1,5 +1,5 @@
 ---
-// Umumiy headerdagi qavatlar menyusi (6-qavat AI Academy 2026-11-19 da qo'shilgan) (mega menyu). Faqat /uz/ da (muallif qarori, 2026-11-19).
+// Umumiy headerdagi qavatlar menyusi. 768–1199px da menyu alohida qatorda.
 // Yon panel (BolimYon) o'zgarmaydi. Havolalar yon panel ma'lumotidan olinadi, qo'lda takrorlanmaydi.
 // Xatti-harakat (2026-11-27, bolim-otish): qavat NOMI havola, bosilsa darhol bo'lim sahifasi ochiladi.
 // Yonidagi ▾ tugmasi (sichqonchada hover ham) qisqa ro'yxatni ochadi: 6 tagacha asosiy sahifa + "hammasi →", bir vaqtda bittasi.
@@ -247,7 +247,7 @@ const PANELLAR: Record<string, Panel> = {
   .qm-tab, .qm-och { display: flex; align-items: center; justify-content: center; min-height: var(--size-touch-min); font: inherit; font-size: var(--text-small-size); font-weight: 600; white-space: nowrap; border: 0; color: var(--color-text-secondary); background: transparent; text-decoration: none; cursor: pointer; }
   .qm-tab { padding: 0 var(--space-3); border-radius: var(--radius-full); }
   .qm-tab--juft { padding-right: var(--space-1); border-start-end-radius: 0; border-end-end-radius: 0; }
-  .qm-och { padding: 0 var(--space-2) 0 var(--space-1); border-start-end-radius: var(--radius-full); border-end-end-radius: var(--radius-full); }
+  .qm-och { min-inline-size: var(--size-touch-min); padding: 0; border-start-end-radius: var(--radius-full); border-end-end-radius: var(--radius-full); }
   .qm-och svg { transition: transform var(--duration-fast) var(--ease-state); }
   .qm-och[aria-expanded='true'] svg { transform: rotate(180deg); }
   @media (hover: hover) and (pointer: fine) { .qm-tab:hover, .qm-och:hover { color: var(--color-text-primary); } }
@@ -261,5 +261,8 @@ const PANELLAR: Record<string, Panel> = {
   .qm-royxat a { color: var(--color-text-primary); }
   @media (hover: hover) and (pointer: fine) { .qm-royxat a:hover, .qm-otish:hover { background: var(--color-surface-sunken); } }
   .qm-otish { margin-top: var(--space-2); border-top: var(--border-width-1) solid var(--color-border); border-radius: 0 0 var(--radius-md) var(--radius-md); font-weight: 700; color: var(--color-link); }
-  @media (768px <= width < 1280px) { .qm-tab, .qm-och { font-size: var(--text-caption-size); } .qm-tab { padding-inline: var(--space-1); } .qm-tab--juft { padding-right: 0; } .qm-och { padding-inline: 0 var(--space-1); } }
+  @media (768px <= width < 1360px) {
+    .qm-tab { font-size: var(--text-caption-size); padding-inline: var(--space-1); }
+    .qm-tab--juft { padding-inline-end: 0; }
+  }
 </style>
