@@ -1503,6 +1503,38 @@ export const manbalar: Manba[] = [
     tekshiruvDarajasi: "rasmiy",
     tekshirilganSana: "2026-12-12",
   },
+  {
+    id: 'TH84',
+    nomi: 'Olim fondi · Ariza va aloqa',
+    tashkilot: 'Olim fondi',
+    havola: 'https://olimfondi.uz/',
+    tekshiruvDarajasi: 'rasmiy',
+    tekshirilganSana: '2026-12-12',
+  },
+  {
+    id: 'TH85',
+    nomi: 'KHB Group · Olim Foundation',
+    tashkilot: 'KHB Group',
+    havola: 'https://khbgroup.uz/uz/yonalishlar/olim-foundation/',
+    tekshiruvDarajasi: 'rasmiy',
+    tekshirilganSana: '2026-12-12',
+  },
+  {
+    id: 'TH86',
+    nomi: 'Ziyo Forum · Avlod Grant',
+    tashkilot: 'Ziyo Forum',
+    havola: 'https://ziyoforum.uz/project/avlod-grant/',
+    tekshiruvDarajasi: 'rasmiy',
+    tekshirilganSana: '2026-12-12',
+  },
+  {
+    id: 'TH87',
+    nomi: 'Ziyo Forum · Aloqa',
+    tashkilot: 'Ziyo Forum',
+    havola: 'https://ziyoforum.uz/en/english/',
+    tekshiruvDarajasi: 'rasmiy',
+    tekshirilganSana: '2026-12-12',
+  },
 ];
 
 export function rasmiyManbalar(idlar: string[] = []): Manba[] {

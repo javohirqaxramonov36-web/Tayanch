@@ -1,6 +1,20 @@
 // Ochiq aloqa kanallari va ularning manba jurnali yozuvlari.
 export const talimAloqalari = [
   {
+    nomi: 'Zuhra Sharipova · Olim Foundation',
+    daraja: 'Oʻzbekiston · Kontrakt yordami',
+    tavsif: 'Olim Hasanov xotirasiga oilasi taʼsis etgan fond moliyaviy yordamga ehtiyoji bor talabalarning universitet kontraktini qoplaydi. Joriy tanlov va qamrovni fondning oʻzidan tekshiring.',
+    aloqalar: [{ nomi: 'info@olimfondi.uz', href: 'mailto:info@olimfondi.uz' }],
+    manbalar: ['TH84', 'TH85'],
+  },
+  {
+    nomi: 'Ziyo Forum · Avlod Grant',
+    daraja: 'Bakalavriat va magistratura · Oʻzbekiston',
+    tavsif: 'Oʻzbekistondagi oliy taʼlim muassasalari talabalari uchun kontraktning bir qismini qoplash tanlovi. Yangi tanlov muddatini fond sahifasida tekshiring.',
+    aloqalar: [{ nomi: 'info@ziyoforum.uz', href: 'mailto:info@ziyoforum.uz' }],
+    manbalar: ['TH86', 'TH87'],
+  },
+  {
     nomi: 'El-yurt umidi jamgʻarmasi',
     daraja: 'Bakalavriat, magistratura, doktorantura · Oʻzbekiston',
     tavsif: 'Oʻzbekiston fuqarolarining xorijdagi taʼlimini moliyalashtirish uchun ochiq tanlovlar oʻtkazadi. Amaldagi saralash va qoplanadigan xarajatlarni rasmiy eʼlondan tekshiring.',
