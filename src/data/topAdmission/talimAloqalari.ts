@@ -1,18 +1,48 @@
 // Ochiq aloqa kanallari va ularning manba jurnali yozuvlari.
 export const talimAloqalari = [
   {
+    nomi: "Zufarkhonov Foundation · Akmalkhon Zufarkhonov",
+    daraja: "Tibbiyot va STEM · Qabul yoki talabalik tasdigʻi bilan",
+    tavsif: "Oʻzbekiston fuqarolari uchun xayriya stipendiyasi. Arizada tibbiyot yoki STEM dasturiga qabul qilinganlik yoki oʻqiyotganlik tasdigʻi soʻraladi. Fond arizalar 2027-yil boshida ochilishini eʼlon qilgan.",
+    aloqalar: [
+      { nomi: "Jamgʻarmaga yozish", href: "mailto:info@zufarkhonov.org" },
+      { nomi: "Ariza talablari", href: "https://www.zufarkhonov.org/#eligibility" },
+    ],
+    manbalar: ["TH115"],
+  },
+  {
+    nomi: "Xalqaro imtihon xarajatlari kompensatsiyasi · my.gov.uz",
+    daraja: "Oʻzbekiston · Imtihondan keyin",
+    tavsif: "Yoshlar ishlari agentligi belgilangan natijaga erishgan nomzodlardan imtihon toʻlovini qaytarish boʻyicha ariza qabul qiladi. Arizaga toʻlov kvitansiyasi va sertifikat kerak.",
+    aloqalar: [{ nomi: "Shartlar va ariza", href: "https://my.gov.uz/uz/service/413" }],
+    manbalar: ["TH116"],
+  },
+  {
+    nomi: "Wells Mountain Initiative · Scholars Program",
+    daraja: "Bakalavriat · Oʻz mamlakati yoki mintaqasi",
+    tavsif: "Birinchi bakalavriat uchun qisman stipendiya. Universitetga ariza berayotganlar ham murojaat qilishi mumkin. Mintaqadagi boshqa mamlakatda oʻqish mahalliy dastur mavjud boʻlmaganda koʻrib chiqiladi.",
+    aloqalar: [{ nomi: "2027-yilgi tanlov va ariza", href: "https://apply.mykaleidoscope.com/program/wellsmountainscholarsprogram2027" }],
+    manbalar: ["TH117"],
+  },
+  {
     nomi: "Baxtiyor Fozilov · ERIELL va Enter Engineering",
     daraja: "Oʻzbekiston · Homiylik boʻyicha soʻrov",
     tavsif: "Kompaniyalar oʻzbekistonlik oʻquvchilarning UWC maktablarida oʻqishini moliyaviy qoʻllab-quvvatlagan. Xorijda bakalavriat yoki ariza xarajatlari uchun joriy dastur borligini kompaniyadan soʻrang.",
-    aloqalar: [{ nomi: "Enter Engineering umumiy aloqasi", href: "mailto:info@ent-en.com" }],
-    manbalar: ["TH109", "TH110", "TH111"],
+    aloqalar: [
+      { nomi: "Enter Engineering umumiy aloqasi", href: "mailto:info@ent-en.com" },
+      { nomi: "Kompaniyaning aloqa sahifasi", href: "https://www.ent-en.com/en/page/contacts" },
+    ],
+    manbalar: ["TH109", "TH110", "TH111", "TH120"],
   },
   {
     nomi: "Martha va Bruce Karsh · Karsh International Scholars",
     daraja: "Bakalavriat · AQSh · Qabul arizasi bilan",
     tavsif: "Moliyaviy ehtiyoji bor xalqaro abituriyent Duke’ga ariza topshirayotganda moliyaviy yordam soʻrashi kerak. Alohida stipendiya arizasi talab qilinmaydi. Dastur kontrakt, turar joy, ovqatlanish, majburiy yigʻimlar va aniqlangan qoʻshimcha moliyaviy ehtiyojni qoplaydi.",
-    aloqalar: [{ nomi: "Stipendiya va ariza tartibi", href: "https://ousf.duke.edu/merit-scholarships/karsh-international-scholars-program/" }],
-    manbalar: ["TH112"],
+    aloqalar: [
+      { nomi: "Stipendiya va ariza tartibi", href: "https://ousf.duke.edu/merit-scholarships/karsh-international-scholars-program/" },
+      { nomi: "Duke stipendiya boʻlimiga yozish", href: "mailto:ousf@duke.edu" },
+    ],
+    manbalar: ["TH112", "TH04"],
   },
   {
     nomi: "Dorothy va Robert King · King Scholars",
@@ -194,18 +224,11 @@ export const talimAloqalari = [
     ]
   },
   {
-    "nomi": "EducationUSA",
-    "daraja": "AQSH · Qabul boʻyicha maslahat",
-    "tavsif": "AQSHga hujjat topshirish bo‘yicha maslahat beradi. Oʻzbekistondagi maslahatchidan ariza xarajatlari uchun hozir qanday yordam borligini soʻrang.",
-    "aloqalar": [
-      {
-        "nomi": "Rasmiy sahifani ochish",
-        "href": "https://educationusa.state.gov/educationusa.state.gov/node/427.html"
-      }
-    ],
-    "manbalar": [
-      "TH22"
-    ]
+    nomi: "EducationUSA · Toshkent",
+    daraja: "AQSh · Ariza topshirishdan oldin",
+    tavsif: "Toshkent markazi AQShga hujjat topshirish boʻyicha bepul maslahat beradi. Opportunity Funds dasturi ariza va test toʻlovlariga yordam berishi mumkin. Oʻzbekistonda joriy qabul bor-yoʻqligini Toshkent markazidan soʻrang.",
+    aloqalar: [{ nomi: "Toshkentdagi maslahat markazi", href: "https://educationusa.state.gov/centers/educationusa-us-embassy-tashkent" }],
+    manbalar: ["TH118", "TH119"],
   },
   {
     "nomi": "Türkiye Bursları",
