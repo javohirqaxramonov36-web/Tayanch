@@ -136,16 +136,18 @@ const sana = new Intl.DateTimeFormat('uz-Latn', { day: 'numeric', month: 'long',
     const holat = ildiz.querySelector<HTMLElement>('[data-holat]')!;
     const saqlanmaydi = ildiz.querySelector<HTMLElement>('[data-saqlanmaydi]')!;
     let p = progressniTozala(holatOqi<unknown>(kalit, {}));
-    const belgilangan = new Set(p[dars] ?? []);
-    qutilar.forEach((q) => { q.checked = belgilangan.has(q.dataset.mezon!); });
-
     const chiz = () => {
-      const n = qutilar.filter((q) => q.checked).length;
+      const belgilangan = new Set(p[dars] ?? []);
+      qutilar.forEach((q) => { q.checked = belgilangan.has(q.dataset.mezon!); });
+      const n = idlar.filter((id) => belgilangan.has(id)).length;
       const tayyor = darsBajarildimi(p, dars, idlar);
       holat.textContent = tayyor ? 'Dars bajarildi' : n > 0 ? `${idlar.length} tadan ${n} ta mezon belgilangan` : '';
       holat.dataset.tayyor = tayyor ? '1' : '';
     };
     qutilar.forEach((q) => q.addEventListener('change', () => {
+      // Boshqa tab shu orada belgilagan mezonlarni saqlab qolamiz.
+      // Oldingi yozuv bloklangan bo‘lsa, joriy tabdagi belgilar xotirada qoladi.
+      if (saqlanmaydi.hidden) p = progressniTozala(holatOqi<unknown>(kalit, p));
       p = mezonniAlmashtir(p, dars, q.dataset.mezon!, q.checked);
       saqlanmaydi.hidden = holatYoz(kalit, p);
       chiz();
@@ -165,7 +167,7 @@ const sana = new Intl.DateTimeFormat('uz-Latn', { day: 'numeric', month: 'long',
   .kd-bolak p { margin: 0; max-width: 72ch; }
   .kd-misol { background: var(--color-adm-sunken); }
   .kd-misol-bosh { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
-  .kd-iqtibos { margin: 0; padding-left: var(--space-4); border-left: 3px solid var(--color-adm-accent); display: grid; gap: var(--space-2); font-weight: var(--font-weight-semibold); }
+  .kd-iqtibos { margin: 0; padding-left: var(--space-4); border-left: 3px solid var(--color-adm-accent); display: grid; gap: var(--space-3); }
   .kd-mashq { font-weight: var(--font-weight-semibold); }
   .kd-mashq-qadamlar {
     display: grid;
