@@ -4,7 +4,6 @@
 # va deploy.yml ishga tushiriladi. Bir ishga tushishda faqat bitta PR, deploy tugaguncha keyingisi kutadi
 # (loyiha qoidasi: bittadan, har biridan keyin deploy).
 # GITHUB_TOKEN bilan qilingan merge push hodisasini bermaydi, shuning uchun deploy workflow_dispatch bilan chaqiriladi.
-# Eslatma: main'ga har deploy A1 kursni saytdan chiqaradi; Mac'dagi sinxron uni qayta chiqaradi (docs/avto-sinxron.md).
 # pull_request_target ishlatilmaydi: GitHub uni ochiq repolarda standart holatda bloklaydi (har yorliqda startup_failure,
 # https://gh.io/securely-using-pull_request_target). Yorliqli PR'ni CI tugashi (workflow_run) yoki jadval topadi.
 name: Avto-merge
@@ -93,8 +92,6 @@ jobs:
       - run: node scripts/repo-tekshir.mjs
       - run: npm test
       - run: npm run build
-        env:
-          TAYANCH_KURS_NASHR: '0'
 
   birlashtir:
     needs: [tanla, tekshir]
@@ -117,4 +114,4 @@ jobs:
           # Tekshiruvdan keyin PR'ga yangi commit tushgan bo'lsa, --match-head-commit merge'ni to'xtatadi.
           gh pr merge "$PR" --merge --match-head-commit "$SHA"
           gh workflow run deploy.yml --ref main
-          gh pr comment "$PR" --body "Avto-merge: CI, repo tekshiruvi, test va build o'tdi; merge qilindi, saytga joylash ishga tushirildi. A1 kursni Mac'dagi sinxron 15–30 daqiqada qayta chiqaradi (Mac yoqiq bo'lsa)."
+          gh pr comment "$PR" --body "Avto-merge: CI, repo tekshiruvi, test va build o'tdi; merge qilindi, saytga joylash ishga tushirildi."

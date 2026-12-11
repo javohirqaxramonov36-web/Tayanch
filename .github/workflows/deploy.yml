@@ -53,9 +53,24 @@ jobs:
       - uses: withastro/action@v6
         if: ${{ github.event_name == 'push' || inputs.pages_asset_sha == '' }}
         env:
-          TAYANCH_KURS_NASHR: '0'
           PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
           PUBLIC_SUPABASE_ANON_KEY: ${{ vars.PUBLIC_SUPABASE_ANON_KEY }}
+
+      - name: SAT A1 sahifalarini tekshirish
+        if: ${{ github.event_name == 'push' || inputs.pages_asset_sha == '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          kurs=dist/uz/sat/kurs/matematika
+          test -s "$kurs/index.html"
+          test -s "$kurs/algebra/index.html"
+          a1="$kurs/algebra/a1"
+          for yol in index.html mini-test/index.html {asos,asosiy,murakkab}/{dars,mashq}/index.html; do
+            if [ ! -s "$a1/$yol" ]; then
+              echo "::error::SAT A1 sahifasi buildda yo‘q: $yol"
+              exit 1
+            fi
+          done
 
       - name: Statik build tarmog‘ini olish
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.pages_asset_sha != '' }}
