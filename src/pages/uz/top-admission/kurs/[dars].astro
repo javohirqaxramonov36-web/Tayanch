@@ -6,7 +6,7 @@
 // Saqlash: localStorage `tayanch:top-admission-kurs-progress` (kursProgress.ts), try/catch; saqlab bo'lmasa sahifa aytadi.
 // JS'siz: belgilash ishlaydi, faqat eslab qolinmaydi.
 import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
-import { DARSLAR, KURS_NOMI, MODULLAR, YOLLAR, type KursDars } from '../../../../data/topAdmission/kurs';
+import { DARSLAR, KURS_NOMI, MANBALAR_TEKSHIRILGAN_SANA, MODULLAR, YOLLAR, type KursDars } from '../../../../data/topAdmission/kurs';
 import { KURS_KALIT } from '../../../../lib/topAdmission/kursProgress';
 import shablonData from '../../../../data/topAdmission/shablonlar.json';
 import { yol } from '../../../../lib/yol';
@@ -20,7 +20,9 @@ export function getStaticPaths() {
 const { d } = Astro.props as { d: KursDars };
 const modul = MODULLAR.find((m) => m.raqam === d.modul)!;
 const tayyor = DARSLAR.filter((x) => x.tushuntirish);
-const keyingiDars = tayyor.find((x) => x.raqam === d.raqam + 1);
+const [keyingiDars, ...boshqaDarslar] = (d.keyingiDarslar ?? [d.raqam + 1])
+  .map((raqam) => tayyor.find((x) => x.raqam === raqam))
+  .filter((x): x is KursDars => x !== undefined);
 const oldingiDars = [...tayyor].reverse().find((x) => x.raqam < d.raqam);
 const darsHref = (x: KursDars) => yol(`/uz/top-admission/kurs/${x.slug}/`);
 const kursHref = yol('/uz/top-admission/kurs/');
@@ -62,6 +64,11 @@ const shablonlar = shablonData.shablonlar.filter((s) => s.darslar.includes(d.raq
     <section aria-labelledby="kd-mashq">
       <h2 id="kd-mashq">Mashq</h2>
       <p class="matn kd-mashq">{d.mashq}</p>
+      {d.mashqQadamlari && (
+        <ol class="kd-royxat">
+          {d.mashqQadamlari.map((qadam) => <li>{qadam}</li>)}
+        </ol>
+      )}
     </section>
 
     <section class="kd-mezonlar" aria-labelledby="kd-mezon">
@@ -77,6 +84,9 @@ const shablonlar = shablonData.shablonlar.filter((s) => s.darslar.includes(d.raq
       {shablonlar.length > 0 && (
         <p class="matn">Shu dars uchun shablon: {shablonlar.map((s, i) => <>{i > 0 && ', '}<a class="havola-matn" href={`${yol('/uz/top-admission/kurs/shablonlar/')}#${s.id}`}>{s.nom}</a></>)}.</p>
       )}
+      {boshqaDarslar.map((x) => (
+        <a class="havola-matn" href={darsHref(x)}>{x.raqam}-dars: {x.nom}</a>
+      ))}
       <nav class="kd-nav" aria-label="Darslar">
         {oldingiDars ? <a class="t-tugma t-tugma--ikkinchi" href={darsHref(oldingiDars)}>{oldingiDars.raqam}-dars</a> : <span />}
         {keyingiDars
@@ -87,15 +97,15 @@ const shablonlar = shablonData.shablonlar.filter((s) => s.darslar.includes(d.raq
 
     {d.havolalar && d.havolalar.length > 0 && (
       <section aria-labelledby="kd-havola">
-        <h2 id="kd-havola">Rasmiy manbalar</h2>
-        <ul class="kd-havolalar">
+        <h2 id="kd-havola">{d.havolalar.some((h) => h.ichki) ? "Manbalar va qo‘llanmalar" : "Rasmiy manbalar"}</h2>
+        <ul class="kd-royxat">
           {d.havolalar.map((h) => (
             <li>{h.ichki
               ? <a class="havola-matn" href={yol(h.url)}>{h.nom}</a>
               : <a class="havola-matn" href={h.url} rel="noopener" lang="en">{h.nom}</a>}</li>
           ))}
         </ul>
-        <p class="sust">Talab va limitlarni har qabul yili uchun rasmiy sahifada qayta tekshiring.</p>
+        <p class="sust">Manbalar <time datetime={MANBALAR_TEKSHIRILGAN_SANA}>2026-yil 11-dekabrda</time> tekshirildi. Talab va limitlarni qabul yilingiz uchun qayta tekshiring.</p>
       </section>
     )}
   </div>
@@ -115,16 +125,16 @@ const shablonlar = shablonData.shablonlar.filter((s) => s.darslar.includes(d.raq
     const holat = ildiz.querySelector<HTMLElement>('[data-holat]')!;
     const saqlanmaydi = ildiz.querySelector<HTMLElement>('[data-saqlanmaydi]')!;
     let p = progressniTozala(holatOqi<unknown>(kalit, {}));
-    const belgilangan = new Set(p[dars] ?? []);
-    qutilar.forEach((q) => { q.checked = belgilangan.has(q.dataset.mezon!); });
-
     const chiz = () => {
+      const belgilangan = new Set(p[dars] ?? []);
+      qutilar.forEach((q) => { q.checked = belgilangan.has(q.dataset.mezon!); });
       const n = qutilar.filter((q) => q.checked).length;
       const tayyor = darsBajarildimi(p, dars, idlar);
       holat.textContent = tayyor ? 'Dars bajarildi' : n > 0 ? `${idlar.length} tadan ${n} ta mezon belgilangan` : '';
       holat.dataset.tayyor = tayyor ? '1' : '';
     };
     qutilar.forEach((q) => q.addEventListener('change', () => {
+      if (saqlanmaydi.hidden) p = progressniTozala(holatOqi<unknown>(kalit, p));
       p = mezonniAlmashtir(p, dars, q.dataset.mezon!, q.checked);
       saqlanmaydi.hidden = holatYoz(kalit, p);
       chiz();
@@ -152,5 +162,5 @@ const shablonlar = shablonData.shablonlar.filter((s) => s.darslar.includes(d.raq
   .kd-iqtibos { margin: 0; padding-left: var(--space-4); border-left: 3px solid var(--color-adm-line-strong); font-weight: var(--font-weight-semibold); }
   .kd-mashq { font-weight: var(--font-weight-semibold); }
   .kd-nav { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
-  .kd-havolalar { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-2); }
+  .kd-royxat { margin: 0; padding-inline-start: var(--space-6); display: grid; gap: var(--space-2); }
 </style>
