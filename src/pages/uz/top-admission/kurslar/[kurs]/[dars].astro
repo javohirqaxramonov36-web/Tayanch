@@ -67,6 +67,11 @@ const sana = new Intl.DateTimeFormat('uz-Latn', { day: 'numeric', month: 'long',
         <section class="kd-bolak" aria-labelledby="kd-mashq">
           <h2 id="kd-mashq">Mashq</h2>
           <p class="kd-mashq">{mz.mashq}</p>
+          {mz.mashqQadamlari && (
+            <ol class="kd-mashq-qadamlar">
+              {mz.mashqQadamlari.map((qadam) => <li>{qadam}</li>)}
+            </ol>
+          )}
         </section>
 
         <section class="kd-bolak" aria-labelledby="kd-mezon">
@@ -162,6 +167,12 @@ const sana = new Intl.DateTimeFormat('uz-Latn', { day: 'numeric', month: 'long',
   .kd-misol-bosh { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
   .kd-iqtibos { margin: 0; padding-left: var(--space-4); border-left: 3px solid var(--color-adm-accent); display: grid; gap: var(--space-2); font-weight: var(--font-weight-semibold); }
   .kd-mashq { font-weight: var(--font-weight-semibold); }
+  .kd-mashq-qadamlar {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding-inline-start: var(--space-5);
+  }
   .kd-sust { color: var(--color-adm-text-muted); }
   .kd-kichik { font-size: var(--text-caption-size); }
   .kd-nav { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
