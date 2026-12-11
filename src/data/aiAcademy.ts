@@ -19,7 +19,7 @@ export const aiKurslar: AiKurs[] = [
   {
     slug: 'prompt-engineering',
     nomi: 'Prompt Engineering',
-    holat: 'tez-orada',
+    holat: 'ochiq',
     izoh: "AI'dan aniq va foydali javob olish uchun prompt yozish.",
     bepulDarslar: 2,
     jamiDarslar: 6,

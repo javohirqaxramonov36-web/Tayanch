@@ -1,11 +1,9 @@
 ---
-// 6-qavat AI Academy: kirish sahifasi (qobiq). Kurs darslari keyingi vazifada.
-// Kurslar src/data/aiAcademy.ts dan: kursni ochish uchun faqat o'sha fayldagi `holat` o'zgaradi.
-// Hozircha noindex (holat="qoralama"). Tarif va hisob ulanmagan.
+// 6-qavat AI Academy: kurs katalogi va boshqa qavatlarga havolalar.
 import Asosiy from '../../../layouts/Asosiy.astro';
 import { bolimlar } from '../../../data/bolimlar';
 import { qavatlar } from '../../../data/qavatlar';
-import { aiKurslar, aiKursManzili } from '../../../data/aiAcademy';
+import { aiKurslar, aiKursManzili, aiKursOchiq } from '../../../data/aiAcademy';
 import { qavatHolatMatni } from '../../../data/umumiyMatn';
 import { yol } from '../../../lib/yol';
 
@@ -17,10 +15,9 @@ const boshqalar = qavatlar.filter((q) => q.slug !== 'ai-academy');
   description={b.tavsif}
   turi="bolim-kirishi"
   bolim="ai-academy"
-  holat="qoralama"
-  tekshirilgan="2026-11-19"
-  keyingiTekshiruv="2026-12-19"
-  tekshirilmagan={["Bo'lim qurilmoqda: kurs darslari hali yozilmagan."]}
+  holat={aiKursOchiq ? 'chop-etilgan' : 'qoralama'}
+  tekshirilgan="2026-12-10"
+  keyingiTekshiruv="2027-03-10"
 >
   <section class="ichki ai-kirish" aria-labelledby="ai-h">
     <a class="orqaga" href={yol('/uz/')}>
