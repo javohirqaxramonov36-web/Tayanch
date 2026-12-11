@@ -37,9 +37,9 @@ export const KURSLAR: Kurs[] = [
     tavsif: "Personal statement, supplemental, gap year va transfer esselari, tavsiyanoma, activities va CV. Har dars namuna, shablon va tekshiruv ro'yxati bilan.",
     organasiz: ["O'z hikoyangizni topish va personal statement yozish", '"Why this college", gap year va transfer esselari', "Tavsiyanomani to'g'ri so'rash va tayyorlash", 'Activities list, CV va suhbatga tayyorgarlik'],
     modullar: [
-      { raqam: 1, nom: 'Hikoyani topish', turi: 'hamma', darslar: [r('Dalillar inventari'), r('Mavzu tanlash'), r('Klishe va xavfli mavzular')] },
+      { raqam: 1, nom: 'Hikoyani topish', turi: 'hamma', darslar: [r('Dalillar inventari'), r('Mavzu tanlash'), r('Umumiy gapdan aniq sahnaga')] },
       { raqam: 2, nom: 'Personal statement', turi: 'hamma', darslar: [r('Qoralamadan tahrirgacha'), r('Common App essay: tuzilish va ovoz'), r('UCAS personal statement')] },
-      { raqam: 3, nom: 'Supplemental esselar', turi: 'hamma', darslar: [r('Supplemental nima va qanday o\'qiladi'), r('"Why this college"'), r('"Why this major"')] },
+      { raqam: 3, nom: 'Supplemental esselar', turi: 'hamma', darslar: [r('Qo‘shimcha savollar xaritasi'), r('"Why this college"'), r('"Why this major"')] },
       { raqam: 4, nom: 'Maxsus esselar', turi: 'hamma', darslar: [r('Scholarship va grant esselari'), r('Gap year essesi'), r('Transfer essesi'), r('Additional information')] },
       { raqam: 5, nom: 'Tavsiyanomalar', turi: 'hamma', darslar: [r("Kimdan va qachon so'rash"), r('Oʻqituvchi uchun "brag sheet"'), r('Maslahatchi xati va School Report')] },
       { raqam: 6, nom: 'Activities, mukofotlar va CV', turi: 'hamma', darslar: [r('Activities list: tanlash va tavsif'), r('Honors va mukofotlar'), r('Bakalavr uchun resume')] },
