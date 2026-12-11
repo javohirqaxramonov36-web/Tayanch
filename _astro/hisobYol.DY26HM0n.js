@@ -1,0 +1,1 @@
+import"./client.CHvnlXmM.js";import{t as e}from"./yol.BAvy2Wqf.js";var t=t=>e(`/uz/hisob/${t}/`),n=e=>location.origin+e,r=()=>!0;function i(n,r=t(`profil`)){return n&&n.startsWith(e(`/uz/`))&&!n.startsWith(`//`)&&!n.includes(`\\`)&&!n.includes(`://`)&&!n.startsWith(t(`callback`))?n:r}export{i,t as n,n as r,r as t};
