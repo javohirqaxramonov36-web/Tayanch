@@ -59,6 +59,10 @@ export function profilniTozala(x: unknown): YolProfil | null {
   return { v: 1, goals, primaryGoal, timeLeft, examDate, dailyMinutes, skipped, updatedAt };
 }
 
+export function profilToliqmi(profil: YolProfil | null): boolean {
+  return Boolean(profil && !profil.skipped && profil.primaryGoal && profil.timeLeft && profil.dailyMinutes);
+}
+
 /** Reads the saved profile. Corrupted JSON or an invalid shape is silently removed. */
 export function profilniOqi(ombor: Ombor): YolProfil | null {
   const xom = ombor.oqi(PROFIL_KALITI);
