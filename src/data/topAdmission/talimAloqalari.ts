@@ -1,6 +1,27 @@
 // Ochiq aloqa kanallari va ularning manba jurnali yozuvlari.
 export const talimAloqalari = [
   {
+    nomi: "Baxtiyor Fozilov · ERIELL va Enter Engineering",
+    daraja: "Oʻzbekiston · Homiylik boʻyicha soʻrov",
+    tavsif: "Kompaniyalar oʻzbekistonlik oʻquvchilarning UWC maktablarida oʻqishini moliyaviy qoʻllab-quvvatlagan. Xorijda bakalavriat yoki ariza xarajatlari uchun joriy dastur borligini kompaniyadan soʻrang.",
+    aloqalar: [{ nomi: "Enter Engineering umumiy aloqasi", href: "mailto:info@ent-en.com" }],
+    manbalar: ["TH109", "TH110", "TH111"],
+  },
+  {
+    nomi: "Martha va Bruce Karsh · Karsh International Scholars",
+    daraja: "Bakalavriat · AQSh · Qabul arizasi bilan",
+    tavsif: "Moliyaviy ehtiyoji bor xalqaro abituriyent Duke’ga ariza topshirayotganda moliyaviy yordam soʻrashi kerak. Alohida stipendiya arizasi talab qilinmaydi. Dastur kontrakt, turar joy, ovqatlanish, majburiy yigʻimlar va aniqlangan qoʻshimcha moliyaviy ehtiyojni qoplaydi.",
+    aloqalar: [{ nomi: "Stipendiya va ariza tartibi", href: "https://ousf.duke.edu/merit-scholarships/karsh-international-scholars-program/" }],
+    manbalar: ["TH112"],
+  },
+  {
+    nomi: "Dorothy va Robert King · King Scholars",
+    daraja: "Bakalavriat · AQSh · Dartmouth",
+    tavsif: "King Philanthropies dartmouthlik King Scholars uchun toʻliq stipendiyani moliyalashtiradi. Dastur moliyaviy ehtiyoji bor va oʻz yurtida kambagʻallik kabi ijtimoiy muammolarni kamaytirishga hissa qoʻshmoqchi boʻlgan xalqaro abituriyentlarga moʻljallangan. Moslikni Dartmouth orqali tekshiring.",
+    aloqalar: [{ nomi: "Dartmouth dasturi", href: "https://fgo.dartmouth.edu/programs/king-scholars" }],
+    manbalar: ["TH113", "TH114"],
+  },
+  {
     nomi: "Metsenat.uz · Imkon Uzbekistan",
     daraja: "Oʻzbekiston · Xususiy homiylik",
     tavsif: "Platforma homiylar va moliyaviy yordamga muhtoj talabalarni bogʻlaydi. Ariza topshirishdan oldin har bir eʼlonning qamrovi va joriy muddatini tekshiring.",
@@ -39,7 +60,7 @@ export const talimAloqalari = [
     nomi: 'Zuhra Sharipova · Olim Foundation',
     daraja: 'Oʻzbekiston · Kontrakt yordami',
     tavsif: 'Olim Hasanov xotirasiga oilasi taʼsis etgan fond moliyaviy yordamga ehtiyoji bor talabalarning universitet kontraktini qoplaydi. Joriy tanlov va qamrovni fondning oʻzidan tekshiring.',
-    aloqalar: [{ nomi: 'info@olimfondi.uz', href: 'mailto:info@olimfondi.uz' }],
+    aloqalar: [{ nomi: 'Telegram bot', href: 'https://t.me/Olimfondi_bot' }],
     manbalar: ['TH84', 'TH85'],
   },
   {
