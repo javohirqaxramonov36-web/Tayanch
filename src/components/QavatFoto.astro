@@ -19,11 +19,15 @@ const fokus: Record<FotoSlug, string> = {
   eyuf: '50% 55%',
 };
 const asos = yol(`/qavat/${bolim}`);
+const kengliklar = [720, 800, 1344];
+const rasmVariantlari = (format: 'avif' | 'webp') =>
+  kengliklar.map((kenglik) => `${asos}-${kenglik}.${format} ${kenglik}w`).join(', ');
 ---
-<div class="qavat-fon" aria-hidden="true">
+<picture class="qavat-fon" aria-hidden="true">
+  {bolim === 'top-admission' && <source type="image/avif" srcset={rasmVariantlari('avif')} sizes="100vw" />}
   <img
     src={`${asos}-1344.webp`}
-    srcset={`${asos}-720.webp 720w, ${asos}-800.webp 800w, ${asos}-1344.webp 1344w`}
+    srcset={rasmVariantlari('webp')}
     sizes="100vw"
     width="1344"
     height="752"
@@ -33,7 +37,7 @@ const asos = yol(`/qavat/${bolim}`);
     decoding="async"
     style={`--foto-fokus: ${fokus[bolim]}`}
   />
-</div>
+</picture>
 
 <style>
   .qavat-fon {
