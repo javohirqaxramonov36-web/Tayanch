@@ -1359,7 +1359,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'nom', matn: "Nomlar tushunarli inglizchada." },
     ],
     keyingi: "Keyingi darsda bakalavr uchun resume.",
-    havolalar: [CA_BIRINCHI, { nom: 'Common App: Gather your materials', url: 'https://www.commonapp.org/static/68a758e5774839e0ae5d85ea08597196/FY_GatherMaterials_CAReady.pdf' }],
+    havolalar: [CA_BIRINCHI, { nom: 'Common App: Gather your materials', url: 'https://www.commonapp.org/static/72c7fb82f0c0c0b7832c341d2d5cb486/Gather-Materials-First-Year_3.pdf' }],
     tekshirildi: '2026-12-11',
   },
   'yozish/6-3': {
