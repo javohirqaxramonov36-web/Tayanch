@@ -255,5 +255,89 @@ export const talimAloqalari = [
     "manbalar": [
       "TH37"
     ]
-  }
+  },
+  {
+    nomi: "Michael Bloomberg · Johns Hopkins University",
+    daraja: "Bakalavriat · AQSH",
+    tavsif: "Bloomberg bakalavrlar uchun moliyaviy yordamga xayriya qilgan. Xalqaro abituriyentlar moliyaviy yordamga qiziqishini dastlabki arizada koʻrsatadi.",
+    aloqalar: [{"nomi": "fin_aid@jhu.edu", "href": "mailto:fin_aid@jhu.edu"}],
+    manbalar: ["TH40", "TH41", "TH42"],
+  },
+  {
+    nomi: "Li Ka-shing · Li Ka Shing Foundation",
+    daraja: "Gonkong · Taʼlim xayriyasi",
+    tavsif: "Jamgʻarma Shantou universiteti taʼlimiga mablagʻ ajratgan. Ochiq moliyalashtirish tartibi tashkilotlar loyihalariga moʻljallangan.",
+    aloqalar: [{"nomi": "general@lksf.org", "href": "mailto:general@lksf.org"}],
+    manbalar: ["TH43", "TH44"],
+  },
+  {
+    nomi: "Alisher Usmonov · Art, Science and Sport",
+    daraja: "Taʼlim xayriyasi · Umumiy maʼlumot",
+    tavsif: "Jamgʻarma taʼlim, ilm-fan va madaniyat loyihalarini qoʻllab-quvvatlaydi. Shaxsiy bakalavriat uchun ochiq stipendiya qabuli tasdiqlanmagan.",
+    aloqalar: [{"nomi": "Rasmiy sahifani ochish", "href": "https://www.artscienceandsport.com/en/"}],
+    manbalar: ["TH45"],
+  },
+  {
+    nomi: "Shantou University",
+    daraja: "Bakalavriat · Xitoy",
+    tavsif: "Universitet xalqaro talabalar va Xitoy hukumati stipendiyasi boʻyicha nomzodlarni qabul qiladi. Joriy bakalavr yoʻnalishlari va stipendiya shartlarini qabul boʻlimidan soʻrang.",
+    aloqalar: [{"nomi": "admissions@stu.edu.cn", "href": "mailto:admissions@stu.edu.cn"}],
+    manbalar: ["TH46"],
+  },
+  {
+    nomi: "KAIST Scholarship",
+    daraja: "Bakalavriat · Janubiy Koreya",
+    tavsif: "Xalqaro abituriyentlar qabul arizasida stipendiyani tanlashi mumkin. Dastur kontrakt, oylik stipendiya va tibbiy sugʻurtani qamrab oladi.",
+    aloqalar: [{"nomi": "creative.adm@kaist.ac.kr", "href": "mailto:creative.adm@kaist.ac.kr"}],
+    manbalar: ["TH47"],
+  },
+  {
+    nomi: "HKUST · Academic Admissions Scholarships",
+    daraja: "Bakalavriat · Gonkong",
+    tavsif: "Xalqaro taʼlim hujjatlari bilan topshirayotgan abituriyentlar uchun qabul stipendiyalari bor. Turar joy va birinchi safar boʻyicha qabul boʻlimidan soʻrang.",
+    aloqalar: [{"nomi": "ugenquiry@ust.hk", "href": "mailto:ugenquiry@ust.hk"}],
+    manbalar: ["TH48", "TH49"],
+  },
+  {
+    nomi: "Rice University",
+    daraja: "Bakalavriat · AQSH",
+    tavsif: "Xalqaro abituriyentlar ehtiyojga asoslangan moliyaviy yordamga ariza berishi mumkin. Qabul uchun moliyaviy yordam imkoniyatini oldindan tekshiring.",
+    aloqalar: [{"nomi": "fina@rice.edu", "href": "mailto:fina@rice.edu"}],
+    manbalar: ["TH50", "TH51"],
+  },
+  {
+    nomi: "University of Toronto · Lester B. Pearson",
+    daraja: "Bakalavriat · Kanada",
+    tavsif: "Xalqaro abituriyentlar uchun maktab nominatsiyasi talab etiladigan stipendiya. Qabul boʻlimidan keyingi tanlov va qoplanadigan xarajatlarni tekshiring.",
+    aloqalar: [{"nomi": "pearson.scholarship@utoronto.ca", "href": "mailto:pearson.scholarship@utoronto.ca"}],
+    manbalar: ["TH52", "TH53"],
+  },
+  {
+    nomi: "Phil va Penny Knight · Knight-Hennessy Scholars",
+    daraja: "Magistratura va doktorantura bosqichi · AQSH",
+    tavsif: "Stanford’dagi dasturda oʻqish toʻlovi, yashash va safar uchun yordam beriladi. Moliyalashtirish muddati taʼlim dasturiga bogʻliq.",
+    aloqalar: [{"nomi": "khscholars@stanford.edu", "href": "mailto:khscholars@stanford.edu"}],
+    manbalar: ["TH54", "TH55", "TH56"],
+  },
+  {
+    nomi: "Bill va Melinda Gates · Gates Cambridge",
+    daraja: "Magistratura va doktorantura bosqichi · Buyuk Britaniya",
+    tavsif: "Gates jamgʻarmasi xayriyasi bilan tashkil etilgan dastur. Cambridge’da mos dasturga qabul va stipendiyaga ariza berish tartibini tekshiring.",
+    aloqalar: [{"nomi": "Rasmiy sahifani ochish", "href": "https://www.student-funding.cam.ac.uk/fund/gates-cambridge-scholarship-2026"}],
+    manbalar: ["TH57"],
+  },
+  {
+    nomi: "NUS International Undergraduate Scholarship",
+    daraja: "Bakalavriat · Singapur",
+    tavsif: "Xalqaro bakalavrlar uchun stipendiya. Uni olishda MOE Tuition Grant qabul qilinadi, xalqaro talaba uchun ish majburiyati shartlarini oldindan tekshiring.",
+    aloqalar: [{"nomi": "Rasmiy sahifani ochish", "href": "https://nus.edu.sg/oam/contact-us"}],
+    manbalar: ["TH58"],
+  },
+  {
+    nomi: "NTU · Nanyang Global Scholarship",
+    daraja: "Bakalavriat · Singapur",
+    tavsif: "Xalqaro bakalavrlar uchun tanlov. Xalqaro talabalar MOE Tuition Grant tizimidagi uch yillik ish majburiyatini hisobga olishi kerak.",
+    aloqalar: [{"nomi": "Rasmiy sahifani ochish", "href": "https://www.ntu.edu.sg/undergraduate/contact-us"}],
+    manbalar: ["TH59"],
+  },
 ];
