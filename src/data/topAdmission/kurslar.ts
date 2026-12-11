@@ -34,7 +34,7 @@ export const KURSLAR: Kurs[] = [
   },
   {
     slug: 'yozish', raqam: 2, nom: 'Yozish va hujjatlar',
-    tavsif: "Personal statement, supplemental, gap year va transfer esselari, tavsiyanoma, activities va CV. Har dars namuna, shablon va tekshiruv ro'yxati bilan.",
+    tavsif: "Personal statement, supplemental, gap year va transfer esselari, tavsiyanoma, activities va CV. Har darsda namuna, mashq va tekshiruv ro‘yxati bor.",
     organasiz: ["O'z hikoyangizni topish va personal statement yozish", '"Why this college", gap year va transfer esselari', "Tavsiyanomani to'g'ri so'rash va tayyorlash", 'Activities list, CV va suhbatga tayyorgarlik'],
     modullar: [
       { raqam: 1, nom: 'Hikoyani topish', turi: 'hamma', darslar: [r('Dalillar inventari'), r('Mavzu tanlash'), r('Umumiy gapdan aniq sahnaga')] },

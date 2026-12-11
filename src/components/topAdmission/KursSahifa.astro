@@ -26,6 +26,9 @@ const sozlama = JSON.stringify({ yolKalit: YOL_KALIT, davlatNomlari });
     <p class="adm-eyebrow">{kurs.raqam}-kurs</p>
     <h1 class="ks-h1">{kurs.nom}</h1>
     <p class="ks-lid">{kurs.tavsif}</p>
+    {kurs.slug === 'yozish' && (
+      <p class="ks-kichik">Qoralamalarni o‘z hujjatingizda yozing va keyingi darslarda ishlatish uchun saqlang. Saytda tekshiruv bandlarini belgilang.</p>
+    )}
     <ul class="ks-faktlar">
       <li><Ikon nom="modul" /> {kurs.modullar.length} modul</li>
       <li><Ikon nom="dars" /> {jami} dars</li>
@@ -62,7 +65,7 @@ const sozlama = JSON.stringify({ yolKalit: YOL_KALIT, davlatNomlari });
       </a>
       <a class="adm-karta ks-yordam" href={yol('/uz/top-admission/kurs/shablonlar/')}>
         <span class="ks-yordam-ikon"><Ikon nom="shablon" /></span>
-        <span><strong>Ish shablonlari</strong><small>Darslar uchun tayyor shablonlar</small></span>
+        <span><strong>Ish shablonlari</strong><small>{kurs.slug === 'yozish' ? 'STEM profilidan arizaga kursidan' : 'Darslar uchun tayyor shablonlar'}</small></span>
       </a>
     </aside>
 

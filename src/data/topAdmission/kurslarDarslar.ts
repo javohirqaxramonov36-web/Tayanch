@@ -23,8 +23,8 @@ export interface DarsMazmun {
 
 const CA_BIRINCHI = { nom: 'Common App: Application guide for first-year students', url: 'https://www.commonapp.org/apply/first-time-students' };
 const CA_YANGI = { nom: "Common App: What's new, first-year 2026–2027", url: 'https://commonapp.org/files/webinar_decks/Whats-New-with-Common-App-First-Year-2026-2027.pdf' };
-const CA_XALQARO = { nom: 'Common App: International students resource', url: 'https://www.commonapp.org/static/86c21eb1e58b9961d498aa931e04d31c/Resource_FY_International_ENG_2025.06.24_0.pdf' };
-const CA_ACTIVITIES = { nom: 'Common App: Activities resource', url: 'https://www.commonapp.org/static/f133e7d8d4aa22598e58fdafd14c0e4c/Resource_FY_Activities_ENG_2025.06.25.pdf' };
+const CA_XALQARO = { nom: 'Common App: International students resource', url: 'https://www.commonapp.org/static/67884e7e31b6083ad9952a7f8a913ec0/Common-App-for-International_0.pdf' };
+const CA_ACTIVITIES = { nom: 'Common App: Activities resource', url: 'https://www.commonapp.org/static/f45949473bb80a91c80aface729d83df/Approaching-Activities.pdf' };
 const CA_ESSE = { nom: 'Common App: Essay prompts', url: 'https://www.commonapp.org/apply/essay-prompts' };
 const CA_ESSE_TALAB = { nom: 'Common App: Is the Personal Essay required?', url: 'https://appsupport.commonapp.org/applicantsupport/articles/Knowledge/Is-the-Personal-Essay-required' };
 // Sawyer yozish metodikasi uchun manba. Ariza formatlari Common App va UCAS'dan olinadi.
@@ -882,7 +882,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'soni', matn: "Har qatorga harakat va qaror qo‘shildi." },
       { id: 'aniq', matn: "Shaxsiy qadriyatni ochadigan uchta dalil tanlandi." },
     ],
-    keyingi: "Eng ko‘p yozgingiz kelgan uch qatorni belgilang.",
+    keyingi: "Tanlagan uch qatoringizni keyingi darsda mavzu nomzodlari sifatida solishtiring.",
     havolalar: [SAWYER_ESSE],
     tekshirildi: '2026-12-11',
   },
@@ -909,7 +909,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'sinov', matn: "Tanlangan g‘oyada mening qarorim ko‘rinadi." },
       { id: 'sahna', matn: "Ikki gaplik g‘oya arizaga qanday yangi ma’lumot qo‘shishini ko‘rsatadi." },
     ],
-    keyingi: "Tanlangan sahnaning birinchi variantini yozing.",
+    keyingi: "Tanlangan g‘oya asosida bir paragraf yozing. Keyingi mashqda shu paragrafdagi umumiy gaplarni aniqlashtirasiz.",
     havolalar: [SAWYER_ESSE],
     tekshirildi: '2026-12-11',
   },
@@ -925,7 +925,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       izoh: "Ikkinchi variantda muammo suhbatda, keyingi qaror kuzatuvda, o‘rgangan odat esa yangi vaziyatda ko‘rinadi. Rasm chizgan bola toifalar bilan ishlaydigan ro‘yxat qaysi ehtiyojni qamrab olmaganini ochadi.",
       til: 'en',
     },
-    mashq: "Qoralamangizdagi ikkita umumiy gapni sahna va shaxsiy tahlil bilan qayta yozing.",
+    mashq: "Oldingi darsda yozgan paragrafingizdan ikkita umumiy gapni tanlang. Zarur bo‘lsa, g‘oyani ikki umumiy gapda yozib, so‘ng ularni sahna va tahlil bilan oching.",
     mashqQadamlari: [
       "Har gap uchun joy, bitta harakat va esda qolgan detalni yozing.",
       "Har detal nimani tushuntirishini tekshiring. Keraksiz tafsilotni qisqartiring.",
@@ -937,7 +937,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'fokus', matn: "Tajribadan chiqqan o‘zgarish yoki keyingi qaror ko‘rinadi." },
       { id: 'qayta', matn: "Baham ko‘rishga tayyor bo‘lgan tafsilotlarni tanladim." },
     ],
-    keyingi: "Shu sahna bilan birinchi qoralamani boshlang.",
+    keyingi: "Shu sahnadan boshlab qisqa qoralama yozing. Nima qilganingiz va fikringiz qanday o‘zgarganiga alohida joy bering.",
     havolalar: [SAWYER_ESSE],
     tekshirildi: '2026-12-11',
   },
@@ -946,7 +946,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
   'yozish/2-1': {
     slug: 'qoralamadan-tahrirgacha',
     tushuntirish: [
-      "Birinchi qoralamada sahna, qaror va undan chiqqan fikrni yozib chiqing. Tahrirda avval mazmun, keyin gaplar bilan shug‘ullaning. Aks holda chiroyli yozilgan paragrafni keyinchalik olib tashlashga to‘g‘ri kelishi mumkin.",
+      "Hali to‘liq qoralamangiz yo‘q bo‘lsa, oldingi darsdagi sahnani kengaytiring. Vaziyatni, qilgan tanlovingizni va undan keyingi qaroringizni alohida paragraflarda yozing. Tahrirda avval mazmun, keyin gaplar bilan shug‘ullaning. Aks holda chiroyli yozilgan paragrafni keyinchalik olib tashlashga to‘g‘ri kelishi mumkin.",
       "Tuzilishni tekshirish uchun teskari reja tuzing. Har paragrafning birinchi gapini yoki uning vazifasini bir qatorda yozing. Bu qatorlarni birga o‘qib, voqealar sabab-oqibat bilan bog‘langanmi yoki har paragraf umumiy mavzuga yangi tomondan kelganmi, tekshiring. Bir xil ishni qiladigan ikki bo‘limni birlashtiring.",
       "Mazmunni tekshirishda to‘rt savoldan foydalaning. Qaysi qarorimdan qadriyat ko‘rinadi? Qayerda o‘zim haqimda ochiq gapirdim? Tajriba haqida qanday aniq xulosa chiqardim? Paragraflar va tafsilotlar o‘sha xulosani ochadimi? Savolga javob topilmagan joy uchun yana dalil izlang.",
       "Fikr so‘rashda o‘quvchiga bitta vazifa bering. Masalan, undan fikringiz qaysi joyda o‘zgarganini belgilashini so‘rang. Bir necha fikrni eshitganingizda oxirgi tanlovni o‘zingiz qiling. Tilni tekshirish uchun tahrirlangan matnni ovoz chiqarib o‘qing.",
@@ -974,22 +974,23 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
   'yozish/2-2': {
     slug: 'common-app-essay',
     tushuntirish: [
-      "Common App savolini o‘qib, unda aynan nima so‘ralganini yozib oling. Personal essay ayrim universitetlarda majburiy, ayrimlarida ixtiyoriy. Tanlagan universitetlaringiz talabini va matn chegarasini arizada tekshiring.",
+      "Common App savolini o‘qib, unda aynan nima so‘ralganini yozib oling. Personal essay ayrim universitetlarda majburiy, ayrimlarida ixtiyoriy. First-year shaxsiy essesi 250–650 so‘zdan iborat. Tanlagan universitetlaringiz talabini arizada tekshiring.",
       "Voqeali tuzilishda bir hodisa keyingisiga olib keladi. Reja uchun vaziyat, tanlov, oqibat va o‘zgargan xatti-harakatni yozing. O‘quvchiga voqeani tushunish uchun qancha kontekst kerakligini tekshiring. Yosh bo‘yicha to‘liq tarixni yozishga hojat yo‘q.",
       "Montajda turli vaziyatlar bitta aniq fikr atrofida yig‘iladi. Har sahna o‘sha fikrga yangi tomondan yondashsin. Masalan, ikki tilda yozilgan yorliq, kutubxona ro‘yxati va ko‘rgazma belgisi bir-biriga bog‘lanishi mumkin. Har biri boshqa savolni ochsin: odam qaysi tilni ishlatadi, qanday so‘z bilan qidiradi, qayerga qaraydi?",
       "Boshlanish va yakunni birga tekshiring. Kirishda paydo bo‘lgan bir detal yoki savol yakunda yangi ma’no olishi mumkin. Ovoz uchun gapni baland o‘qing. Agar murakkab jumlani oddiyroq ayta olsangiz, shu variantni sinab ko‘ring.",
+      "Qoralamani o‘z tajribangiz va so‘zlaringiz bilan yozing. Common App boshqa odam yozgan matnni yoki AI yaratgan mazmunli matnni o‘zingizniki qilib topshirishni firibgarlik deb hisoblaydi. Fikr so‘raganingizda matnni o‘zingiz qayta ishlang.",
     ],
     misol: {
-      matn: "Narrative opening. I trusted my catalogue until a sixth grader asked for a book I had filed under a title she didn’t recognize.\nNarrative ending. At our science fair the next month, I put up one sign and asked a friend to find the physics room before I printed the rest.\nMontage opening. There are two labels on the same drawer in our kitchen. My grandmother reads one. My little brother sounds out the other.\nMontage ending. The kitchen labels, the catalogue and the fair signs all taught me to ask what people already know before I decide what to tell them.",
-      izoh: "Voqeali variantda kutubxonadagi sinov keyingi loyihada yangi odatga olib keladi. Montajda turli joylar bir qiziqishni ochadi. Har ikki variant yozuvchining qanday fikrlashini ko‘rsatadi.",
+      matn: "I trusted my catalogue until a sixth grader asked for a book I had filed under a title she did not recognize. I took her straight to the shelf and felt briefly proud that I could help. When she left, I looked at the list I had spent two weeks putting in order. It worked beautifully as long as I stood beside it.\nThe next afternoon, I sat by the library desk with a blank sheet. Instead of correcting what pupils called a book, I wrote down the words they used. One boy remembered the green cover and the name of a river. Another knew an author’s surname in Russian and a title in Uzbek. My catalogue had a space for every book, but almost no space for what readers remembered.\nI added alternate titles to the same entry and asked the sixth grader to try the list again. She found the shelf herself. I still had questions: would someone who did not already know the book find it just as easily? I had proved less than I wanted, but I finally knew what to test next.\nA month later, I printed a single sign for our science fair and asked a friend to find the physics room. She walked past it. My first impulse was to point behind her. Instead, I asked what she was looking for. She said she expected a room number, so we went back and added one before printing the other signs.\nI still like making an orderly first draft. I now show it to someone early enough that there is time to find out whose habits it fits. Sometimes the best thing I can do for a project is bring a blank sheet and wait to see where somebody looks.",
+      izoh: "Bu bir butun voqeali namuna. Kutubxonadagi sinov yangi odatga, o‘sha odat esa ko‘rgazmadagi yangi qarorga olib keladi. To‘rtinchi paragrafdagi qaror yakunda aytilgan o‘zgarishni isbotlaydi. Montaj variantida oshxonadagi ikki tildagi yorliqlar, kutubxona ro‘yxati va ko‘rgazma belgisidan bittadan sahna ishlatish mumkin. Uch sahnani «odam nimani biladi va qayerdan izlaydi?» degan savol bog‘laydi.",
       til: 'en',
     },
-    mashq: "Shaxsiy essengiz uchun ikki reja tuzing va eng mosidan kirish hamda yakun yozing.",
+    mashq: "Shaxsiy essengiz uchun ikki reja tuzing. Eng mosidan foydalanib avvalgi qoralamangizni qayta yozing.",
     mashqQadamlari: [
       "Voqeali variantda har burilish orasiga «shuning natijasida» deb yozib, mantiqni tekshiring.",
       "Montaj variantida har sahna yoniga u umumiy fikrga nimani qo‘shishini yozing.",
       "Ariza savoliga yaqinroq va siz haqingizda aniqroq ma’lumot beradigan rejani tanlang.",
-      "Kirish va yakunni yozib, ularni ovoz chiqarib o‘qing. Yakunda o‘sish yoki fikr o‘zgarishi ko‘rinadigan bo‘lsin.",
+      "Kirish va yakun orasidagi asosiy paragraflarni yozing. Matnni ovoz chiqarib o‘qing va Common App hisoblagichida hajmini tekshiring.",
     ],
     mezonlar: [
       { id: 'sahna', matn: "Tanlangan rejada kamida bitta sahna qarorimni ochadi." },
@@ -997,7 +998,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'ovoz', matn: "Kirish va yakun ovoz chiqarib o‘qildi, matn o‘z uslubimda yozildi." },
     ],
     keyingi: "AQSH arizasini tayyorlayotgan bo‘lsangiz, Common App savoliga qaytib mosligini tekshiring. UCAS yo‘li uchun navbatdagi darsdagi uch savolga o‘ting.",
-    havolalar: [CA_ESSE, CA_ESSE_TALAB, SAWYER_ESSE],
+    havolalar: [CA_ESSE, CA_ESSE_TALAB, SAWYER_ESSE, { nom: 'Common App: Personal essay word limit', url: 'https://www.commonapp.org/files/Common-App-UI-updates.pdf#page=11' }, { nom: 'Common App: Application fraud', url: 'https://appsupport.commonapp.org/applicantsupport/s/article/How-does-Common-App-handle-fraud' }],
     tekshirildi: '2026-12-11',
   },
   'yozish/2-3': {
@@ -1006,10 +1007,11 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       "UCAS personal statement uch savoldan iborat. Birinchi savol fanga qiziqishingiz, ikkinchisi ta’limingiz orqali olgan tayyorgarlik, uchinchisi ta’limdan tashqarida qilgan ishlaringiz va ularning foydasi haqida. Har javob kamida 350 belgi, umumiy chegara bo‘shliqlar bilan 4 000 belgi.",
       "Dalil tanlashda fan bilan bog‘liqlikni tekshiring. Har misolga «Nima qildim? Nimani o‘rgandim? Bu fan uchun nega kerak?» deb qarang. Dars yoki kitobning nomini yozsangiz, undan olgan tushuncha yoki ishlatgan usulingizni ham ayting.",
       "Uchala javob birgalikda o‘qiladi. Bitta tajribani ikki joyda bir xil mazmunda takrorlash o‘rniga, har band uchun alohida dalil tanlang. Belgilarni savolga mos taqsimlang va hisoblagich orqali tekshiring.",
+      "Bitta personal statement UCAS’dagi barcha tanlovlaringizga yuboriladi. Misollarni umumiy fan yoki bir-biriga yaqin yo‘nalishlarga bog‘lang. UCAS yo‘riqnomasiga ko‘ra, bayonotning matni o‘zingizniki bo‘lishi kerak.",
     ],
     misol: {
-      matn: "Q1. I want to study information systems because I am curious about how people find the same item using different terms. I would like to learn how search systems decide which results belong together.\nQ2. In computing class I used identifiers to join two tables. Comparing that task with a spreadsheet matched by title showed me why stable identifiers matter when records are edited.\nQ3. At our school library I watched pupils search by author, title and language. I added alternative titles to the same record and asked the pupils to open the list again. It taught me to test a system with the people who use it.",
-      izoh: "Bu parchalar to‘liq javoblar uchun reja. Birinchisi haqiqiy savolni, ikkinchisi o‘quv usulini, uchinchisi mustaqil amaliyotni ko‘rsatadi. Tayyor matningizda UCAS belgi chegaralariga amal qiling.",
+      matn: "Q1. I want to study information systems because I am curious about how people find the same item using different terms. I tried looking up one book using its translated title and got results for the translation without seeing the original edition. I want to learn how databases represent alternative names and how to decide when search results should be grouped together or kept apart.\nQ2. In computing class I used identifiers to join two tables. I repeated the task using a spreadsheet matched by title and changed a title to see what would happen. The title match broke, while the linked tables still pointed to the right record. This exercise showed me why a reliable identifier matters when records are edited, and why I should test what happens when the data changes.\nQ3. At our school library I watched pupils search by author, title and language. I added alternative titles to the same record and asked pupils to try the list again. One found the book without my help, which gave me a way to evaluate the change. In another trial, a pupil remembered a cover rather than a title. I learned to ask users what they already know before deciding what a system should let them search.",
+      izoh: "Uch javobdagi urg‘u turlicha. Birinchisi fan ichidagi savolni, ikkinchisi darsda ishlatilgan usulni, uchinchisi darsdan tashqaridagi sinovni ochadi. Har javob minimal belgiga yetadi. O‘z javoblaringizni UCAS hisoblagichida tekshiring.",
       til: 'en',
     },
     mashq: "UCAS uch savoli uchun alohida dalillarga tayangan qoralama yozing.",
@@ -1017,7 +1019,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       "Har savol uchun mos misolni inventardan ajrating va uning boshqa javobni takrorlamasligini tekshiring.",
       "Har misolga nimani o‘rganganingiz va bu tanlangan fan uchun qayerda asqatishini qo‘shing.",
       "Uch javobni birga o‘qib, tegishli fan yoki kurs bilan bog‘lanishni tekshiring.",
-      "Belgilar sonini rasmiy muharrirda hisoblang va talabdan chiqadigan joylarni qisqartiring.",
+      "Har javob 350 belgiga yetganini va jami 4 000 belgidan oshmaganini tekshiring. Qisqa javobga izoh yoki dalil qo‘shing, ortiqcha joylarni qisqartiring.",
     ],
     mezonlar: [
       { id: 'zanjir', matn: "Har javobda tajriba, undan chiqqan fikr va fan bilan aloqa bor." },
@@ -1025,7 +1027,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'fan', matn: "Uch javob tanlangan fanga oid turli dalillar beradi." },
     ],
     keyingi: "Universitetning alohida savollari bo‘lsa, ularni keyingi darsdagi jadvalga kiriting.",
-    havolalar: [{ nom: "UCAS: How to write your personal statement", url: "https://www.ucas.com/applying/applying-to-university/writing-your-personal-statement/how-to-write-your-personal-statement" }],
+    havolalar: [{ nom: "UCAS: How to write your personal statement", url: "https://www.ucas.com/applying/applying-to-university/writing-your-personal-statement/how-to-write-your-personal-statement" }, { nom: 'UCAS: One personal statement for multiple courses', url: 'https://www.ucas.com/applying/applying-to-university/writing-your-personal-statement/how-to-write-a-personal-statement-that-works-for-multiple-courses-0' }, { nom: 'UCAS: AI and your personal statement', url: 'https://www.ucas.com/applying/applying-to-university/writing-your-personal-statement/a-guide-to-using-ai-and-chatgpt-with-your-personal-statement' }],
     tekshirildi: '2026-12-11',
   },
 
@@ -1043,7 +1045,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     },
     mashq: "Bir universitetning yozish savollari uchun ishlatiladigan dalillar jadvalini tuzing.",
     mashqQadamlari: [
-      "Savollarni va hajm chegaralarini rasmiy arizadan qayd qiling.",
+      "Har savolni, uning so‘z yoki belgi chegarasini hamda majburiy yoki ixtiyoriy ekanini rasmiy arizadan qayd qiling.",
       "Har savolning barcha qismini o‘z so‘zingizda yozing.",
       "Har qatorga bitta dalil va u arizangizga qo‘shadigan ma’lumotni kiriting.",
       "Bir xil fikr ikki joyda paydo bo‘lsa, boshqa dalil yoki yangi jihat tanlang.",
@@ -1054,7 +1056,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'dalil', matn: "Har javobga dalil tanlandi, takroriy tajribadan yangi jihat ochildi." },
     ],
     keyingi: "Universitetga moslik haqida savolni ishlash uchun bitta rasmiy dastur sahifasini oching.",
-    havolalar: [CA_YOZUV_TALAB],
+    havolalar: [CA_YOZUV_TALAB, CA_BIRINCHI],
     tekshirildi: '2026-12-11',
   },
   'yozish/3-2': {
@@ -1071,7 +1073,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     },
     mashq: "Tanlangan universitet uchun dalilli «Why this college» javobini yozing.",
     mashqQadamlari: [
-      "Rasmiy saytdan ikkita imkoniyat toping va har birining havolasini qayd qiling.",
+      "Rasmiy saytdan ikkita imkoniyat toping. Har biri uchun sahifa havolasini, amaldagi nomini va bakalavr talabalari qatnasha olishini qayd qiling.",
       "Ularning har biriga tegishli o‘z tajribangiz va u yerda qilmoqchi bo‘lgan ishingizni yozing.",
       "Savol hajmiga mos bog‘lanishni tanlab, bitta paragrafga joylang.",
       "Universitet nomini almashtirib ko‘ring. Qaysi jumla aynan shu dasturga tegishli ekanini belgilang.",
@@ -1099,7 +1101,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     mashq: "Qiziqish qanday chuqurlashganini ko‘rsatadigan bitta akademik paragraf yozing.",
     mashqQadamlari: [
       "Dastlabki taxmin yoki savolingizni bitta gapga joylang.",
-      "Uni tekshirish uchun o‘zingiz qilgan ish va kutmagan natijani yozing.",
+      "Uni tekshirish uchun o‘zingiz qilgan ish va kuzatgan natijani yozing. Natija taxminingizga mos kelgan bo‘lsa, u nimani aniqlashtirganini ayting.",
       "Bitta aniq tushuncha, usul yoki mavzuni tanlab, nega endi shu haqda ko‘proq bilmoqchi ekaningizni ayting.",
       "Matnni qayta o‘qing va soha nomini olib tashlasangiz ham qiziqishingiz nimaga qaratilgani bilinishi yoki bilinmasligini tekshiring.",
     ],
@@ -1121,7 +1123,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       "Kelajak rejasi uchun kim bilan, nimadan boshlash va natijani qanday bilishni ayting. Reja oldingi tajribadan kelib chiqsa, o‘quvchi nega aynan shu ishni davom ettirmoqchi ekaningizni tushunadi.",
     ],
     misol: {
-      matn: "Tasavvuriy grant maktab jamoasiga foyda keltiradigan loyihani so‘raydi.\nBajarilgan ish — Dilnoza maktab kutubxonasida turli nomlar bilan so‘raladigan kitoblarni bitta yozuvga ulab, yangi ro‘yxatni u yerdagi o‘quvchilar bilan sinagan.\nReja — boshqa kutubxona bilan kichik sinov tuzish va o‘quvchi qidirgan kitobini yordamsiz topa olganini kuzatish.",
+      matn: "Tasavvuriy grant maktab jamoasiga foyda keltiradigan loyihani so‘raydi.\nBajarilgan ish — Dilnoza maktab kutubxonasida bitta kitobni topish uchun turli nomlarni ro‘yxatga kiritdi. Sinovda avval yordam so‘ragan o‘quvchi kitobni yangi ro‘yxatdan mustaqil topdi.\nReja — boshqa kutubxona bilan kichik sinov tuzish va o‘quvchi qidirgan kitobini yordamsiz topa olganini kuzatish.",
       izoh: "Bajarilgan ish loyihani boshlashga asos beradi. Keyingi qadam hujjat ustidagi va’dadan ko‘ra aniqroq, chunki nimani sinash va nimani kuzatish aytilgan.",
     },
     mashq: "Tanlangan grant uchun savolga mos dalil va amalga oshiriladigan reja yozing.",
@@ -1142,12 +1144,12 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
   'yozish/4-2': {
     slug: 'gap-year-essesi',
     tushuntirish: [
-      "Arizada o‘qishdagi tanaffus haqida so‘ralsa, avval davrni belgilang. Boshlanish va tugash sanalari hujjatlaringiz va faoliyat ro‘yxati bilan mos bo‘lsin.",
+      "Arizada o‘qishdagi tanaffus haqida so‘ralsa, avval davrni belgilang. Boshlanish va tugash sanalari hujjatlaringiz va faoliyat ro‘yxati bilan mos bo‘lsin. Tanaffus davom etayotgan bo‘lsa, boshlanish sanasi bilan birga «hozirgacha» deb yozing.",
       "Savolning vazifasini ajrating. «Bu davrda nima qildingiz?» qisqa vaqt va faoliyat izohini talab qilishi mumkin. «Bu davrda nimani o‘rgandingiz?» so‘ralsa, mas’uliyat o‘zgarganini yoki muammoni qanday hal qilganingizni bitta voqea ochib beradi.",
       "O‘zingiz ochishga tayyor bo‘lgan faktlardan foydalaning. Oilaviy mas’uliyat haqida yozganda o‘zingiz bajargan ishni va arizani tushunish uchun kerakli davrni aytish kifoya bo‘lishi mumkin.",
     ],
     misol: {
-      matn: "Qisqa izoh — tasavvuriy o‘quvchi maktabni tugatgach, sentabrdan yanvargacha oila ustaxonasida buyurtmalarni daftar va telefon orqali qabul qildi.\nTahlil so‘ralganda — vaqt o‘tishi bilan buyurtma daftarida bir mijoz ikki marta yozilganini payqadi. Buyurtmaga raqam berib, tugallangan ishlarni boshqa ustunga o‘tkaza boshladi.",
+      matn: "Qisqa izoh — maktabni bitirgach, oilam ustaxonada yordamga muhtoj bo‘lgani uchun o‘qishga kirishni keyingi qabulgacha surdim. Sentabrdan yanvargacha buyurtmalarni daftar va telefon orqali qabul qildim.\nTahlil so‘ralganda — vaqt o‘tishi bilan buyurtma daftarida bir mijoz ikki marta yozilganini payqadi. Buyurtmaga raqam berib, tugallangan ishlarni boshqa ustunga o‘tkaza boshladi.",
       izoh: "Birinchi izoh tanaffus davrini aniqlashtiradi. Davomida o‘quvchi mas’uliyatni qanday bajargani va usulini nima uchun o‘zgartirgani ko‘rinadi.",
     },
     mashq: "Tanaffus davri uchun ikki nusxa tayyorlang va arizangizga mosini tanlang.",
@@ -1171,6 +1173,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       "Transfer savolida nima so‘ralganini tekshiring. Ba’zi savollar o‘tish sababiga, boshqalari esa bo‘lajak dastur va o‘quv maqsadiga urg‘u beradi. Savol ikki qismli bo‘lsa, qoralamada ikkala qism uchun joy belgilang.",
       "Hozirgi ta’limingizda nimani o‘rganganingiz va nima bilan shug‘ullanganingizdan boshlang. Keyin o‘sha tajriba orqali paydo bo‘lgan akademik ehtiyojni aniqlang. Qaysi loyiha yoki savol uchun yangi imkoniyat kerakligini tushuntiring.",
       "Yangi dasturdagi imkoniyatni rasmiy sahifadan tekshiring. «U yerda nimani o‘rganaman?» bilan birga «O‘rganganimni qaysi ishda qo‘llayman?» savoliga ham javob bering.",
+      "Essega kirishishdan oldin o‘zingiz tanlagan universitetning first-year va transfer mezonlarini tekshiring. Avvalgi o‘qish tajribangiz qaysi ariza turiga mos kelishini universitetning o‘z qoidasi belgilaydi.",
     ],
     misol: {
       matn: "My statistics course taught me to compare average bus delays by route. When I tried to map which stops were consistently delayed, I realized I had treated location as a label instead of something I could analyse. In the spatial analysis course listed by the new programme, I want to compare delay patterns by stop location and time of day.",
@@ -1190,6 +1193,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'talab', matn: "Yangi dastur imkoniyati rasmiy sahifadan tekshirildi." },
     ],
     keyingi: "Arizani ko‘zdan kechiring va izoh talab qiladigan kontekst borligini tekshiring.",
+    havolalar: [{ nom: 'Harvard: Transfer applicants and eligibility', url: 'https://college.harvard.edu/admissions/apply/transfer-applicants' }],
     tekshirildi: '2026-12-11',
   },
   'yozish/4-4': {
@@ -1198,6 +1202,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       "Arizaning qolgan qismini o‘qigan odamda qaysi ma’lumot bo‘yicha savol tug‘ilishi mumkinligini toping. Masalan, ikki hujjatdagi sanalar ustma-ust ko‘rinadi yoki bir fan nima uchun transkriptda boshqa nom bilan yozilgan. Common App’da Additional information bo‘limidagi ko‘rsatmani o‘qing.",
       "Kontekst kerak bo‘lsa, nima bo‘lganini, qaysi davrga tegishli ekanini va qaysi yozuvni tushuntirishini qisqa ayting. Hujjat allaqachon masalani tushuntirsa, qo‘shimcha izohni yozmaslikni tanlashingiz mumkin.",
       "Yakuniy arizani birga o‘qing. Har javob uchun savolga moslik, aniq dalil, dalildan chiqqan xulosa va so‘z yoki belgi chegarasini tekshiring. Tahrir qilganda avval tushunarsiz bo‘lakka, keyin gaplarning tabiiy ohangiga e’tibor bering.",
+      "Common App first-year shaklida ikki ixtiyoriy savol bor. Challenges and circumstances (250 so‘zgacha) arizaga ta’sir qilgan qiyinchiliklar haqida. Additional information (300 so‘zgacha) arizaning boshqa qismida ko‘rinmaydigan tegishli ma’lumot uchun. Boshqa ariza turida shakldagi chegaralarni tekshiring.",
     ],
     misol: {
       matn: "I attended School B for the second term while my family lived in another district. School A’s transcript shows the full academic year, and School B’s statement lists the individual classes I took during that term.",
@@ -1217,7 +1222,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'takror', matn: "Yakuniy javoblar savolga, dalilga va hajm chegarasiga qarab tekshirildi." },
     ],
     keyingi: "Yakuniy matnlarni arizadagi savollar bilan solishtiring. Qoralamadagi har muhim fikr uchun dalil, uning sizga ta’siri va savolga mosligi ko‘rinishini tekshiring. So‘ng matnni ovoz chiqarib o‘qing.",
-    havolalar: [{ nom: "Common App: Where can I provide additional information?", url: "https://appsupport.commonapp.org/s/article/where-can-i-provide-additional-information-drdiqiit" }],
+    havolalar: [{ nom: "Common App: Where can I provide additional information?", url: "https://appsupport.commonapp.org/s/article/where-can-i-provide-additional-information-drdiqiit" }, { nom: 'Common App: Optional writing prompts and limits', url: 'https://www.commonapp.org/blog/announcing-2025-2026-common-app-essay-prompts/' }],
     tekshirildi: '2026-12-11',
   },
 
@@ -1228,25 +1233,31 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       "Common App'da tavsiyanoma beruvchilar turlari: counselor (butun sinf kontekstini beradi, School Report va transkriptni yuboradi), teacher (o'qituvchi: intellektual qiziqish va fikrlashingizni o'z ko'zi bilan ko'rgan), other recommender (murabbiy, ish beruvchi kabi). Qaysi va nechta tavsiya kerakligini har universitet o'zi belgilaydi.",
       "O'qituvchini tanlashda eng yuqori baho emas, sizni eng yaxshi biladigan odam muhim: darsda savol bergan, loyiha qilgan, qiyinchilikni yengganingizni ko'rgan o'qituvchi. Yo'nalishingizga yaqin fan o'qituvchisi afzal.",
       "Tavsiyani muddatdan ancha oldin so'rang: o'qituvchiga vaqt kerak va u bir nechta o'quvchiga yozishi mumkin. Avval og'zaki so'rang, rozilik olgach tizimda taklif yuboring.",
+      "Common App orqali yuborayotgan bo‘lsangiz, My Colleges → Recommenders and FERPA bo‘limida FERPA Release Authorization’ni to‘ldiring. O‘qituvchi yoki boshqa tavsiyachini avval ro‘yxatga qo‘shing, so‘ng uni tegishli universitetga biriktiring. Taklif xati kamida bitta universitetga biriktirilganda yuboriladi. Maktab boshqa ulangan tizimdan foydalansa, Common App ko‘rsatmasiga amal qiling.",
     ],
     misol: {
       matn: "Counselor: o'quv ishlari bo'yicha direktor o'rinbosari. Teacher 1: fizika o'qituvchisi (olimpiadaga tayyorlagan, 2 yil). Teacher 2: ingliz tili o'qituvchisi (esse to'garagi). So'rash: muddatdan 2 oy oldin og'zaki, keyin Common App taklifi.",
       izoh: "Har tanlov sababli, muddat oldindan rejalangan.",
     },
     mashq: "Ro'yxatdagi universitetlar qancha va qanday tavsiya so'rashini yozing. Har tur uchun odam tanlang va sababini yozing, so'rash sanasini taqvimga kiriting.",
+    mashqQadamlari: [
+      "Universitetlar bo‘yicha tavsiyalar jadvalini tuzing: turi, soni va muddati.",
+      "Tavsiyachidan rozilik oling. Kerakli shakl va muddatni yozma ravishda yuboring.",
+      "Tizimda taklif va universitetga biriktirish holatini tekshiring.",
+    ],
     mezonlar: [
       { id: 'talab', matn: "Har universitetning tavsiya talabi yozilgan." },
       { id: 'tanlov', matn: "Har tavsiyachi sababi bilan tanlangan." },
       { id: 'sana', matn: "So'rash sanasi taqvimda." },
     ],
     keyingi: "Keyingi darsda o'qituvchiga yordam beradigan \"brag sheet\" tayyorlaysiz.",
-    havolalar: [CA_BIRINCHI],
-    tekshirildi: '2026-12-08',
+    havolalar: [CA_BIRINCHI, { nom: 'Common App: Assign a recommender', url: 'https://appsupport.commonapp.org/applicantsupport/articles/Knowledge/How-do-I-assign-my-recommenders' }],
+    tekshirildi: '2026-12-11',
   },
   'yozish/5-2': {
     slug: 'brag-sheet',
     tushuntirish: [
-      "\"Brag sheet\" — tavsiyachiga beriladigan bir sahifalik ma'lumot varaqasi. U o'qituvchiga aniq misollar eslatadi va tavsiyani umumiy maqtovdan aniq dalilga aylantiradi.",
+      "\"Brag sheet\" — tavsiyachiga beriladigan qisqa ma’lumot varaqasi. U o'qituvchiga aniq misollar eslatadi va tavsiyani umumiy maqtovdan aniq dalilga aylantiradi.",
       "Unda: qaysi universitetlar va yo'nalish, muddatlar, siz bilan bog'liq 2–3 ta aniq voqea (aynan shu o'qituvchi darsida), qaysi fazilatingizni ta'kidlashni xohlaysiz, activities qisqacha. O'qituvchi inglizcha yozmasa, universitet talabini tekshiring va tarjima masalasini oldindan hal qiling.",
       "Tavsiya matnini o'zingiz yozib bermang. Brag sheet faqat ma'lumot beradi, tavsiya o'qituvchining o'z so'zlari bo'ladi.",
     ],
@@ -1255,26 +1266,37 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       izoh: "Voqealar aynan shu o'qituvchi ko'rgan holatlar.",
     },
     mashq: "Har tavsiyachi uchun bir sahifalik brag sheet tayyorlang: universitetlar, muddatlar, 2–3 voqea, ta'kidlanadigan fazilat.",
+    mashqQadamlari: [
+      "Tavsiyachi o‘zi guvoh bo‘lgan ikki voqeani tanlang.",
+      "Har voqea uchun vaziyat, sizning harakatingiz va natijani yozing.",
+      "Universitet, muddat va yuborish yo‘lini qo‘shib, tayyor varaqni tavsiyachi bilan bo‘lishing.",
+    ],
     mezonlar: [
       { id: 'voqea', matn: "Har varaqda 2–3 ta shu o'qituvchi ko'rgan voqea bor." },
       { id: 'muddat', matn: "Universitetlar va muddatlar yozilgan." },
       { id: 'til', matn: "Tavsiya tili va tarjima masalasi hal qilingan." },
     ],
     keyingi: "Keyingi darsda counselor xati va School Report.",
-    tekshirildi: '2026-12-08',
+    havolalar: [{ nom: 'Common App: Teacher and counselor brag sheet templates', url: 'https://www.commonapp.org/apply/fy-toolkit/' }],
+    tekshirildi: '2026-12-11',
   },
   'yozish/5-3': {
     slug: 'counselor-va-school-report',
     tushuntirish: [
-      "Common App'da counselor School Report va transkriptni yuboradi hamda butun sinf kontekstini beradi. O'zbekiston maktablarida counselor lavozimi ko'pincha yo'q: Common App bunday holatda akademik hujjatlaringizga kirishi bor istalgan maktab xodimini taklif qilishga ruxsat beradi.",
+      "Common App'da counselor School Report va transkriptni yuboradi hamda butun sinf kontekstini beradi. Maktabingizda counselor lavozimi bo‘lmasa, baholaringizga kira oladigan maktab xodimi bilan gaplashing. Common App xalqaro arizachilarga shu xodimni counselor sifatida taklif qilish yo‘lini ko‘rsatadi.",
       "Counselor uchun ham qisqa varaqa tayyorlang: maktab haqida ma'lumot (sinfda necha o'quvchi, qaysi fanlar bor, baholash tizimi), siz haqingizda qisqa ma'lumot va muddatlar. Ko'p xodim Common App tizimini birinchi marta ko'radi: tizimdagi qadamlarni birga ko'rib chiqing.",
-      "Midyear report (o'quv yili o'rtasidagi baholar) ham counselor orqali yuboriladi; 2026–2027 mavsumida counselor uni matn ko'rinishida ham kirita oladi. Qaysi universitet so'rashini tekshiring.",
+      "Universitet Midyear Report’ni so‘rasa, uni counselor yuboradi. Common App’ning 2026–2027 shaklida counselor hujjat yuklash bilan birga yoki uning o‘rniga yozma yangilanish kirita oladi. So‘raladigan ma’lumotni har universitetdan tekshiring.",
     ],
     misol: {
       matn: "Counselor varaqasi: maktab — umumta'lim, 11-sinfda 28 o'quvchi, AP/IB yo'q, 5 ballik tizim. Men: fizika va matematika chuqurlashtirilgan guruhi. Kerak: School Report, transkript (inglizcha tarjima bilan), midyear report — 2 universitet so'raydi. Muddatlar ro'yxati ilova.",
       izoh: "Maktab ma'lumotlari namuna.",
     },
     mashq: "Counselor bilan uchrashing, Common App'dagi vazifalarini birga ko'rib chiqing va unga maktab hamda muddatlar varaqasini bering.",
+    mashqQadamlari: [
+      "School Report va transkriptni kim yuborishini maktab bilan aniqlang.",
+      "Maktabning baholash tizimi va muddatlar ro‘yxatini xodimga bering.",
+      "Har universitet Midyear Report so‘rashini va yuborilgan hujjatlar holatini tekshiring.",
+    ],
     mezonlar: [
       { id: 'kim', matn: "Counselor (yoki maktab xodimi) aniqlangan va tizimga taklif qilingan." },
       { id: 'varaqa', matn: "Maktab va muddatlar varaqasi berilgan." },
@@ -1282,15 +1304,15 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     keyingi: "Tavsiyanomalar moduli tugadi. Keyingi: Activities, mukofotlar va CV moduli.",
     havolalar: [CA_BIRINCHI, CA_XALQARO, CA_YANGI],
-    tekshirildi: '2026-12-08',
+    tekshirildi: '2026-12-11',
   },
 
   // ---------- 2-kurs, 6-modul: Activities, mukofotlar va CV ----------
   'yozish/6-1': {
     slug: 'activities-list-tavsif',
     tushuntirish: [
-      "Common App Activities bo'limida 10 tagacha faoliyat: lavozim 50 belgi, tashkilot 100 belgi, tavsif 150 belgi (1-kursdagi Common App darsiga qarang). Bu darsda tavsifni qanday kuchli yozishni o'rganasiz.",
-      "Formula: kuchli fe'l + nima qildingiz + natija yoki ko'lam (raqam bilan). \"Member of club\" emas, \"Led weekly sessions for 15 students; wrote 30 practice problems\". Vaqt (soat va hafta) alohida maydonda, tavsifda takrorlanmaydi.",
+      "Common App’ning Activities and experiences bo‘limida 10 tagacha faoliyat yozish mumkin. Har bandda lavozim 50 belgi, tashkilot 100 belgi, tavsif 150 belgi (1-kursdagi Common App darsiga qarang). Bu darsda tavsifni qanday kuchli yozishni o'rganasiz.",
+      "Formula: kuchli fe'l + nima qildingiz + natija yoki ko‘lam. Ishonchli raqam bo‘lsa, ishlating. Aks holda, ko‘lamni aniq vazifa yoki auditoriya bilan ifodalang. \"Member of club\" emas, \"Led weekly sessions for 15 students; wrote 30 practice problems\". Vaqt (soat va hafta) alohida maydonda, tavsifda takrorlanmaydi.",
       "Tartibni muhimlik bo'yicha qiling: eng ko'p vaqt, mas'uliyat yoki ta'sir bergan faoliyat birinchi. Oilaga yordam, ish va mustaqil loyihalar ham to'liq faoliyat.",
     ],
     misol: {
@@ -1299,19 +1321,24 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       til: 'en',
     },
     mashq: "Har faoliyatingiz tavsifini formula bo'yicha qayta yozing va 150 belgidan oshmasligini tekshiring.",
+    mashqQadamlari: [
+      "Ikki faoliyatni tanlab, lavozim va tashkilotni alohida maydonlarga ajrating.",
+      "Tavsifda qilgan ishingiz va natijani yozing. Jamoaning natijasida hissangizni aniqlashtiring.",
+      "Belgilarni hisoblang va ayni usulni ro‘yxatning qolgan qismida qo‘llang.",
+    ],
     mezonlar: [
       { id: 'formula', matn: "Har tavsif fe'l + ish + natija formulasida." },
-      { id: 'raqam', matn: "Ko'p tavsiflarda raqam yoki ko'lam bor." },
+      { id: 'raqam', matn: "Tavsiflarda natija yoki ish ko‘lami ishonchli dalil bilan ko‘rsatilgan." },
       { id: 'chegara', matn: "Hech bir tavsif 150 belgidan oshmaydi." },
     ],
     keyingi: "Keyingi darsda Honors va mukofotlar.",
     havolalar: [CA_ACTIVITIES],
-    tekshirildi: '2026-12-08',
+    tekshirildi: '2026-12-11',
   },
   'yozish/6-2': {
     slug: 'honors-va-mukofotlar',
     tushuntirish: [
-      "Common App'da akademik mukofot va yutuqlar Activities'dan alohida bo'limda yoziladi. Bu yerga olimpiada o'rinlari, akademik tanlovlar, sertifikatlar va maktab mukofotlari kiradi. Maydonlar soni va belgi chegarasi tizimda ko'rsatiladi.",
+      "Common App'da akademik mukofot va yutuqlar Activities'dan alohida bo'limda yoziladi. Bu yerga olimpiada o'rinlari, akademik tanlovlar, sertifikatlar va maktab mukofotlari kiradi. First-year shaklida 5 tagacha akademik yutuq kiritish mumkin. Mukofot nomining chegarasini arizadagi hisoblagichda tekshiring.",
       "Har mukofot uchun darajasini to'g'ri belgilang: maktab, viloyat (state/regional), respublika (national) yoki xalqaro. O'zbekcha nomni tushunarli inglizchaga o'giring va kerak bo'lsa qisqa kontekst bering (masalan, nechta ishtirokchi).",
       "Mukofot oz bo'lsa ham muammo emas. Kam, lekin haqiqiy mukofot ko'p, lekin ahamiyatsiz ro'yxatdan yaxshiroq.",
     ],
@@ -1321,21 +1348,26 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       til: 'en',
     },
     mashq: "Mukofotlaringiz ro'yxatini tuzing, har birining inglizcha nomi, darajasi va sinfini yozing. Eng muhimlarini tanlang.",
+    mashqQadamlari: [
+      "Mukofot nomi, darajasi va olingan sinfni diplom yoki e’lon bilan solishtiring.",
+      "Inglizcha nomni yozing. Tushunarsiz unvon yoki tanlov nomiga qisqa kontekst bering.",
+      "Akademik yutuqlarni tanlang va ro‘yxatni arizaga joylashdan avval tekshiring.",
+    ],
     mezonlar: [
       { id: 'royxat', matn: "Mukofotlar ro'yxati tuzilgan." },
       { id: 'daraja', matn: "Har mukofot darajasi to'g'ri belgilangan." },
       { id: 'nom', matn: "Nomlar tushunarli inglizchada." },
     ],
     keyingi: "Keyingi darsda bakalavr uchun resume.",
-    havolalar: [CA_BIRINCHI],
-    tekshirildi: '2026-12-08',
+    havolalar: [CA_BIRINCHI, { nom: 'Common App: Gather your materials', url: 'https://www.commonapp.org/static/68a758e5774839e0ae5d85ea08597196/FY_GatherMaterials_CAReady.pdf' }],
+    tekshirildi: '2026-12-11',
   },
   'yozish/6-3': {
     slug: 'bakalavr-resume',
     tushuntirish: [
-      "Ba'zi universitetlar, grantlar va portal arizalari resume (CV) so'raydi yoki ixtiyoriy yuklashga ruxsat beradi. Bakalavr resume'si bir sahifa: ta'lim, testlar, faoliyatlar, mukofotlar, ko'nikmalar va tillar.",
+      "Ba'zi universitetlar, grantlar va portal arizalari resume (CV) so'raydi yoki ixtiyoriy yuklashga ruxsat beradi. Arizada boshqa shakl ko‘rsatilmagan bo‘lsa, bir sahifalik variant tayyorlab ko‘ring. Ta’lim, faoliyatlar, mukofotlar, ko‘nikmalar va tillardan arizaga tegishlilarini tanlang. Test natijalarini kerak bo‘lsa kiriting.",
       "Activities ro'yxatingiz resume uchun tayyor material: tavsiflarni biroz kengaytirib, sanalar bilan yozing. Tartib — eng yangisi yuqorida. Shrift oddiy, bo'limlar aniq, foto va shaxsiy ma'lumot (tug'ilgan sana, oilaviy holat) odatda kerak emas, agar talab qilinmasa.",
-      "Resume universitet talab qilmasa yuklamang: arizadagi ma'lumotni takrorlash foyda bermaydi. Grant va portal arizalari uchun esa ko'pincha majburiy.",
+      "Resume’ni faqat universitet yoki grant so‘rasa yoki qabul qilsa yuboring. Masalan, Duke alohida resume qabul qilmaydi. Ixtiyoriy bo‘lsa, qaysi yangi ma’lumotni yetkazishini o‘ylang.",
     ],
     misol: {
       matn: "EDUCATION: School No. 12, Tashkent, 2023–2027 (expected). TESTS: IELTS [ball, sana]. ACTIVITIES: Founder, Math Circle (2025–present) — weekly olympiad sessions for 18 students. HONORS: Regional Physics Olympiad, 3rd place (2025). SKILLS: Python (basic), Excel. LANGUAGES: Uzbek (native), Russian (fluent), English (C1).",
@@ -1343,20 +1375,26 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       til: 'en',
     },
     mashq: "Activities va mukofotlaringiz asosida bir sahifalik resume tuzing. Qaysi universitet va grantlar uni so'rashini yozing.",
+    mashqQadamlari: [
+      "Avval CV so‘ralgan yoki qabul qilinadigan arizalarni belgilang.",
+      "Ta’lim va tegishli faoliyatlarni sana bilan yozing. Har faoliyat ostiga qilgan ishingizni qisqa qo‘shing.",
+      "Hajm va fayl formatini portal ko‘rsatmasiga solishtiring. Eksport qilingan faylni ochib o‘qib chiqing.",
+    ],
     mezonlar: [
-      { id: 'sahifa', matn: "Resume bir sahifadan oshmaydi." },
-      { id: 'bolim', matn: "Ta'lim, testlar, faoliyat, mukofot, ko'nikma bo'limlari bor." },
+      { id: 'sahifa', matn: "Resume so‘ralgan hajmga mos." },
+      { id: 'bolim', matn: "Resume arizaga mos bo‘lim va ma’lumotlardan tuzilgan." },
       { id: 'talab', matn: "Resume qayerga kerakligi aniqlangan." },
     ],
     keyingi: "Activities moduli tugadi. Keyingi: Suhbat moduli.",
-    tekshirildi: '2026-12-08',
+    havolalar: [{ nom: 'Duke Admissions: Application materials and resumes', url: 'https://admissions.duke.edu/apply/' }],
+    tekshirildi: '2026-12-11',
   },
 
   // ---------- 2-kurs, 7-modul: Suhbat ----------
   'yozish/7-1': {
     slug: 'suhbat-turlari-va-savollar',
     tushuntirish: [
-      "Suhbat (interview) har universitetda bo'lmaydi. Turlari: bitiruvchi (alumni) bilan suhbat, qabul xodimi bilan suhbat, grant intervyusi va viza suhbati. Ba'zilari ixtiyoriy, ba'zilari taklif bo'yicha. Qaysi universitetda qanday suhbat borligini rasmiy sahifadan tekshiring.",
+      "Suhbat (interview) har universitetda bo'lmaydi. Qabul suhbati bitiruvchi yoki qabul vakili bilan bo‘lishi mumkin. Grant suhbati grant dasturiga, viza suhbati esa viza arizasiga tegishli. Ba'zilari ixtiyoriy, ba'zilari taklif bo'yicha. Qaysi universitetda qanday suhbat borligini rasmiy sahifadan tekshiring.",
       "Ko'p uchraydigan savollar: o'zingiz haqingizda gapirib bering; nega shu universitet; nima o'qimoqchisiz va nega; sizni nima qiziqtiradi; qiyinchilikni qanday yengdingiz; bizga savolingiz bormi. Har biriga dalillar inventaringizdan 1–2 voqea tayyorlang.",
       "Javoblar yodlangan matn emas, tayyorlangan nuqtalar bo'lsin. Oxirida suhbatdoshga beriladigan 2–3 ta aniq savol tayyorlang: bu qiziqishingizni ko'rsatadi.",
     ],
@@ -1365,33 +1403,44 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       izoh: "Javob nuqtalar ko'rinishida, matn yodlanmagan. Mazmun namuna.",
     },
     mashq: "6 asosiy savolning har biriga 1–2 voqea va 3 nuqtali javob tayyorlang. Suhbatdoshga 3 ta savol yozing.",
+    mashqQadamlari: [
+      "Oltita savol uchun javobning asosiy fikrini bitta gapda yozing.",
+      "Har javobda qisqa misol keltiring. «Bizga savolingiz bormi?» uchun o‘zingiz qiziqqan mavzuga oid savollar yozing.",
+      "Javoblarni ovoz chiqarib, yozuvga qaramay ayting. Misol ortiqcha cho‘zilgan joyni qisqartiring.",
+    ],
     mezonlar: [
       { id: 'savol', matn: "6 asosiy savolga nuqtali javob tayyor." },
-      { id: 'voqea', matn: "Har javobda aniq voqea bor." },
+      { id: 'voqea', matn: "Asosiy javoblarda aniq voqea bor." },
       { id: 'teskari', matn: "Suhbatdoshga 3 ta savol tayyor." },
     ],
     keyingi: "Keyingi darsda onlayn suhbat texnikasi.",
-    tekshirildi: '2026-12-08',
+    havolalar: [{ nom: 'Yale Admissions: Interviews by invitation', url: 'https://admissions.yale.edu/interviews' }, { nom: 'MIT Admissions: What if an interview is unavailable?', url: 'https://mitadmissions.org/help/faq/interview-waived/' }],
+    tekshirildi: '2026-12-11',
   },
   'yozish/7-2': {
     slug: 'onlayn-suhbat-texnikasi',
     tushuntirish: [
-      "Xalqaro suhbatlar ko'pincha onlayn (Zoom, Teams va boshqalar). Texnik tayyorgarlik: internet tezligi, zaxira variant (telefon interneti), quloqchin, kamera ko'z darajasida, yuz yorug' tomondan yoritilgan, orqa fon tinch.",
-      "Vaqt zonasini ikki marta tekshiring: suhbat vaqti Toshkent vaqtida qachon ekanini yozib qo'ying. 10 daqiqa oldin ulaning. Platformani oldindan sinab ko'ring.",
+      "Suhbat onlayn bo‘lsa, taklifda yozilgan platformani ochib ko‘ring. Texnik tayyorgarlik: internet tezligi, zaxira variant (telefon interneti), quloqchin, kamera ko'z darajasida, yuz yorug' tomondan yoritilgan, orqa fon tinch.",
+      "Vaqt zonasini ikki marta tekshiring: suhbat vaqti Toshkent vaqtida qachon ekanini yozib qo'ying. Taklifdagi sana va vaqt zonasini konvertorga birga kiriting. Platformani oldindan sinab ko‘ring va suhbatdan avval ulanish uchun vaqt qoldiring.",
       "Mashq: do'st yoki o'qituvchi bilan sinov suhbati o'tkazing va uni yozib oling (ikkala tomon rozi bo'lsa). Yozuvni ko'rib, tez gapirish, \"umm\" so'zlari va ko'z kontaktini tahlil qiling.",
     ],
     misol: {
       matn: "Suhbat: [universitet vaqti] = Toshkent vaqti 19:00. Tayyorgarlik: 18:30 internet va kamera sinovi, 18:50 ulanish. Zaxira: telefon interneti, suhbatdosh emaili qo'l ostida. Sinov suhbati: 2 marta, yozuvdan keyin javoblar 30% qisqartirildi.",
       izoh: "Vaqt zonasi va zaxira oldindan yozilgan.",
     },
-    mashq: "Texnik tekshiruv ro'yxatini bajaring va kamida bitta sinov suhbatini o'tkazing. Yozuvdan 3 ta yaxshilanadigan narsani yozing.",
+    mashq: "Texnik tekshiruv ro'yxatini bajaring va kamida bitta sinov suhbatini o'tkazing. Uchta kuzatuv yozing va ulardan bittasini takroriy mashqda sinang. Yozuvga rozilik bo‘lmasa, suhbatdoshdan og‘zaki fikr oling.",
+    mashqQadamlari: [
+      "Taklifdagi sana, vaqt zonasi, havola va aloqa manzilini bir joyga yozing.",
+      "Kamera, mikrofon, yorug‘lik va zaxira internetni sinang.",
+      "Sinov javobidan uch kuzatuv oling. Bitta javobni qayta aytib, tanlagan o‘zgarishni tekshiring.",
+    ],
     mezonlar: [
       { id: 'texnik', matn: "Internet, kamera, yorug'lik va zaxira tekshirilgan." },
       { id: 'vaqt', matn: "Suhbat vaqti Toshkent vaqtiga o'girilgan." },
       { id: 'sinov', matn: "Sinov suhbati o'tkazilgan va 3 ta xulosa yozilgan." },
     ],
     keyingi: "\"Yozish va hujjatlar\" kursi tugadi. Topshirish jarayonini kuzatish uchun 1-kurs \"Topshirish yo'llari\"ga qayting.",
-    tekshirildi: '2026-12-08',
+    tekshirildi: '2026-12-11',
   },
 };
 
