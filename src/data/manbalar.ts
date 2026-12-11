@@ -902,6 +902,15 @@ export const manbalar: Manba[] = [
     tekshirilganSana: '2026-12-11',
     izoh: 'Profil Timur Tillyayevning rasmiy saytiga bogʻlangan.',
   },
+  {
+    id: 'TH09',
+    nomi: 'You Are Not Alone · Contact Us',
+    tashkilot: 'You Are Not Alone Foundation',
+    havola: 'https://youarenotalone.ngo/contact/',
+    tekshiruvDarajasi: 'rasmiy',
+    tekshirilganSana: '2026-12-11',
+    izoh: 'Jamgʻarmaning umumiy aloqa sahifasi. Oʻqish uchun grant arizasi shu manzilda qabul qilinishi tasdiqlanmagan.',
+  },
 ];
 
 export function rasmiyManbalar(idlar: string[] = []): Manba[] {
