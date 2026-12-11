@@ -1,6 +1,40 @@
 // Ochiq aloqa kanallari va ularning manba jurnali yozuvlari.
 export const talimAloqalari = [
   {
+    nomi: "Mohammed Abdul Latif Jameel · Jameel–Toyota stipendiyasi",
+    daraja: "Bakalavriat · AQSh · MIT orqali",
+    tavsif: "MIT stipendiyasiga tadbirkor va qurilish muhandisligi bitiruvchisi Mohammed Jameel asos solgan. MIT’ning dastlabki eʼlonida Oʻzbekiston ko‘rsatilgan. Amaldagi mamlakat mezonini MIT’dan tekshiring va moliyaviy yordam arizasini qabul arizasi bilan parallel yuboring.",
+    aloqalar: [
+      { nomi: "MIT moliyaviy yordam arizasi", href: "https://mitadmissions.org/afford/cost-aid-basics/how-to-apply-for-aid/" },
+      { nomi: "Community Jameel umumiy aloqasi", href: "mailto:info@communityjameel.org" },
+    ],
+    manbalar: ["TH121", "TH122", "TH123", "TH124"],
+  },
+  {
+    nomi: "Julia va Yuri Milner · Breakthrough Junior Challenge",
+    daraja: "Xalqaro · 13–18 yosh · Ilmiy video tanlovi",
+    tavsif: "2026-yilgi tanlovda gʻolibga akkreditatsiyalangan oliygohdagi bakalavriat xarajatlari uchun 250 000 AQSh dollari miqdorida stipendiya belgilangan. 2026-yilgi qabuli yopilgan. Keyingi sikl sanalari va yosh mezonini rasmiy eʼlondan tekshiring.",
+    aloqalar: [
+      { nomi: "Tanlov holati", href: "https://breakthroughjuniorchallenge.org/" },
+      { nomi: "Tashkilotchiga savol yuborish", href: "mailto:info@breakthroughjuniorchallenge.org" },
+    ],
+    manbalar: ["TH125", "TH126", "TH127", "TH128", "TH135"],
+  },
+  {
+    nomi: "Yoon Deokbyeong · Woodeok Global Scholarship",
+    daraja: "Janubiy Koreya · Talabalik tasdigʻi bilan",
+    tavsif: "HY asoschisi taʼsis etgan jamgʻarma Koreyada oʻqiyotgan oʻzbekistonlik talabalarga ham stipendiya bergan. 2026-yilgi tanlovda Koreyada universitetda oʻqish va D-2 viza talab qilingan. Tanlov yakunlangan.",
+    aloqalar: [{ nomi: "Fondning tanlov sahifasi", href: "https://wooduk-foundation.org/pages/?bs=global&p=62&step=info" }],
+    manbalar: ["TH129", "TH130"],
+  },
+  {
+    nomi: "Aselle Tasmagambetova va Kenes Rakishev · Saby Foundation",
+    daraja: "Qozogʻiston · Ochiq aloqa",
+    tavsif: "Jamgʻarma AQSh universitetlariga qabul qilingan qozogʻistonlik talabalarga taʼlim granti bergan. Oʻzbekistonlik bakalavrlar uchun joriy ariza yoʻli tasdiqlanmagan.",
+    aloqalar: [{ nomi: "Jamgʻarmaning aloqa sahifasi", href: "https://saby.kz/en/contacts1/" }],
+    manbalar: ["TH131", "TH132", "TH133"],
+  },
+  {
     nomi: "Zufarkhonov Foundation · Akmalkhon Zufarkhonov",
     daraja: "Tibbiyot va STEM · Qabul yoki talabalik tasdigʻi bilan",
     tavsif: "Oʻzbekiston fuqarolari uchun xayriya stipendiyasi. Arizada tibbiyot yoki STEM dasturiga qabul qilinganlik yoki oʻqiyotganlik tasdigʻi soʻraladi. Fond arizalar 2027-yil boshida ochilishini eʼlon qilgan.",
@@ -485,9 +519,12 @@ export const talimAloqalari = [
   {
     nomi: "Lehigh University",
     daraja: "Bakalavriat · AQSH",
-    tavsif: "Moliyaviy ehtiyoji bor ayrim xalqaro abituriyentlar yordam olishi mumkin. Murojaat yoʻli va shartlari qabul sahifasida.",
-    aloqalar: [{"nomi": "financialaid@lehigh.edu", "href": "mailto:financialaid@lehigh.edu"}],
-    manbalar: ["TH77", "TH78"],
+    tavsif: "Moliyaviy ehtiyoji bor ayrim xalqaro abituriyentlar yordam olishi mumkin. Mark Alpert, Maria va John Chrin, Ann Lewnes va Greg Welch hamda John Staub toʻliq kontraktli Soaring Together stipendiyasining dastlabki homiylari. Joriy ariza holatini Lehigh’dan tekshiring.",
+    aloqalar: [
+      { nomi: "Lehigh moliyaviy yordam boʻlimi", href: "mailto:financialaid@lehigh.edu" },
+      { nomi: "Soaring Together", href: "https://www2.lehigh.edu/admissions/tuition-affording-college/soaring-together-scholarship-program" },
+    ],
+    manbalar: ["TH77", "TH78", "TH134", "TH136"],
   },
   {
     nomi: "Vanderbilt University",
