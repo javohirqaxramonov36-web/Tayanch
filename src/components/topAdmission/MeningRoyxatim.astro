@@ -171,7 +171,14 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
   .maydon select:focus-visible, .maydon input:focus-visible { outline: none; box-shadow: var(--focus-ring); }
   .natija { display: grid; gap: var(--space-3); }
   .natija :global(.guruh) { margin: var(--space-2) 0 0; font-size: var(--text-h3-size); line-height: var(--text-h3-lh); }
-  .natija :global(.dasturlar) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+  .natija :global(.dasturlar) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  }
   .natija :global(.dastur) { display: grid; gap: var(--space-1); padding: var(--space-3); border: var(--border-width-1) solid var(--color-adm-line); border-radius: var(--radius-md); background: var(--color-adm-surface); }
   .natija :global(.dastur p), .natija :global(.oy) { margin: 0; }
   .natija :global(.reja) { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-2); }
