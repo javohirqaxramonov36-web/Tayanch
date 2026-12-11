@@ -26,9 +26,9 @@ const sozlama = JSON.stringify({ yolKalit: YOL_KALIT, davlatNomlari });
     <p class="adm-eyebrow">{kurs.raqam}-kurs</p>
     <h1 class="ks-h1">{kurs.nom}</h1>
     <p class="ks-lid">{kurs.tavsif}</p>
-    {kurs.slug === 'yozish' && (
-      <p class="ks-kichik">Qoralamalarni o‘z hujjatingizda yozing va keyingi darslarda ishlatish uchun saqlang. Saytda tekshiruv bandlarini belgilang.</p>
-    )}
+    <p class="ks-kichik">{kurs.slug === 'yozish'
+      ? 'Qoralamalarni o‘z hujjatingizda yozing va keyingi darslarda ishlatish uchun saqlang. Saytda tekshiruv bandlarini belgilang.'
+      : 'Mashqlar uchun o‘z jadvalingiz yoki hujjatingizdan foydalaning. Qadamlarni namuna bilan sinab, natijani tekshiruv bandlarida belgilang.'}</p>
     <ul class="ks-faktlar">
       <li><Ikon nom="modul" /> {kurs.modullar.length} modul</li>
       <li><Ikon nom="dars" /> {jami} dars</li>
@@ -122,38 +122,44 @@ const sozlama = JSON.stringify({ yolKalit: YOL_KALIT, davlatNomlari });
   import { davlatniOqi, modulKorinadimi } from '../../lib/topAdmission/kursFiltr';
   import { holatOqi } from '../../lib/holat';
   import { KURSLAR_KALIT, darsBajarildimi, progressniTozala } from '../../lib/topAdmission/kursProgress';
-  {
-    const p = progressniTozala(holatOqi<unknown>(KURSLAR_KALIT, {}));
-    const qatorlar = [...document.querySelectorAll<HTMLElement>('[data-kd]')];
-    let bajarildi = 0;
-    let keyingi: HTMLElement | undefined;
-    qatorlar.forEach((li) => {
-      const idlar = (li.dataset.mezonlar ?? '').split(' ').filter(Boolean);
-      if (darsBajarildimi(p, li.dataset.kd!, idlar)) { li.classList.add('ks-tugadi'); bajarildi++; }
-      else if (!keyingi) keyingi = li;
-    });
-    const jami = qatorlar.length ? Number(document.querySelector<HTMLElement>('[data-bajarildi-son]')?.textContent?.split('/')[1] ?? 0) : 0;
-    const son = document.querySelector<HTMLElement>('[data-bajarildi-son]');
-    const chiziq = document.querySelector<HTMLElement>('[data-bajarildi-chiziq]');
-    if (son && jami) son.textContent = `${bajarildi} / ${jami}`;
-    if (chiziq && jami) chiziq.style.width = `${(bajarildi / jami) * 100}%`;
-    const havola = keyingi?.querySelector<HTMLAnchorElement>('a');
-    const nom = document.querySelector<HTMLElement>('[data-keyingi-nom]');
-    const tugma = document.querySelector<HTMLAnchorElement>('[data-keyingi-havola]');
-    const yorliq = document.querySelector<HTMLElement>('[data-keyingi-yorliq]');
-    if (bajarildi > 0 && havola && nom && tugma && yorliq) {
-      nom.textContent = keyingi!.querySelector('.ks-dars-nom')?.textContent ?? nom.textContent;
-      tugma.href = havola.href;
-      yorliq.textContent = 'Davom etish';
-    } else if (bajarildi > 0 && !havola && nom && yorliq) {
-      nom.textContent = 'Hamma darslar bajarildi';
-      yorliq.textContent = 'Boshidan';
-    }
-  }
-
-
   const ildiz = document.querySelector<HTMLElement>('[data-kurs-sahifa]');
   if (ildiz) {
+    const p = progressniTozala(holatOqi<unknown>(KURSLAR_KALIT, {}));
+    const qatorlar = [...ildiz.querySelectorAll<HTMLElement>('[data-kd]')];
+    let bajarildi = 0;
+    for (const qator of qatorlar) {
+      const idlar = (qator.dataset.mezonlar ?? '').split(' ').filter(Boolean);
+      if (darsBajarildimi(p, qator.dataset.kd!, idlar)) {
+        qator.classList.add('ks-tugadi');
+        bajarildi++;
+      }
+    }
+    const son = ildiz.querySelector<HTMLElement>('[data-bajarildi-son]');
+    const chiziq = ildiz.querySelector<HTMLElement>('[data-bajarildi-chiziq]');
+    const jami = Number(son?.textContent?.split('/')[1] ?? 0);
+    if (son && jami) son.textContent = `${bajarildi} / ${jami}`;
+    if (chiziq && jami) chiziq.style.width = `${(bajarildi / jami) * 100}%`;
+
+    const nom = ildiz.querySelector<HTMLElement>('[data-keyingi-nom]');
+    const tugma = ildiz.querySelector<HTMLAnchorElement>('[data-keyingi-havola]');
+    const yorliq = ildiz.querySelector<HTMLElement>('[data-keyingi-yorliq]');
+    const keyinginiKorsat = (yolFiltri = false) => {
+      if (!nom || !tugma || !yorliq) return;
+      const korinadigan = qatorlar.filter((q) => !q.closest('[data-modul][hidden]'));
+      const keyingi = korinadigan.find((q) => !q.classList.contains('ks-tugadi'));
+      const havola = (keyingi ?? korinadigan[0])?.querySelector<HTMLAnchorElement>('a');
+      if (!havola) return;
+      tugma.href = havola.href;
+      if (keyingi) {
+        nom.textContent = keyingi.querySelector('.ks-dars-nom')?.textContent ?? '';
+        yorliq.textContent = korinadigan.some((q) => q.classList.contains('ks-tugadi')) ? 'Davom etish' : 'Boshlash';
+      } else {
+        nom.textContent = yolFiltri ? 'Yo‘lingizdagi darslar bajarildi' : 'Hamma darslar bajarildi';
+        yorliq.textContent = 'Boshidan';
+      }
+    };
+    keyinginiKorsat();
+
     const s = JSON.parse(ildiz.dataset.sozlama!) as { yolKalit: string; davlatNomlari: Record<string, string> };
     let davlat: string | null = null;
     try { davlat = davlatniOqi(localStorage.getItem(s.yolKalit)); } catch { /* saqlash yopiq */ }
@@ -172,6 +178,7 @@ const sozlama = JSON.stringify({ yolKalit: YOL_KALIT, davlatNomlari });
         let yashirin = 0;
         for (const m of modullar) { const k = !yoqilgan || mos(m); m.hidden = !k; if (!k) yashirin++; }
         tugmalar.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.filtr === 'yol') === yoqilgan)));
+        keyinginiKorsat(yoqilgan && yashirin > 0);
         filtrHolat.textContent = elon ? (yoqilgan ? `Faqat sizning yo'lingiz: ${yashirin} ta boshqa yo'l moduli yashirildi.` : "Hamma modullar ko'rsatildi.") : '';
       };
       segment.hidden = false;
