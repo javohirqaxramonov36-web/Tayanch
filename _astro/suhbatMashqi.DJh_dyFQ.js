@@ -1,0 +1,1 @@
+var e=e=>`suhbat-${e}`,t=Array.from({length:10},(t,n)=>e(n+1)),n=[{id:`namuna-1`,savol:`NAMUNA: bu yerga 1-savol matni yoziladi.`,mavzu:`NAMUNA`,namuna:!0},{id:`namuna-2`,savol:`NAMUNA: bu yerga 2-savol matni yoziladi.`,mavzu:`NAMUNA`,namuna:!0},{id:`namuna-3`,savol:`NAMUNA: bu yerga 3-savol matni yoziladi.`,mavzu:`NAMUNA`,namuna:!0}];export{t as n,n as r,e as t};
