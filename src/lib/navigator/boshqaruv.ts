@@ -327,7 +327,8 @@ export function navigatorniIshgaTushir(): void {
 
   // ---------- roadmap rendering ----------
   function chiz() {
-    document.documentElement.setAttribute('data-yol', profil ? 'bor' : 'yoq');
+    const yolHolati = profil?.skipped ? 'umumiy' : profil ? 'bor' : 'yoq';
+    document.documentElement.setAttribute('data-yol', yolHolati);
     // "Boshlash" opens a dialog unless the profile is complete (then it is an in-page jump).
     const dialogOchadi = !profil || profil.skipped;
     boshlashlar().forEach((b) => (dialogOchadi ? b.setAttribute('aria-haspopup', 'dialog') : b.removeAttribute('aria-haspopup')));

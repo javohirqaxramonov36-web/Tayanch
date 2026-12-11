@@ -1,7 +1,7 @@
 ---
 // Navigator tepasidagi shaxsiy blok: salom, "Keyingi qadam" kartasi, yo'l xaritasi va "qayta tuzish".
 // Ko'rinish: Navigator mini-DS (nav.css) qora sahnasi; kartasi NavRamka, qadamlar NavYol (navYol.ts chizadi).
-// Ko'rinishi <html data-yol="bor"> ga bog'liq (YolBelgisi.astro). Mazmunni skript chizadi.
+// Ko'rinishi data-yol="bor" yoki "umumiy" ga bog'liq (YolBelgisi.astro). Mazmunni skript chizadi.
 // Qadam "tayyor"ligi shu yerda, build paytida hisoblanadi: sahifa fayli src/pages da bo'lishi kerak.
 // Qoidalarda noma'lum ID bo'lsa build to'xtaydi (to'qima havola chiqmasligi uchun).
 import { globSync } from 'node:fs';
@@ -79,7 +79,7 @@ const kanal = telegramKorsat ? telegram.kanal : '';
 <style>
   /* Navigator mini-DS: qora sahna (nav.css). Sahnada matn nav-on-stage, ikkinchi matn on-stage-muted (7.5:1). */
   .yol-blok { display: none; }
-  :global(html[data-yol='bor']) .yol-blok { display: block; padding-block: var(--space-6) var(--space-10); }
+  :global(html:is([data-yol='bor'], [data-yol='umumiy'])) .yol-blok { display: block; padding-block: var(--space-6) var(--space-10); }
   .yol-sahna { display: flex; flex-direction: column; gap: var(--space-8); }
   .yol-bosh { display: flex; flex-direction: column; gap: var(--space-3); }
   .yol-salom { min-height: 1em; }
