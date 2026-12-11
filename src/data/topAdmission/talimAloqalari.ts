@@ -1,6 +1,41 @@
 // Ochiq aloqa kanallari va ularning manba jurnali yozuvlari.
 export const talimAloqalari = [
   {
+    nomi: "Metsenat.uz · Imkon Uzbekistan",
+    daraja: "Oʻzbekiston · Xususiy homiylik",
+    tavsif: "Platforma homiylar va moliyaviy yordamga muhtoj talabalarni bogʻlaydi. Ariza topshirishdan oldin har bir eʼlonning qamrovi va joriy muddatini tekshiring.",
+    aloqalar: [{"nomi": "Rasmiy sahifani ochish", "href": "https://metsenat.uz/"}],
+    manbalar: ["TH88", "TH89"],
+  },
+  {
+    nomi: "JACAFA · The Nippon Foundation",
+    daraja: "Bakalavriat · Oʻzbekiston va boshqa hamkor mamlakatlar",
+    tavsif: "Oʻzbekistonni ham qamrab oladigan stipendiya universitetda kunduzgi oʻqiyotgan talabalarga moʻljallangan. Sahifadagi 2026-yilgi qabul muddati oʻtgan.",
+    aloqalar: [{"nomi": "Rasmiy sahifani ochish", "href": "https://www.jacafa.net/apply"}],
+    manbalar: ["TH90"],
+  },
+  {
+    nomi: "Registon stipendiyasi",
+    daraja: "Oʻzbekiston · Talabalar tanlovi",
+    tavsif: "Registon va Oliygoh.uz tashkil qilgan pul mukofotli stipendiya tanlovi. Yangi mavsum boʻyicha joriy eʼlon tasdiqlanmagan.",
+    aloqalar: [{"nomi": "Rasmiy sahifani ochish", "href": "https://oliygoh.uz/post/registon-stipendiyasi"}],
+    manbalar: ["TH91", "TH92"],
+  },
+  {
+    nomi: "U.S.–Central Asia Education Foundation",
+    daraja: "Bakalavriat · Qirgʻiziston",
+    tavsif: "Bishkekdagi AUCA universitetida belgilangan yoʻnalishlar uchun kontrakt, turar joy, yashash va safar yordamini oʻz ichiga olgan dastur. Keyingi qabul holatini tashkilotchidan tekshiring.",
+    aloqalar: [{"nomi": "uscaef.uz@americancouncils.org", "href": "mailto:uscaef.uz@americancouncils.org"}],
+    manbalar: ["TH93", "TH94"],
+  },
+  {
+    nomi: "Imkon Scholars",
+    daraja: "Oʻzbekiston · Universitetga ariza tayyorlash",
+    tavsif: "Oʻzbekistondagi maktab oʻquvchilariga xorijiy universitetlarga ariza tayyorlash uchun bepul mentorlik dasturi. Qaysi xarajatlar va xizmatlar kirishini dastur sahifasidan tekshiring.",
+    aloqalar: [{"nomi": "Rasmiy sahifani ochish", "href": "https://imkon.org/uz"}],
+    manbalar: ["TH95"],
+  },
+  {
     nomi: 'Zuhra Sharipova · Olim Foundation',
     daraja: 'Oʻzbekiston · Kontrakt yordami',
     tavsif: 'Olim Hasanov xotirasiga oilasi taʼsis etgan fond moliyaviy yordamga ehtiyoji bor talabalarning universitet kontraktini qoplaydi. Joriy tanlov va qamrovni fondning oʻzidan tekshiring.',
