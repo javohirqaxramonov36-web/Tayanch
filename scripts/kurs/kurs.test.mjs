@@ -298,8 +298,8 @@ test('To‘liq tasdiqsiz mavzu staging dan ko‘chmaydi', () => {
   assert.deepEqual(faylHashlari(papka), oldin);
 });
 
-test('Astro faqat flag yoqilganda tasdiqlangan nazariyani chiqaradi', () => {
-  for (const flag of ['0', '1']) {
+test('Astro oddiy buildda ochiq A1 nazariyasini, lokal rejimda tasdiqlangan nazariyani chiqaradi', () => {
+  for (const flag of ['', '0', '1']) {
     const dist = join(papka, `dist-${flag}`);
     const build = spawnSync(process.execPath, [
       join(REPO, 'node_modules/.bin/astro'), 'build', '--outDir', dist,
@@ -314,13 +314,27 @@ test('Astro faqat flag yoqilganda tasdiqlangan nazariyani chiqaradi', () => {
     if (flag === '1') {
       assert.ok(dars, 'A1 darsi build natijasida bo‘lishi kerak');
       assert.ok(readFileSync(dars).includes(`Synthetic lesson ${belgi}`));
-    } else {
+    } else if (flag === '0') {
       assert.equal(dars, undefined);
+    } else {
+      const kursIldizi = join(dist, 'uz/sat/kurs/matematika');
+      const a1Yoli = 'algebra/a1';
+      const yollar = ['index.html', 'algebra/index.html', `${a1Yoli}/index.html`, `${a1Yoli}/mini-test/index.html`];
+      for (const bosqich of ['asos', 'asosiy', 'murakkab']) {
+        yollar.push(`${a1Yoli}/${bosqich}/dars/index.html`, `${a1Yoli}/${bosqich}/mashq/index.html`);
+      }
+      for (const yol of yollar) {
+        const html = readFileSync(join(kursIldizi, yol), 'utf8');
+        if (yol.endsWith('/dars/index.html')) assert.match(html, /aria-label="Lesson material"/);
+        if (yol.endsWith('/mashq/index.html') || yol.endsWith('/mini-test/index.html')) {
+          assert.match(html, /data-toplam="sat-kurs:v1:a1:/);
+        }
+      }
     }
     for (const yol of fayllar) {
       assert.doesNotMatch(yol, /(?:questions\.json|lesson\.md|import-receipt\.json)$/);
       const matn = readFileSync(yol);
-      if (flag === '0') assert.ok(!matn.includes(belgi));
+      if (flag !== '1') assert.ok(!matn.includes(belgi));
       assert.ok(!matn.includes(`Synthetic fixture ${belgi}`));
       assert.ok(!matn.includes(`Synthetic explanation ${belgi}`));
       assert.ok(!matn.includes(javobBelgisi));

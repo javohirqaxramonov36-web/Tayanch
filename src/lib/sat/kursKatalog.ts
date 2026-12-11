@@ -2,6 +2,9 @@
 import { katalogniOqi } from '../../../scripts/kurs/katalog.mjs';
 import { nashrniOqi } from '../../../scripts/kurs/buildNashr.mjs';
 import kursCsv from '../../../docs/course-spec/math-topics.csv?raw';
+import a1Foundation from '../../data/sat-kurs/a1/foundation.html?raw';
+import a1Core from '../../data/sat-kurs/a1/core.html?raw';
+import a1Advanced from '../../data/sat-kurs/a1/advanced.html?raw';
 import { yol } from '../yol';
 
 export const KURS_YOLI = '/uz/sat/kurs/matematika/';
@@ -23,10 +26,18 @@ export interface KursMavzu {
 const mavzular = katalogniOqi(kursCsv);
 export const kursMavzulari: KursMavzu[] = mavzular;
 type NashrMavzusi = { savollar: number; miniTest: number; darslar: [string, string, string] };
-// Astro prerender modullarini .astro ichiga yig‘adi. Validator manba katalogidan ishlaydi.
-export const kursNashri: Record<string, NashrMavzusi> = process.env.TAYANCH_KURS_NASHR === '1'
+// A1 ning jonli saytda ochiq nazariyasi. Mashq savollari va javoblari Supabase'dan keladi.
+const ochiqNashr: Record<string, NashrMavzusi> = {
+  A1: { savollar: 36, miniTest: 10, darslar: [a1Foundation, a1Core, a1Advanced] },
+};
+const nashrRejimi = process.env.TAYANCH_KURS_NASHR;
+// Xususiy paket faqat alohida lokal buildda tekshiriladi.
+const lokalNashr = nashrRejimi === '1'
   ? nashrniOqi(undefined, undefined, { mavzular, repo: process.cwd() })
   : {};
+export const kursNashri: Record<string, NashrMavzusi> = nashrRejimi === '0'
+  ? {}
+  : { ...ochiqNashr, ...lokalNashr };
 export const kursOchiq = Object.keys(kursNashri).length > 0;
 export const kursMavzuOchiq = (id: string) => Object.hasOwn(kursNashri, id);
 
