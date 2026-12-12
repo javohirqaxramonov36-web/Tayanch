@@ -1,4 +1,6 @@
 /** Muallif qarori, 2026-12-12. Xarid summasini server plans jadvalidan oladi. */
+export const satProXaridYoli = '/uz/sat/hisob/obuna/?sotib-ol=1';
+
 export const satSotuv = {
   narx: '59 000 so‘m',
   muddat: 30,

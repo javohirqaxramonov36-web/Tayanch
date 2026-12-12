@@ -65,6 +65,8 @@ Bo'lim = 200 + 600 × to'g'ri / jami, 10 ga yaxlitlangan; jami = R&W + Math (400
 
 Taxminiy ball (jami, R&W, Math, to'g'ri soni), sohalar jadvali, modul vaqtlari ("time ran out"), xatolar (matn, javob, to'g'ri javob, tushuntirish; avtomatik redo `review_queue`, sabab tegi), javobsiz savollar ("Add to redo list", `add_to_review`).
 
+Faol SAT Pro uchun natijada har bo'lim va qiyinlik darajasi bo'yicha to'g'ri javoblar hamda o'rtacha vaqt bor. `get_mock_pro_analysis` tugagan urinish egasi va SAT'dagi `analytics_extended` huquqini tekshiradi. Bepul hisob namuna va xarid havolasini ko'radi. Vaqt o'rtachasi yozilgan musbat vaqti bor javoblardan olinadi. Asosiy natija eski urinishlardan ham ochiladi.
+
 ## Sinov
 
 - SQL: `supabase/tests/mock_test.sql` M01–M10 (`npm run db:tekshir`): huquqlar, tayyorlik, forma tuzilmasi, qoralama va baholash, uzilish va grace, natija va ball, kreditlar, ikkinchi forma, begona foydalanuvchi, yashirilgan savol.

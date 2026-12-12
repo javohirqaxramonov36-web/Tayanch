@@ -20,12 +20,18 @@ const { href, markaz = false } = Astro.props;
       <p class="narx"><strong>{satSotuv.narx}</strong> / {satSotuv.muddat} kun</p>
       <p>{satSotuv.pro} {satSotuv.tahlil}</p>
       <p>Bir martalik to‘lov. Avtomatik yangilanmaydi.</p>
-      <a class="t-tugma" href={href}>SAT Pro sotib olish</a>
+      <a class="t-tugma" href={href} data-sat-ochiq-pro>SAT Pro sotib olish</a>
     </article>
   </div>
   {markaz && <p class="max">SAT Max · 119 000 so‘m · Sotuvda emas</p>}
   {!markaz && <a href={yol('/uz/tariflar/')}>Barcha bo‘lim tariflari</a>}
 </section>
+
+<script>
+  import { satProTaklifiniOlcha } from '../../lib/sat/satProTaklif';
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-sat-ochiq-pro]').forEach(satProTaklifiniOlcha);
+</script>
 
 <style>
   .sat-tarif, .tarif-karta { display: grid; gap: var(--space-3); }

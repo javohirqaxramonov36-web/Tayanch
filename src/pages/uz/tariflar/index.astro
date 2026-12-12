@@ -1,9 +1,10 @@
 ---
 import Asosiy from '../../../layouts/Asosiy.astro';
 import SatSotuv from '../../../components/sat/SatSotuv.astro';
+import { satProXaridYoli } from '../../../data/savdoTariflari';
 import { yol } from '../../../lib/yol';
 
-const sat = `${yol('/uz/sat/hisob/obuna/')}?sotib-ol=1`;
+const sat = yol(satProXaridYoli);
 ---
 <Asosiy title="Tariflar" description="Tayanch Edu bo‘limlari uchun bepul imkoniyatlar, Pro tariflari va to‘lov shartlari." turi="umumiy" bolim="umumiy" holat="chop-etilgan" sahifaOxiri={false}>
   <div class="ichki tariflar">

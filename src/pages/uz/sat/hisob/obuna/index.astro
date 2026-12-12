@@ -19,11 +19,12 @@ import SatSotuv from '../../../../../components/sat/SatSotuv.astro';
 import UsageBar from '../../../../../components/sat/UsageBar.astro';
 import TolovUsullari from '../../../../../components/sat/TolovUsullari.astro';
 import Belgi from '../../../../../components/sat/TarifBelgi.astro';
+import { satProXaridYoli } from '../../../../../data/savdoTariflari';
 import { satTarif, usulNomi } from '../../../../../data/satTarif';
 import { yol } from '../../../../../lib/yol';
 
 const obunaYoli = yol('/uz/sat/hisob/obuna/');
-const kirish = `${yol('/uz/hisob/kirish/')}?keyin=${encodeURIComponent(obunaYoli)}`;
+const kirish = `${yol('/uz/hisob/kirish/')}?keyin=${encodeURIComponent(yol(satProXaridYoli))}`;
 const pullik = satTarif.tariflar.filter((t) => t.kod !== 'free');
 const usullar = satTarif.tolovUsullari.map((u) => usulNomi[u]);
 const usulMatn = usullar.length
@@ -238,6 +239,7 @@ const freeTavsif = 'Bepul tarifning amal qilish muddati cheklanmagan.';
 <script>
   import { hisobMijoz, rozilikHolati, rozilikYoli } from '../../../../../lib/hisob';
   import { track } from '../../../../../lib/metrika';
+  import { satProTaklifiniOlcha } from '../../../../../lib/sat/satProTaklif';
   import { funksiya, narxYozuv, tolovXatoMatni, tolovniEsla } from '../../../../../lib/sat/tolov';
   import { satTarif, type DavrKod } from '../../../../../data/satTarif';
   import { bayroqNomi, jadvalQatorlari, kvotaNomi, holatNomi, tarifQiymati } from '../../../../../data/satSavdoMatni';
@@ -428,6 +430,11 @@ const freeTavsif = 'Bepul tarifning amal qilish muddati cheklanmagan.';
     kartalarniYangila();
     if (ichi) ichi.hidden = false;
     if (ochiqTariflar) ochiqTariflar.hidden = true;
+    const sotibOl = $<HTMLButtonElement>('[data-tolov="pro"]');
+    if (sotibOl && !sotibOl.hidden) {
+      if (!sinovRejim && joriyKod === 'free') satProTaklifiniOlcha(sotibOl);
+      if (xaridSoralgan) sotibOl.focus();
+    }
   }
 
   async function yukla() {
