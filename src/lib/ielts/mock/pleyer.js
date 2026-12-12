@@ -3,6 +3,7 @@ import { BAND_JADVALI, LISTENING_JADVALI } from '../../../data/ielts/bandJadvali
 import { tozalaKorsatma, kalitlarniBelgila } from './korsatma';
 import { belgilashlarniOqi, belgilashQosh, belgilashOlib, kesishadimi, kesishganniOlib } from './belgilash';
 import { holatYoz } from '../../holat';
+import { ieltsPro } from '../../../data/ielts/pro';
 
 export function pleyerniBoshla(app, D, katalog, base) {
   const partial = (sec) => D.partialSections.includes(sec);
@@ -1211,6 +1212,17 @@ export function pleyerniBoshla(app, D, katalog, base) {
       var yozuv = { k: k, mid: D.id, title: D.title || st.title || D.id, u: location.pathname, sec: sec, c: sc ? sc.correct : null, t: sc ? sc.total : null,
         b: bm == null ? null : (bm.charAt(0) === '<' ? 0 : parseFloat(bm)), bm: bm, pr: !!st.practice, d: st.submittedAt, m: Math.max(1, Math.round(faol / 60000)) };
       if (yozuv.b !== null && !isFinite(yozuv.b)) { yozuv.b = null; yozuv.bm = null; }
+      if (sc) {
+        yozuv.vaqtMs = faol;
+        yozuv.turlar = {};
+        index(sec).list.forEach(function (savol) {
+          var t = yozuv.turlar[savol.g.type] ||= { togri: 0, jami: 0 };
+          savol.nums.forEach(function (n) {
+            t.jami++;
+            if (sc.res[n]?.ok) t.togri++;
+          });
+        });
+      }
       var ro = store.get('tayanch:ielts-natijalar'); if (!Array.isArray(ro)) ro = [];
       ro = ro.filter(function (x) { return x && x.k !== k; }); ro.push(yozuv);
       ro.sort(function (a, b) { return a.d - b.d; });
@@ -1251,6 +1263,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
     var left = rejim + '<div class="big"><div><small>Correct</small><strong>' + sc.correct + '<span>/' + total + '</span></strong></div>' + (showBand ? '<div><small>Estimated band</small><strong>' + bandMatn(sec, sc.correct) + '</strong></div>' : '') + '</div>' +
       (showBand && keyingiBand(sec, sc.correct) ? '<p class="maqsad">Next band ' + keyingiBand(sec, sc.correct).band + ': ' + keyingiBand(sec, sc.correct).kerak + ' more correct ' + (keyingiBand(sec, sc.correct).kerak === 1 ? 'answer' : 'answers') + '.</p>' : '') +
       '<a class="btn pri ckbtn" href="#check/' + sec + '">' + (sec === 'reading' ? 'Review in passage' : 'Review question by question') + '</a>' +
+      '<p><a class="btn" lang="uz" href="' + esc(media(ieltsPro.tahlilYoli)) + '">IELTS Pro tahlili</a></p>' +
       '<p class="note">' + (showBand ? 'Estimated practice band. ' : review(sec) ? 'This answer key is under review. The result is provisional. ' : (partial(sec) ? 'Partial practice set. ' : D.passagePractice ? 'Single passage practice. ' : 'Nonstandard test length. ')) + 'Time used: ' + used + ' min' + (st.deadline ? ' of ' + Math.round((st.deadline - st.startedAt) / 60000) : '') + '.' + ortiqMatn + pauzaMatn + '</p>' +
       '<b style="font-size:14px">By question type</b><div style="margin-top:8px">' + types.map(function (t) { return '<div class="tbar"><div class="tl"><span>' + esc(t.k) + '</span><span>' + t.c + ' / ' + t.t + '</span></div><div class="tr"><i style="width:' + Math.round(t.r * 100) + '%"></i></div></div>'; }).join('') + '</div>' +
       (weak && weak.r < 1 ? '<div class="nextbox"><b>Next step</b><br>' + esc(weak.k) + ' is your weakest type in this test. Practise it before the next mock.</div>' : '');

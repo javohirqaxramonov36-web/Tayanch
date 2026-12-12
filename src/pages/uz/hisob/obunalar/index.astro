@@ -3,6 +3,7 @@ import HisobKarta from '../../../../components/hisob/HisobKarta.astro';
 import HisobQorovul from '../../../../components/hisob/HisobQorovul.astro';
 import TarifTanlov from '../../../../components/TarifTanlov.astro';
 import { bolimlar } from '../../../../data/bolimlar';
+import { ieltsPro } from '../../../../data/ielts/pro';
 import { yol } from '../../../../lib/yol';
 ---
 <HisobKarta sahifa={{ nomi: 'Obunalarim', tavsif: "Qavat obunalaringiz va toʻlovlaringiz." }}>
@@ -18,6 +19,7 @@ import { yol } from '../../../../lib/yol';
             <h3>{b.nomi}</h3><p data-obuna-tarif></p><p data-obuna-muddat hidden></p>
             {b.slug === 'ai-academy' && <a href={yol('/uz/ai-academy/obuna/')}>AI Academy tarifi</a>}
             {b.slug === 'sat' && <a href={yol('/uz/sat/hisob/obuna/')}>Tarifni o‘zgartirish</a>}
+            {b.slug === 'ielts' && <a href={yol(ieltsPro.obunaYoli)}>IELTS tarifi</a>}
           </li>)}</ul>
         </section>
         <section class="obuna-tariflar" aria-labelledby="tariflar-sarlavha">

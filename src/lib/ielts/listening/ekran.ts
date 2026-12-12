@@ -1,4 +1,5 @@
 import { brauzerOmbori } from '../../navigator/ombor';
+import { ieltsPro } from '../../../data/ielts/pro';
 import { yol } from '../../yol';
 import { baholash } from '../reading/ball';
 import { urinishOmbori } from '../reading/ombor';
@@ -158,7 +159,7 @@ export function ishgaTushirListening(): void {
 
   function renderResult(attempt: Urinish, automatic = false): void {
     const score = baholash(test, attempt.answers);
-    result.innerHTML = `<h2 tabindex="-1">${automatic ? 'Time is up · ' : ''}${attempt.raw}/40</h2><ol class="ls-javoblar">${score.qatorlar.map((q) =>
+    result.innerHTML = `<h2 tabindex="-1">${automatic ? 'Time is up · ' : ''}${attempt.raw}/40</h2><p><a class="t-tugma t-tugma--ikkinchi" href="${qoch(yol(ieltsPro.tahlilYoli))}" lang="uz">IELTS Pro tahlili</a></p><ol class="ls-javoblar">${score.qatorlar.map((q) =>
       `<li><details><summary>${q.number}. ${q.togri ? 'Correct' : q.berilgan ? 'Incorrect' : 'Unanswered'}</summary><p lang="en">${qoch(q.prompt)}</p><p>Your answer <span lang="en">${qoch(q.sizning || '—')}</span></p><p>Answer key <span lang="en">${qoch(q.togriJavob)}</span></p><p lang="en">${qoch(q.explanation)}</p></details></li>`,
     ).join('')}</ol><details class="ls-transkript"><summary>Transcript</summary><div lang="en">${test.passages[0].paragraphs.map((p) => `<p>${qoch(p.text)}</p>`).join('')}</div></details>`;
     showWork(false);

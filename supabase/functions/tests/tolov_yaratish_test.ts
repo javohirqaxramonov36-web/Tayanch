@@ -205,6 +205,20 @@ Deno.test('qavat so\'rov tanasidan olinmaydi: SAT tarifining server javobi ishla
   assert.equal(h.inpay[0].returnUrl, `${SAYT}/uz/sat/hisob/tolov-natija/?tolov=${PID}`);
 });
 
+Deno.test('IELTS Pro checkout IELTS natija sahifasiga qaytadi', async () => {
+  const { d, h } = bogliqlik({
+    yaratish: {
+      data: { payment_id: PID, amount_uzs: 59000, period_days: 30, plan_code: 'ielts_pro', plan_name: 'Pro', bolim: 'ielts' },
+      error: null,
+    },
+  });
+  const r = await tolovYaratish(sorov({ tana: { plan_code: 'ielts_pro', bolim: 'sat' } }), d);
+  assert.equal(r.status, 200);
+  assert.deepEqual(h.rpc[0].args, { p_user: USER, p_plan_code: 'ielts_pro' });
+  assert.equal(h.inpay[0].description, 'Tayanch IELTS Pro, 30 kun');
+  assert.equal(h.inpay[0].returnUrl, `${SAYT}/uz/hisob/obunalar/ielts/tolov-natija/?tolov=${PID}`);
+});
+
 Deno.test('AI Academy to‘lovi shu qavatdagi natija sahifasiga qaytadi', async () => {
   const { d, h } = bogliqlik({
     yaratish: {
@@ -218,7 +232,7 @@ Deno.test('AI Academy to‘lovi shu qavatdagi natija sahifasiga qaytadi', async 
 });
 
 Deno.test('RPC qavati qo\'llanmasa: inPAY chaqirilmaydi, yangi to\'lov failed uchun yopiladi', async () => {
-  for (const bolim of ['ielts', 'noma_lum', '__proto__', 'constructor']) {
+  for (const bolim of ['top-admission', 'noma_lum', '__proto__', 'constructor']) {
     const { d, h } = bogliqlik({
       yaratish: {
         data: { payment_id: PID, amount_uzs: 1000, period_days: 30, plan_code: 'pro', plan_name: 'Pro', bolim },
@@ -269,7 +283,7 @@ Deno.test('RPC qavati yo\'q yoki yaroqsiz: 500, inPAY chaqirilmaydi', async () =
 });
 
 Deno.test('pending to\'lov qavati qo\'llanmasa: 409, havola berilmaydi va yozuv saqlanadi', async () => {
-  for (const bolim of ['ielts', 'noma_lum', '__proto__', 'constructor']) {
+  for (const bolim of ['top-admission', 'noma_lum', '__proto__', 'constructor']) {
     const { d, h } = bogliqlik({
       ochiq: { payment_id: PID, checkout_url: 'https://inpay.uz/checkout/eski', bolim },
     });

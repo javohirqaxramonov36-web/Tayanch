@@ -1,0 +1,47 @@
+---
+import HisobKarta from '../../../../../components/hisob/HisobKarta.astro';
+import TolovUsullari from '../../../../../components/sat/TolovUsullari.astro';
+import { ieltsPro } from '../../../../../data/ielts/pro';
+import { yol } from '../../../../../lib/yol';
+
+const keyin = yol(ieltsPro.obunaYoli);
+const kirish = `${yol('/uz/hisob/kirish/')}?keyin=${encodeURIComponent(keyin)}`;
+---
+<HisobKarta sahifa={{ nomi: 'IELTS Pro', tavsif: 'IELTS bo‘limi uchun alohida Tayanch obunasi.' }}>
+  <div class="hisob-karta t-shisha t-shisha--zich reja" data-ielts-obuna>
+    <h2>IELTS obunasi</h2>
+    <p class="narx"><strong data-narx>{ieltsPro.narx}</strong> / <span data-kun>{ieltsPro.kun}</span> kun</p>
+    <ul>
+      <li>Oyiga 4 ta to‘liq Reading va 4 ta to‘liq Listening.</li>
+      <li>Xato turlari, vaqt sarfi va rivojlanish tarixi.</li>
+    </ul>
+    <p>Bir martalik to‘lov. Obuna avtomatik yangilanmaydi.</p>
+    <TolovUsullari til="uz" />
+    <p role="status" class="xabar" data-holat></p>
+    <div class="amallar">
+      <a class="t-tugma" href={kirish} data-kirish hidden>Xarid uchun kirish</a>
+      <button type="button" class="t-tugma" data-sotib-ol hidden>IELTS Pro sotib olish</button>
+      <a class="t-tugma t-tugma--ikkinchi" href={yol(ieltsPro.tahlilYoli)} data-tahlil hidden>Tahlilni ochish</a>
+      <button type="button" class="t-tugma t-tugma--ikkinchi" data-qayta hidden>Qayta urinish</button>
+    </div>
+    <p class="huquqiy"><a href={yol('/uz/oferta/')}>Ommaviy oferta</a><a href={yol('/uz/qaytarish/')}>Pulni qaytarish</a></p>
+  </div>
+  <p><a href={yol('/uz/tariflar/')}>Barcha tariflar</a></p>
+</HisobKarta>
+
+<script>
+  import { ieltsProObunaniUla } from '../../../../../lib/ielts/proObuna';
+  const root = document.querySelector<HTMLElement>('[data-ielts-obuna]');
+  if (root) ieltsProObunaniUla(root);
+</script>
+
+<style>
+  .reja { display: grid; gap: var(--space-4); }
+  .reja [hidden], .xabar:empty { display: none; }
+  .reja :is(h2, p, ul) { margin: 0; }
+  .reja ul { padding-inline-start: var(--space-5); }
+  .narx strong { font-size: var(--text-h3-size); font-variant-numeric: tabular-nums; }
+  .amallar, .huquqiy { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .amallar:not(:has(:not([hidden]))) { display: none; }
+  .huquqiy a { display: inline-flex; align-items: center; min-height: var(--size-touch-min); }
+</style>

@@ -11,6 +11,7 @@ import { saytListeningTestlari } from '../../../lib/ielts/listening/saytTestlari
 import { saytTestlari } from '../../../lib/ielts/reading/saytTestlari';
 import { savolRaqamlari } from '../../../lib/ielts/reading/sxema';
 import { yol } from '../../../lib/yol';
+import { ieltsPro } from '../../../data/ielts/pro';
 import { mockKatalogYoli } from '../../../lib/ielts/mock/katalog';
 
 const manba = (id: string) => manbalar.find((m) => m.id === id)!;
@@ -93,6 +94,7 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
     <section class="panel karta" aria-labelledby="panel-h" data-mock-panel hidden>
       <div class="panel-top">
         <h2 id="panel-h">Your mock tests</h2>
+        <a href={yol(ieltsPro.tahlilYoli)} lang="uz">IELTS Pro tahlili</a>
         <p class="kichik">The band is an estimate and is shown only for a full 40-question test.</p>
         <div class="panel-sinxron">
           <p class="kichik" data-panel-sinxron-matn role="status">Results are saved in this browser.</p>

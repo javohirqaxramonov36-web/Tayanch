@@ -1,6 +1,7 @@
 ---
 import Asosiy from '../../../layouts/Asosiy.astro';
 import SatSotuv from '../../../components/sat/SatSotuv.astro';
+import { ieltsPro } from '../../../data/ielts/pro';
 import { satProXaridYoli } from '../../../data/savdoTariflari';
 import { yol } from '../../../lib/yol';
 
@@ -18,9 +19,10 @@ const sat = yol(satProXaridYoli);
       <dl>
         <dt>Bepul tarif · Pro ishga tushgach</dt>
         <dd>Oyiga 1 ta to‘liq Reading va 1 ta to‘liq Listening, natija va javob izohlari. Ochiq darslar bepul.</dd>
-        <dt>IELTS Pro · tayyorlanmoqda</dt>
-        <dd>59 000 so‘m / 30 kun. Oyiga 4 ta Reading va 4 ta Listening, xato turlari, vaqt sarfi va rivojlanish tarixi. Bir martalik to‘lov.</dd>
+        <dt>IELTS Pro</dt>
+        <dd>{ieltsPro.narx} / {ieltsPro.kun} kun. Oyiga 4 ta Reading va 4 ta Listening, xato turlari, vaqt sarfi va rivojlanish tarixi. Bir martalik to‘lov.</dd>
       </dl>
+      <div><a class="t-tugma t-tugma--ikkinchi" href={yol(ieltsPro.obunaYoli)}>IELTS Pro’ni ko‘rish</a></div>
     </section>
     <section aria-labelledby="ariza-tarif">
       <h2 id="ariza-tarif">Top Admission</h2>
