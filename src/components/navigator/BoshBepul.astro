@@ -8,7 +8,7 @@ import { bepulImkoniyatlar } from '../../data/boshSahifa';
   <div class="bb-chap">
     <p class="bb-yorliq">Bepul · 0 soʻm</p>
     <h2 id="bb-h" class="nav-nom bb-sarlavha">Hamma qavatning bepul qismi ochiq</h2>
-    <ul class="bb-royxat">{bepulImkoniyatlar.map((x) => <li>{x}</li>)}</ul>
+    <ul class="bb-royxat">{bepulImkoniyatlar.filter((x) => import.meta.env.PUBLIC_IELTS_PULLI !== '1' || !x.startsWith('IELTS')).map((x) => <li>{x}</li>)}</ul>
   </div>
   <div class="bb-ong">
     <a class="t-tugma bb-tugma" href="#qavat-tanlash" data-qavat-tanlash>

@@ -15,6 +15,7 @@ export default defineConfig({
   base,
   trailingSlash: 'always',
   output: 'static',
+  build: { assets: process.env.TAYANCH_IELTS_XUSUSIY_ASSETLAR === '1' ? '_ielts-pro' : '_astro' },
   integrations: [sitemap()],
   // Hisob (Supabase Auth). Faqat ochiq qiymatlar: loyiha URL'i va ochiq (publishable/anon) kalit.
   // Build paytida sahifaga yoziladi. Qiymat bo'lmasa sayt baribir quriladi, hisob sahifalari
