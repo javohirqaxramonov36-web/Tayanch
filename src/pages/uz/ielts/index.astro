@@ -53,7 +53,7 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
 >
   <div class="ichki ielts" data-ielts-bosh={JSON.stringify(malumot)}>
     <QavatFoto bolim="ielts" />
-    <section class="hero" aria-labelledby="ielts-h">
+    <section class="hero ielts-glass" aria-labelledby="ielts-h">
       <div class="hero-matn">
         <p class="ustki">IELTS section · independent prep</p>
         <h1 id="ielts-h">Prepare for IELTS on your own, with a plan.</h1>
@@ -408,7 +408,7 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
 <style>
   .ielts { display: grid; gap: var(--space-10); padding-top: var(--space-4); }
   .ielts [hidden] { display: none !important; }
-  .hero { display: grid; gap: var(--space-8); padding: var(--space-6); border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-xl); background: var(--qavat-fon-shisha); box-shadow: var(--shadow-2); }
+  .hero { display: grid; gap: var(--space-8); padding: var(--space-6); }
   .hero-matn, .format, .bolim, .karta, .davom { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); min-width: 0; }
   .hero h1 { font-size: var(--text-h1-size); line-height: var(--text-h1-lh); letter-spacing: var(--text-h1-ls); }
   .ustki { font-size: var(--text-caption-size); line-height: var(--text-caption-lh); font-weight: var(--text-caption-weight); color: var(--color-text-secondary); }
@@ -485,6 +485,4 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
     .amallar, .amallar .t-tugma, .davom .t-tugma { width: 100%; }
     .strelka { display: none; }
   }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .hero { background: var(--color-surface); } }
-  @media (prefers-reduced-transparency: reduce) { .hero { background: var(--color-surface); } }
 </style>
