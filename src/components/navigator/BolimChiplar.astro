@@ -14,6 +14,7 @@ const nom = (slug: string, nomi: string) => slug === 'navigator' ? (EN ? 'Home' 
 ---
 <nav class="bc" aria-label={EN ? 'Sections' : 'Boʻlimlar'} lang={EN ? 'en' : 'uz'} data-bc>
   <ul class="bc-royxat" role="list">
+    <li><a class:list={['bc-chip', { faol: aktiv === yol('/uz/tariflar/') }]} href={yol('/uz/tariflar/')} aria-current={aktiv === yol('/uz/tariflar/') ? 'page' : undefined}>{EN ? 'Pricing' : 'Tariflar'}</a></li>
     {qavatlar.map((q) => {
       const bosh = yol(q.manzil);
       const shu = q.slug === 'navigator' ? aktiv === yol('/uz/') : aktiv.startsWith(bosh);

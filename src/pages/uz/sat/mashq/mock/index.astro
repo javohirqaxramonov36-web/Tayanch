@@ -7,6 +7,7 @@ import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
 import MockUslub from '../../../../../components/sat/MockUslub.astro';
 import TarifDialog from '../../../../../components/sat/TarifDialog.astro';
 import ManbaBlok from '../../../../../components/ManbaBlok.astro';
+import { satProXaridYoli } from '../../../../../data/savdoTariflari';
 import { satSahifalar } from '../../../../../data/satSahifalar';
 import { yol } from '../../../../../lib/yol';
 
@@ -31,8 +32,7 @@ const TUZILMA = [
   <MockUslub />
   <div class="ichki mk mk-kirish" id="mk-kirish"
     data-imtihon-url={yol('/uz/sat/mashq/mock/imtihon/')}
-    data-kirish-url={yol('/uz/hisob/kirish/')}
-    data-rejalar-url={yol('/uz/sat/hisob/obuna/')}>
+    data-kirish-url={yol('/uz/hisob/kirish/')}>
     <section class="bosh" aria-labelledby="mk-h">
       <p class="pill-qator"><span class="pill">Practice</span></p>
       <h1 id="mk-h">Mock test</h1>
@@ -45,7 +45,7 @@ const TUZILMA = [
       <h2 class="mk-karta-h" id="holat-h" tabindex="-1">Checking your mock tests…</h2>
       <p class="mk-matn" id="holat-matn"></p>
       <p class="mk-matn" id="kredit" hidden></p>
-      <p class="mk-ogoh" id="kredit-tugadi" tabindex="-1" hidden><span id="kredit-tugadi-matn"></span> <a id="rejalar" href="#">See plans</a></p>
+      <p class="mk-ogoh" id="kredit-tugadi" lang="uz" tabindex="-1" hidden><span id="kredit-tugadi-matn"></span> <a id="rejalar" href={yol(satProXaridYoli)} lang="uz" hidden>SAT Pro sotib olish</a></p>
       <div class="mk-amal">
         <button type="button" class="t-tugma sat-tugma--kok" id="boshla" hidden>Start a new mock test</button>
         <a class="t-tugma sat-tugma--kok" id="davom" hidden href="#">Resume your mock</a>
@@ -105,12 +105,13 @@ const TUZILMA = [
       tekshirilmagan={sahifa.tekshirilmagan}
     />
   </div>
-  <TarifDialog />
+  <TarifDialog til="uz" />
 </BolimQobiq>
 
 <script>
   import { hisobMijoz } from '../../../../../lib/hisob';
   import { kreditMatni, mockXatosi, BOLIM_NOMI, type MockApi, type MockStatus, type MockTarixBand } from '../../../../../lib/sat/mock';
+  import { satProTaklifiniOlcha } from '../../../../../lib/sat/satProTaklif';
   import { tiklanishYozuv } from '../../../../../lib/sat/usageBar';
   import { supabaseTaklifManba, tarifTaklifiniOch, type TaklifManba } from '../../../../../lib/sat/tarifDialog';
 
@@ -157,10 +158,15 @@ const TUZILMA = [
     k.hidden = false;
     k.textContent = `New mock tests: ${yangi.matn}. Retakes: ${qayta.matn}.`;
     const tugadi = $('kredit-tugadi');
-    tugadi.hidden = yangi.qoldi;
-    if (!yangi.qoldi) {
-      $('kredit-tugadi-matn').textContent = `You have used your new mock tests for now. ${tiklanishYozuv(s.credits.mock_first.per, s.credits.mock_first.resets_at).replace(/\.?$/, '.')} Your past results stay saved.`;
-      $<HTMLAnchorElement>('rejalar').href = ildiz.dataset.rejalarUrl!;
+    tugadi.hidden = yangi.qoldi && qayta.qoldi;
+    if (!tugadi.hidden) {
+      const nom = !yangi.qoldi && !qayta.qoldi ? 'Yangi test va qayta urinish' : yangi.qoldi ? 'Qayta urinish' : 'Yangi test';
+      const chegara = yangi.qoldi ? s.credits.mock_retake : s.credits.mock_first;
+      const tiklanish = tiklanishYozuv(chegara.per, chegara.resets_at, 'uz');
+      $('kredit-tugadi-matn').textContent = `${nom} limiti tugadi. ${tiklanish}. Avvalgi natijalar saqlanadi.`;
+      const rejalar = $<HTMLAnchorElement>('rejalar');
+      rejalar.hidden = s.plan.code !== 'free';
+      if (!rejalar.hidden && !qidiruv) satProTaklifiniOlcha(rejalar);
     }
     return { yangi: yangi.qoldi, qayta: qayta.qoldi };
   }
@@ -261,7 +267,12 @@ const TUZILMA = [
         elon('No mock test credits left.');
         await yukla(true);
         const xabar = $('kredit-tugadi');
-        if (taklifManba) void tarifTaklifiniOch(taklifManba, 'You have used your new mock tests for now. Your past results stay saved.', xabar.hidden ? null : xabar);
+        if (taklifManba) {
+          const nom = formId ? 'Qayta urinish' : 'Yangi test';
+          void tarifTaklifiniOch(taklifManba,
+            `${nom} limiti tugadi. Avvalgi natijalar saqlanadi.`,
+            xabar.hidden ? null : xabar, 'Test limiti tugadi', !qidiruv);
+        }
         return;
       }
       if (t === 'ochiq' || t === 'tayyor-emas') return yukla(true);

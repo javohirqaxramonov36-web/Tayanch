@@ -10,28 +10,28 @@ export type { FunksiyaNatija };
 export const funksiya = <T>(nomi: 'tolov-yaratish' | 'inpay-holat', tana: Record<string, unknown>): Promise<FunksiyaNatija<T>> =>
   umumiyFunksiya<T>(nomi, tana);
 
-/** Xato kodi -> foydalanuvchi matni (inglizcha). Sabab tafsiloti faqat server logida. */
+/** Xato kodi -> foydalanuvchi matni (o‘zbekcha). Sabab tafsiloti faqat server logida. */
 export function tolovXatoMatni(kod: string): string {
   switch (kod) {
     case 'payments_unavailable':
-      return 'Payments are temporarily unavailable. Please try again later.';
+      return 'To‘lov xizmati vaqtincha ishlamayapti. Keyinroq qayta urining.';
     case 'plan_not_available':
     case 'plan_not_found':
     case 'period_not_available':
-      return 'This plan is not available yet.';
+      return 'Ushbu tarif hozircha sotuvda yo‘q.';
     case 'too_many_payments':
-      return 'Too many payment attempts. Please wait an hour and try again.';
+      return 'To‘lov urinishlari juda ko‘p. Bir soatdan keyin qayta urining.';
     case 'network_error':
-      return 'Could not reach the server. Check your connection and try again.';
+      return 'Serverga ulanib bo‘lmadi. Internetni tekshirib, qayta urining.';
     case 'server_not_configured':
-      return 'Payments are not set up on this site yet.';
+      return 'To‘lov xizmati hozircha sozlanmagan.';
     default:
-      return 'Something went wrong. Please try again.';
+      return 'Xato yuz berdi. Qayta urinib ko‘ring.';
   }
 }
 
-/** "149,000 so'm" (butun so'm, inglizcha guruhlash). */
-export const narxYozuv = (som: number) => `${new Intl.NumberFormat('en-US').format(som)} so'm`;
+/** Narxni butun so‘mda chiqaramiz. */
+export const narxYozuv = (som: number) => `${new Intl.NumberFormat('uz-UZ').format(som)} so‘m`;
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

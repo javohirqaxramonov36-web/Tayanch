@@ -8,10 +8,12 @@
 //   klaviaturasi ustiga chiqmasin), fokus ketganda qaytadi. Hamburger panel ochiq bo'lsa yashirinadi (panel pastini yopmasin).
 // Sahifa pastida body'ga --size-sat-tabbar-joy + safe area bo'shliq: oxirgi kontent (SatEslatma) yopilmaydi.
 // SatFokus (test, sessiya, mock, lug'at, kurs) sahifalarida yo'q: faqat BolimQobiq ulaydi. localStorage yo'q.
+import { satSavdoMenyuNomi } from '../../data/satSavdoMatni';
 import { satYonGuruhlar } from '../../data/satSahifalar';
 import { satQism, satTablar, type SatTabKalit } from '../../lib/sat/satTab';
 import { yol } from '../../lib/yol';
 
+const { til = 'en' } = Astro.props as { til?: 'uz' | 'en' };
 const tablar = satTablar(
   satYonGuruhlar.map((g) => ({ nomi: g.nomi, qismlar: g.qismlar.flatMap((q) => q.sahifalar.map((s) => s.qism)) })),
   satQism(Astro.url.pathname),
@@ -26,13 +28,13 @@ const ikonkalar: Record<SatTabKalit, string> = {
   plan: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15l2 2 4-4"/>',
 };
 ---
-<nav class="sat-tabbar-orami" aria-label="SAT sections" lang="en" data-sat-tab>
+<nav class="sat-tabbar-orami" aria-label={til === 'uz' ? 'SAT bo‘limlari' : 'SAT sections'} lang={til} data-sat-tab>
   <ul class="sat-tabbar">
     {tablar.map((t) => (
       <li>
         <a class="sat-tab" href={yol(`/uz/sat/${t.qism}`)} aria-current={t.joriy}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={ikonkalar[t.kalit]} />
-          <span class="sat-tab-nom">{t.nomi}</span>
+          <span class="sat-tab-nom">{til === 'uz' ? satSavdoMenyuNomi(t.nomi) : t.nomi}</span>
         </a>
       </li>
     ))}

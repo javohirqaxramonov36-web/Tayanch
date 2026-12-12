@@ -2,6 +2,8 @@
 // Yopilgandan keyingi ish (fokusni qaytarish) yopuvchi funksiyada bajariladi: skript bilan close() da
 // 'close' hodisasi kelmasligi mumkin (ilova brauzeri), shuning uchun hodisaga tayanilmaydi.
 import { satTarif, jadvalQatorlari, kvotaNomi } from '../../data/satTarif';
+import { jadvalQatorlari as uzQatorlar, kvotaNomi as uzKvotaNomi, tarifQiymati } from '../../data/satSavdoMatni';
+import { satProTaklifiniOlcha } from './satProTaklif';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { kartaRoyxati, taqqoslashJadvali, type KartaBand, type TarifManba } from './tarifJadval';
 
@@ -14,12 +16,14 @@ export interface TarifDialogMalumot {
 }
 
 /** plans qatorlaridan tavsiya tarif (satTarif.tavsiya) ro'yxati. Tarif bazada yo'q (faol emas) bo'lsa null. */
-export function tavsiyaRoyxati(tariflar: readonly (TarifManba & { name?: string })[]): { nomi: string; royxat: KartaBand[] } | null {
+export function tavsiyaRoyxati(tariflar: readonly (TarifManba & { name?: string })[], til = 'en'): { nomi: string; royxat: KartaBand[] } | null {
   const kod = satTarif.tavsiya;
   const t = tariflar.find((x) => x.code === kod);
   if (!t) return null;
-  const jadval = taqqoslashJadvali(tariflar, [kod], jadvalQatorlari, kvotaNomi);
-  return { nomi: t.name ?? satTarif.tariflar.find((x) => x.kod === kod)?.nomi ?? kod, royxat: kartaRoyxati(jadval, kod, t.features) };
+  const uz = til === 'uz';
+  const jadval = taqqoslashJadvali(tariflar, [kod], uz ? uzQatorlar : jadvalQatorlari, uz ? uzKvotaNomi : kvotaNomi);
+  const royxat = kartaRoyxati(jadval, kod, uz ? undefined : t.features);
+  return { nomi: t.name ?? satTarif.tariflar.find((x) => x.kod === kod)?.nomi ?? kod, royxat };
 }
 
 let ochgan: HTMLElement | null = null;
@@ -56,10 +60,12 @@ export function tarifDialogOch(m: TarifDialogMalumot, qaytishFokus: HTMLElement 
   $('[data-td-matn]').textContent = m.matn;
   const royxat = m.royxat ?? [];
   $('[data-td-tarif]').hidden = royxat.length === 0;
-  $('[data-td-tarif-sarlavha]').textContent = `What ${m.tarifNomi ?? 'Pro'} includes`;
+  const uz = d.lang === 'uz';
+  const tarifNomi = m.tarifNomi ?? 'Pro';
+  $('[data-td-tarif-sarlavha]').textContent = uz ? `${tarifNomi} imkoniyatlari` : `What ${tarifNomi} includes`;
   $('[data-td-royxat]').replaceChildren(...royxat.map((b) => {
     const li = document.createElement('li');
-    if (b.qiymat) li.append(Object.assign(document.createElement('b'), { textContent: `${b.nomi}:` }), ` ${b.qiymat}`);
+    if (b.qiymat) li.append(Object.assign(document.createElement('b'), { textContent: `${b.nomi}:` }), ` ${uz ? tarifQiymati(b.qiymat) : b.qiymat}`);
     else li.textContent = b.nomi;
     return li;
   }));
@@ -93,10 +99,14 @@ export function supabaseTaklifManba(c: SupabaseClient): TaklifManba {
  * Tavsiya tarifdagi (Pro) foydalanuvchiga ochilmaydi: undan yuqori ochiq tarif yo'q. Qaytaradi: ochildimi.
  * Limit oldindan ma'lum bo'lsa sahifa tugmani o'chiq qiladi va sababini yozadi: bu funksiya chaqirilmaydi.
  */
-export async function tarifTaklifiniOch(manba: TaklifManba, matn: string, qaytishFokus: HTMLElement | null, sarlavha?: string): Promise<boolean> {
+export async function tarifTaklifiniOch(manba: TaklifManba, matn: string, qaytishFokus: HTMLElement | null, sarlavha?: string, olchov = true): Promise<boolean> {
   const [kod, tariflar] = await Promise.all([manba.joriyKod().catch(() => null), manba.tariflar().catch(() => [])]);
-  if (kod === satTarif.tavsiya) return false;
-  const t = tavsiyaRoyxati(tariflar);
+  if (kod && kod !== 'free') return false;
+  const t = tavsiyaRoyxati(tariflar, dialog()?.lang);
   tarifDialogOch({ sarlavha, matn, tarifNomi: t?.nomi, royxat: t?.royxat }, qaytishFokus);
+  if (olchov && t) {
+    const havola = dialog()?.querySelector<HTMLAnchorElement>('[data-td-rejalar]');
+    if (havola) satProTaklifiniOlcha(havola);
+  }
   return true;
 }

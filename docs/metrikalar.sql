@@ -121,3 +121,16 @@ where p.status = 'paid'
   and p.raw -> 'inpay' ->> 'livemode' = 'true'
 group by 1, 2
 order by 1, 2;
+
+-- 7. SAT Pro savdosi: Toshkent kuni bo'yicha oxirgi 30 kun (bugun ham kiradi).
+-- Har qatorda har qadamga bir hisobdan bir marta. Qadamlar boshqa kunlarda sodir bo'lishi mumkin.
+-- Mock va Pro taklifi statistikani ulashuvchi hisoblardan; ushbu ikki hodisa migratsiyadan keyin yozila boshlaydi.
+-- Taklif: SAT Pro xarid havolasi yoki tugmasi ekran ichiga kirganda yoki bosilganda.
+-- Boshlagan: jonli SAT Pro inPAY kassasi yaratildi. Kun inPAY created bilan, eski yozuvda Tayanch created_at bilan.
+-- Muvaffaqiyatli: server tasdiqlagan jonli SAT Pro to'lovi. Keyinchalik qaytarilgan to'lov o'sha kundagi
+-- muvaffaqiyatli urinish bo'lib qoladi. Bu jadval daromadni hisoblamaydi.
+-- livemode=false yoki livemode yo'q to'lov ikkala to'lov ustunidan ham chiqariladi.
+with bugun as (select (now() at time zone 'Asia/Tashkent')::date as kun)
+select hisobot.*
+from bugun b cross join lateral private.sat_pro_daily(b.kun - 29, b.kun) hisobot
+order by hisobot.kun;

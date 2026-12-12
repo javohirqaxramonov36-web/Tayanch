@@ -4,7 +4,6 @@ import onestLatin from '@fontsource-variable/onest/files/onest-latin-wght-normal
 import onestSymbols from '@fontsource-variable/onest/files/onest-symbols-wght-normal.woff2?url';
 import Asosiy from '../../layouts/Asosiy.astro';
 import DeadlineRoyxati from '../../components/DeadlineRoyxati.astro';
-import BoshTariflar from '../../components/BoshTariflar.astro';
 import BoshBento from '../../components/navigator/BoshBento.astro';
 import BoshYakun from '../../components/navigator/BoshYakun.astro';
 import BinoChiroqlari from '../../components/navigator/BinoChiroqlari.astro';
@@ -114,7 +113,10 @@ const tuzilganMalumot = {
       <DeadlineRoyxati faqatKelajak limit={3} />
       <a href={yol('/uz/deadline/')}>Hamma muddatlar →</a>
     </section>
-    <BoshTariflar />
+    <section class="home-deadlines" aria-labelledby="home-tarif">
+      <h2 id="home-tarif" class="nav-nom">Tariflar</h2>
+      <a href={yol('/uz/tariflar/')}>Barcha tariflarni ko‘rish →</a>
+    </section>
     <BoshYakun />
   </div>
 </Asosiy>

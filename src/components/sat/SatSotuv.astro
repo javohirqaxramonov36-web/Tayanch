@@ -1,0 +1,47 @@
+---
+import { satSotuv } from '../../data/savdoTariflari';
+import { yol } from '../../lib/yol';
+
+interface Props {
+  href: string;
+  markaz?: boolean;
+}
+const { href, markaz = false } = Astro.props;
+---
+<section class="sat-tarif" data-sat-sotuv aria-labelledby="sat-sotuv-h">
+  <h2 id="sat-sotuv-h">SAT®</h2>
+  <div class="sat-tariflar">
+    <article class="t-shisha t-shisha--zich tarif-karta">
+      <h3>Bepul</h3>
+      <p>{satSotuv.bepul}</p>
+    </article>
+    <article class="t-shisha t-shisha--zich tarif-karta pro">
+      <h3>SAT Pro</h3>
+      <p class="narx"><strong>{satSotuv.narx}</strong> / {satSotuv.muddat} kun</p>
+      <p>{satSotuv.pro} {satSotuv.tahlil}</p>
+      <p>Bir martalik to‘lov. Avtomatik yangilanmaydi.</p>
+      <a class="t-tugma" href={href} data-sat-ochiq-pro>SAT Pro sotib olish</a>
+    </article>
+  </div>
+  {markaz && <p class="max">SAT Max · 119 000 so‘m · Sotuvda emas</p>}
+  {!markaz && <a href={yol('/uz/tariflar/')}>Barcha bo‘lim tariflari</a>}
+</section>
+
+<script>
+  import { satProTaklifiniOlcha } from '../../lib/sat/satProTaklif';
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-sat-ochiq-pro]').forEach(satProTaklifiniOlcha);
+</script>
+
+<style>
+  .sat-tarif, .tarif-karta { display: grid; gap: var(--space-3); }
+  .sat-tariflar { display: grid; gap: var(--space-4); }
+  .tarif-karta { align-content: start; padding: var(--space-5); border-radius: var(--radius-lg); }
+  .pro { border-color: var(--color-text-primary); }
+  .tarif-karta :is(p, h3), .sat-tarif h2, .max { margin: 0; }
+  .narx strong { font-size: var(--text-h3-size); }
+  .tarif-karta a { justify-self: start; margin-block-start: var(--space-2); }
+  @media (min-width: 768px) {
+    .sat-tariflar { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  }
+</style>

@@ -12,31 +12,32 @@ const obuna = yol('/uz/sat/hisob/obuna/');
 ---
 <BolimQobiq
   sahifaSinfi="sat t-fon"
-  title="Payment status · SAT"
-  description="Checks the status of your Tayanch SAT payment with inPAY after you return from the checkout page."
+  title="To‘lov holati · SAT"
+  til="uz"
+  description="inPAY orqali amalga oshirilgan SAT to‘lovining holati."
   turi="vosita"
-  yol={['Account']}
+  yol={['Hisob']}
   bolim="sat"
   holat="qoralama"
 >
   <div class="ichki natija">
-    <p class="ogoh" data-yoq hidden>Accounts are not available on this site yet.</p>
+    <p class="ogoh" data-yoq hidden>Hisob xizmati hozircha mavjud emas.</p>
 
     <section class="karta" aria-labelledby="natija-sarlavha" data-oyna hidden>
       <span class="belgi" data-belgi aria-hidden="true"></span>
       <div class="xabar" role="status" aria-live="polite">
-        <h1 id="natija-sarlavha" tabindex="-1" data-sarlavha>Checking your payment…</h1>
-        <p class="lead" data-matn>This usually takes a few seconds. You can keep this page open.</p>
+        <h1 id="natija-sarlavha" tabindex="-1" data-sarlavha>To‘lov tekshirilmoqda…</h1>
+        <p class="lead" data-matn>Bu odatda bir necha soniya oladi.</p>
       </div>
       <p class="kichik ikkinchi" data-raqam hidden></p>
       {satTarif.aloqa && (
         <p class="kichik" data-aloqa hidden>
-          Questions about a payment? <a href={satTarif.aloqa.havola} rel="noopener">{satTarif.aloqa.matn}</a>
+          To‘lov bo‘yicha savolingiz bormi? <a href={satTarif.aloqa.havola} rel="noopener">{satTarif.aloqa.matn}</a>
         </p>
       )}
       <div class="amallar">
-        <button type="button" class="t-tugma sat-tugma--kok" data-qayta hidden>Check again</button>
-        <a class="t-tugma t-tugma--ikkinchi" href={obuna} data-obuna>Back to Subscription</a>
+        <button type="button" class="t-tugma sat-tugma--kok" data-qayta hidden>Qayta tekshirish</button>
+        <a class="t-tugma t-tugma--ikkinchi" href={obuna} data-obuna>Obuna sahifasiga qaytish</a>
       </div>
     </section>
   </div>
@@ -57,11 +58,11 @@ const obuna = yol('/uz/sat/hisob/obuna/');
   const aloqa = document.querySelector<HTMLElement>('[data-aloqa]');
 
   const MATN: Record<Holat, [string, string]> = {
-    tekshirilmoqda: ['Checking your payment…', 'This usually takes a few seconds. You can keep this page open.'],
-    success: ['Payment confirmed', 'Your plan is active. Thank you.'],
-    failed: ['Payment did not go through', 'Your plan has not changed. You can try again from the Subscription page.'],
-    kutish: ['Payment not confirmed yet', 'We will update your plan as soon as the payment is confirmed.'],
-    topilmadi: ['No payment to check', 'We could not find a payment for this account. Open the Subscription page to start one.'],
+    tekshirilmoqda: ['To‘lov tekshirilmoqda…', 'Bu odatda bir necha soniya oladi.'],
+    success: ['To‘lov tasdiqlandi', 'SAT obunangiz faollashdi.'],
+    failed: ['To‘lov amalga oshmadi', 'Obuna sahifasida qayta urinishingiz mumkin.'],
+    kutish: ['To‘lov tasdiqlanishi kutilmoqda', 'To‘lov tasdiqlangach tarifingiz avtomatik yangilanadi.'],
+    topilmadi: ['To‘lov topilmadi', 'Yangi to‘lovni obuna sahifasidan boshlashingiz mumkin.'],
   };
   // DS: chiziqli inline SVG (currentColor), holat so'zi sarlavhada. Statik satrlar, foydalanuvchi ma'lumoti yo'q
   const svg = (d: string) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -85,8 +86,8 @@ const obuna = yol('/uz/sat/hisob/obuna/');
     qayta.hidden = h !== 'kutish';
     if (aloqa) aloqa.hidden = h !== 'kutish' && h !== 'failed';
     raqamEl.hidden = !(paymentId && (h === 'kutish' || h === 'failed'));
-    if (paymentId) raqamEl.textContent = `Payment reference: ${paymentId}. Keep it if you contact us.`;
-    obunaHavola.textContent = h === 'success' ? 'Go to your plan' : 'Back to Subscription';
+    if (paymentId) raqamEl.textContent = `To‘lov raqami — ${paymentId}. Murojaat uchun saqlab qo‘ying.`;
+    obunaHavola.textContent = h === 'success' ? 'Obunani ko‘rish' : 'Obuna sahifasiga qaytish';
     obunaHavola.className = `t-tugma ${h === 'kutish' ? 't-tugma--ikkinchi' : 'sat-tugma--kok'}`;
   }
 
@@ -123,7 +124,7 @@ const obuna = yol('/uz/sat/hisob/obuna/');
   // hisobQorovul rozilikni ham tekshiradi: profiles o'qib bo'lmasa va'da rad etiladi (darvoza yopiq).
   yukla().catch(() => {
     const el = $('[data-yoq]');
-    el.textContent = "We couldn't read your account. Refresh the page to try again.";
+    el.textContent = "Hisobni yuklab bo‘lmadi. Sahifani yangilab qayta urining.";
     el.setAttribute('role', 'alert');
     el.hidden = false;
   });

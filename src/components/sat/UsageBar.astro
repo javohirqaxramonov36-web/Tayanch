@@ -6,6 +6,7 @@
 import { yol } from '../../lib/yol';
 
 interface Props {
+  til?: 'en' | 'uz';
   /** Sarlavha elementi id si (sahifadagi h2/h3). */
   sarlavhaId?: string;
   /** Limit tugaganda "See plans" havolasi. */
@@ -13,13 +14,13 @@ interface Props {
   /** Qatorlar kichik kartalar to'rida (Obuna sahifasi): kompyuterda 2-3 ustun, telefonda 1. */
   tor?: boolean;
 }
-const { sarlavhaId, rejalar = true, tor = false } = Astro.props;
+const { sarlavhaId, rejalar = true, tor = false, til = 'en' } = Astro.props;
 ---
 <div class:list={['usage-bar', { 'ub-tor': tor }]} data-usage-bar role="group" aria-labelledby={sarlavhaId}>
   <ul class="ub-royxat" data-ub-royxat hidden></ul>
-  <p class="ub-izoh" data-ub-bosh>Your plan has no usage limits right now, and nothing has been used today.</p>
+  <p class="ub-izoh" data-ub-bosh>{til === 'uz' ? 'Bugun foydalanish qayd etilmadi.' : 'Your plan has no usage limits right now, and nothing has been used today.'}</p>
   <p class="ub-tugadi" data-ub-tugadi hidden>
-    You've reached a limit on your plan. It resets at the time shown above; everything you've saved stays.
+    {til === 'uz' ? 'Tarif limiti tugadi. Limit ko‘rsatilgan vaqtda yangilanadi va ma’lumotlaringiz saqlanadi.' : "You've reached a limit on your plan. It resets at the time shown above; everything you've saved stays."}
     {rejalar && <> <a href={yol('/uz/sat/hisob/obuna/')}>See plans</a></>}
   </p>
 </div>
