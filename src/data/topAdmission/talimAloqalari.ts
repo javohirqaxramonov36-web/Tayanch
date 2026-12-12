@@ -1,6 +1,36 @@
 // Ochiq aloqa kanallari va ularning manba jurnali yozuvlari.
 export const talimAloqalari = [
   {
+    nomi: "Masayoshi Son · Masason Foundation",
+    daraja: "Xalqaro · 25 yoshgacha · Individual ariza",
+    tavsif: "SoftBank asoschisi oʻz mablagʻi bilan tashkil etgan fond barcha fuqaroliklarga ochiq. Tanlovdan oʻtgan aʼzolar alohida koʻrib chiqish orqali kontrakt va yashash xarajatlari, jumladan xorijda oʻqish uchun yordam soʻrashi mumkin. 2026-yilgi tanlov yakunlangan. Keyingi tanlov sanalari tasdiqlanmagan.",
+    aloqalar: [
+      { nomi: "Fond tanlovi", href: "https://masason-foundation.org/en/requirements/" },
+      { nomi: "Fondning aloqa sahifasi", href: "https://masason-foundation.org/en/contact/" },
+    ],
+    manbalar: ["TH167", "TH168"],
+  },
+  {
+    nomi: "Larry Ellison · Undergraduate Ellison Scholars",
+    daraja: "Buyuk Britaniya · Oxford · Civil Engineering (H200)",
+    tavsif: "Larry Ellison moliyalashtiradigan dastur Oxford’da kontrakt, yashash, parvoz va viza xarajatlarini qamrab oladi. Civil Engineering — Engineering Science bakalavriat bosqichidan boshlanadigan MEng kursining yoʻnalishi. Oʻzbekiston maktab attestatining oʻzi Oxford kirish talabiga yetmaydi. 2027-yilgi stipendiya tanlovi yopilgan.",
+    aloqalar: [
+      { nomi: "Stipendiya boʻyicha savol", href: "mailto:scholars@eit.org" },
+      { nomi: "Keyingi tanlov eʼlonlari", href: "https://ellisonscholars.eit.org/undergraduate/" },
+    ],
+    manbalar: ["TH169", "TH170", "TH171", "TH172"],
+  },
+  {
+    nomi: "Aydin Raximbayev · IQanat va BI Group",
+    daraja: "Qozogʻiston va Oʻzbekiston · Ochiq aloqa",
+    tavsif: "Qurilish tadbirkori Aydin Raximbayev bilan bogʻliq IQanat Qozogʻiston qishloq maktablari oʻquvchilarini oliygoh grantlariga tayyorlaydi. BI Group qurilish taʼlimi boʻyicha hamkorlik qilgan va korporativ taʼlim markazining Toshkent filialini ochgan. Oʻzbekistonlik abituriyentlar uchun individual moliyaviy yordam dasturi tasdiqlanmagan.",
+    aloqalar: [
+      { nomi: "IQanat fondining umumiy pochtasi", href: "mailto:info@iqanat.kz" },
+      { nomi: "BI Group rasmiy aloqa sahifasi", href: "https://bi.group/ru/company" },
+    ],
+    manbalar: ["TH173", "TH174", "TH175", "TH176"],
+  },
+  {
     nomi: "Penny va Roe Stamps · University of Notre Dame",
     daraja: "AQSh · Civil Engineering (B.S.) · Ariza va stipendiya",
     tavsif: "Stamps oilasi va Notre Dame hamkorlikdagi stipendiya orqali kontrakt, yigʻim, kitoblar, shaxsiy xarajat va transport uchun yordam beradi. Xalqaro abituriyentlar qabul arizasi orqali koʻrib chiqiladi. Mos abituriyentlar ariza toʻlovidan ozod qilishni ariza ichida soʻrashi mumkin. Regular Decision muddati qabul sahifasida 2027-yil 4-yanvar, xalqaro moliyaviy yordam jadvalida 1-yanvar deb yozilgan. Qabul boʻlimidan aniqlashtiring.",
@@ -177,13 +207,14 @@ export const talimAloqalari = [
   },
   {
     nomi: "Martha va Bruce Karsh · Karsh International Scholars",
-    daraja: "Bakalavriat · AQSh · Qabul arizasi bilan",
-    tavsif: "Moliyaviy ehtiyoji bor xalqaro abituriyent Duke’ga ariza topshirayotganda moliyaviy yordam soʻrashi kerak. Alohida stipendiya arizasi talab qilinmaydi. Dastur kontrakt, turar joy, ovqatlanish, majburiy yigʻimlar va aniqlangan qoʻshimcha moliyaviy ehtiyojni qoplaydi.",
+    daraja: "AQSh · Duke · Civil Engineering (B.S.E.)",
+    tavsif: "Moliyaviy ehtiyoji bor xalqaro abituriyent Duke’ga ariza topshirayotganda moliyaviy yordam soʻrashi kerak. Alohida stipendiya arizasi talab qilinmaydi. Dastur kontrakt, turar joy, ovqatlanish, majburiy yigʻimlar va aniqlangan qoʻshimcha moliyaviy ehtiyojni qoplaydi. Duke maktab rasmiysi yoki EducationUSA maslahatchisi tayyorlagan baholar tarjimasini asl hujjat bilan qabul qiladi. Mos abituriyentlar ariza toʻlovidan ozod qilishni soʻrashi mumkin.",
     aloqalar: [
       { nomi: "Stipendiya va ariza tartibi", href: "https://ousf.duke.edu/merit-scholarships/karsh-international-scholars-program/" },
       { nomi: "Duke stipendiya boʻlimiga yozish", href: "mailto:ousf@duke.edu" },
+      { nomi: "Duke ariza va tarjima qoidalari", href: "https://admissions.duke.edu/apply/" },
     ],
-    manbalar: ["TH112", "TH04"],
+    manbalar: ["TH112", "TH04", "TH177", "TH178"],
   },
   {
     nomi: "Dorothy va Robert King · King Scholars",
