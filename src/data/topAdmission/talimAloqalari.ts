@@ -1,6 +1,38 @@
 // Ochiq aloqa kanallari va ularning manba jurnali yozuvlari.
 export const talimAloqalari = [
   {
+    nomi: "Penny va Roe Stamps · University of Notre Dame",
+    daraja: "AQSh · Civil Engineering (B.S.) · Ariza va stipendiya",
+    tavsif: "Stamps oilasi va Notre Dame hamkorlikdagi stipendiya orqali kontrakt, yigʻim, kitoblar, shaxsiy xarajat va transport uchun yordam beradi. Xalqaro abituriyentlar qabul arizasi orqali koʻrib chiqiladi. Mos abituriyentlar ariza toʻlovidan ozod qilishni ariza ichida soʻrashi mumkin. Regular Decision muddati qabul sahifasida 2027-yil 4-yanvar, xalqaro moliyaviy yordam jadvalida 1-yanvar deb yozilgan. Qabul boʻlimidan aniqlashtiring.",
+    aloqalar: [
+      { nomi: "Qabul boʻlimi", href: "mailto:admissions@nd.edu" },
+      { nomi: "Stamps stipendiyasi", href: "https://stampsscholars.nd.edu/" },
+      { nomi: "Xalqaro abituriyentlar uchun yordam", href: "https://financialaid.nd.edu/apply-or-renew/international-students/" },
+    ],
+    manbalar: ["TH152", "TH153", "TH154", "TH155", "TH156"],
+  },
+  {
+    nomi: "Walter va Kate Scott · Lafayette College",
+    daraja: "AQSh · Civil Engineering (B.S.) · Ariza va stipendiya",
+    tavsif: "Scott oilasining xayriyasi Marquis talabalariga yordam beradigan fondni moliyalashtirgan. Lafayette’da Marquis Fellowship toʻliq kontraktni qoplaydi. Regular Decision arizasi 2027-yil 15-yanvar, mahalliy vaqt bilan 23:59 gacha. Ariza toʻlovi moliyaviy toʻsiq boʻlsa, imtiyoz soʻrash mumkin. Oila yiliga 20 000 AQSh dollaridan kam hissa qoʻsha olsa va CSS Profile toʻlovi ogʻirlik qilsa, arizadan keyin kollejdan muqobil yordam shaklini soʻrash mumkin.",
+    aloqalar: [
+      { nomi: "Xalqaro qabul va moliyaviy yordam", href: "mailto:admissions@lafayette.edu" },
+      { nomi: "Marquis Fellowship qoidalari", href: "https://admissions.lafayette.edu/scholarships/" },
+      { nomi: "CSS Profile uchun muqobil shakl sharti", href: "https://admissions.lafayette.edu/apply/international-students/international-student-faq/" },
+    ],
+    manbalar: ["TH157", "TH158", "TH159", "TH160", "TH161", "TH162"],
+  },
+  {
+    nomi: "Case Western Reserve University · A.W. Smith Innovation Scholarship",
+    daraja: "AQSh · Civil Engineering (B.S.E.) · Ariza va stipendiya",
+    tavsif: "Tanlov amaliy muhandislik yoki ilmiy loyihada yutuq koʻrsatgan birinchi kurs abituriyentlariga ikkita toʻliq kontrakt stipendiyasini ajratadi. Xalqaro abituriyentlar ham qatnashishi mumkin. Regular Decision arizasi 2027-yil 15-yanvargacha, alohida stipendiya arizasi 15-fevralgacha. Universitet ariza toʻlovidan ozod qilish imkonini koʻrsatgan. Toʻliq kontrakt stipendiyasi oliygohning oldin berilgan stipendiya yoki grantini almashtiradi.",
+    aloqalar: [
+      { nomi: "Stipendiya tanlovi", href: "https://case.edu/admission/cost-and-aid/scholarships" },
+      { nomi: "Qabul boʻlimi", href: "https://case.edu/admission/contact-us" },
+    ],
+    manbalar: ["TH163", "TH164", "TH165", "TH166"],
+  },
+  {
     nomi: "Akio Nitori · Nitori International Scholarship Foundation",
     daraja: "Yaponiya · Talaba maqomi · Yashash xarajatlari",
     tavsif: "Jamgʻarma Yaponiyada oʻz mablagʻi hisobidan kunduzgi bakalavriatda oʻqiydigan xalqaro talabalardan bevosita ariza oladi. Stipendiya oyiga 60 000–80 000 iyena, bir qismi uy-joy uchun. 2027-yilgi roʻyxatdan oʻtish 17-fevraldan 20-aprelgacha rejalashtirilgan. Aprelda talaba maqomi, yetarli yapon tili hamda stipendiya davrida ishlash sharti bor.",
