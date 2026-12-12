@@ -1,6 +1,44 @@
 // Ochiq aloqa kanallari va ularning manba jurnali yozuvlari.
 export const talimAloqalari = [
   {
+    nomi: "Akio Nitori · Nitori International Scholarship Foundation",
+    daraja: "Yaponiya · Talaba maqomi · Yashash xarajatlari",
+    tavsif: "Jamgʻarma Yaponiyada oʻz mablagʻi hisobidan kunduzgi bakalavriatda oʻqiydigan xalqaro talabalardan bevosita ariza oladi. Stipendiya oyiga 60 000–80 000 iyena, bir qismi uy-joy uchun. 2027-yilgi roʻyxatdan oʻtish 17-fevraldan 20-aprelgacha rejalashtirilgan. Aprelda talaba maqomi, yetarli yapon tili hamda stipendiya davrida ishlash sharti bor.",
+    aloqalar: [
+      { nomi: "Jamgʻarmaning qabul sahifasi", href: "https://www.nitori-shougakuzaidan.com/application/" },
+    ],
+    manbalar: ["TH142", "TH143", "TH144"],
+  },
+  {
+    nomi: "Y.C. Yang · Civil Engineering Scholarship",
+    daraja: "Qurilish muhandisligi · Talabalik bosqichi",
+    tavsif: "Muhandis Y.C. Yang moliyalashtirgan stipendiya kontrakt va akademik yigʻimlarga sarflanadi. Ariza uchun ABET akkreditatsiyali yoki unga teng dasturda bakalavr sifatida oʻqish, ASCE aʼzoligi va konstruksiyalar muhandisligiga qiziqish talab qilinadi.",
+    aloqalar: [
+      { nomi: "ASCE tanlov qoidalari va arizasi", href: "https://www.asce.org/career-growth/awards-and-honors/scholarships/y-c-yang-civil-engineering-scholarship/" },
+    ],
+    manbalar: ["TH145"],
+  },
+  {
+    nomi: "Yutaka Kubota · The Kubota Fund",
+    daraja: "Yaponiya · Muhandislik · Qabul yoki talabalik tasdigʻi",
+    tavsif: "Yutaka Kubota tashkil etgan fondning 2026/27 tanlovida qurilish muhandisligi ustuvor yoʻnalishlardan biri boʻlgan. Oʻsha tanlovda ariza individual topshirilgan va Yaponiyadagi muassasaning qabul xatini keyinroq yuborishga ruxsat berilgan. Navbatdagi tanlov va shartlari hozircha tasdiqlanmagan.",
+    aloqalar: [
+      { nomi: "Fond kotibiyati", href: "mailto:kubota-fund@bx.n-koei.co.jp" },
+      { nomi: "2026/27 tanlov qoidalari", href: "https://www.kubota-fund.org/pdf/Application_Guidelines_2026_en.pdf" },
+    ],
+    manbalar: ["TH146"],
+  },
+  {
+    nomi: "Chang’an University · Xi’an shahar stipendiyasi",
+    daraja: "Xitoy · Civil Engineering · Shahar granti",
+    tavsif: "Rasmiy qoʻllanmada Oʻzbekiston fuqarolari va Civil Engineering bakalavriati koʻrsatilgan. Grant kontrakt, yotoqxona, xalqaro safar va yashash stipendiyasini qamrab oladi. Umumiy qoʻllanmada dastlabki saralashdan keyingi ariza yigʻimi 400 yuan. 2027-yilgi yangi qabul ochilganini va joriy yigʻimni universitetdan tekshiring.",
+    aloqalar: [
+      { nomi: "Xalqaro qabul boʻlimi", href: "mailto:apply@chd.edu.cn" },
+      { nomi: "Grant talablari", href: "https://ies.chd.edu.cn/en/8924/list.htm" },
+    ],
+    manbalar: ["TH147", "TH148"],
+  },
+  {
     nomi: "Duolingo English Test · Access Program",
     daraja: "Xalqaro · Arizadan oldin · Test toʻlovi",
     tavsif: "Moliyaviy toʻsiqqa duch kelgan o‘quvchilar uchun maktab, universitet yoki hamkor tashkilot DET toʻlovidan ozod qilishni soʻrashi mumkin. Avval tanlagan dasturingiz DET natijasini qabul qilishini tekshiring va maktab maslahatchisidan vaucher soʻrashini iltimos qiling.",
@@ -555,13 +593,16 @@ export const talimAloqalari = [
   },
   {
     nomi: "Lehigh University",
-    daraja: "Bakalavriat · AQSH",
-    tavsif: "Moliyaviy ehtiyoji bor ayrim xalqaro abituriyentlar yordam olishi mumkin. Mark Alpert, Maria va John Chrin, Ann Lewnes va Greg Welch hamda John Staub toʻliq kontraktli Soaring Together stipendiyasining dastlabki homiylari. Joriy ariza holatini Lehigh’dan tekshiring.",
+    daraja: "Bakalavriat · AQSh · Civil Engineering (B.S.)",
+    tavsif: "Moliyaviy ehtiyoji bor ayrim xalqaro abituriyentlar yordam olishi mumkin. Mark Alpert, Maria va John Chrin, Ann Lewnes va Greg Welch hamda John Staub toʻliq kontraktli Soaring Together stipendiyasining dastlabki homiylari. 2027-yil uchun ariza toʻlovi moliyaviy toʻsiq boʻlsa va oila yiliga 10 000 AQSh dollaridan ortiq hissa qoʻsha olmasa, INTLwaiver2027 kodi orqali ozod qilishni soʻrash mumkin. Oʻqish boshlanganidan keyin donorlar jamgʻarmasi kunduzgi xalqaro talabalarning kutilmagan xarajatlari uchun 1 000 AQSh dollarigacha yordam beradi.",
     aloqalar: [
       { nomi: "Lehigh moliyaviy yordam boʻlimi", href: "mailto:financialaid@lehigh.edu" },
+      { nomi: "Xalqaro ariza va toʻlovdan ozod qilish", href: "https://www2.lehigh.edu/admissions/international-students" },
+      { nomi: "Oʻqishni tasdiqlash depoziti", href: "https://www2.lehigh.edu/admissions/deferrals-gap-year" },
+      { nomi: "Kutilmagan xarajatlar uchun yordam", href: "https://global.lehigh.edu/oiss/international-student-assistance-fund" },
       { nomi: "Soaring Together", href: "https://www2.lehigh.edu/admissions/tuition-affording-college/soaring-together-scholarship-program" },
     ],
-    manbalar: ["TH77", "TH78", "TH134", "TH136"],
+    manbalar: ["TH77", "TH78", "TH134", "TH136", "TH149", "TH150", "TH151"],
   },
   {
     nomi: "Vanderbilt University",
