@@ -11,6 +11,7 @@ import { saytListeningTestlari } from '../../../lib/ielts/listening/saytTestlari
 import { saytTestlari } from '../../../lib/ielts/reading/saytTestlari';
 import { savolRaqamlari } from '../../../lib/ielts/reading/sxema';
 import { yol } from '../../../lib/yol';
+import { ieltsPro } from '../../../data/ielts/pro';
 import { mockKatalogYoli } from '../../../lib/ielts/mock/katalog';
 
 const manba = (id: string) => manbalar.find((m) => m.id === id)!;
@@ -93,6 +94,7 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
     <section class="panel karta" aria-labelledby="panel-h" data-mock-panel hidden>
       <div class="panel-top">
         <h2 id="panel-h">Your mock tests</h2>
+        <a href={yol(ieltsPro.tahlilYoli)} lang="uz">IELTS Pro tahlili</a>
         <p class="kichik">The band is an estimate and is shown only for a full 40-question test.</p>
         <div class="panel-sinxron">
           <p class="kichik" data-panel-sinxron-matn role="status">Results are saved in this browser.</p>
@@ -278,7 +280,10 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
   const el = <K extends keyof HTMLElementTagNameMap>(teg: K, sinf?: string, matn?: string) => {
     const x = document.createElement(teg); if (sinf) x.className = sinf; if (matn !== undefined) x.textContent = matn; return x;
   };
-  const natijaHavola = (n: MockNatija) => `${n.u}#result/${n.sec}`;
+  const natijaHavola = (n: MockNatija) => {
+    const stamp = /:(\d{10,14})$/.exec(n.k)?.[1];
+    return `${n.u}#result/${n.sec}${stamp ? `/${stamp}` : ''}`;
+  };
   const natijaMatn = (n: MockNatija) => n.c === null ? 'Answers saved' : `${n.c}/${n.t}` + (n.bm ? ` · band ${n.bm}` : '');
   function chizGrafik(qator: { sec: MockBolimId; n: MockNatija[] }[]) {
     const W = 320, H = 150, chap = 26, past = 18, tepa = 8;

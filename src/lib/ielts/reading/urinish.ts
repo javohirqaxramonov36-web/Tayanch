@@ -17,6 +17,7 @@ export interface FaolUrinish {
   deadline: number;
   /** Optional playback position for Listening attempts. */
   audioPosition?: number;
+  serverAttemptId?: string;
   answers: Javoblar;
   /** keys of questions flagged for review */
   flags: string[];
@@ -39,6 +40,7 @@ export interface Urinish {
   /** estimated band; null = below 2.0 */
   band: number | null;
   perTypeStats: TurStat;
+  serverAttemptId?: string;
   syncedAt: string | null;
 }
 
@@ -80,6 +82,7 @@ export function yakunla(faol: FaolUrinish, test: ReadingTest, hozir: number): { 
     band: baho?.jami === 40 && akademikReading(test) ? bandTop(baho.raw) : null,
     perTypeStats: baho?.perTypeStats ?? {},
     syncedAt: null,
+    ...(faol.serverAttemptId ? { serverAttemptId: faol.serverAttemptId } : {}),
   };
   return { urinish, baho };
 }

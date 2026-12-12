@@ -1,0 +1,64 @@
+---
+import HisobKarta from '../../../../../../components/hisob/HisobKarta.astro';
+import { ieltsPro } from '../../../../../../data/ielts/pro';
+import { yol } from '../../../../../../lib/yol';
+
+const bolimlar = [{ kod: 'reading', nomi: 'Reading' }, { kod: 'listening', nomi: 'Listening' }];
+---
+<HisobKarta sahifa={{ nomi: 'IELTS Pro tahlili', tavsif: 'Reading va Listening xatolari, vaqt sarfi va rivojlanish tarixi.' }}>
+  <div class="ildiz" data-ielts-tahlil>
+    <p role="status" data-holat>IELTS Pro holati tekshirilmoqda…</p>
+    <a class="t-tugma" data-kirish href={yol('/uz/hisob/kirish/')} hidden>Hisobga kirish</a>
+    <a class="t-tugma" href={yol(ieltsPro.obunaYoli)} data-tarif hidden>IELTS Pro tarifi</a>
+    <button type="button" class="t-tugma" data-qayta hidden>Qayta urinish</button>
+    <div class="natijalar" data-tahlil hidden>
+      {bolimlar.map((b) => (
+        <section class="hisob-karta t-shisha t-shisha--zich tahlil" data-bolim={b.kod} aria-labelledby={`tahlil-${b.kod}`}>
+          <h2 id={`tahlil-${b.kod}`}>{b.nomi}</h2>
+          <p data-tahlil-bosh>Bu brauzerda saqlangan natija yo‘q.</p>
+          <div class="tahlil-ichki" data-bolim-tahlil hidden>
+            <dl class="jamlanma">
+              <div><dt>Topshirilgan testlar</dt><dd data-soni></dd></div>
+              <div><dt>O‘rtacha vaqt</dt><dd data-ortacha></dd></div>
+            </dl>
+            <p data-tur-bosh>Savol turlari bo‘yicha ma’lumot mavjud emas.</p>
+            <table data-tur-jadval hidden>
+              <caption>Savol turlari bo‘yicha xatolar</caption>
+              <thead><tr><th scope="col">Savol turi</th><th scope="col">Xato va javobsiz</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <h3>So‘nggi natijalar</h3>
+            <ol></ol>
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+  <p><a href={yol('/uz/ielts/')}>IELTS bo‘limiga qaytish</a></p>
+</HisobKarta>
+
+<script>
+  import { ieltsProTahlilniUla } from '../../../../../../lib/ielts/proTahlilSahifa';
+  const root = document.querySelector<HTMLElement>('[data-ielts-tahlil]');
+  if (root) ieltsProTahlilniUla(root);
+</script>
+
+<style>
+  :global(.hisob:has([data-ielts-tahlil])) { max-width: var(--size-content-max); }
+  .ildiz, .natijalar, .tahlil, .tahlil-ichki { display: grid; gap: var(--space-4); }
+  .ildiz [hidden], .ildiz p:empty { display: none; }
+  .ildiz :is(h2, h3, p, ol, dl, dd) { margin: 0; }
+  .tahlil { min-width: 0; }
+  .jamlanma { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); }
+  dt, caption { color: var(--color-text-secondary); }
+  dd { font-weight: var(--font-weight-bold); }
+  table { width: 100%; border-collapse: collapse; }
+  :is(caption, th, td) { padding: var(--space-2); text-align: start; overflow-wrap: anywhere; }
+  th, td { border-block-end: var(--border-width-1) solid var(--color-border); }
+  ol { display: grid; gap: var(--space-2); padding-inline-start: var(--space-5); }
+  ol :global(span) { display: block; color: var(--color-text-secondary); }
+  .ildiz .t-tugma { justify-self: start; }
+  @media (min-width: 960px) {
+    .natijalar { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
+</style>

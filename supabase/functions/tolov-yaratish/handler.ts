@@ -46,6 +46,7 @@ const SUMMA_MAYDONLARI = ['amount', 'amount_uzs', 'price', 'price_uzs', 'summa',
 /** Faqat to'lov natijasi sahifasi tayyor qavatlar. Qavatni serverdagi tarif/to'lov belgilaydi. */
 const TOLOV_BOLIMLARI = new Map([
   ['sat', { nomi: 'SAT', natijaYoli: '/uz/sat/hisob/tolov-natija/' }],
+  ['ielts', { nomi: 'IELTS', natijaYoli: '/uz/hisob/obunalar/ielts/tolov-natija/' }],
   ['ai-academy', { nomi: 'AI Academy', natijaYoli: '/uz/ai-academy/tolov-natija/' }],
 ]);
 
@@ -140,7 +141,7 @@ export async function tolovYaratish(req: Request, d: YaratishBogliqlik): Promise
     paymentId: p.payment_id,
     planCode: p.plan_code,
     amountUzs: p.amount_uzs,
-    description: `Tayanch ${bolim.nomi} ${p.plan_name}, ${p.period_days} days`,
+    description: `Tayanch ${bolim.nomi} ${p.plan_name}, ${p.period_days} ${p.bolim === 'ielts' ? 'kun' : 'days'}`,
     returnUrl: `${d.saytUrl}${bolim.natijaYoli}?tolov=${encodeURIComponent(p.payment_id)}`,
     webhookUrl: `${d.supabaseUrl}/functions/v1/inpay-webhook`,
   });

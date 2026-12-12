@@ -17,6 +17,8 @@ export interface MockNatija {
   pr: boolean; // Practice
   d: number; // topshirilgan vaqt (ms)
   m: number; // sarflangan daqiqa
+  vaqtMs?: number;
+  turlar?: Record<string, { togri: number; jami: number }>;
 }
 export interface Davom { kalit: string; title: string; u: string; sec: MockBolimId; practice: boolean; paused: boolean; qolganMs: number | null; boshlangan: number }
 
