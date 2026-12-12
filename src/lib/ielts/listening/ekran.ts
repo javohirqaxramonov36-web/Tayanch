@@ -1,6 +1,7 @@
 import { brauzerOmbori } from '../../navigator/ombor';
 import { ieltsPro } from '../../../data/ielts/pro';
 import { yol } from '../../yol';
+import { ieltsMockRuxsati, ieltsMockXabari, ieltsMockYakunla } from '../mockLimit';
 import { baholash } from '../reading/ball';
 import { urinishOmbori } from '../reading/ombor';
 import { qulfEgasi } from '../reading/qulf';
@@ -25,6 +26,7 @@ export function ishgaTushirListening(): void {
   const messages = element('ls-xabarlar');
   const result = element('ls-natija');
   const status = element('ls-holat');
+  const limit = element('ls-limit');
   const storageStatus = element('ls-xotira');
   const audio = element<HTMLAudioElement>('ls-audio');
   const audioStatus = element('ls-audio-holat');
@@ -45,6 +47,8 @@ export function ishgaTushirListening(): void {
   let restoringAudio = true;
   let lastHeartbeat = 0;
   const allowed = new Set(Array.from(select.options, (option) => option.value));
+  const soralgan = new URLSearchParams(location.search).get('test');
+  if (soralgan && allowed.has(soralgan)) select.value = soralgan;
 
   function showWork(show: boolean): void {
     if (show === work.open) return;
@@ -158,8 +162,11 @@ export function ishgaTushirListening(): void {
   }
 
   function renderResult(attempt: Urinish, automatic = false): void {
+    void ieltsMockYakunla(attempt.serverAttemptId);
     const score = baholash(test, attempt.answers);
-    result.innerHTML = `<h2 tabindex="-1">${automatic ? 'Time is up · ' : ''}${attempt.raw}/40</h2><p><a class="t-tugma t-tugma--ikkinchi" href="${qoch(yol(ieltsPro.tahlilYoli))}" lang="uz">IELTS Pro tahlili</a></p><ol class="ls-javoblar">${score.qatorlar.map((q) =>
+    result.innerHTML = `<h2 tabindex="-1">${automatic ? 'Time is up · ' : ''}${attempt.raw}/40</h2><div lang="uz"><p>${qoch(ieltsPro.namuna)}</p>
+      <a class="t-tugma t-tugma--ikkinchi" href="${qoch(yol(ieltsPro.obunaYoli))}">IELTS Pro tarifi</a>
+      <a class="t-tugma t-tugma--ikkinchi" href="${qoch(yol(ieltsPro.tahlilYoli))}">IELTS Pro tahlili</a></div><ol class="ls-javoblar">${score.qatorlar.map((q) =>
       `<li><details><summary>${q.number}. ${q.togri ? 'Correct' : q.berilgan ? 'Incorrect' : 'Unanswered'}</summary><p lang="en">${qoch(q.prompt)}</p><p>Your answer <span lang="en">${qoch(q.sizning || '—')}</span></p><p>Answer key <span lang="en">${qoch(q.togriJavob)}</span></p><p lang="en">${qoch(q.explanation)}</p></details></li>`,
     ).join('')}</ol><details class="ls-transkript"><summary>Transcript</summary><div lang="en">${test.passages[0].paragraphs.map((p) => `<p>${qoch(p.text)}</p>`).join('')}</div></details>`;
     showWork(false);
@@ -180,6 +187,7 @@ export function ishgaTushirListening(): void {
       id: active.id, testId: active.testId, schemaVersion: active.schemaVersion,
       startedAt: active.startedAt, finishedAt: new Date(Math.min(Date.now(), active.deadline)).toISOString(),
       answers: active.answers, raw: score.raw, band: null, perTypeStats: score.perTypeStats, syncedAt: null,
+      ...(active.serverAttemptId ? { serverAttemptId: active.serverAttemptId } : {}),
     };
     if (repository.qoshUrinish(attempt)) repository.tozalaFaol();
     else storageStatus.textContent = 'Your result could not be saved. You can view it on this page.';
@@ -205,14 +213,40 @@ export function ishgaTushirListening(): void {
     if (loading) return;
     loading = true;
     start.disabled = true;
+    limit.hidden = true;
+    status.textContent = '';
     try {
       const saved = repository.faol();
       test = await load(saved?.testId ?? select.value);
-      const latest = repository.faol();
+      let latest = repository.faol();
       if ((latest && latest.testId !== test.testId) || (saved && saved.id !== latest?.id)) {
         throw new Error('The active test changed in another tab. Try again.');
       }
-      active = latest ?? yangiUrinish(test, Date.now());
+      if (!latest || latest.serverAttemptId) {
+        const avvalgi = !latest && repository.urinishlar().filter((u) => u.testId === test.testId && u.serverAttemptId).at(-1);
+        const r = await ieltsMockRuxsati('listening', `listening:${test.testId}`, {
+          resume: latest?.serverAttemptId, replace: avvalgi ? avvalgi.serverAttemptId : undefined,
+        });
+        if (r.status !== 'authorized' && (r.status !== 'open' || latest?.serverAttemptId)) {
+          ieltsMockXabari(limit, 'listening', r.status === 'open' ? { status: 'unavailable' } : r,
+            't-tugma ielts-tugma--urgu', location.pathname + '?test=' + encodeURIComponent(test.testId));
+          showWork(false);
+          catalogue.hidden = false;
+          active = null;
+          select.disabled = false;
+          return;
+        }
+        const boshqasi = repository.faol();
+        if (boshqasi?.id !== latest?.id && (latest || boshqasi?.testId !== test.testId)) {
+          throw new Error('The active test changed in another tab. Try again.');
+        }
+        latest = boshqasi ?? latest;
+        if (!latest) {
+          latest = yangiUrinish(test, r.status === 'authorized' ? r.startedAt : Date.now());
+          if (r.status === 'authorized') latest.serverAttemptId = r.id;
+        }
+      }
+      active = latest;
       select.value = active.testId;
       select.disabled = true;
       part = 0;

@@ -128,7 +128,11 @@ export function chizNatija(ildiz: HTMLElement, s: NatijaSozlama): void {
         ${mashqlar.length > 1 ? `<div class="rn-qadam-qoshimcha">${mashqHavolalari(false, mashqlar.slice(1))}</div>` : ''}
       </section>` : ''}
     </div>
-    <p><a class="t-tugma t-tugma--ikkinchi" href="${qoch(yol(ieltsPro.tahlilYoli))}" lang="uz">IELTS Pro tahlili</a></p>
+    <div lang="uz">
+      <p>${qoch(ieltsPro.namuna)}</p>
+      <a class="t-tugma t-tugma--ikkinchi" href="${qoch(yol(ieltsPro.obunaYoli))}">IELTS Pro tarifi</a>
+      <a class="t-tugma t-tugma--ikkinchi" href="${qoch(yol(ieltsPro.tahlilYoli))}">IELTS Pro tahlili</a>
+    </div>
     <section class="rn-jadval-oram" aria-labelledby="rn-jadval-h">
       <div class="rn-jadval-bosh"><h2 id="rn-jadval-h"></h2>
         <div class="rn-filtr" role="group" aria-label="${RN.filtr}">

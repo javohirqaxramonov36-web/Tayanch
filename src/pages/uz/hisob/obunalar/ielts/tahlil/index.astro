@@ -15,7 +15,7 @@ const bolimlar = [{ kod: 'reading', nomi: 'Reading' }, { kod: 'listening', nomi:
       {bolimlar.map((b) => (
         <section class="hisob-karta t-shisha t-shisha--zich tahlil" data-bolim={b.kod} aria-labelledby={`tahlil-${b.kod}`}>
           <h2 id={`tahlil-${b.kod}`}>{b.nomi}</h2>
-          <p data-tahlil-bosh>Hozircha saqlangan natija yo‘q.</p>
+          <p data-tahlil-bosh>Bu brauzerda saqlangan natija yo‘q.</p>
           <div class="tahlil-ichki" data-bolim-tahlil hidden>
             <dl class="jamlanma">
               <div><dt>Topshirilgan testlar</dt><dd data-soni></dd></div>
