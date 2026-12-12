@@ -1,6 +1,7 @@
 import { BAND_ACADEMIC_MANBA_HAVOLA, BAND_JADVALI } from '../../../../data/ielts/bandJadvali.ts';
 import { TUR_NOMI } from '../../../../data/ielts/readingMatn.ts';
 import { RN } from '../../../../data/ielts/readingNatijaMatn.ts';
+import { ieltsPro } from '../../../../data/ielts/pro.ts';
 import { yol } from '../../../yol.ts';
 import { readingBahosi, type Baho, type Stat } from '../ball.ts';
 import { bandMatn, bandTop } from '../band.ts';
@@ -126,6 +127,11 @@ export function chizNatija(ildiz: HTMLElement, s: NatijaSozlama): void {
         <div class="rn-qadam-amal">${mashqHavolalari(true)}${xatoAmal(mashqlar.length === 0)}</div>
         ${mashqlar.length > 1 ? `<div class="rn-qadam-qoshimcha">${mashqHavolalari(false, mashqlar.slice(1))}</div>` : ''}
       </section>` : ''}
+    </div>
+    <div lang="uz">
+      <p>${qoch(ieltsPro.namuna)}</p>
+      <a class="t-tugma t-tugma--ikkinchi" href="${qoch(yol(ieltsPro.obunaYoli))}">IELTS Pro tarifi</a>
+      <a class="t-tugma t-tugma--ikkinchi" href="${qoch(yol(ieltsPro.tahlilYoli))}">IELTS Pro tahlili</a>
     </div>
     <section class="rn-jadval-oram" aria-labelledby="rn-jadval-h">
       <div class="rn-jadval-bosh"><h2 id="rn-jadval-h"></h2>

@@ -25,21 +25,22 @@ export interface UsageQator {
 const TOSHKENT = 'Asia/Tashkent';
 
 /** Davr tugash vaqti yozuvi. Kunlik: yarim tun; oylik: sana (Toshkent bo'yicha). */
-export function tiklanishYozuv(per: string | undefined, resetsAt?: string): string {
+export function tiklanishYozuv(per: string | undefined, resetsAt?: string, til: 'en' | 'uz' = 'en'): string {
   if (per === 'month') {
     const d = resetsAt ? new Date(resetsAt) : null;
     if (d && !Number.isNaN(d.getTime())) {
-      const sana = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: TOSHKENT });
+      const sana = d.toLocaleDateString(til === 'uz' ? 'uz-UZ' : 'en-GB', { day: 'numeric', month: 'long', timeZone: TOSHKENT });
+      if (til === 'uz') return `${sana} kuni yangilanadi (Toshkent vaqti)`;
       return `Resets on ${sana} (Tashkent time)`;
     }
-    return 'Resets on the 1st of next month (Tashkent time)';
+    return til === 'uz' ? 'Keyingi oyning 1-kuni yangilanadi (Toshkent vaqti)' : 'Resets on the 1st of next month (Tashkent time)';
   }
-  return 'Resets at midnight (Tashkent time)';
+  return til === 'uz' ? 'Yarim tunda yangilanadi (Toshkent vaqti)' : 'Resets at midnight (Tashkent time)';
 }
 
 const davrSozi = (per?: string) => (per === 'month' ? 'this month' : 'today');
 
-export function usageQatorlari(u: UsageJavob | null | undefined, nomlar: Record<string, string> = {}): UsageQator[] {
+export function usageQatorlari(u: UsageJavob | null | undefined, nomlar: Record<string, string> = {}, til: 'en' | 'uz' = 'en'): UsageQator[] {
   const limits = u?.limits ?? {};
   const today = u?.today ?? {};
   const tartib = Object.keys(nomlar);
@@ -55,18 +56,19 @@ export function usageQatorlari(u: UsageJavob | null | undefined, nomlar: Record<
       const q = limits[kalit];
       // max 0: tarifga kirmagan imkoniyat. "0 of 0" emas, "Not included" (tugagan limit ham emas).
       if (Math.trunc(q.max) === 0) {
-        return { kalit, nomi: nomlar[kalit] ?? kalit, asosiy: 'Not included', izoh: 'Not part of your plan', foiz: null, tugagan: false };
+        return { kalit, nomi: nomlar[kalit] ?? kalit, asosiy: til === 'uz' ? 'Mavjud emas' : 'Not included', izoh: til === 'uz' ? 'Tarifingizga kirmaydi' : 'Not part of your plan', foiz: null, tugagan: false };
       }
       const used = Math.max(0, Math.trunc(q.used ?? 0));
       const max = Math.trunc(q.max);
       const qolgan = Math.max(0, max - used);
       const tugagan = qolgan === 0;
-      const tiklanish = tiklanishYozuv(q.per, q.resets_at);
+      const tiklanish = tiklanishYozuv(q.per, q.resets_at, til);
       return {
         kalit,
         nomi: nomlar[kalit] ?? kalit,
-        asosiy: `${Math.min(used, max)} of ${max}`,
-        izoh: tugagan ? `All used ${davrSozi(q.per)} · ${tiklanish}` : `${qolgan} left ${davrSozi(q.per)} · ${tiklanish}`,
+        asosiy: til === 'uz' ? `${max} tadan ${Math.min(used, max)} ta` : `${Math.min(used, max)} of ${max}`,
+        izoh: til === 'uz' ? `${tugagan ? 'Limit tugadi' : `${qolgan} ta qoldi`} · ${tiklanish}`
+          : tugagan ? `All used ${davrSozi(q.per)} · ${tiklanish}` : `${qolgan} left ${davrSozi(q.per)} · ${tiklanish}`,
         foiz: max > 0 ? Math.min(100, Math.round((used / max) * 100)) : 100,
         tugagan,
       };
@@ -78,8 +80,8 @@ export function usageQatorlari(u: UsageJavob | null | undefined, nomlar: Record<
     .map((kalit): UsageQator => ({
       kalit,
       nomi: nomlar[kalit] ?? kalit,
-      asosiy: `${Math.trunc(Number(today[kalit]))} today`,
-      izoh: 'No limit on your plan',
+      asosiy: `${Math.trunc(Number(today[kalit]))} ${til === 'uz' ? 'ta bugun' : 'today'}`,
+      izoh: til === 'uz' ? 'Tarifingizda cheklov yo‘q' : 'No limit on your plan',
       foiz: null,
       tugagan: false,
     }));
@@ -88,8 +90,8 @@ export function usageQatorlari(u: UsageJavob | null | undefined, nomlar: Record<
 }
 
 /** Komponent ildizini (UsageBar.astro, [data-usage-bar]) usage_status javobi bilan to'ldiradi. */
-export function usageBarniChiz(ildiz: HTMLElement, u: UsageJavob | null | undefined, nomlar: Record<string, string> = {}) {
-  const qatorlar = usageQatorlari(u, nomlar);
+export function usageBarniChiz(ildiz: HTMLElement, u: UsageJavob | null | undefined, nomlar: Record<string, string> = {}, til: 'en' | 'uz' = 'en') {
+  const qatorlar = usageQatorlari(u, nomlar, til);
   const royxat = ildiz.querySelector<HTMLUListElement>('[data-ub-royxat]');
   const bosh = ildiz.querySelector<HTMLElement>('[data-ub-bosh]');
   const tugadi = ildiz.querySelector<HTMLElement>('[data-ub-tugadi]');

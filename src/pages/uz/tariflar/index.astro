@@ -1,0 +1,61 @@
+---
+import Asosiy from '../../../layouts/Asosiy.astro';
+import SatSotuv from '../../../components/sat/SatSotuv.astro';
+import { ieltsPro } from '../../../data/ielts/pro';
+import { satProXaridYoli } from '../../../data/savdoTariflari';
+import { yol } from '../../../lib/yol';
+
+const sat = yol(satProXaridYoli);
+---
+<Asosiy title="Tariflar" description="Tayanch Edu bo‘limlari uchun bepul imkoniyatlar, Pro tariflari va to‘lov shartlari." turi="umumiy" bolim="umumiy" holat="chop-etilgan" sahifaOxiri={false}>
+  <div class="ichki tariflar">
+    <header>
+      <h1>Tariflar</h1>
+      <p>Har bir bo‘lim obunasi alohida. To‘lov inPAY orqali bir marta amalga oshiriladi.</p>
+    </header>
+    <SatSotuv href={sat} markaz />
+    <section aria-labelledby="ielts-tarif">
+      <h2 id="ielts-tarif">IELTS</h2>
+      <dl>
+        <dt>Bepul tarif</dt>
+        <dd>Oyiga 1 ta to‘liq Reading va 1 ta to‘liq Listening, natija va javob izohlari. Ochiq darslar bepul.</dd>
+        <dt>IELTS Pro</dt>
+        <dd>{ieltsPro.narx} / {ieltsPro.kun} kun. Oyiga 4 ta Reading va 4 ta Listening, xato turlari, vaqt sarfi va rivojlanish tarixi. Bir martalik to‘lov.</dd>
+      </dl>
+      <div><a class="t-tugma t-tugma--ikkinchi" href={yol(ieltsPro.obunaYoli)}>IELTS Pro’ni ko‘rish</a></div>
+    </section>
+    <section aria-labelledby="ariza-tarif">
+      <h2 id="ariza-tarif">Top Admission</h2>
+      <dl>
+        <dt>Bepul imkoniyatlar</dt>
+        <dd>Ochiq qo‘llanmalar, muddatlar, 1 ta namunaviy ariza rejasi va 1 ta izohlangan esse namunasi.</dd>
+        <dt>Ariza paketi · tayyorlanmoqda</dt>
+        <dd>79 000 so‘m, bir martalik sinov narxi. 3 tagacha ariza uchun ish rejasi, hujjatlar ro‘yxati va esseni mustaqil tahrirlash mezonlari.</dd>
+      </dl>
+    </section>
+    <section aria-labelledby="eyuf-tarif">
+      <h2 id="eyuf-tarif">El-Yurt Umidi</h2>
+      <p>To‘liq bepul. Foydalanish cheklovi yo‘q.</p>
+    </section>
+    <section aria-labelledby="ai-tarif">
+      <h2 id="ai-tarif">AI Academy</h2>
+      <p>Prompt Engineering kursining ilk ikki darsi bepul. <a href={yol('/uz/ai-academy/obuna/')}>AI Academy obunasini ko‘rish</a>.</p>
+    </section>
+    <ul class="huquqiy" role="list">
+      <li><a href={yol('/uz/oferta/')}>Ommaviy oferta</a></li>
+      <li><a href={yol('/uz/qaytarish/')}>Pulni qaytarish</a></li>
+    </ul>
+  </div>
+</Asosiy>
+
+<style>
+  .tariflar { display: grid; gap: var(--space-8); padding-block-end: var(--space-12); }
+  header, section { display: grid; gap: var(--space-3); }
+  :is(h1, h2, p, dl, dd) { margin: 0; }
+  section { padding-block-start: var(--space-5); border-block-start: var(--border-width-1) solid var(--color-border); }
+  dl { display: grid; gap: var(--space-2); }
+  dt { font-weight: var(--font-weight-bold); }
+  dd + dt { margin-block-start: var(--space-3); }
+  .huquqiy { display: flex; flex-wrap: wrap; gap: var(--space-4); list-style: none; padding: 0; margin: 0; }
+  .huquqiy a { display: inline-flex; align-items: center; min-height: var(--size-touch-min); }
+</style>

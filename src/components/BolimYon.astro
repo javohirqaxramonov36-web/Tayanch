@@ -18,7 +18,8 @@ import TayanchLogo from './TayanchLogo.astro';
 import { yol } from '../lib/yol';
 import { joriyQavat, qavatI } from '../data/qavatlar';
 import { manbalar } from '../data/manbalar';
-import { bolimTili, matn } from '../data/umumiyMatn';
+import { satSavdoMenyuNomi } from '../data/satSavdoMatni';
+import { bolimTili, matn, satSavdoYolimi } from '../data/umumiyMatn';
 import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY } from 'astro:env/client';
 
 import type { BolimSlug } from '../data/bolimlar';
@@ -32,7 +33,9 @@ const { slug } = qavatI(joriyQavat(joriy));
 const bolim = Astro.props.bolim ?? (slug === 'navigator' ? undefined : slug);
 const NOMLAR: Record<BolimSlug, string> = { sat: 'SAT', ielts: 'IELTS', 'top-admission': 'Top Admission', eyuf: 'EYUF', 'ai-academy': 'AI Academy' };
 const NOM = bolim ? NOMLAR[bolim] : 'Tayanch';
-const TIL = bolimTili(bolim ?? 'umumiy');
+const savdo = satSavdoYolimi(joriy);
+const TIL = savdo ? 'uz' : bolimTili(bolim ?? 'umumiy');
+const satMenyuNomi = (nom: string) => savdo ? satSavdoMenyuNomi(nom) : nom;
 const M = matn[TIL].yon;
 const joriyRaqam = joriyQavat(joriy);
 // Ko'rinadigan logo nomi: SAT yonida ® (CB08, belgi har sahifada bir marta). aria-label'larda belgisiz.
@@ -41,6 +44,7 @@ const b = (qism: string) => yol(bolim ? `/uz/${bolim}/${qism}` : '/uz/');
 const umumiy = [
   { path: '/uz/', uz: 'Bosh sahifa', en: 'Home' },
   { path: '/uz/#qavatlar', uz: "Yoʻnalishlar", en: 'Directions' },
+  { path: '/uz/tariflar/', uz: 'Tariflar', en: 'Pricing' },
   { path: '/uz/deadline/', uz: 'Muddatlar', en: 'Deadlines' },
   { path: '/uz/manbalar/', uz: 'Manbalar', en: 'Sources' },
   { path: '/uz/yol-tanlash/?boshlash=1', uz: 'Boshlash', en: 'Get started' },
@@ -123,32 +127,32 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
       <li>
         <a href={b('')} aria-current={joriymi(b('')) ? 'page' : undefined}>
           <svg class="ikonka" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /></svg>
-          {bolim === 'top-admission' ? "Boʻlim haqida" : bolim === 'sat' ? 'Today' : M.haqida(NOM)}
+          {bolim === 'top-admission' ? "Boʻlim haqida" : bolim === 'sat' ? satMenyuNomi('Today') : M.haqida(NOM)}
         </a>
       </li>
       {bolim === 'sat' && kursOchiq && <li><a href={kursHavola()} aria-current={joriymi(kursHavola()) ? 'page' : undefined}>
         <svg class="ikonka" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM8 9h8M8 13h6"/></svg>
-        Math course
+        {satMenyuNomi('Math course')}
       </a></li>}
     </ul>}
     {bolim === 'sat' && satYonGuruhlar.map((g, i) => (
       <div class="guruh">
-        <h2 class="guruh-nom" id={`yon-guruh-${i}`}>{g.nomi}</h2>
+        <h2 class="guruh-nom" id={`yon-guruh-${i}`}>{satMenyuNomi(g.nomi)}</h2>
         {g.qismlar.map((q, j) => (
           <>
-            {q.nomi && <h3 class="qism-nom" id={`yon-guruh-${i}-${j}`}>{q.nomi}</h3>}
+            {q.nomi && <h3 class="qism-nom" id={`yon-guruh-${i}-${j}`}>{satMenyuNomi(q.nomi)}</h3>}
             <ul class="royxat" aria-labelledby={q.nomi ? `yon-guruh-${i} yon-guruh-${i}-${j}` : `yon-guruh-${i}`}>
               {q.sahifalar.map((t) => (
                 <li>
                   {g.tezOrada ? (
                     <p class="nofaol">
-                      <span class="nofaol-nom">{t.nomi}</span>
+                      <span class="nofaol-nom">{satMenyuNomi(t.nomi)}</span>
                       <span class="yorliq-tez">{M.tezOrada}</span>
                     </p>
                   ) : (
                     <a href={b(t.qism)} aria-current={joriymi(b(t.qism)) ? 'page' : undefined}>
                       <svg class="ikonka" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ikonkalar[t.qism]} />
-                      {t.nomi}
+                      {satMenyuNomi(t.nomi)}
                     </a>
                   )}
                 </li>
@@ -211,7 +215,7 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
   </nav>
 
   <div class="yon-past">
-    {bolim === 'sat' && !joriymi(b('hisob/obuna/')) && (
+    {bolim === 'sat' && !savdo && (
       // Doimiy "Upgrade to Pro" bandi: faqat kirgan va Free tarifdagi foydalanuvchiga (src/lib/sat/upgradeBandUlash.ts).
       <ul class="royxat tashqi upgrade-band" aria-label="Plan" data-upgrade-band hidden>
         <li>

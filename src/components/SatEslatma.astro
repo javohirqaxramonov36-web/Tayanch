@@ -12,20 +12,21 @@ import { yol } from '../lib/yol';
 for (const id of ['CB08', 'CB09']) {
   if (!manbalar.some((m) => m.id === id)) throw new Error(`SatEslatma: manbalar.ts da ${id} topilmadi`);
 }
-const havolalar = huquqiySahifalar.map((s) => ({ href: s.en.yol, nomi: s.en.qisqa }));
+const { til = 'en' } = Astro.props as { til?: 'uz' | 'en' };
+const havolalar = huquqiySahifalar.map((s) => ({ href: s[til].yol, nomi: s[til].qisqa }));
 ---
-<footer class="sat-eslatma" lang="en">
-  <p class="kafolat">Results are not guaranteed. Check every rule and deadline with the official source too.</p>
-  <nav aria-label="Legal pages">
+<footer class="sat-eslatma" lang={til}>
+  <p class="kafolat">{til === 'uz' ? 'Natija kafolatlanmaydi. Qoida va muddatlarni rasmiy manbadan tekshiring.' : 'Results are not guaranteed. Check every rule and deadline with the official source too.'}</p>
+  <nav aria-label={til === 'uz' ? 'Huquqiy sahifalar' : 'Legal pages'}>
     <ul>
       {havolalar.map((h) => <li><a href={yol(h.href)}>{h.nomi}</a></li>)}
-      <li><a href={yol('/uz/manbalar/')} hreflang="uz">Source log</a></li>
+      <li><a href={yol('/uz/manbalar/')} hreflang="uz">{til === 'uz' ? 'Manbalar' : 'Source log'}</a></li>
     </ul>
   </nav>
-  <p>
+  {til === 'uz' ? <p>SAT® College Board ro‘yxatdan o‘tkazgan savdo belgisi. Bluebook™ College Boardga tegishli. College Board ushbu sayt bilan bog‘liq emas va uni ma’qullamaydi.</p> : <p>
     SAT® is a trademark registered by, and Bluebook™ is a trademark owned by, the College Board,
     which is not affiliated with, and does not endorse, this website.
-  </p>
+  </p>}
 </footer>
 
 <style>

@@ -353,6 +353,7 @@ export function mockApi(tur: MockTur): MockApi {
       });
       return { ...payload(h, u), questions, adaptive: { rw: u.tarmoq?.rw ?? null, math: u.tarmoq?.math ?? null } };
     }),
+    proTahlil: async () => null,
     navbatgaQosh: async (qid) => { await tayyor((h) => { h.review[qid] = h.review[qid] ?? null; }, 120); },
     sabab: async (qid, tag) => { await tayyor((h) => { if (qid in h.review) h.review[qid] = tag; }, 120); },
     rasm: async () => namunaRasm,

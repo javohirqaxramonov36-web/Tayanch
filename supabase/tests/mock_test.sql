@@ -25,6 +25,11 @@ begin
     raise exception 'FAIL M01: anon start_mock ni chaqirdi';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform public.get_mock_pro_analysis(null);
+    raise exception 'FAIL M01: anon get_mock_pro_analysis ni chaqirdi';
+  exception when insufficient_privilege then null;
+  end;
 end
 $$;
 reset role;
@@ -119,9 +124,6 @@ begin
   raise notice 'OK M02b tayyorlik: N = 8, bitta ko''nikmada 7 ta bo''lsa yopiq, hisobot aniq ko''nikmani ko''rsatadi';
 end
 $$;
-
--- Kredit limiti sinovi uchun: Free da retake oyiga 1 ta
-update public.plans set limits = limits || '{"mock_retake": {"max": 1, "per": "month"}}' where code = 'free';
 
 -- M03: forma yig'iladi, javoblar oshkor emas
 set local role authenticated;
@@ -376,6 +378,11 @@ begin
     raise exception 'FAIL M06: tugamagan mock natijasi berildi';
   exception when object_not_in_prerequisite_state then null;
   end;
+  begin
+    perform public.get_mock_pro_analysis(a);
+    raise exception 'FAIL M06: tugamagan mock tahlili so‘rovi o‘tdi';
+  exception when object_not_in_prerequisite_state then null;
+  end;
   perform public.mock_submit_module(a, 3);
   perform public.mock_start_module(a);
   p := public.mock_submit_module(a, 4);
@@ -387,6 +394,9 @@ begin
      or (p -> 'scores' -> 'math' ->> 'score')::integer <> 200 or (p -> 'scores' ->> 'total')::integer <> 540
      or not (p -> 'scores' ->> 'estimate')::boolean then
     raise exception 'FAIL M06: ball: %', p -> 'scores';
+  end if;
+  if public.get_mock_pro_analysis(a) is not null then
+    raise exception 'FAIL M06: bepul hisobga kengaytirilgan tahlil ochildi';
   end if;
   p := public.get_mock_result(a);
   if jsonb_array_length(p -> 'questions') <> 98
@@ -424,7 +434,7 @@ begin
      or (s -> 'credits' -> 'mock_first' ->> 'used')::integer <> 1
      or (s -> 'credits' -> 'mock_retake' ->> 'used')::integer <> 1
      or (s -> 'credits' -> 'mock_retake' ->> 'max')::integer <> 1
-     or s -> 'credits' -> 'mock_first' -> 'max' <> 'null'::jsonb then
+     or (s -> 'credits' -> 'mock_first' ->> 'max')::integer <> 1 then
     raise exception 'FAIL M07: mock_status: %', s;
   end if;
   begin
@@ -433,17 +443,41 @@ begin
   exception when raise_exception then
     if sqlerrm <> 'quota_exceeded' then raise; end if;
   end;
-  raise notice 'OK M07 kreditlar: retake o''sha forma, mock_first va mock_retake alohida sanaladi, limit tugasa quota_exceeded; abandon ball bermaydi';
+  begin
+    perform public.start_mock(null);
+    raise exception 'FAIL M07: bepul yangi mock limiti tugaganda ham ochildi';
+  exception when raise_exception then
+    if sqlerrm <> 'quota_exceeded' then raise; end if;
+  end;
+  if jsonb_array_length(public.get_mock_result(current_setting('mk.a1')::uuid) -> 'questions') <> 98 then
+    raise exception 'FAIL M07: limitdan keyin eski natija ochilmadi';
+  end if;
+  raise notice 'OK M07 bepul 1+1 limiti serverda, oldingi natija ochiq';
 end
 $$;
 
--- M08: ikkinchi forma ko'rilmagan savollarni afzal ko'radi
+-- M08: Pro ikkinchi yangi formani ochadi va eski natijada kengaytirilgan tahlilni ko'radi.
+reset role;
+insert into public.subscriptions (user_id, bolim, plan_code, status, starts_at, ends_at, source)
+values ('00000000-0000-4000-8000-0000000000c1', 'sat', 'pro', 'active', now(), now() + interval '30 days', 'admin');
+set local role authenticated;
 do $$
 declare
   p  jsonb := public.start_mock(null);
   f2 uuid := (p ->> 'form_id')::uuid;
-  ov integer;
+  tahlil jsonb := public.get_mock_pro_analysis(current_setting('mk.a1')::uuid);
+  jami integer;
+  togri integer;
 begin
+  select sum((q ->> 'total')::integer), sum((q ->> 'correct')::integer)
+    into jami, togri from jsonb_array_elements(tahlil) q;
+  if jami is distinct from 98 or togri is distinct from 13
+     or not exists (select 1 from jsonb_array_elements(tahlil) q
+                    where q ->> 'section' = 'rw' and (q ->> 'avg_ms')::integer > 0)
+     or exists (select 1 from jsonb_array_elements(tahlil) q
+                where q ->> 'section' = 'math' and q -> 'avg_ms' <> 'null'::jsonb) then
+    raise exception 'FAIL M08: Pro tahlilida savollar yoki vaqt noto‘g‘ri: %', tahlil;
+  end if;
   if (p ->> 'form_no')::integer <> 2 then
     raise exception 'FAIL M08: form_no 2 emas';
   end if;
@@ -486,6 +520,11 @@ begin
   exception when no_data_found then null;
   end;
   begin
+    perform public.get_mock_pro_analysis(current_setting('mk.a1')::uuid);
+    raise exception 'FAIL M09: B foydalanuvchi A ning Pro tahlilini oldi';
+  exception when no_data_found then null;
+  end;
+  begin
     perform public.start_mock(current_setting('mk.f1')::uuid);
     raise exception 'FAIL M09: B foydalanuvchi A ning formasini retake qildi';
   exception when no_data_found then null;
@@ -517,6 +556,54 @@ begin
     if sqlerrm <> 'mock_form_unavailable' then raise; end if;
   end;
   raise notice 'OK M10 yashirilgan savol: forma retake uchun yopiladi';
+end
+$$;
+reset role;
+
+-- M11: faol Pro 2+2, muddati tugagach bepul limitlar va saqlangan natija.
+update public.questions set status = 'verified' where external_id like 'mk-%' and status = 'hidden';
+set local role authenticated;
+do $$
+declare
+  a uuid := current_setting('mk.a1')::uuid;
+  f uuid := current_setting('mk.f1')::uuid;
+  p jsonb;
+begin
+  begin
+    perform public.start_mock(null);
+    raise exception 'FAIL M11: uchinchi yangi Pro mock ochildi';
+  exception when raise_exception then
+    if sqlerrm <> 'quota_exceeded' then raise; end if;
+  end;
+  p := public.start_mock(f);
+  perform public.mock_abandon((p ->> 'attempt_id')::uuid);
+  begin
+    perform public.start_mock(f);
+    raise exception 'FAIL M11: uchinchi Pro retake ochildi';
+  exception when raise_exception then
+    if sqlerrm <> 'quota_exceeded' then raise; end if;
+  end;
+  if jsonb_array_length(public.get_mock_result(a) -> 'questions') <> 98 then
+    raise exception 'FAIL M11: Pro limitidan keyin oldingi natija ochilmadi';
+  end if;
+end
+$$;
+reset role;
+
+update public.subscriptions set starts_at = now() - interval '31 days', ends_at = now() - interval '1 day'
+where user_id = '00000000-0000-4000-8000-0000000000c1' and plan_code = 'pro';
+set local role authenticated;
+do $$
+declare
+  a uuid := current_setting('mk.a1')::uuid;
+  s jsonb := public.mock_status();
+begin
+  if s #>> '{plan,code}' <> 'free' or (s #>> '{credits,mock_first,max}')::integer <> 1
+     or (s #>> '{credits,mock_retake,max}')::integer <> 1 or public.get_mock_pro_analysis(a) is not null
+     or jsonb_array_length(public.get_mock_result(a) -> 'questions') <> 98 then
+    raise exception 'FAIL M11: Pro muddati tugashi yoki natija saqlanishi xato';
+  end if;
+  raise notice 'OK M11 Pro 2+2 limiti serverda, muddat tugagach Free, natija saqlandi';
 end
 $$;
 reset role;
