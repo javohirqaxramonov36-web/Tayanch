@@ -1,101 +1,107 @@
 ---
 // SAT tariflari va to'lov (P20), obuna holati va to'lov tarixi (P22).
-// Faqat kirgan foydalanuvchi; kirmagan bo'lsa kirish sahifasiga (?keyin= bilan).
+// Tariflar hammaga ochiq. Hisob tafsilotlari va checkout uchun sessiya kerak.
 // Narx va muddat bazadan (plans, faqat faol tariflar ko'rinadi). Brauzer summa yubormaydi:
 // tugma tolov-yaratish ga faqat {plan_code, period} beradi va inPAY sahifasiga o'tadi. Karta ma'lumoti bu saytda yo'q.
 // Tuzilma (2026-11-13, TopTierPrep /subscription tahlili asosida, muallif tasdiqlagan spetsifikatsiya):
-// joriy tarif + sarf metrlari -> tariflar (davr almashtirgich, kartalar, "What's included") -> taqqoslash jadvali -> FAQ -> to'lov tarixi.
+// joriy tarif + sarf metrlari -> tariflar (davr almashtirgich, kartalar, "Tarif imkoniyatlari") -> taqqoslash jadvali -> FAQ -> to'lov tarixi.
 // Hamma raqam bazadan (plans.limits/features/price_uzs/period_days, usage_status): src/lib/sat/tarifJadval.ts.
-// Davr almashtirgich: tabiiy radio guruh; server qabul qilmaydigan davr (satTarif.faolDavrlar da yo'q) o'chiq, "Coming soon".
+// Davr almashtirgich: tabiiy radio guruh; server qabul qilmaydigan davr (satTarif.faolDavrlar da yo'q) o'chiq, "Tayyorlanmoqda".
 // To'lov tugmasi bosilgach band bo'ladi (takror bosish yo'q).
 // Dizayn: uchta bir xil karta qatori emas (DESIGN.md "Taqiqlar"): Pro (qora) va Max yonma-yon, Free pastda qator.
 // P22: obuna va to'lovlar faqat o'qiladi (subscriptions SELECT, payment_history RPC). Eslatma 7 kun qolganda
-// sahifa ochilganda chiqadi, tugagach Free xabari; "Check payment status" faqat inpay-holat orqali.
+// sahifa ochilganda chiqadi, tugagach Free xabari; "To‘lov holatini tekshirish" faqat inpay-holat orqali.
 // Sun'iy holatlar (faqat dev): ?sinov=faol|5kun|tugagan|hech|kvota (src/lib/sat/obunaSinov.ts).
 // Brauzerda faqat tayanch:sat-tolov (oxirgi to'lov raqami).
 import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
 import ManbaBlok from '../../../../../components/ManbaBlok.astro';
+import SatSotuv from '../../../../../components/sat/SatSotuv.astro';
 import UsageBar from '../../../../../components/sat/UsageBar.astro';
 import TolovUsullari from '../../../../../components/sat/TolovUsullari.astro';
 import Belgi from '../../../../../components/sat/TarifBelgi.astro';
 import { satTarif, usulNomi } from '../../../../../data/satTarif';
 import { yol } from '../../../../../lib/yol';
 
+const obunaYoli = yol('/uz/sat/hisob/obuna/');
+const kirish = `${yol('/uz/hisob/kirish/')}?keyin=${encodeURIComponent(obunaYoli)}`;
 const pullik = satTarif.tariflar.filter((t) => t.kod !== 'free');
 const usullar = satTarif.tolovUsullari.map((u) => usulNomi[u]);
 const usulMatn = usullar.length
-  ? `On the inPAY page you can pay with ${usullar.length > 1 ? `${usullar.slice(0, -1).join(', ')} or ${usullar.at(-1)}` : usullar[0]}.`
-  : 'You choose how to pay on the inPAY checkout page.';
+  ? `inPAY sahifasida quyidagi usullar mavjud: ${usullar.length > 1 ? `${usullar.slice(0, -1).join(', ')} yoki ${usullar.at(-1)}` : usullar[0]}.`
+  : 'To‘lov usulini inPAY sahifasida tanlaysiz.';
 const aloqa = satTarif.aloqa;
-const qaytarish = satTarif.qaytarishHavola;
-const freeTavsif = 'No payment and no end date. Lessons and tools on this site stay open without a plan.';
+const freeTavsif = 'Bepul tarifning amal qilish muddati cheklanmagan.';
 ---
 <BolimQobiq
   sahifaSinfi="sat t-fon"
-  title="Subscription · SAT"
-  description="Your Tayanch SAT plan, usage and payments. Compare Free and Pro, pay through inPAY; card details are entered only on the inPAY page."
+  title="Obuna · SAT"
+  til="uz"
+  description="SAT tariflarini solishtiring, obunangiz va to‘lovlaringizni boshqaring."
   turi="vosita"
-  yol={['Account']}
+  yol={['Hisob']}
   bolim="sat"
   holat="qoralama"
   manbalar={['IP03']}
 >
   <div class="ichki obuna">
     <header class="bosh">
-      <p class="pill-qator"><span class="ustki-kok">Account</span></p>
-      <h1>Subscription</h1>
-      <p class="lead">Manage your plan, check your usage, compare plans and see your past payments.</p>
+      <p class="pill-qator"><span class="ustki-kok">Hisob</span></p>
+      <h1>SAT obunasi</h1>
+      <p class="lead">Tarifingizni, foydalanish limitlarini va to‘lovlar tarixini ko‘ring.</p>
     </header>
 
-    <p class="holat-matn" role="status" data-kutish>Checking your account…</p>
-    <p class="ogoh" data-yoq hidden>Accounts are not available on this site yet.</p>
-    <p class="ogoh" data-sinov-belgi hidden>Test data (development only). Nothing on this page comes from a real account.</p>
+    <div id="tariflar" tabindex="-1">
+      <SatSotuv href={kirish} />
+    </div>
+    <p class="xato" role="alert" data-xato hidden></p>
+    <a class="t-tugma t-tugma--ikkinchi" data-qayta href={obunaYoli} hidden>Qayta urinish</a>
+    <p class="ogoh" data-sinov-belgi hidden>Sinov ma’lumotlari.</p>
 
     <div data-ichi hidden>
       <section class="eslatma" data-eslatma aria-labelledby="eslatma-sarlavha" hidden>
         <h2 id="eslatma-sarlavha" class="eslatma-sarlavha" data-eslatma-sarlavha></h2>
         <p data-eslatma-matn></p>
         <div class="cheklov">
-          <h3 class="kichik-sarlavha" data-cheklov-sarlavha>What is limited on Free</h3>
+          <h3 class="kichik-sarlavha" data-cheklov-sarlavha>Bepul tarifdagi cheklovlar</h3>
           <ul data-cheklov-royxat></ul>
-          <p class="ikkinchi kichik" data-cheklov-yoq hidden>Nothing on this site is limited on Free right now.</p>
+          <p class="ikkinchi kichik" data-cheklov-yoq hidden>Hozir bepul tarifda cheklov yo‘q.</p>
         </div>
-        <button type="button" class="t-tugma sat-tugma--kok uzaytir" data-uzaytir hidden>Extend</button>
-        <TolovUsullari />
+        <button type="button" class="t-tugma sat-tugma--kok uzaytir" data-uzaytir hidden>Uzaytirish</button>
+        <TolovUsullari til="uz" />
       </section>
 
       <!-- 1. Joriy tarif va sarf -->
       <section class="blok joriy" aria-labelledby="joriy-sarlavha">
         <div class="joriy-bosh">
           <div class="joriy-nom-blok">
-            <p class="kichik-sarlavha" id="joriy-sarlavha">Current plan</p>
-            <p class="joriy-nom-qator"><span class="joriy-nom" data-joriy-nom>—</span><span class="faol-belgi">Active</span></p>
+            <p class="kichik-sarlavha" id="joriy-sarlavha">Joriy tarif</p>
+            <p class="joriy-nom-qator"><span class="joriy-nom" data-joriy-nom>—</span><span class="faol-belgi">Faol</span></p>
           </div>
-          <a class="t-tugma t-tugma--ikkinchi" href="#tariflar" data-joriy-havola>See plans</a>
+          <a class="t-tugma t-tugma--ikkinchi" href="#hisob-tariflari" data-joriy-havola>Tariflarni ko‘rish</a>
         </div>
         <p class="ikkinchi" data-joriy-tavsif></p>
         <div class="sarf">
-          <h3 id="sarf-sarlavha" class="kichik-sarlavha">Usage</h3>
-          <UsageBar sarlavhaId="sarf-sarlavha" rejalar={false} tor />
+          <h3 id="sarf-sarlavha" class="kichik-sarlavha">Foydalanish</h3>
+          <UsageBar til="uz" sarlavhaId="sarf-sarlavha" rejalar={false} tor />
         </div>
       </section>
 
       <!-- 2. Tariflar -->
-      <section class="blok tariflar" id="tariflar" aria-labelledby="tariflar-sarlavha" tabindex="-1">
+      <section class="blok tariflar" id="hisob-tariflari" aria-labelledby="tariflar-sarlavha" tabindex="-1">
         <div class="tariflar-bosh">
           <div>
-            <p class="kichik-sarlavha">Available plans</p>
-            <h2 id="tariflar-sarlavha">Choose a plan</h2>
+            <p class="kichik-sarlavha">Mavjud tariflar</p>
+            <h2 id="tariflar-sarlavha">Tarif tanlash</h2>
           </div>
           <fieldset class="davr">
-            <legend class="ekranda-yoq">Billing period</legend>
+            <legend class="ekranda-yoq">To‘lov muddati</legend>
             <div class="davr-tanlov">
               {satTarif.davrlar.map((d, i) => {
                 const faol = (satTarif.faolDavrlar as readonly string[]).includes(d.kod);
                 return (
                   <label class:list={['davr-variant', { ochiq: !faol }]}>
                     <input type="radio" name="davr" value={d.kod} checked={i === 0} disabled={!faol} aria-describedby={faol ? undefined : `davr-${d.kod}-izoh`} />
-                    <span>{d.nomi}{!faol && <small class="davr-tez" id={`davr-${d.kod}-izoh`}>Coming soon</small>}</span>
+                    <span>{d.kod === 'oylik' ? '30 kun' : '3 oy'}{!faol && <small class="davr-tez" id={`davr-${d.kod}-izoh`}>Tayyorlanmoqda</small>}</span>
                   </label>
                 );
               })}
@@ -103,56 +109,54 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
           </fieldset>
         </div>
 
-        <ul class="ishonch" aria-label="How plans work">
-          <li><Belgi />Paid once, no automatic charges</li>
-          <li><Belgi />Card details only on the inPAY page</li>
-          <li><Belgi />Nothing you saved is deleted when a plan ends</li>
+        <ul class="ishonch" aria-label="To‘lov shartlari">
+          <li><Belgi />Bir martalik to‘lov, avtomatik yangilanishsiz</li>
+          <li><Belgi />Karta ma’lumotlari faqat inPAY sahifasida kiritiladi</li>
+          <li><Belgi />Tarif tugaganda saqlangan ma’lumotlar qoladi</li>
         </ul>
-
-        <p class="xato" role="alert" data-xato hidden></p>
 
         <div class="pullik">
           {pullik.map((t) => (
             <article class:list={['tarif', { tavsiya: t.kod === satTarif.tavsiya, 'qora-kontekst': t.kod === satTarif.tavsiya }]} data-tarif={t.kod} aria-labelledby={`tarif-${t.kod}`}>
               <div class="tarif-bosh">
                 <h3 id={`tarif-${t.kod}`}>{t.nomi}</h3>
-                {t.kod === satTarif.tavsiya && <span class="belgi">{satTarif.tavsiyaYorliq}</span>}
+                {t.kod === satTarif.tavsiya && <span class="belgi">Tavsiya etiladi</span>}
               </div>
               <div>
-                <p class="narx" data-narx>Not available yet</p>
-                <p class="narx-izoh" data-narx-izoh>The price will appear here once it is set.</p>
+                <p class="narx" data-narx>Hozircha mavjud emas</p>
+                <p class="narx-izoh" data-narx-izoh>Narx belgilanganda shu yerda ko‘rsatiladi.</p>
               </div>
               <div class="imkoniyat-blok" data-imkoniyat-blok hidden>
-                <h4 class="kichik-sarlavha" data-imkoniyat-sarlavha>What's included</h4>
+                <h4 class="kichik-sarlavha" data-imkoniyat-sarlavha>Tarif imkoniyatlari</h4>
                 <ul class="imkoniyat" data-imkoniyat></ul>
               </div>
-              <p class="joriy-belgi" data-joriy-belgi hidden>Your current plan</p>
-              <button type="button" class="t-tugma sat-tugma--kok tolov-tugma" data-tolov={t.kod} hidden>Continue to payment</button>
-              <TolovUsullari />
+              <p class="joriy-belgi" data-joriy-belgi hidden>Joriy tarifingiz</p>
+              <button type="button" class="t-tugma sat-tugma--kok tolov-tugma" data-tolov={t.kod} hidden>To‘lovga o‘tish</button>
+              <TolovUsullari til="uz" />
             </article>
           ))}
         </div>
 
         <article class="tarif-qator" data-tarif="free" aria-labelledby="tarif-free">
           <div>
-            <h3 id="tarif-free" class="qator-nom">Free</h3>
+            <h3 id="tarif-free" class="qator-nom">Bepul</h3>
             <p class="ikkinchi kichik">{freeTavsif}</p>
           </div>
-          <p class="joriy-belgi" data-joriy-belgi hidden>Your current plan</p>
+          <p class="joriy-belgi" data-joriy-belgi hidden>Joriy tarifingiz</p>
         </article>
       </section>
 
       <!-- 3. Taqqoslash jadvali (qiymatlar bazadan, JS bilan) -->
       <section class="blok" aria-labelledby="taqqos-sarlavha" data-taqqos>
         <div>
-          <h2 id="taqqos-sarlavha">Compare plans</h2>
-          <p class="ikkinchi kichik">Some usage limits have yet to be set. Limits are counted by the day or month in Tashkent time.</p>
+          <h2 id="taqqos-sarlavha">Tariflarni taqqoslash</h2>
+          <p class="ikkinchi kichik">Kunlik va oylik limitlar Toshkent vaqti bo‘yicha hisoblanadi.</p>
         </div>
         <table class="taqqos" data-taqqos-jadval>
-          <caption class="ekranda-yoq">What each plan includes</caption>
+          <caption class="ekranda-yoq">Tarif imkoniyatlari</caption>
           <thead>
             <tr>
-              <th scope="col">Feature</th>
+              <th scope="col">Imkoniyat</th>
               {satTarif.tariflar.map((t) => <th scope="col" class:list={{ tavsiya: t.kod === satTarif.tavsiya }}>{t.nomi}</th>)}
             </tr>
           </thead>
@@ -162,86 +166,87 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
 
       <!-- 4. FAQ -->
       <section class="blok" aria-labelledby="faq-sarlavha">
-        <h2 id="faq-sarlavha">Questions about plans</h2>
+        <h2 id="faq-sarlavha">Tariflar haqida savollar</h2>
         <div class="faq">
           <details>
-            <summary>Does my plan renew automatically?</summary>
-            <p>No. Each payment covers one prepaid period. Nothing is charged automatically: when the period ends, you pay again only if you want to continue.</p>
+            <summary>Obuna avtomatik yangilanadimi?</summary>
+            <p>Har bir to‘lov bitta davrni qoplaydi. Davr tugaganda davom ettirish uchun yangi to‘lov qilishingiz mumkin.</p>
           </details>
           <details>
-            <summary>What happens when my plan ends?</summary>
-            <p>You move to Free. Your answers, mistake log, study plan and history are kept. New usage follows the Free limits shown in the table above.</p>
+            <summary>Pro muddati tugasa nima bo‘ladi?</summary>
+            <p>Hisobingiz bepul tarifga qaytadi. Javoblar, xatolar daftari, o‘quv reja va natijalar tarixi saqlanadi.</p>
           </details>
           <details>
-            <summary>Can I extend before my plan ends?</summary>
-            <p>Yes. The new period starts when the current one ends, so no days are lost.</p>
+            <summary>Obunani oldindan uzaytirsam bo‘ladimi?</summary>
+            <p>Ha. Yangi muddat amaldagi davr tugaganidan keyin boshlanadi.</p>
           </details>
           <details>
-            <summary>Is there a free trial?</summary>
-            <p>No. Free has no end date, so you can use it for as long as you like before deciding.</p>
+            <summary>Bepul tarif qancha muddat amal qiladi?</summary>
+            <p>Bepul tarifdan istagancha foydalanishingiz mumkin.</p>
           </details>
           <details>
-            <summary>How can I pay?</summary>
-            <p>{usulMatn} Your plan turns on after inPAY confirms the payment. Returning to this site alone does not count as payment.</p>
+            <summary>Qanday to‘layman?</summary>
+            <p>{usulMatn} inPAY to‘lovni tasdiqlaganida tarifingiz faollashadi.</p>
           </details>
           <details>
-            <summary>Is my card information safe?</summary>
-            <p>Card details are entered only on the inPAY page. Tayanch never receives or stores them.</p>
+            <summary>Karta ma’lumotlarini qayerga kiritaman?</summary>
+            <p>Karta ma’lumotlarini inPAY sahifasida kiritasiz.</p>
           </details>
           <details>
-            <summary>Money left my account but my plan did not change</summary>
-            <p>Wait a few minutes, then use "Check payment status" in the payment history below. {aloqa
-              ? <>Still not resolved? <a href={aloqa.havola}>{aloqa.matn}</a> and include the payment ID from the history.</>
-              : <>Keep the payment ID from the history. You will need it if you contact us about this payment.</>}</p>
+            <summary>Pul yechildi, tarif qachon yoqiladi?</summary>
+            <p>Bir necha daqiqadan so‘ng to‘lovlar tarixida «To‘lov holatini tekshirish»ni bosing. {aloqa
+              ? <>Muammo davom etsa, <a href={aloqa.havola}>{aloqa.matn}</a> va to‘lov raqamini yuboring.</>
+              : <>Murojaat kerak bo‘lsa, to‘lov raqamini saqlab qo‘ying.</>}</p>
           </details>
           <details>
-            <summary>Can I get a refund?</summary>
-            <p>{qaytarish ? <>See the <a href={yol(qaytarish)}>refund policy</a>.</> : <>Refund terms are not published yet.</>}</p>
+            <summary>Pulni qaytarish tartibi qanday?</summary>
+            <p><a href={yol('/uz/qaytarish/')}>Pulni qaytarish siyosati</a> bilan tanishing.</p>
           </details>
         </div>
       </section>
 
       <!-- 5. To'lov tarixi -->
       <section class="blok tarix-blok" aria-labelledby="tarix-sarlavha">
-        <h2 id="tarix-sarlavha">Payment history</h2>
+        <h2 id="tarix-sarlavha">To‘lovlar tarixi</h2>
         <div class="tarix-bosh" data-tarix-bosh hidden>
-          <p class="tarix-bosh-nom">No payments yet</p>
-          <p class="ikkinchi kichik">Your payments will appear here.</p>
+          <p class="tarix-bosh-nom">Hozircha to‘lovlar yo‘q</p>
+          <p class="ikkinchi kichik">To‘lovlaringiz shu yerda ko‘rinadi.</p>
         </div>
         <p class="tarix-xabar" role="status" data-tarix-xabar></p>
         <table class="tarix" role="table" data-tarix hidden>
-          <caption class="ekranda-yoq">Your payments, newest first</caption>
+          <caption class="ekranda-yoq">To‘lovlaringiz, yangisidan boshlab</caption>
           <thead role="rowgroup">
             <tr role="row">
-              <th scope="col" role="columnheader">Date</th>
-              <th scope="col" role="columnheader">Payment ID</th>
-              <th scope="col" role="columnheader">Method</th>
-              <th scope="col" role="columnheader">Plan</th>
-              <th scope="col" role="columnheader" class="son">Amount</th>
-              <th scope="col" role="columnheader">Status</th>
+              <th scope="col" role="columnheader">Sana</th>
+              <th scope="col" role="columnheader">To‘lov raqami</th>
+              <th scope="col" role="columnheader">Usul</th>
+              <th scope="col" role="columnheader">Tarif</th>
+              <th scope="col" role="columnheader" class="son">Summa</th>
+              <th scope="col" role="columnheader">Holat</th>
             </tr>
           </thead>
           <tbody role="rowgroup" data-tarix-qatorlar></tbody>
         </table>
-        <p class="ikkinchi kichik" data-tarix-izoh hidden>A payment waiting for more than {satTarif.tekshirishDaqiqa} minutes can be checked with inPAY. Receipts are not shown here because inPAY does not send them to Tayanch. Amounts are in Uzbek so'm.</p>
+        <p class="ikkinchi kichik" data-tarix-izoh hidden>{satTarif.tekshirishDaqiqa} daqiqadan ortiq kutilayotgan to‘lov holatini inPAY orqali tekshirish mumkin.</p>
       </section>
     </div>
 
-    <ManbaBlok manbalar={['IP03']} tekshirilgan="2026-11-10" keyingiTekshiruv="2026-12-10" tekshirilmagan={['Payment history and status checks are still provisional.', 'Some plan limits are still undecided.']} />
+    <ManbaBlok manbalar={['IP03']} tekshirilgan="2026-11-10" keyingiTekshiruv="2026-12-10" tekshirilmagan={[]} />
   </div>
 </BolimQobiq>
 
 <script>
-  import { hisobMijoz, hisobQorovul } from '../../../../../lib/hisob';
+  import { hisobMijoz, rozilikHolati, rozilikYoli } from '../../../../../lib/hisob';
   import { track } from '../../../../../lib/metrika';
   import { funksiya, narxYozuv, tolovXatoMatni, tolovniEsla } from '../../../../../lib/sat/tolov';
-  import { bayroqNomi, jadvalQatorlari, kvotaNomi, satTarif, type DavrKod } from '../../../../../data/satTarif';
+  import { satTarif, type DavrKod } from '../../../../../data/satTarif';
+  import { bayroqNomi, jadvalQatorlari, kvotaNomi, holatNomi, tarifQiymati } from '../../../../../data/satSavdoMatni';
   import { tarifBayrogimi } from '../../../../../data/satAnalitika';
   import { usageBarniChiz, type UsageJavob } from '../../../../../lib/sat/usageBar';
   import { kartaRoyxati, taqqoslashJadvali, type JadvalQator } from '../../../../../lib/sat/tarifJadval';
   import { tarifKeshiniTozala } from '../../../../../lib/sat/upgradeBandUlash';
   import {
-    eslatma, freeCheklovlari, holatNomi, obunaHolati, qisqaId, sanaYozuv, tekshirishMumkin, usulYozuv,
+    eslatma, freeCheklovlari, obunaHolati, qisqaId, sanaYozuv, tekshirishMumkin, usulYozuv,
     type ObunaYozuv, type TolovYozuv,
   } from '../../../../../lib/sat/obunaHolat';
 
@@ -249,7 +254,10 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
   interface Malumot { tariflar: Tarif[]; usage: UsageJavob; obunalar: ObunaYozuv[]; tolovlar: TolovYozuv[] }
 
   const $ = <T extends HTMLElement>(s: string, ota: ParentNode = document) => ota.querySelector<T>(s);
-  const kutish = $('[data-kutish]');
+  const ochiqTariflar = $('[data-sat-sotuv]');
+  const qayta = $('[data-qayta]');
+  const kirishHavola = $<HTMLAnchorElement>('[data-sat-sotuv] .t-tugma');
+  const xaridSoralgan = new URLSearchParams(location.search).get('sotib-ol') === '1';
   const ichi = $('[data-ichi]');
   const xatoEl = $('[data-xato]');
   const tarixXabar = $('[data-tarix-xabar]');
@@ -271,7 +279,7 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
   function tarifTayyor(kod: string): boolean {
     const t = tariflar.find((x) => x.code === kod);
     const davrFaol = (satTarif.faolDavrlar as readonly string[]).includes(davr());
-    return davrFaol && !!t && typeof t.price_uzs === 'number' && t.price_uzs >= 1000 && !!t.period_days;
+    return kod === 'pro' && davrFaol && !!t && typeof t.price_uzs === 'number' && t.price_uzs >= 1000 && !!t.period_days;
   }
 
   function kartalarniYangila() {
@@ -280,22 +288,22 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
       const kod = karta.dataset.tarif!;
       const t = tariflar.find((x) => x.code === kod);
       const tayyor = tarifTayyor(kod);
-      // Faol bo'lmagan tarif (masalan Max) RLS tufayli bazadan kelmaydi: "Coming soon".
+      // Faol bo'lmagan tarif (masalan Max) RLS tufayli bazadan kelmaydi: "Tayyorlanmoqda".
       // Rejalashtirilgan narx bo'lsa (satTarif.kutilayotgan) u ham ko'rsatiladi, to'lov tugmasi baribir chiqmaydi.
       const kut = !t ? satTarif.kutilayotgan[kod as keyof typeof satTarif.kutilayotgan] : undefined;
-      $('[data-narx]', karta)!.textContent = tayyor ? narxYozuv(t!.price_uzs!) : t ? 'Not available yet' : 'Coming soon';
+      $('[data-narx]', karta)!.textContent = tayyor ? narxYozuv(t!.price_uzs!) : kod === 'max' ? 'Sotuvda emas' : 'Hozircha mavjud emas';
       $('[data-narx-izoh]', karta)!.textContent = tayyor
-        ? `For ${t!.period_days} days, paid once.`
-        : kut ? `Planned price: ${narxYozuv(kut.narxUzs)} for ${kut.kun} days, paid once. Not on sale yet.`
-        : !t ? 'This plan is not open yet.'
-        : davrFaol ? 'The price will appear here once it is set.' : 'This billing period is not available yet.';
+        ? `${t!.period_days} kun uchun bir martalik to‘lov.`
+        : kut ? `Rejalashtirilgan narx — ${narxYozuv(kut.narxUzs)} / ${kut.kun} kun. Sotuvda emas.`
+        : !t ? 'Bu tarif hozircha ochilmagan.'
+        : davrFaol ? 'Narx belgilanganda shu yerda ko‘rsatiladi.' : 'Bu muddat uchun to‘lov hozircha ochilmagan.';
       const imk = $<HTMLUListElement>('[data-imkoniyat]', karta)!;
-      const royxat = t ? kartaRoyxati(jadval, kod, t.features) : (kut?.imkoniyatlar ?? []).map((nomi) => ({ nomi, qiymat: '' }));
-      $('[data-imkoniyat-sarlavha]', karta)!.textContent = kut ? 'Planned' : "What's included";
+      const royxat = t && kod === 'pro' ? kartaRoyxati(jadval, kod) : [];
+      $('[data-imkoniyat-sarlavha]', karta)!.textContent = kut ? 'Rejalashtirilgan' : "Tarif imkoniyatlari";
       imk.replaceChildren(...royxat.map((b) => {
         const li = document.createElement('li');
         const matn = document.createElement('span');
-        if (b.qiymat) matn.append(Object.assign(document.createElement('b'), { textContent: `${b.nomi}:` }), ` ${b.qiymat}`);
+        if (b.qiymat) matn.append(Object.assign(document.createElement('b'), { textContent: `${b.nomi}:` }), ` ${tarifQiymati(b.qiymat)}`);
         else matn.textContent = b.nomi;
         li.append(belgiNusxa(), matn);
         return li;
@@ -303,7 +311,7 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
       $('[data-imkoniyat-blok]', karta)!.hidden = royxat.length === 0;
       const tugma = $<HTMLButtonElement>('[data-tolov]', karta)!;
       tugma.hidden = !tayyor;
-      tugma.textContent = joriyKod === kod ? 'Extend this plan' : 'Continue to payment';
+      tugma.textContent = joriyKod === kod ? 'Tarifni uzaytirish' : 'SAT Pro sotib olish';
       tugma.dataset.asl = tugma.textContent;
     });
     const uz = $<HTMLButtonElement>('[data-uzaytir]');
@@ -316,38 +324,38 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
     joriyKod = kod;
     const h = obunaHolati(m.obunalar, hozir, kod, satTarif.eslatmaKun);
 
-    $('[data-joriy-nom]')!.textContent = m.usage.plan?.name ?? 'Free';
+    $('[data-joriy-nom]')!.textContent = kod === 'free' ? 'Bepul' : m.usage.plan?.name ?? tarifNomi(kod);
     const pullikmi = h.tur === 'faol' || h.tur === 'tugayapti';
     $('[data-joriy-tavsif]')!.textContent = pullikmi
       ? (h.tugash
-        ? `Paid until ${sanaYozuv(h.tugash)} · ${h.qolganKun === 0 ? 'ends today' : `${h.qolganKun} ${h.qolganKun === 1 ? 'day' : 'days'} left`}. Nothing renews automatically.`
-        : 'No end date.')
-      : 'No payment and no end date. Compare plans below to see what Pro adds.';
-    $('[data-joriy-havola]')!.textContent = pullikmi && h.tugash ? 'Extend plan' : 'See plans';
+        ? `${sanaYozuv(h.tugash, 'uz')} gacha faol · ${h.qolganKun === 0 ? 'bugun tugaydi' : `${h.qolganKun} kun qoldi`}. Avtomatik yangilanmaydi.`
+        : 'Muddatsiz.')
+      : 'Bepul tarif muddatsiz. Pro imkoniyatlari quyida ko‘rsatilgan.';
+    $('[data-joriy-havola]')!.textContent = pullikmi && h.tugash ? 'Tarifni uzaytirish' : 'Tariflarni ko‘rish';
     document.querySelectorAll<HTMLElement>('[data-tarif]').forEach((k) => {
       $('[data-joriy-belgi]', k)!.hidden = k.dataset.tarif !== kod;
     });
     const ub = $('[data-usage-bar]');
-    if (ub) usageBarniChiz(ub, m.usage, kvotaNomi);
+    if (ub) usageBarniChiz(ub, m.usage, kvotaNomi, 'uz');
 
     // Eslatma: faqat tugayapti va tugagan. Neytral blok, taymer va bosim yo'q.
     const blok = $('[data-eslatma]')!;
     const nomi = h.planKod ? tarifNomi(h.planKod) : '';
-    const e = eslatma(h, nomi);
+    const e = eslatma(h, nomi, 'uz');
     blok.hidden = !e;
     if (e && h.planKod) {
       $('[data-eslatma-sarlavha]')!.textContent = e.sarlavha;
       $('[data-eslatma-matn]')!.textContent = e.matn;
-      $('[data-cheklov-sarlavha]')!.textContent = h.tur === 'tugagan' ? 'What is limited on Free' : 'What changes on Free if the plan ends';
+      $('[data-cheklov-sarlavha]')!.textContent = h.tur === 'tugagan' ? 'Bepul tarifdagi cheklovlar' : 'Pro tugaganidan keyingi cheklovlar';
       const royxat = freeCheklovlari(
-        m.tariflar.find((t) => t.code === 'free'), m.tariflar.find((t) => t.code === h.planKod), bayroqNomi, kvotaNomi, tarifBayrogimi,
+        m.tariflar.find((t) => t.code === 'free'), m.tariflar.find((t) => t.code === h.planKod), bayroqNomi, kvotaNomi, tarifBayrogimi, 'uz',
       );
       $('[data-cheklov-royxat]')!.replaceChildren(...royxat.map((s) => Object.assign(document.createElement('li'), { textContent: s })));
       $('[data-cheklov-royxat]')!.hidden = royxat.length === 0;
       $('[data-cheklov-yoq]')!.hidden = royxat.length > 0;
       const uz = $<HTMLButtonElement>('[data-uzaytir]')!;
       uz.dataset.tolov = h.planKod;
-      uz.textContent = h.tur === 'tugagan' ? `Renew ${nomi}` : `Extend ${nomi}`;
+      uz.textContent = h.tur === 'tugagan' ? `${nomi} obunasini yangilash` : `${nomi} obunasini uzaytirish`;
       uz.dataset.asl = uz.textContent;
     }
   }
@@ -369,25 +377,25 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
     $('[data-tarix-qatorlar]')!.replaceChildren(...tolovlar.map((t) => {
       const tr = document.createElement('tr');
       tr.setAttribute('role', 'row');
-      const sana = new Date(t.created_at).toLocaleString('en-GB', {
+      const sana = new Date(t.created_at).toLocaleString('uz-UZ', {
         day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tashkent',
       });
       const id = Object.assign(document.createElement('code'), { textContent: qisqaId(t.id), title: t.id });
-      const idKatak = katak('Payment ID', id);
-      if (t.test) idKatak.append(' ', Object.assign(document.createElement('span'), { className: 'yorliq', textContent: 'Test' }));
-      const holat = katak('Status', Object.assign(document.createElement('span'), {
+      const idKatak = katak('To‘lov raqami', id);
+      if (t.test) idKatak.append(' ', Object.assign(document.createElement('span'), { className: 'yorliq', textContent: 'Sinov' }));
+      const holat = katak('Holat', Object.assign(document.createElement('span'), {
         className: `holat holat-${t.status}`, textContent: holatNomi[t.status] ?? t.status,
       }));
       if (tekshirishMumkin(t, hozir, satTarif.tekshirishDaqiqa)) {
-        const b = Object.assign(document.createElement('button'), { type: 'button', className: 't-tugma t-tugma--ikkinchi tekshir', textContent: 'Check payment status' });
+        const b = Object.assign(document.createElement('button'), { type: 'button', className: 't-tugma t-tugma--ikkinchi tekshir', textContent: 'To‘lov holatini tekshirish' });
         b.dataset.tekshir = t.id;
         b.setAttribute('aria-describedby', `tolov-${t.id}`);
         id.id = `tolov-${t.id}`;
         holat.append(b);
       }
-      const son = katak('Amount', narxYozuv(t.amount_uzs));
+      const son = katak('Summa', narxYozuv(t.amount_uzs));
       son.classList.add('son');
-      tr.append(katak('Date', sana), idKatak, katak('Method', usulYozuv(t.provider)), katak('Plan', t.plan_name), son, holat);
+      tr.append(katak('Sana', sana), idKatak, katak('Usul', usulYozuv(t.provider)), katak('Tarif', t.plan_name), son, holat);
       return tr;
     }));
   }
@@ -403,7 +411,7 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
         td.dataset.nom = nomlar[kod];
         if (kod === satTarif.tavsiya) td.className = 'tavsiya';
         const v = q.qiymat[kod];
-        td.append(Object.assign(document.createElement('span'), { className: v === 'Not included' || v === 'Coming soon' ? 'sust' : '', textContent: v }));
+        td.append(Object.assign(document.createElement('span'), { className: v === 'Not included' || v === 'Coming soon' ? 'sust' : '', textContent: tarifQiymati(v) }));
         tr.append(td);
       }
       return tr;
@@ -418,8 +426,8 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
     holatniKorsat(m);
     tarixniChiz(m.tolovlar);
     kartalarniYangila();
-    if (kutish) kutish.hidden = true;
     if (ichi) ichi.hidden = false;
+    if (ochiqTariflar) ochiqTariflar.hidden = true;
   }
 
   async function yukla() {
@@ -434,13 +442,17 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
       }
     }
     const c = hisobMijoz();
-    if (!c) {
-      if (kutish) kutish.hidden = true;
-      $('[data-yoq]')!.hidden = false;
+    if (!c) throw new Error('hisob-sozlanmagan');
+    const { data, error } = await c.auth.getSession();
+    if (error) throw error;
+    if (!data.session) {
+      if (xaridSoralgan && kirishHavola) location.replace(kirishHavola.href);
       return;
     }
-    const sessiya = await hisobQorovul();
-    if (!sessiya) return; // kirish sahifasiga yo'naltirildi
+    if (await rozilikHolati(c, data.session) === 'yoq') {
+      location.replace(rozilikYoli(location.pathname + location.search));
+      return;
+    }
     void track('plan_viewed'); // P25: birinchi tomon metrikasi, javobi kutilmaydi
 
     const [p, u, s, t] = await Promise.all([
@@ -450,14 +462,14 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
         .in('status', ['active', 'expired']).order('ends_at', { ascending: false }).limit(50),
       c.rpc('payment_history', { p_bolim: 'sat' }),
     ]);
+    if (p.error || u.error || s.error) throw new Error('obuna-yuklanmadi');
     korsat({
       tariflar: (p.data as Tarif[] | null) ?? [],
       usage: (u.data as UsageJavob | null) ?? {},
       obunalar: (s.data as ObunaYozuv[] | null) ?? [],
       tolovlar: (t.data as TolovYozuv[] | null) ?? [],
     });
-    if (p.error || u.error || s.error) xato('Some plan details could not be loaded. Refresh the page to try again.');
-    if (t.error && tarixXabar) tarixXabar.textContent = 'Payment history could not be loaded. Refresh the page to try again.';
+    if (t.error && tarixXabar) tarixXabar.textContent = 'To‘lovlar tarixini yuklab bo‘lmadi. Sahifani yangilab qayta urining.';
   }
 
   async function tolovBoshla(tugma: HTMLButtonElement, planKod: string) {
@@ -466,7 +478,7 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
     const hammasi = document.querySelectorAll<HTMLButtonElement>('[data-tolov], [data-uzaytir]');
     hammasi.forEach((b) => (b.disabled = true));
     tugma.setAttribute('aria-busy', 'true');
-    tugma.textContent = 'Opening checkout…';
+    tugma.textContent = 'To‘lov sahifasi ochilmoqda…';
     const r = sinovRejim
       ? ({ ok: false, kod: 'server_not_configured', status: 0 } as const)
       : await funksiya<{ payment_id: string; checkout_url: string }>('tolov-yaratish', { plan_code: planKod, period: davr() });
@@ -476,12 +488,12 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
       return; // sahifa almashadi; tugma band qoladi
     }
     if (!r.ok && r.kod === 'not_signed_in') {
-      location.reload(); // qorovul kirish sahifasiga yuboradi
+      if (kirishHavola) location.assign(kirishHavola.href);
       return;
     }
     hammasi.forEach((b) => (b.disabled = false));
     tugma.removeAttribute('aria-busy');
-    tugma.textContent = tugma.dataset.asl ?? 'Continue to payment';
+    tugma.textContent = tugma.dataset.asl ?? 'To‘lovga o‘tish';
     xato(tolovXatoMatni(r.ok ? 'invalid_response' : r.kod));
     xatoEl?.scrollIntoView({ block: 'nearest' });
   }
@@ -491,23 +503,23 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
   const uzaytir = $<HTMLButtonElement>('[data-uzaytir]');
   uzaytir?.addEventListener('click', () => { if (uzaytir.dataset.tolov) tolovBoshla(uzaytir, uzaytir.dataset.tolov); });
 
-  // "Check payment status": faqat inpay-holat (server bazani yangilaydi). Natija role="status" orqali o'qiladi.
+  // "To‘lov holatini tekshirish": faqat inpay-holat (server bazani yangilaydi). Natija role="status" orqali o'qiladi.
   $('[data-tarix-qatorlar]')?.addEventListener('click', async (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-tekshir]');
     if (!b || b.disabled) return;
     const id = b.dataset.tekshir!;
     b.disabled = true;
     b.setAttribute('aria-busy', 'true');
-    b.textContent = 'Checking…';
+    b.textContent = 'Tekshirilmoqda…';
     if (tarixXabar) tarixXabar.textContent = '';
     const r = sinovRejim
       ? ({ ok: true, data: { status: 'pending' } } as const)
       : await funksiya<{ status: 'pending' | 'success' | 'failed' }>('inpay-holat', { payment_id: id });
     const qisqa = qisqaId(id);
     let matn: string;
-    if (r.ok && r.data.status === 'success') matn = `Payment ${qisqa} is confirmed. Your plan has been updated.`;
-    else if (r.ok && r.data.status === 'failed') matn = `inPAY reports that payment ${qisqa} was not completed. You can start a new payment.`;
-    else if (r.ok) matn = `inPAY has not confirmed payment ${qisqa} yet. Check again in a few minutes.`;
+    if (r.ok && r.data.status === 'success') matn = `${qisqa} raqamli to‘lov tasdiqlandi. Tarifingiz yangilandi.`;
+    else if (r.ok && r.data.status === 'failed') matn = `${qisqa} raqamli to‘lov bajarilmadi. Yangi to‘lov boshlashingiz mumkin.`;
+    else if (r.ok) matn = `${qisqa} raqamli to‘lov tasdiqlanishi kutilmoqda. Bir necha daqiqadan keyin qayta tekshiring.`;
     else if (r.kod === 'not_signed_in') { location.reload(); return; }
     else matn = tolovXatoMatni(r.kod);
     if (r.ok && r.data.status !== 'pending') {
@@ -515,7 +527,7 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
     } else {
       b.disabled = false;
       b.removeAttribute('aria-busy');
-      b.textContent = 'Check payment status';
+      b.textContent = 'To‘lov holatini tekshirish';
     }
     if (tarixXabar) tarixXabar.textContent = matn;
   });
@@ -530,10 +542,9 @@ const freeTavsif = 'No payment and no end date. Lessons and tools on this site s
     });
   });
 
-  // hisobQorovul rozilikni ham tekshiradi: profiles o'qib bo'lmasa va'da rad etiladi (darvoza yopiq).
   yukla().catch(() => {
-    if (kutish) kutish.hidden = true;
-    xato("We couldn't read your account. Refresh the page to try again.");
+    xato('Hisob ma’lumotlarini yuklab bo‘lmadi.');
+    if (qayta) qayta.hidden = false;
   });
 </script>
 

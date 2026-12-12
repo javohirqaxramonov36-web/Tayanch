@@ -60,10 +60,10 @@ const sahifaNomi = title.split(' · ')[0];
         {bolim === 'ielts' && <div class="ichki fikr-qator"><IeltsFikr /></div>}
         {telegramKorinadi('kanal') && <div class="ichki telegram-qator"><TelegramTugma turi="kanal" matn={matn[til].yon.telegramKanal} yangiTab={matn[til].yon.yangiTab} /></div>}
       </main>
-      {bolim === 'sat' && <SatEslatma />}
+      {bolim === 'sat' && <SatEslatma til={til} />}
       {bolim === 'sat' && <SatSinxron />}
     </div>
-    {bolim === 'sat' && <SatTabBar />}
+    {bolim === 'sat' && <SatTabBar til={til} />}
   </body>
 </html>
 
