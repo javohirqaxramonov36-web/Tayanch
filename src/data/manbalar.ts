@@ -1927,6 +1927,46 @@ export const manbalar: Manba[] = [
     tekshiruvDarajasi: "rasmiy",
     tekshirilganSana: "2026-12-12",
   },
+  {
+    id: "TH137",
+    nomi: "Access Program · Ingliz tili imtihoni toʻlovidan ozod qilish",
+    tashkilot: "Duolingo English Test",
+    havola: "https://blog.englishtest.duolingo.com/duolingo-access-program/",
+    tekshiruvDarajasi: "rasmiy",
+    tekshirilganSana: "2026-12-12",
+  },
+  {
+    id: "TH138",
+    nomi: "SadoScholars · Dastur va 2026-yilgi birinchi tanlov",
+    tashkilot: "StudySphere",
+    havola: "https://study-sphere.uz/scholarships",
+    tekshiruvDarajasi: "rasmiy",
+    tekshirilganSana: "2026-12-12",
+  },
+  {
+    id: "TH139",
+    nomi: "Lu Memorial Scholarship · Maktab oʻquvchilari uchun mezonlar, muddat va aloqa",
+    tashkilot: "Lu Memorial Foundation",
+    havola: "https://scholar.lu-memorial.org/apply/high-school/",
+    tekshiruvDarajasi: "rasmiy",
+    tekshirilganSana: "2026-12-12",
+  },
+  {
+    id: "TH140",
+    nomi: "Lu Memorial Scholarship · Oʻqish rejasi va yillik xarajatlar",
+    tashkilot: "Lu Memorial Foundation",
+    havola: "https://scholar.lu-memorial.org/apply/costs/",
+    tekshiruvDarajasi: "rasmiy",
+    tekshirilganSana: "2026-12-12",
+  },
+  {
+    id: "TH141",
+    nomi: "ACI Foundation · Stipendiya talablari va qabul holati",
+    tashkilot: "ACI Foundation",
+    havola: "https://www.acifoundation.org/scholarships/undergrad-scholarship.aspx",
+    tekshiruvDarajasi: "rasmiy",
+    tekshirilganSana: "2026-12-12",
+  },
 ];
 
 export function rasmiyManbalar(idlar: string[] = []): Manba[] {

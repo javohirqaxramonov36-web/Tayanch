@@ -1,6 +1,43 @@
 // Ochiq aloqa kanallari va ularning manba jurnali yozuvlari.
 export const talimAloqalari = [
   {
+    nomi: "Duolingo English Test · Access Program",
+    daraja: "Xalqaro · Arizadan oldin · Test toʻlovi",
+    tavsif: "Moliyaviy toʻsiqqa duch kelgan o‘quvchilar uchun maktab, universitet yoki hamkor tashkilot DET toʻlovidan ozod qilishni soʻrashi mumkin. Avval tanlagan dasturingiz DET natijasini qabul qilishini tekshiring va maktab maslahatchisidan vaucher soʻrashini iltimos qiling.",
+    aloqalar: [
+      { nomi: "Tashkilotlar uchun soʻrov", href: "https://englishtest.duolingo.com/institutions/access" },
+    ],
+    manbalar: ["TH137"],
+  },
+  {
+    nomi: "StudySphere · SadoScholars",
+    daraja: "Oʻzbekiston va Markaziy Osiyo · Ariza boʻyicha maslahat",
+    tavsif: "Oʻzbekistonlik tadbirkorlar va xususiy donorlar moliyalashtiradigan tayyorgarlik dasturi. Rasmiy sahifada ariza, esse va moliyaviy yordam boʻyicha maslahat ko‘rsatilgan. Birinchi tanlov yakunlangan. Navbatdagi qabul sanalari hamda imtihon, tarjima yoki universitet arizasi toʻlovlarining qoplanishi tasdiqlanmagan.",
+    aloqalar: [
+      { nomi: "Dastur va navbatdagi tanlov", href: "https://study-sphere.uz/scholarships" },
+    ],
+    manbalar: ["TH138"],
+  },
+  {
+    nomi: "Lu Memorial Foundation · Lu Memorial Scholarship",
+    daraja: "Xalqaro · Maktabdan ariza · Oʻqish xarajatlari",
+    tavsif: "Oʻzbekistonlik maktab oʻquvchilari ham bir martalik 5 000 AQSh dollari miqdoridagi stipendiyaga hujjat topshirishi mumkin. Ariza bepul, baholar tarjimasini oʻquvchi oʻzi tayyorlashi mumkin. Muddat Toshkent vaqti bilan 2027-yil 2-aprel, 11:59. Qaror may oxirida chiqadi. Fond bir yillik byudjetda turar joy va safar xarajatlarini ham hisobga oladi.",
+    aloqalar: [
+      { nomi: "Maktab oʻquvchilari uchun ariza", href: "https://scholar.lu-memorial.org/apply/high-school/" },
+      { nomi: "Stipendiya boʻyicha savol", href: "mailto:scholarship@lu-memorial.org" },
+    ],
+    manbalar: ["TH139", "TH140"],
+  },
+  {
+    nomi: "ACI Foundation · Stipendiyalar va fellowship dasturi",
+    daraja: "Qurilish muhandisligi · Talabalik bosqichi",
+    tavsif: "Beton bilan bogʻliq yoʻnalishda grant davrida kunduzgi oʻqish talab qilinadi. Fellowship uchun AQSh yoki Kanadadagi akkreditatsiyalangan oliygohda oʻqish kerak. 2027/28 qabuli yopilgan. Keyingi tanlov 2027-yil 1-iyulda ochilishi eʼlon qilingan.",
+    aloqalar: [
+      { nomi: "Fondning tanlov sahifasi", href: "https://www.acifoundation.org/scholarships/undergrad-scholarship.aspx" },
+    ],
+    manbalar: ["TH141"],
+  },
+  {
     nomi: "Mohammed Abdul Latif Jameel · Jameel–Toyota stipendiyasi",
     daraja: "Bakalavriat · AQSh · MIT orqali",
     tavsif: "MIT stipendiyasiga tadbirkor va qurilish muhandisligi bitiruvchisi Mohammed Jameel asos solgan. MIT’ning dastlabki eʼlonida Oʻzbekiston ko‘rsatilgan. Amaldagi mamlakat mezonini MIT’dan tekshiring va moliyaviy yordam arizasini qabul arizasi bilan parallel yuboring.",
