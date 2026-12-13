@@ -144,6 +144,10 @@ const BOLIMLAR: { kalit: SavolBolim; nomi: string }[] = [
           <button type="button" class="t-tugma t-tugma--ikkinchi" id="hisobga-saqla">Save this plan to your account</button>
         </div>
       </div>
+      <label class="check" hidden id="auto-wrap">
+        <input id="auto-focus" type="checkbox" checked />
+        Adapt upcoming practice to recent results. Turn off to see the saved plan.
+      </label>
       <ol class="haftalar" id="haftalar"></ol>
       <div class="tugmalar">
         <button type="button" class="t-tugma t-tugma--ikkinchi" id="ochir">Delete plan</button>
@@ -408,7 +412,14 @@ const BOLIMLAR: { kalit: SavolBolim; nomi: string }[] = [
     $('otkazilgan-matn').textContent = `${sonSoz(ot, 'task')} from past days ${ot === 1 ? 'is' : 'are'} not done.`;
   }
 
+  import { mosVazifa } from '../../../../../lib/sat/bilim';
+  const autoFocus = $<HTMLInputElement>('auto-focus');
+  let focusIndex = 0;
+  autoFocus.onchange=()=>{ if(s.reja) { haftalarniChiz(s.reja); hisoblagichlar(); } };
+
   function topshiriqQatori(t: Topshiriq): HTMLLIElement {
+    const live = autoFocus.checked && s.taklifManba==='stat' ? mosVazifa(t,s.taklif,focusIndex,bugun) : null;
+    if(live) focusIndex++;
     const li = el('li', 'vazifa');
     const id = `t-${t.id}`;
     const lab = el('label', 'check');
@@ -418,16 +429,18 @@ const BOLIMLAR: { kalit: SavolBolim; nomi: string }[] = [
     inp.id = id;
     inp.checked = !!t.bajarildi;
     const matn = el('span', 'v-matn');
-    matn.append(el('span', 'v-nom', t.nom), el('span', 'v-vaqt', `${t.daqiqa} min`));
+    matn.append(el('span', 'v-nom', live?.nom ?? t.nom), el('span', 'v-vaqt', `${t.daqiqa} min`));
     lab.append(inp, matn);
     inp.addEventListener('change', () => belgila(t, inp));
     const a = el('a', 'v-havola', HAVOLA_MATN[t.tur] ?? 'Open');
-    a.href = yol(t.ref);
+    a.href = yol(live?.ref ?? t.ref);
     li.append(lab, a);
     return li;
   }
 
   function haftalarniChiz(r: Reja) {
+    focusIndex=0;
+    $('auto-wrap').hidden = s.taklifManba!=='stat'||!s.taklif.length;
     const ol = $('haftalar');
     ol.replaceChildren();
     const joriy = joriyHafta(r, bugun);
