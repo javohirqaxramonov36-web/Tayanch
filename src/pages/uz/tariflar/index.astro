@@ -6,6 +6,7 @@ import { satProXaridYoli } from '../../../data/savdoTariflari';
 import { yol } from '../../../lib/yol';
 
 const sat = yol(satProXaridYoli);
+const ieltsPulli = import.meta.env.PUBLIC_IELTS_PULLI === '1';
 ---
 <Asosiy title="Tariflar" description="Tayanch Edu bo‘limlari uchun bepul imkoniyatlar, Pro tariflari va to‘lov shartlari." turi="umumiy" bolim="umumiy" holat="chop-etilgan" sahifaOxiri={false}>
   <div class="ichki tariflar">
@@ -17,10 +18,12 @@ const sat = yol(satProXaridYoli);
     <section aria-labelledby="ielts-tarif">
       <h2 id="ielts-tarif">IELTS</h2>
       <dl>
-        <dt>Bepul tarif</dt>
-        <dd>Oyiga 1 ta to‘liq Reading va 1 ta to‘liq Listening, natija va javob izohlari. Ochiq darslar bepul.</dd>
+        {!ieltsPulli && <>
+          <dt>Bepul tarif</dt>
+          <dd>Oyiga 1 ta to‘liq Reading va 1 ta to‘liq Listening, natija va javob izohlari. Ochiq darslar bepul.</dd>
+        </>}
         <dt>IELTS Pro</dt>
-        <dd>{ieltsPro.narx} / {ieltsPro.kun} kun. Oyiga 4 ta Reading va 4 ta Listening, xato turlari, vaqt sarfi va rivojlanish tarixi. Bir martalik to‘lov.</dd>
+        <dd>{ieltsPro.narx} / {ieltsPro.kun} kun. {ieltsPulli && 'IELTS darslari, mashqlari va vositalari. '}Oyiga 4 ta Reading va 4 ta Listening, xato turlari, vaqt sarfi va rivojlanish tarixi. Bir martalik to‘lov.</dd>
       </dl>
       <div><a class="t-tugma t-tugma--ikkinchi" href={yol(ieltsPro.obunaYoli)}>IELTS Pro’ni ko‘rish</a></div>
     </section>

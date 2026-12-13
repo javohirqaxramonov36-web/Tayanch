@@ -2,7 +2,7 @@ import { ieltsPro } from '../../data/ielts/pro';
 import { hisobMijoz } from '../hisob';
 import { funksiya } from '../funksiya';
 import { UUID } from '../sat/tolov';
-import { ieltsKirishYoli } from './proHisob';
+import { IELTS_PRO_KEYIN, ieltsKirishYoli, ieltsProKeyingiYol } from './proHisob';
 
 export function ieltsTolovniTekshir(root: HTMLElement) {
   const el = <T extends HTMLElement>(s: string) => root.querySelector<T>(`[data-${s}]`)!;
@@ -66,6 +66,14 @@ export function ieltsTolovniTekshir(root: HTMLElement) {
           if (!r.ok && r.kod === 'not_signed_in') { kirishniKorsat(); return; }
           if (r.ok && r.data.status === 'success') {
             holat.textContent = 'IELTS Pro to‘lovi tasdiqlandi.';
+            try {
+              const keyin = ieltsProKeyingiYol(sessionStorage.getItem(IELTS_PRO_KEYIN));
+              if (keyin) {
+                sessionStorage.removeItem(IELTS_PRO_KEYIN);
+                location.replace(keyin);
+                return;
+              }
+            } catch { /* Saqlash cheklovida tahlil havolasi ko‘rinadi. */ }
             tahlil.hidden = false;
           } else if (r.ok && r.data.status === 'failed') {
             holat.textContent = 'To‘lov amalga oshmadi. Obuna sahifasida qayta urinishingiz mumkin.';
