@@ -26,7 +26,7 @@ import {yol} from '../../lib/yol';
   </div>
 </details>
 <script>
-  import { funksiya } from '../../lib/funksiya';
+  import { funksiya, type FunksiyaNatija } from '../../lib/funksiya';
   type SpeechInput = {
     lang: string;
     start(): void;
@@ -87,7 +87,7 @@ import {yol} from '../../lib/yol';
   mic.hidden = !VoiceInput;
   mic.onclick = () => {
     if (voice) {
-      voice.stop();
+      try { voice.stop(); } catch { voice?.onerror(); }
       return;
     }
     if (!VoiceInput) return;
@@ -106,7 +106,11 @@ import {yol} from '../../lib/yol';
       status.textContent = 'Review the transcript and correct any errors.';
     };
     v.onerror = () => {
-      if (voice === v) status.textContent = 'Voice input unavailable. Type your answer below.';
+      if (voice !== v) return;
+      // A failed start may not be followed by an end event.
+      voice = null;
+      status.textContent = 'Voice input unavailable. Type your answer below.';
+      update();
     };
     v.onend = () => {
       if (voice === v) {
@@ -146,20 +150,33 @@ import {yol} from '../../lib/yol';
     if (!details.open) stop();
   };
   window.addEventListener('pagehide', stop);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && voice) stop();
+  });
   send.onclick = async () => {
     if (send.disabled) return;
     const current = (request = new AbortController());
     update();
     status.textContent = 'Reviewing your answer…';
-    const r = import.meta.env.DEV && sample
-      ? { ok: true as const, data: (await import('../../lib/ielts/speakingNamuna')).namuna(prompt.textContent!, answer.value) }
-      : await funksiya<{ feedback: string; question: string }>(
-      'ielts-speaking',
-      { consent: consent.checked, question: prompt.textContent, answer: answer.value },
-      current.signal,
-    );
+    let r: FunksiyaNatija<{ feedback: string; question: string }>;
+    try {
+      r = import.meta.env.DEV && sample
+        ? { ok: true, data: (await import('../../lib/ielts/speakingNamuna')).namuna(prompt.textContent!, answer.value) }
+        : await funksiya(
+            'ielts-speaking',
+            { consent: consent.checked, question: prompt.textContent, answer: answer.value },
+            current.signal,
+          );
+    } catch {
+      r = { ok: false, kod: 'network_error', status: 0 };
+    }
     if (request !== current) return;
     request = null;
+    if (r.ok && (
+      typeof r.data?.question !== 'string' || !r.data.question.trim() || r.data.question.length > 400 ||
+      typeof r.data.feedback !== 'string' || !r.data.feedback.trim() || r.data.feedback.length > 1800
+    )) r = { ok: false, kod: 'invalid_response', status: 502 };
+    get('coach-login').hidden = true;
     if (r.ok) {
       follow = r.data.question;
       status.textContent = '';

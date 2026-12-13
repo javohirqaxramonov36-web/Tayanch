@@ -22,3 +22,9 @@ Ovozli rejim brauzer nutqni aniqlash va matnni ovozga aylantirish xizmatlariga b
 - Dev namunalari uchun SAT natijalarida ?mock=kop, haftalik rejada ?mock=reja va AI tutor sahifasida ?mock=tayyor.
 
 Dev rejimidagi /uz/ielts/mashq/speaking/?sinov=namuna matnni serverga yubormaydi va uchta mahalliy namuna tavsiyasidan birini chiqaradi. Mikrofon tugmasi brauzerning nutq xizmatidan foydalanishi mumkin. SAT sinfida ?mock=tayyor uchun faqat Linear equations in one variable mavzusi namuna sifatida ishlaydi.
+
+### Speaking brauzer sinovi
+
+Lokal Astro dev serveri ishlayotganida `node scripts/ielts-speaking-sinov.mjs 4321` ni ishga tushiring. Port boshqa bo‘lsa, 4321 o‘rniga o‘sha portni yozing. Tizimdagi Chrome uchun buyruq oldiga `CHROME_CHANNEL=chrome` qo‘shing.
+
+Sinov 390 va 1280 px da mikrofon rad etilishi, ovozli kiritish mavjud bo‘lmaganda yozib javob berish, rozilikning tahrirdan keyin bekor bo‘lishi, eski javobning e’tiborga olinmasligi, qayta urinish va keyingi savolni tekshiradi. Faqat lokal dev serveriga GET so‘rovlari ruxsat etiladi. Nutq xizmati va AI chaqiruvi sinov uchun almashtiriladi. Haqiqiy qurilmadagi nutq sifati va jonli AI alohida sinaladi.
