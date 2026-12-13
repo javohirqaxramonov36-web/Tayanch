@@ -10,6 +10,7 @@ import {
   yangi,
   type Formula,
 } from './model';
+import { SINOV_KALITI, keyingiSinov, qayd, sinovniTikla, yechim, type Sinov } from './sinov';
 import { sahna } from './sahna';
 
 const ol = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -20,23 +21,33 @@ const canvas = ol<HTMLCanvasElement>('.koinot canvas');
 const ekran = sahna(canvas, choqqi);
 const slayder = parametrlar.map((p) => ol<HTMLInputElement>(`input[name="${p}"]`));
 const qatorlar = [...document.querySelectorAll<HTMLElement>('.halqalar li')];
-let holat = yangi();
+const sinovTugma = ol<HTMLButtonElement>('#sinov');
+let sinov: Sinov | undefined;
+let dars = yangi();
 try {
-  holat = tikla(localStorage.getItem(KALIT));
+  dars = tikla(localStorage.getItem(KALIT));
+  sinov = sinovniTikla(localStorage.getItem(SINOV_KALITI));
 } catch {
   /* Saqlash yopiq. */
 }
+const sinovHolati = (s: Sinov) => ({
+  bosqich: topshiriqlar.length - 1,
+  formula: s.formula,
+  iz: s.yakun ? { ...s.formula } : undefined,
+});
+let holat = sinov?.faol ? sinovHolati(sinov) : dars;
+const nishon = () => (sinov?.faol ? sinov.nishon : undefined);
 let vaqt: number | null = null;
 let ushlash: { id: number; x: number; y: number; h: number; k: number } | null = null;
-const tugadi = () => !!holat.iz && halqalar(holat.bosqich, holat.iz).every((n) => n.otdi);
+const tugadi = () => !!holat.iz && halqalar(nishon() ?? holat.bosqich, holat.iz).every((n) => n.otdi);
 const son = (n: number) => String(n).replace('-', '−');
 // Natija har bir halqaning markazidan o‘tayotganda, faqat bir marta yangilanadi.
 let keyingi = 0;
 function chiz() {
-  ekran.chiz(holat, vaqt);
+  ekran.chiz(holat, vaqt, nishon());
   if (vaqt === null) return;
   const x = parvozX(holat.formula, vaqt);
-  const natijalar = halqalar(holat.bosqich, holat.formula);
+  const natijalar = halqalar(nishon() ?? holat.bosqich, holat.formula);
   while (keyingi < natijalar.length && x >= natijalar[keyingi].x) {
     const n = natijalar[keyingi];
     const belgi = qatorlar[keyingi].querySelector('.xulosa')!;
@@ -53,7 +64,8 @@ function sahnaniKorsat() {
 }
 const saqla = () => {
   try {
-    localStorage.setItem(KALIT, JSON.stringify(holat));
+    if (!sinov?.faol) localStorage.setItem(KALIT, JSON.stringify(holat));
+    if (sinov) localStorage.setItem(SINOV_KALITI, JSON.stringify(sinov));
   } catch {
     /* Mashq shu oynada davom etadi. */
   }
@@ -65,18 +77,40 @@ function yangila() {
   const topshiriq = topshiriqlar[bosqich];
   const oxirgi = bosqich === topshiriqlar.length - 1;
   const yutuq = tugadi();
+  const bahs = sinov?.faol ? sinov : undefined;
+  const natija = !!bahs && !!iz;
   const parvoz = vaqt !== null;
-  ol('#nom').textContent = topshiriq.nom;
-  ol('#qadam').textContent = `Mission ${bosqich + 1} of ${topshiriqlar.length}`;
+  ol('#nom').textContent = bahs ? 'One-shot challenge' : topshiriq.nom;
+  ol('.bosqich div').hidden = !!bahs;
+  ol('.maqsad').textContent = bahs
+    ? 'One launch. Use the ring coordinates to find the equation.'
+    : 'Fly through the center of all three rings in one launch.';
+  ol('#qadam').textContent = bahs
+    ? parvoz
+      ? 'In flight'
+      : !bahs.jami
+        ? 'First flight'
+        : `Solved ${bahs.yutuq} of ${bahs.jami}`
+    : `Mission ${bosqich + 1} of ${topshiriqlar.length}`;
   document.querySelectorAll('.bosqich i').forEach((el, i) => el.classList.toggle('faol', i <= bosqich));
+  qaytar.hidden = !!bahs;
+  ol('.parametrlar').hidden = natija || (oxirgi && yutuq);
+  ol('#yechim').hidden = !natija;
+  if (bahs && natija) {
+    const { tenglama, joy, egri, tepa } = yechim(bahs.nishon);
+    ol('#aniq').textContent = tenglama;
+    ol('#joy').textContent = joy;
+    ol('#egri').textContent = egri;
+    ol('#tepa').textContent = tepa;
+  }
   parametrlar.forEach((p, i) => {
     const v = son(formula[p]);
     slayder[i].value = String(formula[p]);
-    slayder[i].disabled = parvoz || yutuq;
+    slayder[i].disabled = parvoz || yutuq || natija;
     ol(`[data-qiymat="${p}"]`).textContent = v;
     if (ol('#' + p).textContent !== v) ol('#' + p).textContent = v;
   });
-  const tetik = halqalar(bosqich, iz ?? formula);
+  const tetik = halqalar(bahs?.nishon ?? bosqich, iz ?? formula);
   const hisobot = tetik.map(({ x, y, farq, otdi }, i) => {
     const qator = qatorlar[i];
     qator.querySelector('b')!.textContent = `(${x}, ${y})`;
@@ -87,7 +121,11 @@ function yangila() {
       : yutuq
         ? 'Cleared'
         : iz
-          ? 'Last · ' + masofa(farq)
+          ? natija
+            ? otdi
+              ? 'Cleared'
+              : masofa(farq)
+            : 'Last · ' + masofa(farq)
           : bosqich === 0
             ? masofa(farq)
             : 'Target';
@@ -95,7 +133,13 @@ function yangila() {
   });
   let yordam = topshiriq.yordam;
   if (parvoz) yordam = 'In flight…';
-  else if (yutuq)
+  else if (bahs) {
+    yordam = !natija
+      ? 'Look for two rings at the same height. The peak lies halfway between them.'
+      : yutuq
+        ? 'Perfect flight! Your equation matches the target.'
+        : `${tetik.filter((n) => n.otdi).length} of 3 rings cleared. Your path is dotted. The solid line shows the solution.`;
+  } else if (yutuq)
     yordam = (oxirgi ? 'All missions complete! ' : 'All three rings cleared! ') + topshiriq.saboq;
   else if (iz) yordam = izoh(bosqich, iz);
   else if (!bosqich && tetik.every((n) => n.otdi))
@@ -120,20 +164,29 @@ function yangila() {
       status.append(matn);
     }
   }
+  sinovTugma.hidden = !bahs && !(oxirgi && yutuq);
+  sinovTugma.disabled = parvoz;
+  sinovTugma.textContent = bahs
+    ? 'Back to missions'
+    : sinov && !sinov.yakun
+      ? 'Resume one-shot challenge'
+      : 'One-shot challenge';
   qaytar.disabled = parvoz;
   uchir.disabled = false;
   uchir.setAttribute('aria-disabled', String(parvoz));
   ol('#uchir span').textContent = parvoz
     ? 'Flying…'
-    : yutuq
-      ? oxirgi
-        ? 'Fly again'
-        : 'Next mission'
-      : 'Launch';
+    : natija
+      ? 'Next challenge'
+      : yutuq
+        ? oxirgi
+          ? 'Fly again'
+          : 'Next mission'
+        : 'Launch';
   chiz();
 }
 function ozgartir(qiymat: Partial<Formula>) {
-  if (vaqt !== null || tugadi()) return;
+  if (vaqt !== null || tugadi() || (sinov?.faol && sinov.yakun)) return;
   for (const p of parametrlar) {
     const { min, max } = oraliq[p];
     holat.formula[p] = Math.min(max, Math.max(min, qiymat[p] ?? holat.formula[p]));
@@ -173,17 +226,39 @@ choqqi.addEventListener('keydown', (e) => {
   }
 });
 function almash(bosqich: number) {
-  holat = yangi(bosqich);
+  dars = holat = yangi(bosqich);
+  boshla();
+}
+function sinovBoshla() {
+  sinov = keyingiSinov(sinov);
+  holat = sinovHolati(sinov);
+  boshla();
+}
+sinovTugma.addEventListener('click', () => {
+  if (vaqt !== null) return;
+  if (!sinov?.faol) return sinovBoshla();
+  sinov.faol = false;
+  holat = dars;
+  boshla();
+});
+function boshla() {
   yangila();
   saqla();
-  (choqqi.hidden ? slayder[0] : choqqi).focus({ preventScroll: true });
+  (tugadi() ? sinovTugma : choqqi.hidden ? slayder[0] : choqqi).focus({ preventScroll: true });
   if (ol('.sarlavha').getBoundingClientRect().top < 0)
     ol('.sarlavha').scrollIntoView({ block: 'start', behavior: 'instant' });
 }
-qaytar.addEventListener('click', () => almash(holat.bosqich));
+qaytar.addEventListener('click', () => {
+  if (!sinov?.faol) almash(holat.bosqich);
+});
 uchir.addEventListener('click', () => {
   if (vaqt !== null) return;
   ushlash = null;
+  if (sinov?.faol) {
+    if (sinov.yakun) return sinovBoshla();
+    sinov = qayd(sinov);
+    saqla();
+  }
   if (tugadi()) return almash((holat.bosqich + 1) % topshiriqlar.length);
   // Astro yig‘ilgan CSSda 200ms qiymatini .2s ko‘rinishiga qisqartiradi.
   const birlik = getComputedStyle(canvas).getPropertyValue('--duration-base').trim();

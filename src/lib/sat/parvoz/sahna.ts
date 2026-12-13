@@ -54,11 +54,11 @@ export function sahna(canvas: HTMLCanvasElement, tutqich: HTMLButtonElement) {
     k: Math.round(dy / (Y(1) - Y(0))),
   });
 
-  function chiz({ formula: f, bosqich, iz }: Holat, vaqt: number | null) {
+  function chiz({ formula: f, bosqich, iz }: Holat, vaqt: number | null, nishon?: Holat['formula']) {
     if (!w || !h) return;
     c.drawImage(fon, 0, 0, w, h);
-    const halqa = halqalar(bosqich, f);
-    const tugadi = iz && halqalar(bosqich, iz).every((t) => t.otdi);
+    const halqa = halqalar(nishon ?? bosqich, f);
+    const tugadi = iz && halqalar(nishon ?? bosqich, iz).every((t) => t.otdi);
     const uchmoqda = vaqt !== null;
     const t = vaqt ?? (tugadi ? 1 : 0);
     const korinadi = bosqich < 2 || uchmoqda || tugadi;
@@ -66,7 +66,7 @@ export function sahna(canvas: HTMLCanvasElement, tutqich: HTMLButtonElement) {
     tutqich.style.left = X(f.h) + 'px';
     tutqich.style.top = Y(f.k) + 'px';
     const x = parvozX(f, t);
-    const oldingi = !uchmoqda && iz ? halqalar(bosqich, iz) : null;
+    const oldingi = !uchmoqda && iz ? halqalar(nishon ?? bosqich, iz) : null;
     const radius = Math.min(w * 0.04, h * 0.057);
     const otdi = (n: (typeof halqa)[number]) =>
       oldingi ? oldingi.some((o) => o.x === n.x && o.otdi) : x >= n.x && n.otdi;
@@ -94,9 +94,12 @@ export function sahna(canvas: HTMLCanvasElement, tutqich: HTMLButtonElement) {
       c.stroke();
       c.restore();
     }
+    if (nishon && iz && !tugadi) {
+      chiziq(nishon, r.yashil, 3, [], 1);
+    }
     if (iz && !tugadi) {
-      chiziq(iz, r.muz, 2, [2, 6], 0.94);
-      for (const n of halqalar(bosqich, iz)) {
+      chiziq(iz, nishon ? r.oq : r.muz, nishon ? 3 : 2, [2, 6], 0.94);
+      for (const n of halqalar(nishon ?? bosqich, iz)) {
         const y = Y(n.y + n.farq);
         c.save();
         c.strokeStyle = r.muz;
