@@ -309,7 +309,10 @@ begin
   -- usage_status, question_counts, daily_question
   res := public.usage_status();
   if res -> 'plan' ->> 'code' <> 'free' or (res -> 'today' ->> 'answers')::integer <> 2
-     or (res -> 'today' ->> 'questions')::integer <> 3 or res -> 'limits' <> '{}'::jsonb then
+     or (res -> 'today' ->> 'questions')::integer <> 3 or not (res->'limits' @> '{
+       "mock_first":{"max":1,"per":"month","used":0,"remaining":1},
+       "mock_retake":{"max":1,"per":"month","used":0,"remaining":1}
+     }'::jsonb) or (res->'limits') - 'mock_first' - 'mock_retake' <> '{}'::jsonb then
     raise exception 'FAIL 09: usage_status noto''g''ri: %', res;
   end if;
   res := public.question_counts('{"domains": ["SINOV-domain"]}'::jsonb);
@@ -328,7 +331,7 @@ begin
   if coalesce((public.usage_status() -> 'today' ->> 'daily')::integer, 0) <> 0 then
     raise exception 'FAIL 09: kun savoli daily kvotasini sarfladi';
   end if;
-  raise notice 'OK 09 usage_status (limits bo''sh = cheklovsiz), question_counts, daily_question (kuniga bitta sessiya, javobsiz)';
+  raise notice 'OK 09 usage_status (Free mock 1+1), question_counts, daily_question (kuniga bitta sessiya, javobsiz)';
 end
 $$;
 
@@ -473,7 +476,7 @@ $$;
 
 reset role;
 
--- service role: qo'lda tarif berish (pro: limits bo'sh = cheklovsiz) va savolni yashirish
+-- service role: qo'lda tarif berish (pro: mashq savollari cheklovsiz) va savolni yashirish
 set local role service_role;
 select set_config('request.jwt.claims', '{"role": "service_role"}', true) \gset
 
