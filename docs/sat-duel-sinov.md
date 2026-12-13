@@ -1,11 +1,17 @@
 # SAT duel va moslashuvchan mashq
 
 ## Duel
-Mahalliy namuna uchun npm run dev dan so‘ng /uz/sat/vosita/duel/?sinov=namuna ni bitta brauzerning ikki varag‘ida oching. Faqat dev rejimida SharedWorker orqali ishlaydi. Varag‘ini qayta yuklash namunani uzadi. npm run db:tekshir barcha migratsiyalardan keyin duel va Speaking sinovlarini vaqtinchalik mahalliy PostgreSQL bazasida bajaradi. Har bir sinov oxirida tranzaksiya bekor qilinadi.
+Mahalliy namuna uchun npm run dev dan so‘ng /uz/sat/vosita/duel/?sinov=namuna ni bitta brauzerning ikki varag‘ida oching. Faqat dev rejimida SharedWorker orqali ishlaydi. Varag‘ini qayta yuklash namunani uzadi. npm run db:tekshir barcha migratsiyalardan keyin duel va Speaking sinovlarini vaqtinchalik mahalliy PostgreSQL bazasida bajaradi. Parallel ulanishlar sinovi vaqtinchalik bazaga sun’iy yozuvlar qo‘shadi. Tekshiruv tugashi bilan shu klaster o‘chiriladi.
 
 Ikki alohida Tayanch hisobida /uz/sat/vosita/duel/ ni oching. Birida Create room, ikkinchisida taklif kodini kiritib Join room ni tanlang. Ikkala o‘quvchi tayyorligini bildirgach, server uch daqiqalik muddat belgilaydi. Teng hisobda durang. Xonadagi o‘zgarishlarni sahifa 1,1 soniya oralig‘ida so‘raydi. Ismlar va javob kalitlari uzatilmaydi.
 
 20261213010000_sat_duel.sql migratsiyasi va muallif tasdiqlagan kamida uchta rasmsiz mcq kerak. Savollar private.filtered_questions orqali olinadi va tags ichida duel bo‘lishi lozim. Shu belgi yangi savolni tasdiqlamaydi. Savollar yetarli bo‘lmasa o‘yin boshlanmaydi. Taklif o‘n daqiqada eskiradi. Duel mashq statistikasiga yoki XP hisobiga yozilmaydi.
+
+### Aloqa uzilishi
+
+Javob yuborilganda aloqa uzilsa, server holati aniqlanmaguncha tanlov qulflanadi. Javob yetib borgan bo‘lsa, keyingi savol yoki natija ochiladi. Yetib bormagan bo‘lsa, tanlov saqlanadi va o‘quvchi qayta yubora oladi. Sahifani yangilaganda oxirgi duel natijasi taymer tugaganidan keyin yana o‘n daqiqa davomida qayta ochiladi. Back to lobby tugmasi bu imkoniyatni faqat shu o‘quvchi uchun yopadi. Bu muddat ma’lumotlarni o‘chirish muddatini bildirmaydi.
+
+`npm run db:tekshir` parallel xonalar, bir joyga ikki talabgor, takror va bir vaqtda berilgan javoblar hamda durangni alohida ulanishlarda tekshiradi. Lokal Astro dev serveri 4567-portda ishlayotganida `DUEL_UI_PORT=4567 npm run db:tekshir` orqali ikki brauzer sessiyasi ham sinaladi. Tizimdagi Chrome uchun buyruq oldiga `CHROME_CHANNEL=chrome` qo‘shing. Test lokal foydalanuvchilar va vaqtinchalik PostgreSQL orqali javob yetib bormasligi, tasdiq yo‘qolishi, sahifani qayta yuklash va natijani alohida yopishni tekshiradi.
 
 ## AI
 SAT virtual sinfi mavjud ai-tutor va Max kvotalaridan foydalanadi. Sozlash tartibi docs/ai-tutor.md da. Dars mavzusi bo‘yicha faqat o‘quvchi boshlagan suhbat yuboriladi.

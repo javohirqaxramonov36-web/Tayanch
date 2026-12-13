@@ -1,16 +1,7 @@
 -- Run after the project migrations on the local shim. No question text or approval is persisted.
 \set ON_ERROR_STOP on
 begin;
-insert into auth.users(id,email)
-select ('00000000-0000-4000-8000-00000000da0'||i)::uuid, 'duel'||i||'@sinov.invalid'
-  from generate_series(1,3) i;
-insert into public.questions(external_id,section,domain,skill,difficulty,format,stem,options,correct,tags,status,author,verified_by,verified_at)
-select 'duel-test-'||i,'math','Algebra','Linear equations in one variable',2,'mcq','SINOV '||i,
-       '[{"key":"A","text":"SINOV a"},{"key":"B","text":"SINOV b"}]','{"choice":"A"}',
-       case when i=4 then array['duel','sat-kurs:sinov'] when i=5 then array[]::text[] else array['duel'] end,
-       case when i=6 then 'draft' else 'verified' end,'sinov',
-       case when i<>6 then 'sinov2' end,case when i<>6 then now() end
-from generate_series(1,6)i;
+\ir duel_fixture.sql
 
 do $$ begin
   assert not has_function_privilege('anon','public.sat_duel(text,text,integer,text)','execute');
@@ -54,8 +45,12 @@ begin
   perform public.sat_duel('answer',c,1,'B');
   a:=public.sat_duel('answer',c,2,'A');
   assert a->>'phase'='done' and a->>'points'='2' and a->>'other'='0';
+  assert public.sat_duel()->>'points'='2';
+  assert public.sat_duel('leave',c)->>'phase'='home';
   assert public.sat_duel()->>'phase'='home';
   perform set_config('request.jwt.claims',user2,true);
+  b:=public.sat_duel();
+  assert b->>'phase'='done' and b->>'code'=c;
   b:=public.sat_duel('state',c);
   assert b->>'points'='0' and b->>'other'='2';
   perform set_config('test.duel',c,true);
@@ -71,5 +66,13 @@ begin
   result:=public.sat_duel('answer',current_setting('test.duel'),0,'A');
   assert result->>'phase'='done' and result->>'points'='0';
   raise notice 'OK duel: late answer ignored';
+end $$;
+reset role;
+update private.sat_duels set deadline=clock_timestamp()-interval '11 minutes'
+where code=current_setting('test.duel');
+set local role authenticated;
+do $$ begin
+  assert public.sat_duel()->>'phase'='home';
+  raise notice 'OK duel: final score recovery, independent dismissal and expiry';
 end $$;
 rollback;

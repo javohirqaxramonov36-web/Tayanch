@@ -10,6 +10,9 @@ create table if not exists private.sat_duels (
   a text[] not null default '{}',
   b text[] not null default '{}'
 );
+-- Reconnect after a lost final response. Each player dismisses their own result.
+alter table private.sat_duels add column if not exists paired_at timestamptz;
+alter table private.sat_duels add column if not exists dismissed uuid[] not null default '{}';
 create index if not exists sat_duels_host_created_idx on private.sat_duels(host,created_at);
 create index if not exists sat_duels_guest_created_idx on private.sat_duels(guest,created_at);
 alter table private.sat_duels enable row level security;
@@ -51,10 +54,14 @@ begin
       then raise exception 'limit'; end if;
     insert into private.sat_duels(host) values(u) returning * into r;
   elsif p_action='state' and p_code is null then
-    select * into r from private.sat_duels where u in (host,guest) and deadline>clock_timestamp()
-      and (cardinality(a)<3 or cardinality(b)<3)
-      order by created_at desc limit 1;
-    if not found then return '{"phase":"home"}'; end if;
+    -- A previously created invitation can be joined after playing a newer room.
+    -- Inspect the latest participation first, so older scores never resurface.
+    select * into r from private.sat_duels where u in (host,guest)
+      order by coalesce(paired_at,created_at) desc limit 1;
+    if not found or u=any(r.dismissed)
+        or (r.deck is null and r.deadline <= clock_timestamp())
+        or r.deadline + interval '10 minutes' <= clock_timestamp()
+      then return '{"phase":"home"}'; end if;
   else
     select * into r from private.sat_duels
       where code=p_code and (u in (host,guest) or (p_action='join' and guest is null))
@@ -64,7 +71,7 @@ begin
   t := clock_timestamp();
   if p_action='join' then
     if r.host=u or t>=r.deadline or (r.guest is not null and r.guest<>u) then raise exception 'room'; end if;
-    update private.sat_duels set guest=u where code=r.code returning * into r;
+    update private.sat_duels set guest=u,paired_at=t where code=r.code returning * into r;
   end if;
   if p_action='leave' and r.deck is null then
     -- Keep closed invites in the creation limit. The partner sees an expired room.
@@ -101,6 +108,12 @@ begin
     case when t>=r.deadline then 'expired' else 'waiting' end
     when t>=r.deadline or (cardinality(own)=3 and cardinality(rival)=3) then 'done'
     else 'playing' end;
+  if phase='done' and p_action='leave' then
+    if not (u=any(r.dismissed)) then
+      update private.sat_duels set dismissed=array_append(dismissed,u) where code=r.code;
+    end if;
+    return '{"phase":"home"}';
+  end if;
   if phase='done' then
     select count(*) filter(where own[i]=r.deck->(i-1)->>'answer'),
            count(*) filter(where rival[i]=r.deck->(i-1)->>'answer')

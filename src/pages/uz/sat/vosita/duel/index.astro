@@ -46,7 +46,7 @@ import '../../../../../styles/sat.css';
     </section>
     <p role="alert" id="problem"></p>
     <button class="t-tugma t-tugma--ikkinchi" id="retry" hidden>Reconnect</button>
-    <p id="rules">Answers lock when sent. Scores appear after both players finish or time runs out. Reopen this page to resume an active room.</p>
+    <p id="rules">Answers lock when sent. Scores appear after both players finish or time runs out. Reopen this page to resume a room. Your latest score stays here until you return to the lobby or ten minutes after the timer ends.</p>
   </div>
 </BolimQobiq>
 <script>
@@ -168,6 +168,7 @@ import '../../../../../styles/sat.css';
       });
     }
     if (prev && next.phase !== 'home') el('stage').focus();
+    if (prev && next.phase === 'home') button('create').focus();
   }
   function flushQueue() {
     const next = queued;
@@ -213,6 +214,8 @@ import '../../../../../styles/sat.css';
         delete el('problem').dataset.network;
       }
       draw(data as Room);
+      // Only the server can say whether a disconnected submission went through.
+      if (locking && !queued) lockAnswer(false);
     } catch (e) {
       const msg = e instanceof Error ? e.message : '';
       if (msg === 'room') {
@@ -230,7 +233,7 @@ import '../../../../../styles/sat.css';
       }
     } finally {
       pending = false;
-      if (action === 'answer') lockAnswer(false);
+      if (action === 'answer' && failed) button('answer').textContent = 'Checking answer…';
       if (active()) poll = window.setTimeout(() => send(), failed ? 5000 : 1100);
       flushQueue();
     }
@@ -269,11 +272,11 @@ import '../../../../../styles/sat.css';
     };
     button('retry').onclick = () => send();
     button('again').onclick = () => {
-      draw({ phase: 'home' } as Room);
-      button('create').focus();
+      if (worker || room?.phase === 'expired') draw({ phase: 'home' } as Room);
+      else void send('leave');
     };
     window.addEventListener('online', () => {
-      if (active()) send();
+      if (active() || !el('retry').hidden) send();
     });
     window.setInterval(clock, 500);
     await send();

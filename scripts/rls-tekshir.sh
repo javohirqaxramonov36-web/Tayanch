@@ -156,3 +156,7 @@ if [[ "$OTDI" == "3" && "$SON" == "3" ]]; then
 else
   echo "XATO: K06 parallel: o'tdi=$OTDI, hisoblagich=$SON (kutilgan 3 va 3)"; exit 1
 fi
+
+# Separate connections need committed fixtures. Run last in this disposable cluster.
+"${PSQL[@]}" -f "$ROOT/supabase/tests/duel_fixture.sql"
+node scripts/duel-sinov.mjs "$PGBIN/psql" "$TMP" "$PORT" "${DUEL_UI_PORT:-}"
