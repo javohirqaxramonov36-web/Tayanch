@@ -1,0 +1,85 @@
+---
+import '../../../../../styles/global.css';
+import '../../../../../styles/sat.css';
+import BoshQism from '../../../../../components/BoshQism.astro';
+import SatEslatma from '../../../../../components/SatEslatma.astro';
+import TayanchLogo from '../../../../../components/TayanchLogo.astro';
+import { yol } from '../../../../../lib/yol';
+import { parametrlar, oraliq, topshiriqlar } from '../../../../../lib/sat/parvoz/model';
+import './parvoz.css';
+---
+<!doctype html>
+<html lang="en" data-floor="sat">
+  <head>
+    <BoshQism title="Flight Lab · SAT Math" description="Pilot a spacecraft through three rings with a quadratic equation." holat="qoralama" />
+  </head>
+  <body class="sat parvoz">
+    <header>
+      <nav aria-label="Breadcrumb">
+        <a href={yol('/uz/')} class="logo"><TayanchLogo /></a>
+        <span class="bolim"><a href={yol('/uz/sat/')}>SAT® Math</a> / <strong aria-current="page">Flight Lab</strong></span>
+        <strong class="tel">Flight Lab</strong>
+        <a class="chiqish" href={yol('/uz/sat/')}>
+          Exit lab
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></svg>
+        </a>
+      </nav>
+    </header>
+    <main>
+      <div class="sarlavha">
+        <div>
+          <p class="kichik"><span class="tel">SAT® Math · </span>Quadratics · Sample</p>
+          <h1 id="nom">{topshiriqlar[0].nom}</h1>
+        </div>
+        <div class="bosqich">
+          <strong id="qadam">Mission 1 of 3</strong>
+          <div aria-hidden="true">{topshiriqlar.map((_, i) => <i class:list={{faol: i === 0}}></i>)}</div>
+        </div>
+      </div>
+      <p class="maqsad">Fly through the center of all three rings in one launch.</p>
+      <noscript>Turn on JavaScript to fly the spacecraft.</noscript>
+      <div class="laboratoriya">
+        <section aria-label="Flight simulator" class="simulyator">
+          <div class="koinot">
+            <canvas aria-hidden="true"></canvas>
+            <button type="button" id="choqqi" aria-label="Move peak with arrow keys" aria-describedby="tenglama">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>
+            </button>
+          </div>
+          <ol class="halqalar" aria-label="Ring centers and flight results">
+            {[1,2,3].map(n => <li><div><span>Ring {n}</span> <b></b></div><span class="xulosa"></span></li>)}
+          </ol>
+        </section>
+        <section class="boshqaruv" aria-labelledby="boshqaruv-nomi">
+          <div class="qator">
+            <h2 id="boshqaruv-nomi">Your equation</h2>
+            <button id="tikla" type="button" aria-label="Reset this mission" title="Reset this mission">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>
+            </button>
+          </div>
+          <div id="tenglama" aria-live="polite" aria-atomic="true">
+            <i>y</i> = <b id="a"></b>(<i>x</i> − <b id="h"></b>)² + <b id="k"></b>
+          </div>
+          <div class="parametrlar">
+            {parametrlar.map(p => (
+              <label>
+                <span class="qator"><span><i>{p}</i> {oraliq[p].nom}</span><b data-qiymat={p}></b></span>
+                <input type="range" name={p} min={oraliq[p].min} max={oraliq[p].max}
+                  step={oraliq[p].step} value={topshiriqlar[0].start[p]} />
+              </label>
+            ))}
+          </div>
+          <p id="yordam" role="status" aria-atomic="true">{topshiriqlar[0].yordam}</p>
+          <button id="uchir" type="button" class="t-tugma sat-tugma--kok" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 14C10 6 15 3 21 3c0 6-3 11-11 13l-2-2ZM10 9H6l-4 4 6 1m7 0v4l-4 4-1-6M6 17l-3 4 4-2"/><circle cx="16" cy="8" r="1"/></svg>
+            <span>Launch</span>
+          </button>
+        </section>
+      </div>
+    </main>
+    <SatEslatma />
+    <script>
+      import '../../../../../lib/sat/parvoz/boshqaruv';
+    </script>
+  </body>
+</html>
