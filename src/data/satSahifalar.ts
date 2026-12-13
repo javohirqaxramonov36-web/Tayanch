@@ -123,6 +123,15 @@ export const satGuruhlar: SatGuruh[] = [
         ],
       },
       {
+        qism: 'vosita/duel/',
+        tayyor: true,
+        nomi: 'Live duel',
+        tavsif: 'Invite a study partner to solve three questions on the same clock.',
+        turi: 'vosita',
+        manbalar: [],
+        tekshirilmagan: [],
+      },
+      {
         qism: 'vosita/musobaqa/',
         tayyor: true,
         nomi: 'Contests',
@@ -136,6 +145,15 @@ export const satGuruhlar: SatGuruh[] = [
   {
     nomi: 'Math lessons',
     sahifalar: [
+      {
+        qism: 'vosita/laboratoriya/',
+        tayyor: true,
+        nomi: 'Math lab',
+        tavsif: 'Balance a linear equation and see why each step works.',
+        turi: 'vosita',
+        manbalar: [],
+        tekshirilmagan: [],
+      },
       {
         qism: 'vosita/parvoz/',
         tayyor: true,
@@ -385,11 +403,11 @@ export const satYonGuruhlar: SatYonGuruh[] = [
     nomi: 'Learn',
     qismlar: [
       { nomi: 'Guides', sahifalar: ['qollanma/qayerdan-boshlash/', 'qollanma/math-desmos/', 'qollanma/reading-writing/', 'qollanma/strategiya/', 'qollanma/vaqt/'].map(s) },
-      { nomi: 'Math lessons', sahifalar: ['vosita/parvoz/', 'qollanma/math/hajm/', 'qollanma/math/grafik/', 'qollanma/math/birlik-aylana/', 'qollanma/math/statistika/'].map(s) },
+      { nomi: 'Math lessons', sahifalar: ['vosita/parvoz/', 'vosita/laboratoriya/', 'qollanma/math/hajm/', 'qollanma/math/grafik/', 'qollanma/math/birlik-aylana/', 'qollanma/math/statistika/'].map(s) },
       { nomi: 'Reading & Writing lessons', sahifalar: ['xatoni-toping', 'dalil', 'otish-sozlari', 'lugat-kontekstda'].map((q) => s(`qollanma/reading-writing/${q}/`)) },
     ],
   },
-  { nomi: 'Progress', qismlar: [{ sahifalar: ['vosita/natijalar/', 'vosita/takrorlash/', 'vosita/rasmiy-testlar/', 'vosita/reyting/', 'vosita/musobaqa/'].map(s) }] },
+  { nomi: 'Progress', qismlar: [{ sahifalar: ['vosita/natijalar/', 'vosita/takrorlash/', 'vosita/rasmiy-testlar/', 'vosita/reyting/', 'vosita/musobaqa/', 'vosita/duel/'].map(s) }] },
   { nomi: 'Plan', qismlar: [{ sahifalar: ['vosita/reja/', 'hisob/maqsad/', 'vosita/ai-tutor/'].map(s) }] },
   { nomi: 'Account', qismlar: [{ sahifalar: ['hisob/profil/', 'hisob/obuna/', 'guruh/', 'hisob/fikr/'].map(s) }] },
 ];

@@ -1,0 +1,203 @@
+---
+import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
+import '../../../../../styles/sat.css';
+---
+<BolimQobiq title="Math lab · SAT" description="Solve a linear equation on a balance scale." turi="vosita" yol={['Learn']} bolim="sat" holat="chop-etilgan" sahifaSinfi="sat t-fon">
+  <div class="ichki lab">
+    <header>
+      <p class="sat-yorliq">SAT® Math · Linear equations</p>
+      <h1 class="sat-sarlavha">Balance the equation</h1>
+      <p>Move the trial value until the pans line up. Then see how to find x without guessing.</p>
+    </header>
+    <div class="bench">
+      <section class="scene" aria-label="Balance scale">
+        <h2 id="equation"></h2>
+        <svg viewBox="0 0 400 230" aria-hidden="true">
+          <path d="M160 208h80m-40 0V70" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+          <path id="beam" d="M82 70H318" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="200" cy="70" r="9" fill="var(--color-sat-sky)" stroke="currentColor" stroke-width="3"/>
+          {[82,318].map((x,i)=><g id={'pan'+i}>
+            <path d={`M${x-62} 164l62 -94 62 94`} stroke="currentColor" fill="none" stroke-width="2"/>
+            <path d={`M${x-66} 164h132q-8 18 -28 18h-76q-20 0 -28 -18`} fill="var(--color-sat-sky)"/>
+            <rect x={x-37} y="114" width="74" height="48" rx="8" fill="var(--color-sat-on-navy)"/>
+            <text x={x} y="147" text-anchor="middle" fill="var(--color-sat-navy)" id={'mass'+i}></text>
+          </g>)}
+        </svg>
+        <p role="status" id="balance"></p>
+      </section>
+      <section class="settings" aria-label="Adjust the equation">
+        <h2>Try a value</h2>
+        {[
+          ['trial','Trial value of x',0,10,2],
+          ['factor','Number of x terms',2,6,3],
+          ['extra','Units added',1,9,4],
+          ['target','Right side',1,10,5],
+        ].map(([id,label,min,max,value])=><label>
+          <span>{label}</span><output id={id+'-value'} for={String(id)}></output>
+          <input id={String(id)} type="range" min={min} max={max} value={value}/>
+        </label>)}
+        <button id="reset" class="t-tugma t-tugma--ikkinchi">Reset</button>
+      </section>
+    </div>
+    <section class="steps" aria-label="Worked solution">
+      <h2 id="step"></h2>
+      <p id="why" aria-live="polite"></p>
+      <div class="controls">
+        <button id="play" class="t-tugma sat-tugma--kok">Play solution</button>
+        <button id="back" class="t-tugma t-tugma--ikkinchi">Back</button>
+        <button id="next" class="t-tugma t-tugma--ikkinchi">Next step</button>
+      </div>
+    </section>
+  </div>
+</BolimQobiq>
+<script>
+  const lab = document.querySelector<HTMLElement>('.lab')!;
+  const byId = (id: string) => lab.querySelector<HTMLElement>('#' + id)!;
+  const inputs = Array.from(lab.querySelectorAll('input'));
+  const [trial, factor, extra, target] = inputs;
+  const play = byId('play') as HTMLButtonElement;
+  const key = 'tayanch:lab-sozlamalar';
+  let step = 0,
+    timer = 0;
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
+    for (const input of inputs) if (Number.isInteger(saved?.[input.id])) input.value = String(saved[input.id]);
+  } catch {
+    /* Settings are optional. */
+  }
+  function draw() {
+    const [x, a, b, solution] = inputs.map((i) => i.valueAsNumber);
+    const c = a * solution + b;
+    for (const i of inputs) byId(i.id + '-value').textContent = i === target ? String(c) : i.value;
+    target.setAttribute('aria-valuetext', String(c));
+    const lhs = step === 2 ? x : a * x + (step === 0 ? b : 0);
+    const rhs = step === 2 ? solution : c - (step === 0 ? 0 : b);
+    const coefficient = step === 2 ? '' : String(a);
+    byId('equation').textContent = coefficient + 'x' + (step === 0 ? ' + ' + b : '') + ' = ' + rhs;
+    byId('mass0').textContent = String(lhs);
+    byId('mass1').textContent = String(rhs);
+    const angle = Math.max(-0.22, Math.min(0.22, (rhs - lhs) * 0.055));
+    byId('beam').style.transform = 'rotate(' + angle + 'rad)';
+    for (let i = 0; i < 2; i++) {
+      const arm = i === 0 ? -118 : 118;
+      byId('pan' + i).style.transform =
+        'translate(' + arm * (Math.cos(angle) - 1) + 'px,' + arm * Math.sin(angle) + 'px)';
+    }
+    byId('balance').textContent =
+      'At x = ' +
+      x +
+      ', ' +
+      lhs +
+      (lhs === rhs
+        ? ' = ' + rhs + '. Balanced!'
+        : lhs < rhs
+          ? ' < ' + rhs + '. Try a larger value.'
+          : ' > ' + rhs + '. Try a smaller value.');
+    byId('step').textContent = [
+      'Start with both sides',
+      'Subtract ' + b + ' from each side',
+      'Divide both sides by ' + a,
+    ][step];
+    byId('why').textContent = [
+      'The left pan holds ' +
+        a +
+        ' copies of x and ' +
+        b +
+        ' extra units. The right pan holds ' +
+        c +
+        '. Look for a value of x that makes the weights equal.',
+      'Removing the same weight from both pans keeps them level. The extra ' +
+        b +
+        ' units cancel, leaving ' +
+        a +
+        'x = ' +
+        (c - b) +
+        '.',
+      'Split each side into ' +
+        a +
+        ' equal groups. Each group weighs ' +
+        solution +
+        '. Check it in the original equation: ' +
+        a +
+        ' × ' +
+        solution +
+        ' + ' +
+        b +
+        ' = ' +
+        c +
+        '.',
+    ][step];
+    play.textContent = timer ? 'Pause' : step === 2 ? 'Replay solution' : step === 1 ? 'Resume' : 'Play solution';
+    (byId('back') as HTMLButtonElement).disabled = step === 0;
+    (byId('next') as HTMLButtonElement).disabled = step === 2;
+  }
+  function stop() {
+    clearInterval(timer);
+    timer = 0;
+  }
+  function move(n: number) {
+    step = n;
+    trial.value = target.value;
+    if (step === 2) stop();
+    draw();
+  }
+  function change() {
+    stop();
+    step = 0;
+    draw();
+    try {
+      localStorage.setItem(key, JSON.stringify(Object.fromEntries(inputs.map((i) => [i.id, i.valueAsNumber]))));
+    } catch {
+      /* In-memory controls still work. */
+    }
+  }
+  inputs.forEach((input) => (input.oninput = change));
+  byId('reset').onclick = () => {
+    inputs.forEach((i) => (i.value = i.defaultValue));
+    change();
+  };
+  byId('next').onclick = () => {
+    stop();
+    move(step + 1);
+  };
+  byId('back').onclick = () => {
+    stop();
+    move(step - 1);
+  };
+  play.onclick = () => {
+    if (timer) {
+      stop();
+      draw();
+      return;
+    }
+    timer = window.setInterval(() => move(step + 1), 3500);
+    move(step === 2 ? 0 : step);
+  };
+  const pause = () => {
+    stop();
+    draw();
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+  });
+  new IntersectionObserver((entries) => {
+    if (!entries[0].isIntersecting) pause();
+  }).observe(byId('beam').closest('svg')!);
+  draw();
+</script>
+<style>
+  .lab,.lab header,.scene,.settings,.steps,.bench { display:grid; gap:var(--space-4); min-width:0; }
+  .lab { padding-block:var(--space-10); gap:var(--space-6); }
+  .bench { grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--lab-panel)),1fr)); --lab-panel:calc(var(--space-16) * 5); }
+  .scene,.settings,.steps { padding:var(--card-pad); border-radius:var(--radius-lg); background:var(--color-sat-surface); }
+  .scene { text-align:center; color:var(--color-sat-on-navy); background:var(--color-sat-navy); align-content:center; }
+  .scene h2,.scene p { color:inherit; }
+  .scene svg { width:100%; }
+  .scene text { font:var(--text-h2-weight) var(--text-h2-size) var(--font-sat); }
+  #beam { transform-origin:50% 30.43478%; }
+  @media(prefers-reduced-motion:no-preference) { #beam,.scene g { transition:transform var(--duration-base) ease-out; } }
+  .settings label { display:grid; grid-template-columns:1fr auto; }
+  .settings output { color:var(--color-sat-blue-text); font-weight:var(--font-weight-bold); }
+  .settings input { grid-column:1/-1; margin:0; width:100%; min-height:var(--size-touch-min); accent-color:var(--color-sat-blue-text); }
+  .controls { display:flex; gap:var(--space-2); flex-wrap:wrap; }
+</style>
