@@ -137,6 +137,15 @@ export const satGuruhlar: SatGuruh[] = [
     nomi: 'Math lessons',
     sahifalar: [
       {
+        qism: 'vosita/parvoz/',
+        tayyor: true,
+        nomi: 'Flight Lab',
+        tavsif: 'Change a quadratic equation to fly a spacecraft through three rings. Compare your path with your last flight.',
+        turi: 'vosita',
+        manbalar: [],
+        tekshirilmagan: [],
+      },
+      {
         qism: 'qollanma/math/hajm/',
         tayyor: true,
         nomi: 'Volume lab',
@@ -376,7 +385,7 @@ export const satYonGuruhlar: SatYonGuruh[] = [
     nomi: 'Learn',
     qismlar: [
       { nomi: 'Guides', sahifalar: ['qollanma/qayerdan-boshlash/', 'qollanma/math-desmos/', 'qollanma/reading-writing/', 'qollanma/strategiya/', 'qollanma/vaqt/'].map(s) },
-      { nomi: 'Math lessons', sahifalar: ['hajm', 'grafik', 'birlik-aylana', 'statistika'].map((q) => s(`qollanma/math/${q}/`)) },
+      { nomi: 'Math lessons', sahifalar: ['vosita/parvoz/', 'qollanma/math/hajm/', 'qollanma/math/grafik/', 'qollanma/math/birlik-aylana/', 'qollanma/math/statistika/'].map(s) },
       { nomi: 'Reading & Writing lessons', sahifalar: ['xatoni-toping', 'dalil', 'otish-sozlari', 'lugat-kontekstda'].map((q) => s(`qollanma/reading-writing/${q}/`)) },
     ],
   },
