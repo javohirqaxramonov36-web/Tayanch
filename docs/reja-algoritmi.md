@@ -99,3 +99,8 @@ Sig'magani o'z joyida qoladi va sahifa nechta qolganini aytadi. Qayta taqsimlash
 
 ## Mock natijasidan kirish (2026-12-06)
 Mock natijasidagi "Add to my weekly plan" reja sahifasini `?zaif=a|b|c` bilan ochadi (eng zaif 1–3 ko'nikma, qoida `src/lib/sat/keyingiQadam.ts`). Faqat taksonomiyadagi nomlar, takrorsiz, ko'pi bilan `ZAIF_MAKS`; ular boshqa takliflar o'rniga tanlanadi. Reja faqat foydalanuvchi saqlaganda tuziladi, `plan_rebuilds` kvotasi odatdagidek sarflanadi; yangi kvota yo'q.
+
+## Moslashuvchan ko‘rinish
+Faol haftalik reja ochilganda hisobdagi ko‘nikmalar statistikasi bo‘yicha zaif mavzular navbat bilan kelgusi bank mashqlariga qo‘yiladi. Tugallangan, o‘tib ketgan, diagnostika, yakuniy va qayta yechish vazifalari saqlanadi. Mashq vaqtli bo‘lsa, vaqtli qoladi. O‘quvchi avtomatik tanlovni o‘chirishi mumkin. Hisobga yangi reja yozilmaydi va qayta tuzish kvotasi sarflanmaydi.
+
+Natijalar va sessiya yakunida kamida besh urinishli, kuchli darajaga yetmagan ko‘nikmalardan eng past aniqlikka ega mavzu tanlanadi. Muqobil mavzuni tanlash mumkin. Mashq bilan ball o‘rtasida to‘g‘ridan to‘g‘ri konvertatsiya yo‘q. Hisobdagi oxirgi uchta tugallangan mock natijasining o‘rtachasi o‘nlikka yaxlitlanadi. Kamroq sinov bo‘lsa mavjud natijalar olinadi. Bu Tayanch taxmini.

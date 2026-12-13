@@ -1,4 +1,5 @@
 ---
+import SpeakingAi from './SpeakingAi.astro';
 import { speakingMavzular } from '../../data/ielts/speakingMavzular';
 interface Props {
   fokus?: boolean;
@@ -71,7 +72,8 @@ const IKON_MIK = '<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 
     <Tag id="mashq-h">Speaking practice</Tag>
     <span class="izoh">Not scored</span>
   </div>
-  <p class="maxfiy">Recordings stay in this tab while it is open. Use Download to keep a copy.</p>
+  {fokus && <SpeakingAi />}
+  <p class="maxfiy">Practice recordings stay in this tab while it is open. Use Download to keep a copy.</p>
   <p class="ogoh" id="mik-xabar" role="status" hidden></p>
   <p class="ogoh" id="faol-yozuv" role="status" hidden></p>
 

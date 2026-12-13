@@ -78,6 +78,8 @@ NO_SP="$("${PSQL[@]}" -At -f "$TMP/search-path.sql")"
 if [[ -n "$NO_SP" ]]; then echo "XATO: search_path belgilanmagan security definer: $NO_SP"; exit 1; fi
 echo "security definer: hammasida search_path belgilangan"
 
+"${PSQL[@]}" -f "$ROOT/supabase/tests/duel_local.sql"
+"${PSQL[@]}" -f "$ROOT/supabase/tests/ielts_speaking_test.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/tests/hisob_obunalar_test.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/tests/rls_test.sql" 2>&1 | sed -E 's/^psql:.*:[0-9]+: (NOTICE|WARNING|ERROR):  /  \1: /'
 "${PSQL[@]}" -f "$ROOT/supabase/tests/sessiya_test.sql" 2>&1 | sed -E 's/^psql:.*:[0-9]+: (NOTICE|WARNING|ERROR):  /  \1: /'
@@ -154,3 +156,7 @@ if [[ "$OTDI" == "3" && "$SON" == "3" ]]; then
 else
   echo "XATO: K06 parallel: o'tdi=$OTDI, hisoblagich=$SON (kutilgan 3 va 3)"; exit 1
 fi
+
+# Separate connections need committed fixtures. Run last in this disposable cluster.
+"${PSQL[@]}" -f "$ROOT/supabase/tests/duel_fixture.sql"
+node scripts/duel-sinov.mjs "$PGBIN/psql" "$TMP" "$PORT" "${DUEL_UI_PORT:-}"

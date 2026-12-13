@@ -1,4 +1,5 @@
 ---
+import Bilim from '../../../../../components/sat/Bilim.astro';
 // Mashq sessiyasi (P08): Savol bankida tanlangan savollarni birma-bir yechish. Fokus qolipi, yon panelsiz.
 // Manzil: /uz/sat/mashq/sessiya/?id=<session_id> (javoblar URL da emas). Server: get_session, submit_answer,
 // finish_session, finish_course_mini_test, add_to_review va review_queue (RLS).
@@ -96,6 +97,7 @@ const IK = {
       </div>
     </section>
 
+    <div data-after hidden><Bilim /></div>
     <section id="natija" hidden aria-labelledby="natija-h"></section>
 
     <ManbaBlok
@@ -253,6 +255,8 @@ const IK = {
     $('savol-ekran').hidden = e !== 'savol';
     $('yuborish').hidden = e !== 'yuborish';
     $('natija').hidden = e !== 'natija';
+    document.querySelector<HTMLElement>('[data-after]')!.hidden = e !== 'natija';
+    if(e==='natija') document.dispatchEvent(new Event('tayanch:sat-finished'));
     const ishda = e === 'savol';
     $('xarita-och').hidden = !ishda;
     $('saqla-tugma').hidden = !ishda;

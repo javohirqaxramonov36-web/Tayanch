@@ -1,0 +1,75 @@
+---
+import { yol } from '../../lib/yol';
+---
+<section class="bilim sat-panel" data-bilim hidden>
+  <h2>Your next practice</h2>
+  <p data-score></p>
+  <p data-reason></p>
+  <label>Focus
+    <select data-focus></select>
+  </label>
+  <div>
+    <a class="t-tugma sat-tugma--kok" data-next>Open practice</a>
+    <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/sat/vosita/reja/')}>Weekly plan</a>
+  </div>
+</section>
+<script>
+  import { hisobMijoz } from '../../lib/hisob';
+  import { yol } from '../../lib/yol';
+  import { xulosaOqi } from '../../lib/sat/analitika';
+  import { bilim, taxmin } from '../../lib/sat/bilim';
+  import type { MockStatus } from '../../lib/sat/mock';
+  const root = document.querySelector<HTMLElement>('[data-bilim]')!;
+  async function load() {
+    if (import.meta.env.DEV && new URLSearchParams(location.search).get('mock') === 'kop') {
+      const { mockApi } = await import('../../lib/sat/analitikaMock');
+      const sample = xulosaOqi(await mockApi('kop').xulosa());
+      const { bugunMock } = await import('../../lib/sat/bugunMock');
+      const day = bugunMock('toliq');
+      const mark = day !== 'xato' && day.oxirgiBall;
+      if (sample) render(sample, mark ? [{ finished_at: mark.sana, scores: mark, status: 'finished' }] : [], false, true);
+      return;
+    }
+    const c = hisobMijoz();
+    if (!c || !(await c.auth.getSession()).data.session) return;
+    const [stats, mocks] = await Promise.all([c.rpc('analytics_summary'), c.rpc('mock_status')]);
+    const summary = xulosaOqi(stats.data);
+    if (!summary) return;
+    render(summary, (mocks.data as MockStatus | null)?.history ?? [], !!mocks.error, false);
+  }
+  function render(
+    summary: NonNullable<ReturnType<typeof xulosaOqi>>,
+    history: Parameters<typeof taxmin>[0],
+    failed: boolean,
+    sample: boolean,
+  ) {
+    const choices = bilim(summary.skills);
+    const estimate = taxmin(history);
+    const select = root.querySelector('select')!;
+    select.replaceChildren(...choices.map((item) => new Option(item.label, item.ref)));
+    const source = estimate?.count === 1 ? 'Your last completed mock' : `Average of your last ${estimate?.count} completed mocks`;
+    const score = failed ? 'Score history unavailable.' : estimate
+      ? `Estimated SAT® score: ${estimate.score} · ${source}. This is a practice estimate.`
+      : 'Complete a full mock for a score estimate.';
+    root.querySelector('[data-score]')!.textContent = (sample ? 'Sample data · ' : '') + score;
+    root.querySelector('[data-reason]')!.textContent = choices[0].skill
+      ? 'Your weakest skill comes first. Each suggestion is based on at least five answers. Choose another focus at any time.'
+      : 'No clear weak area yet. Try a full mock to check both sections.';
+    const link = root.querySelector<HTMLAnchorElement>('[data-next]')!;
+    const update = () => {
+      link.href = yol(select.value);
+    };
+    select.onchange = update;
+    update();
+    root.hidden = false;
+  }
+  if (root.closest('[data-after]')) document.addEventListener('tayanch:sat-finished', load);
+  else void load();
+</script>
+<style>
+  .bilim:not([hidden]) { display:grid; gap:var(--space-3); padding:var(--card-pad); border-radius:var(--radius-lg); background:var(--color-sat-surface); margin-block:var(--space-4); }
+  .bilim { grid-template-columns:minmax(0,1fr); min-width:0; }
+  .bilim label { display:grid; min-width:0; gap:var(--space-2); }
+  .bilim select { width:100%; min-height:var(--size-touch-min); background:var(--color-sat-surface); color:var(--color-sat-text); font:inherit; border:var(--control-border) solid var(--color-sat-line-strong); border-radius:var(--radius-md); }
+  .bilim div { display:flex; flex-wrap:wrap; gap:var(--space-3); }
+</style>
