@@ -1,4 +1,15 @@
-import { KALIT, halqalar, oraliq, parametrlar, tikla, topshiriqlar, yangi, type Formula } from './model';
+import {
+  parvozX,
+  izoh,
+  KALIT,
+  halqalar,
+  oraliq,
+  parametrlar,
+  tikla,
+  topshiriqlar,
+  yangi,
+  type Formula,
+} from './model';
 import { sahna } from './sahna';
 
 const ol = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -19,7 +30,27 @@ let vaqt: number | null = null;
 let ushlash: { id: number; x: number; y: number; h: number; k: number } | null = null;
 const tugadi = () => !!holat.iz && halqalar(holat.bosqich, holat.iz).every((n) => n.otdi);
 const son = (n: number) => String(n).replace('-', '−');
-const chiz = () => ekran.chiz(holat, vaqt);
+// Natija har bir halqaning markazidan o‘tayotganda, faqat bir marta yangilanadi.
+let keyingi = 0;
+function chiz() {
+  ekran.chiz(holat, vaqt);
+  if (vaqt === null) return;
+  const x = parvozX(holat.formula, vaqt);
+  const natijalar = halqalar(holat.bosqich, holat.formula);
+  while (keyingi < natijalar.length && x >= natijalar[keyingi].x) {
+    const n = natijalar[keyingi];
+    const belgi = qatorlar[keyingi].querySelector('.xulosa')!;
+    belgi.toggleAttribute('data-otdi', n.otdi);
+    belgi.textContent = n.otdi ? 'Cleared' : masofa(n.farq);
+    keyingi++;
+  }
+}
+// Kichik ekranda tugma pastda qolishi mumkin. Imkon bo‘lsa ikkala qismni ham ko‘rsatamiz.
+function sahnaniKorsat() {
+  const lab = ol('.laboratoriya');
+  const hudud = lab.getBoundingClientRect().height <= window.innerHeight ? lab : ol('.simulyator');
+  hudud.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+}
 const saqla = () => {
   try {
     localStorage.setItem(KALIT, JSON.stringify(holat));
@@ -66,15 +97,8 @@ function yangila() {
   if (parvoz) yordam = 'In flight…';
   else if (yutuq)
     yordam = (oxirgi ? 'All missions complete! ' : 'All three rings cleared! ') + topshiriq.saboq;
-  else if (iz) {
-    const xato = tetik.filter((t) => !t.otdi);
-    const maslahat = tetik.every((t) => t.farq === tetik[0].farq)
-      ? `${tetik[0].farq > 0 ? 'Lower' : 'Raise'} k by ${Math.abs(tetik[0].farq)} from the last flight.`
-      : bosqich === 2
-        ? 'Find the midpoint of the two level rings.'
-        : 'Compare the drops on either side of the peak.';
-    yordam = `Last flight hit ${3 - xato.length} of 3. The dotted line shows that flight. ${maslahat}`;
-  } else if (!bosqich && tetik.every((n) => n.otdi))
+  else if (iz) yordam = izoh(bosqich, iz);
+  else if (!bosqich && tetik.every((n) => n.otdi))
     yordam = 'All three rings line up. Launch to test your equation.';
   else if (!bosqich && (formula.a !== -0.5 || formula.h !== 4))
     yordam = 'Keep the peak over x = 4. The side rings are 2 units below the middle one.';
@@ -153,6 +177,8 @@ function almash(bosqich: number) {
   yangila();
   saqla();
   (choqqi.hidden ? slayder[0] : choqqi).focus({ preventScroll: true });
+  if (ol('.sarlavha').getBoundingClientRect().top < 0)
+    ol('.sarlavha').scrollIntoView({ block: 'start', behavior: 'instant' });
 }
 qaytar.addEventListener('click', () => almash(holat.bosqich));
 uchir.addEventListener('click', () => {
@@ -176,11 +202,17 @@ uchir.addEventListener('click', () => {
       saqla();
     }
   }
+  keyingi = 0;
   vaqt = 0;
   yangila();
+  sahnaniKorsat();
   requestAnimationFrame(parvoz);
 });
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.repeat && e.target === uchir) {
+    e.preventDefault();
+    return;
+  }
   if (e.key !== 'Enter' || e.repeat || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.target === document.body || e.target instanceof HTMLInputElement || e.target === choqqi) {
     e.preventDefault();

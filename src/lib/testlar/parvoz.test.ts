@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { halqalar, yangi, tikla, oraliq, topshiriqlar, type Formula } from '../sat/parvoz/model.ts';
+import {
+  parvozX,
+  izoh,
+  halqalar,
+  yangi,
+  tikla,
+  oraliq,
+  topshiriqlar,
+  type Formula,
+} from '../sat/parvoz/model.ts';
 
 const { h, k, a } = oraliq;
 const markazlar = [
@@ -48,4 +57,21 @@ test('Buzilgan, chegaradan yoki qadamdan tashqari holat tiklanmaydi', () => {
   ]) {
     assert.deepEqual(tikla(s), yangi());
   }
+});
+test('Barcha 36 formulada kema uchala halqa ustunini kesib o‘tadi', () => {
+  for (let x = h.min; x <= h.max; x += h.step)
+    for (let y = k.min; y <= k.max; y += k.step)
+      for (let v = a.min; v <= a.max; v += a.step) {
+        const f = { h: x, k: y, a: v };
+        assert.ok(parvozX(f, 0) < 2);
+        assert.ok(parvozX(f, 1) > 6);
+      }
+});
+test('Maslahat cho‘qqi, kenglik va balandlikni ajratadi', () => {
+  const f = topshiriqlar[2].nishon;
+  assert.match(izoh(2, { ...f, h: 5 }), /midpoint/);
+  assert.match(izoh(2, { ...f, a: -0.25 }), /too wide/);
+  assert.match(izoh(2, { ...f, a: -0.75 }), /too narrow/);
+  assert.match(izoh(2, { ...f, k: 6 }), /Raise k by 2/);
+  assert.match(izoh(1, { ...topshiriqlar[1].nishon, k: 8 }), /Lower k by 1/);
 });

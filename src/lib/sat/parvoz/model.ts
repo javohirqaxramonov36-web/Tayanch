@@ -40,6 +40,47 @@ export function halqalar(bosqich: number, f: Formula) {
     return { x, y, farq, otdi: farq === 0 };
   });
 }
+// Ushbu kesmada rasm ham, parvozdagi halqa hisobi ham bir xil x dan foydalanadi.
+export function kesma({ a, h, k }: Formula) {
+  const dx = Math.sqrt((k + 2) / -a);
+  return [Math.max(0, h - dx), Math.min(8, h + dx)] as const;
+}
+export function parvozX(f: Formula, vaqt: number) {
+  const [bosh, oxir] = kesma(f);
+  return bosh + vaqt * (oxir - bosh);
+}
+
+export function izoh(bosqich: number, iz: Formula) {
+  const nishon = topshiriqlar[bosqich].nishon;
+  const natija = halqalar(bosqich, iz);
+  const son = natija.filter((n) => n.otdi).length;
+  const hisob = `Last flight hit ${son} of 3. `;
+  if (son === 3) return topshiriqlar[bosqich].saboq;
+  if (iz.h !== nishon.h) {
+    return (
+      hisob +
+      [
+        'The outer rings are level. Put the peak halfway between them.',
+        'Rings 2 and 3 are level. Move h halfway between their x values.',
+        'Rings 1 and 2 are level. Find the midpoint of their x values.',
+      ][bosqich]
+    );
+  }
+  if (iz.a !== nishon.a) {
+    const keng = iz.a > nishon.a;
+    return (
+      hisob +
+      (keng
+        ? 'The curve is too wide. Move a farther from zero to make the sides steeper.'
+        : 'The curve is too narrow. Move a closer to zero to flatten the sides.')
+    );
+  }
+  const farq = nishon.k - iz.k;
+  return (
+    hisob + `${farq > 0 ? 'Raise' : 'Lower'} k by ${Math.abs(farq)}. All three rings need the same shift.`
+  );
+}
+
 export function yangi(bosqich = 0): Holat {
   return { bosqich, formula: { ...topshiriqlar[bosqich].start } };
 }

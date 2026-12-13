@@ -1,4 +1,4 @@
-import { balandlik, halqalar, type Holat } from './model';
+import { kesma, parvozX, balandlik, halqalar, type Holat } from './model';
 import { rassom } from './manzara';
 
 export function sahna(canvas: HTMLCanvasElement, tutqich: HTMLButtonElement) {
@@ -65,15 +65,11 @@ export function sahna(canvas: HTMLCanvasElement, tutqich: HTMLButtonElement) {
     tutqich.hidden = bosqich === 2 || uchmoqda || !!tugadi;
     tutqich.style.left = X(f.h) + 'px';
     tutqich.style.top = Y(f.k) + 'px';
-    // Limit the visible segment at the lunar surface, including all ring x values.
-    const kesma = (q: typeof f) => {
-      const dx = Math.sqrt((q.k + 2) / -q.a);
-      return [Math.max(0, q.h - dx), Math.min(8, q.h + dx)];
-    };
-    const [start, oxir] = kesma(f);
-    const x = start + t * (oxir - start);
+    const x = parvozX(f, t);
+    const oldingi = !uchmoqda && iz ? halqalar(bosqich, iz) : null;
     const radius = Math.min(w * 0.04, h * 0.057);
-    const otdi = (n: (typeof halqa)[number]) => x >= n.x && n.otdi;
+    const otdi = (n: (typeof halqa)[number]) =>
+      oldingi ? oldingi.some((o) => o.x === n.x && o.otdi) : x >= n.x && n.otdi;
     for (const n of halqa) r.halqa(X(n.x), Y(n.y), radius, otdi(n), false);
     function chiziq(
       q: typeof f,
