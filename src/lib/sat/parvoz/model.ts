@@ -33,9 +33,10 @@ export const oraliq = {
 };
 export const parametrlar = ['h', 'k', 'a'] as const;
 export const balandlik = ({ h, k, a }: Formula, x: number) => a * (x - h) ** 2 + k;
-export function halqalar(bosqich: number, f: Formula) {
+export function halqalar(vazifa: number | Formula, f: Formula) {
+  const nishon = typeof vazifa === 'number' ? topshiriqlar[vazifa].nishon : vazifa;
   return [2, 4, 6].map((x) => {
-    const y = balandlik(topshiriqlar[bosqich].nishon, x);
+    const y = balandlik(nishon, x);
     const farq = balandlik(f, x) - y;
     return { x, y, farq, otdi: farq === 0 };
   });
@@ -84,7 +85,7 @@ export function izoh(bosqich: number, iz: Formula) {
 export function yangi(bosqich = 0): Holat {
   return { bosqich, formula: { ...topshiriqlar[bosqich].start } };
 }
-function mos(f: unknown): f is Formula {
+export function mos(f: unknown): f is Formula {
   if (!f || typeof f !== 'object') return false;
   return parametrlar.every((p) => {
     const v = (f as Formula)[p];
