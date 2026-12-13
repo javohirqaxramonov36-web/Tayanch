@@ -1,0 +1,192 @@
+---
+import {yol} from '../../lib/yol';
+---
+<details class="coach">
+  <summary>AI speaking interview</summary>
+  <div class="body">
+    <p>Sample interview · Practise answering follow-up questions. Feedback covers your words and grammar. AI can make mistakes.</p>
+    <p id="prompt">What is a small change that has made studying easier for you?</p>
+    <button class="t-tugma t-tugma--ikkinchi" id="listen">Hear question</button>
+    <p>Voice input may send audio to your browser’s speech service. Tayanch does not store this audio. You can type instead. Leave out personal details.</p>
+    <button class="t-tugma t-tugma--ikkinchi" id="dictate">Use microphone</button>
+    <label for="speech">Check your answer before sending</label>
+    <textarea id="speech" rows="4" maxlength="2500" autocomplete="off"></textarea>
+    <label><input type="checkbox" id="consent" /> I agree to send this question and answer as text to Anthropic for feedback.</label>
+    <div class="actions">
+      <button id="coach-send" class="t-tugma ielts-tugma--urgu" disabled>Get feedback</button>
+      <button id="coach-reset" class="t-tugma t-tugma--ikkinchi">Start over</button>
+    </div>
+    <p role="status" id="coach-status"></p>
+    <a id="coach-login" hidden href={yol('/uz/hisob/kirish/')+'?keyin='+encodeURIComponent(yol('/uz/ielts/mashq/speaking/'))}>Sign in to practise with AI</a>
+    <div id="review" hidden>
+      <h3 tabindex="-1" id="review-title">Feedback on your last answer</h3>
+      <p id="feedback"></p>
+      <button id="follow" class="t-tugma t-tugma--ikkinchi">Next question</button>
+    </div>
+  </div>
+</details>
+<script>
+  import { funksiya } from '../../lib/funksiya';
+  type SpeechInput = {
+    lang: string;
+    start(): void;
+    stop(): void;
+    abort(): void;
+    onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+    onend: () => void;
+    onerror: () => void;
+  };
+  type Voice = new () => SpeechInput;
+  const web = window as Window & { SpeechRecognition?: Voice; webkitSpeechRecognition?: Voice };
+  const VoiceInput = web.SpeechRecognition ?? web.webkitSpeechRecognition;
+  const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const sample = import.meta.env.DEV && new URLSearchParams(location.search).get('sinov') === 'namuna';
+  const prompt = get('prompt'),
+    initial = prompt.textContent!;
+  const listen = get<HTMLButtonElement>('listen'),
+    mic = get<HTMLButtonElement>('dictate');
+  const answer = get<HTMLTextAreaElement>('speech'),
+    consent = get<HTMLInputElement>('consent');
+  const status = get('coach-status'),
+    send = get<HTMLButtonElement>('coach-send');
+  const details = document.querySelector<HTMLDetailsElement>('.coach')!;
+  let voice: SpeechInput | null = null,
+    follow = '',
+    request: AbortController | null = null;
+  if (sample) {
+    details.open = true;
+    details.querySelector('summary')!.textContent = 'Sample speaking interview · AI offline';
+    consent.parentElement!.lastChild!.textContent = ' Preview sample feedback locally. No text is sent to an AI service.';
+  }
+  function update() {
+    mic.disabled = !!request || !!follow;
+    answer.readOnly = !!request || !!follow || !!voice;
+    consent.disabled = !!request || !!follow;
+    send.disabled = !!request || !!follow || !!voice || !consent.checked || !answer.value.trim();
+    mic.textContent = voice ? 'Stop microphone' : 'Use microphone';
+  }
+  function stop() {
+    const current = voice;
+    voice = null;
+    current?.abort();
+    window.speechSynthesis?.cancel();
+    request?.abort();
+    request = null;
+    status.textContent = '';
+    update();
+  }
+  function read() {
+    if (!window.speechSynthesis || voice) return;
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(prompt.textContent!);
+    utterance.lang = 'en-GB';
+    speechSynthesis.speak(utterance);
+  }
+  listen.hidden = !window.speechSynthesis;
+  listen.onclick = read;
+  mic.hidden = !VoiceInput;
+  mic.onclick = () => {
+    if (voice) {
+      voice.stop();
+      return;
+    }
+    if (!VoiceInput) return;
+    window.speechSynthesis?.cancel();
+    status.textContent = 'Listening…';
+    try { voice = new VoiceInput(); }
+    catch { status.textContent = 'Voice input unavailable. Type your answer below.'; return; }
+    const v = voice;
+    v.lang = 'en-US';
+    v.onresult = (e) => {
+      if (voice !== v) return;
+      const transcript = e.results[0]?.[0]?.transcript;
+      if (!transcript) return;
+      answer.value = (answer.value + ' ' + transcript).trim().slice(0, 2500);
+      consent.checked = false;
+      status.textContent = 'Review the transcript and correct any errors.';
+    };
+    v.onerror = () => {
+      if (voice === v) status.textContent = 'Voice input unavailable. Type your answer below.';
+    };
+    v.onend = () => {
+      if (voice === v) {
+        voice = null;
+        if (status.textContent === 'Listening…') status.textContent = 'No speech detected. Try again or type an answer.';
+        update();
+      }
+    };
+    try {
+      v.start();
+      update();
+    } catch {
+      v.onerror();
+      v.onend();
+    }
+  };
+  answer.oninput = () => { consent.checked = false; update(); };
+  consent.onchange = update;
+  function reset(question: string) {
+    stop();
+    follow = '';
+    answer.value = '';
+    consent.checked = false;
+    status.textContent = '';
+    prompt.textContent = question;
+    get('review').hidden = get('coach-login').hidden = true;
+    get('feedback').textContent = '';
+    update();
+  }
+  get('coach-reset').onclick = () => reset(initial);
+  get('follow').onclick = () => {
+    reset(follow);
+    read();
+    answer.focus();
+  };
+  details.ontoggle = () => {
+    if (!details.open) stop();
+  };
+  window.addEventListener('pagehide', stop);
+  send.onclick = async () => {
+    if (send.disabled) return;
+    const current = (request = new AbortController());
+    update();
+    status.textContent = 'Reviewing your answer…';
+    const r = import.meta.env.DEV && sample
+      ? { ok: true as const, data: (await import('../../lib/ielts/speakingNamuna')).namuna(prompt.textContent!, answer.value) }
+      : await funksiya<{ feedback: string; question: string }>(
+      'ielts-speaking',
+      { consent: consent.checked, question: prompt.textContent, answer: answer.value },
+      current.signal,
+    );
+    if (request !== current) return;
+    request = null;
+    if (r.ok) {
+      follow = r.data.question;
+      status.textContent = '';
+      get('review').hidden = false;
+      get('feedback').textContent = r.data.feedback;
+      get('review-title').focus();
+    } else {
+      get('coach-login').hidden = r.status !== 401;
+      status.textContent =
+        r.status === 401
+          ? 'Sign in to continue.'
+          : r.kod === 'quota_exceeded'
+            ? 'You reached the daily interview limit.'
+            : r.kod === 'rate_limited'
+              ? 'Wait a moment and try again.'
+              : 'AI is unavailable. Keep your answer here or practise with the recorder below.';
+    }
+    update();
+  };
+</script>
+<style>
+  .coach { margin-block:var(--space-4); background:var(--color-ielts-surface); color:var(--color-ielts-text); border:var(--control-border) solid var(--color-ielts-line); border-radius:var(--radius-md); padding:var(--space-4); }
+  summary { cursor:pointer; font-weight:var(--font-weight-bold); min-height:var(--size-touch-min); align-content:center; }
+  .body,#review:not([hidden]) { display:grid; gap:var(--space-3); justify-items:start; }
+  textarea { resize:vertical; width:100%; min-width:0; background:inherit; color:inherit; font:inherit; border:var(--control-border) solid currentColor; padding:var(--space-3); }
+  .body { grid-template-columns:minmax(0,1fr); }
+  .actions { display:flex; flex-wrap:wrap; gap:var(--space-2); }
+  #prompt { font-size:var(--text-h2-size); }
+  #feedback { white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>
