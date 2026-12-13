@@ -1,6 +1,20 @@
 // Ochiq aloqa kanallari va ularning manba jurnali yozuvlari.
 export const talimAloqalari = [
   {
+    nomi: "Tongji University · Shanghai Municipal Government Scholarship",
+    daraja: "Bakalavriat · Xitoy · Civil Engineering",
+    tavsif: "Ingliz yoki xitoy tilidagi toʻrt yillik Civil Engineering bakalavriati uchun 2027-yilgi ariza muddati 31-martgacha. Shanghai Municipal Government Scholarship dasturi mavjud. Aniq qamrov va ariza toʻlovi imtiyozini xalqaro qabul boʻlimidan tekshiring.",
+    aloqalar: [{ nomi: "Xalqaro qabul bo‘limi", href: "mailto:isotju@tongji.edu.cn" }],
+    manbalar: ["TH179", "TH180"],
+  },
+  {
+    nomi: "Hebei University of Technology · Viloyat stipendiyasi",
+    daraja: "Bakalavriat · Xitoy · Civil Engineering",
+    tavsif: "2027-yil uchun ingliz tilida Civil Engineering va uch darajali viloyat stipendiyasi eʼlon qilingan. Qoʻllanmada umumiy ariza muddati 10-iyun, CSCA natijasini topshirish muddati 15-aprel va qaytarilmaydigan ariza toʻlovi 600 yuan deb ko‘rsatilgan.",
+    aloqalar: [{ nomi: "Xalqaro qabul bo‘limi", href: "mailto:sie@hebut.edu.cn" }],
+    manbalar: ["TH181"],
+  },
+  {
     nomi: "Masayoshi Son · Masason Foundation",
     daraja: "Xalqaro · 25 yoshgacha · Individual ariza",
     tavsif: "SoftBank asoschisi oʻz mablagʻi bilan tashkil etgan fond barcha fuqaroliklarga ochiq. Tanlovdan oʻtgan aʼzolar alohida koʻrib chiqish orqali kontrakt va yashash xarajatlari, jumladan xorijda oʻqish uchun yordam soʻrashi mumkin. 2026-yilgi tanlov yakunlangan. Keyingi tanlov sanalari tasdiqlanmagan.",

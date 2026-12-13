@@ -2263,6 +2263,30 @@ export const manbalar: Manba[] = [
     tekshiruvDarajasi: "rasmiy",
     tekshirilganSana: "2026-12-12",
   },
+  {
+    id: "TH179",
+    nomi: "Tongji · Civil Engineering va Shanghai stipendiyasi",
+    tashkilot: "Tongji University",
+    havola: "https://civileng.tongji.edu.cn/civilengen/Admissions_38081/list.htm",
+    tekshiruvDarajasi: "rasmiy",
+    tekshirilganSana: "2026-12-13",
+  },
+  {
+    id: "TH180",
+    nomi: "Tongji · 2027 qabul jadvali va aloqa",
+    tashkilot: "Tongji University",
+    havola: "https://study.tongji.edu.cn/en/ADMISSION/Application_Information_Updates.htm",
+    tekshiruvDarajasi: "rasmiy",
+    tekshirilganSana: "2026-12-13",
+  },
+  {
+    id: "TH181",
+    nomi: "HEBUT · 2027 bakalavriat, stipendiya va aloqa",
+    tashkilot: "Hebei University of Technology",
+    havola: "https://eweb.hebut.edu.cn/admission/InternationalStudents/prospectus/d8c8c8690a9941499252df3e506a0934.htm",
+    tekshiruvDarajasi: "rasmiy",
+    tekshirilganSana: "2026-12-13",
+  },
 ];
 
 export function rasmiyManbalar(idlar: string[] = []): Manba[] {
