@@ -39,7 +39,8 @@ export interface Props {
   qidiruvSarlavha?: string;
 }
 
-const { title, description, holat, bolim = 'sat', yol: bandlar = [], ota, sahifaSinfi, qidiruvSarlavha } = Astro.props;
+const { title, description, holat, bolim = 'sat', yol: bandlar = [], ota, sahifaSinfi: berilganSinf, qidiruvSarlavha } = Astro.props;
+const sahifaSinfi = berilganSinf ?? (bolim === 'ielts' ? 'ielts-qobiq t-fon' : undefined);
 // Til bo'limdan: SAT inglizcha (CLAUDE.md), qolganlari o'zbekcha.
 const til = Astro.props.til ?? bolimTili(bolim);
 const sahifaNomi = title.split(' · ')[0];
