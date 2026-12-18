@@ -9,6 +9,7 @@ export const eyufGuruhlar: TaGuruh[] = [
       { nomi: 'Hujjatlar va esse', href: 'eyuf/tayyorgarlik/' },
       { nomi: 'Tayyorgarlik rejasi', href: 'eyuf/reja/' },
       { nomi: 'Kurslar', href: 'eyuf/kurslar/' },
+      { nomi: 'Kutubxona', href: 'eyuf/kutubxona/' },
     ],
   },
   {

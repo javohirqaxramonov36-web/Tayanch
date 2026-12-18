@@ -58,3 +58,8 @@ npm run build    # dist/ ga qurish
 
 `Asosiy` qolipiga beriladi: `title`, `description`, `turi`, `bolim`, `holat`, `tekshirilgan`, `keyingiTekshiruv`, `manbalar` (manba ID lari), `tekshirilmagan`.
 Qoralama sahifa `src/pages/` ga qo'yilmaydi, shuning uchun saytga chiqmaydi.
+
+## Qavat kutubxonasi (E-library)
+
+Har bir qavatning `/uz/<bolim>/kutubxona/` sahifasi `src/components/KutubxonaSahifa.astro` shabloni va `src/data/kutubxona.ts` ma'lumotidan quriladi.
+Yangi element qo'shish uchun `src/data/kutubxona.ts` dagi tegishli qavat (`ielts`, `sat`, `top-admission`, `eyuf`, `ai-academy`) `elementlar` massiviga noyob `id`, `sarlavha`, `muallif`, `bolim`, `tur`, `daraja`, `tavsif`, `manba`, `havola`, `litsenziya` va `tekshirilgan` (`YYYY-MM-DD`) maydonlari bilan yozuv qo'shing (himoyalangan kitoblar PDF qilinmaydi — faqat rasmiy havola beriladi). So'ng `npm test` va `npm run build` bilan tekshiring.

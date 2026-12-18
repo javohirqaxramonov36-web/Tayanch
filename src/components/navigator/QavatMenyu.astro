@@ -73,7 +73,10 @@ const PANELLAR: Record<string, Panel> = {
   // Kurslar aiAcademy.ts dan: ochiq kurs havola, tez-oradagisi "Tez orada" belgisi bilan. "Barcha kurslar" = qavat kirish sahifasi.
   'ai-academy': {
     til: 'uz', tavsif: tavsifI('ai-academy'), otish: 'Barcha kurslar', tezOrada: 'Tez orada',
-    ustunlar: [{ nomi: 'Kurslar', bandlar: aiKurslar.map((k) => ({ nomi: k.nomi, href: k.holat === 'ochiq' ? aiKursManzili(k) : undefined })) }],
+    ustunlar: [
+      { nomi: 'Kurslar', bandlar: aiKurslar.map((k) => ({ nomi: k.nomi, href: k.holat === 'ochiq' ? aiKursManzili(k) : undefined })) },
+      { nomi: 'Resurslar', bandlar: [{ nomi: 'Kutubxona', href: '/uz/ai-academy/kutubxona/' }] },
+    ],
   },
 };
 ---

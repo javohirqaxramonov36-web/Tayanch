@@ -1,6 +1,7 @@
 ---
 // IELTS bosh sahifasi. Xatti-harakat spetsifikatsiyasi 2026-11-22 da tasdiqlangan.
 import BolimQobiq from '../../../layouts/BolimQobiq.astro';
+import { KUTUBXONALAR } from '../../../data/kutubxona';
 import ManbaBlok from '../../../components/ManbaBlok.astro';
 import QavatFoto from '../../../components/QavatFoto.astro';
 import { konikmalar, konikmaQism, mockBandmi } from '../../../data/ieltsSahifalar';
@@ -71,6 +72,7 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
           {testlar.length > 0 && <a class="t-tugma ielts-tugma--urgu" href={reading} data-yangi-test>Free Reading test</a>}
           {listening.length > 0 && <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/ielts/mashq/listening/')}>Listening mocks · {listening.length}</a>}
           <a class="t-tugma t-tugma--ikkinchi" href={mashq}>Practice catalogue</a>
+          <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/ielts/kutubxona/')}>Kutubxona · {KUTUBXONALAR.ielts.elementlar.length}</a>
         </div>
       </div>
       <aside class="format" aria-labelledby="format-h">
