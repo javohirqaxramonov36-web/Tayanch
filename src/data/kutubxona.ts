@@ -221,7 +221,6 @@ export const KUTUBXONALAR: Record<KutubxonaBolim, QavatKutubxona> = {
         litsenziya: 'ochiq-litsenziya',
         litsenziyaIzoh: 'CC BY 4.0 (ochiq litsenziya)',
         tekshirilgan: '2026-12-18',
-        tekshirishKerak: true,
       },
       {
         id: 'desmos-calc',
