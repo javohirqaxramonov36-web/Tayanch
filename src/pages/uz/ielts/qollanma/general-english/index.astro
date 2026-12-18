@@ -1,0 +1,193 @@
+---
+// IELTS General English (B1 -> B2) qo'llanmasi (/uz/ielts/qollanma/general-english/).
+// Matn inglizcha (muallif qarori 2026-11-27: IELTS to'liq inglizcha).
+import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
+import ManbaBlok from '../../../../../components/ManbaBlok.astro';
+import { yol } from '../../../../../lib/yol';
+
+const yonalishlar = [
+  {
+    nomi: 'Core grammar in real sentences',
+    izoh: 'Focus on tenses you actually use in IELTS: present simple/perfect, past simple, conditionals, passive voice and relative clauses.',
+    mashq: 'Write 5 short sentences about your day or a news paragraph, then check verb tense and subject-verb agreement.',
+  },
+  {
+    nomi: 'Collocations instead of isolated words',
+    izoh: 'Learning single words without their natural partners leads to awkward phrasing in Writing and Speaking.',
+    mashq: 'Learn verbs and adjectives together with nouns (for example: "make a decision", "heavy traffic", "balanced diet").',
+  },
+  {
+    nomi: 'Daily listening & shadow reading',
+    izoh: 'Train your ear to connected speech, numbers, and spelling before doing timed 40-question mocks.',
+    mashq: 'Listen to 5 minutes of clear English audio, pause after each sentence, and repeat aloud matching rhythm and stress.',
+  },
+  {
+    nomi: 'Short reading with main-idea notes',
+    izoh: 'Before learning True/False/Not Given tricks, practise summarizing a 3-paragraph article in one sentence per paragraph.',
+    mashq: 'Read one short article without a dictionary first, guess unfamiliar words from context, then check 5 key words.',
+  },
+];
+
+const tayanchVositalar = [
+  {
+    nomi: 'Food collocations lesson',
+    tavsif: 'Five everyday food phrases in context with 5 sample exercises.',
+    href: yol('/uz/ielts/qollanma/lugat/ovqatlanish/'),
+  },
+  {
+    nomi: 'Listening spelling drill',
+    tavsif: 'Practise spelling common IELTS words accurately after hearing them.',
+    href: yol('/uz/ielts/mashq/listening-imlo/'),
+  },
+  {
+    nomi: 'Letters and numbers dictation',
+    tavsif: 'Practise names, dates, phone numbers and prices without losing marks to typos.',
+    href: yol('/uz/ielts/mashq/listening-raqamlar/'),
+  },
+  {
+    nomi: '30-day IELTS plan',
+    tavsif: 'When your foundation feels steady, build a day-by-day IELTS schedule.',
+    href: yol('/uz/ielts/vosita/reja/'),
+  },
+];
+---
+<BolimQobiq
+  sahifaSinfi="ielts-qobiq t-fon"
+  title="General English · IELTS"
+  description="Bridge from B1 to B2 before starting full IELTS mocks: core grammar, collocations, daily listening and reading habits."
+  turi="qollanma"
+  yol={['Plan and review']}
+  ota={yol('/uz/ielts/')}
+  bolim="ielts"
+  holat="chop-etilgan"
+>
+  <div class="ichki ge">
+    <header class="bosh">
+      <p class="pill-qator"><span class="ustki-kok">Foundation · B1 → B2</span></p>
+      <h1>Build your <span class="kok">General English</span> before exam tricks</h1>
+      <p class="lead">IELTS strategies only work when your grammar, vocabulary and listening speed can carry them. Use this checklist to strengthen your B1–B2 base first.</p>
+    </header>
+
+    <p class="ogoh" role="note"><b>No score or band is guaranteed.</b> The B1→B2 habits below are Tayanch recommendations, not an official IELTS prerequisite.</p>
+
+    <section class="bolim" aria-labelledby="ge-hab-h">
+      <h2 id="ge-hab-h">Four habits to build first</h2>
+      <ul class="kartalar">
+        {yonalishlar.map((y) => (
+          <li class="karta ielts-glass-strong">
+            <h3>{y.nomi}</h3>
+            <p>{y.izoh}</p>
+            <p class="amaliy"><b>Daily habit:</b> {y.mashq}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="bolim" aria-labelledby="ge-tek-h">
+      <h2 id="ge-tek-h">Quick readiness check</h2>
+      <p class="kichik">Tick the habits you can already do comfortably (saved in this browser).</p>
+      <div class="tekshiruv ielts-glass-strong" data-ge-tekshiruv>
+        <label class="qator"><input type="checkbox" data-ge-id="read" /><span>I can read a 300-word article and summarize each paragraph in one sentence.</span></label>
+        <label class="qator"><input type="checkbox" data-ge-id="listen" /><span>I can write down names, dates and numbers accurately when spelled aloud.</span></label>
+        <label class="qator"><input type="checkbox" data-ge-id="grammar" /><span>I can write a 150-word paragraph using past, present and passive sentences cleanly.</span></label>
+        <label class="qator"><input type="checkbox" data-ge-id="vocab" /><span>I learn new words as collocations (verb + noun, adjective + noun) rather than single words.</span></label>
+        <p class="holat" data-ge-holat role="status"></p>
+      </div>
+    </section>
+
+    <section class="bolim" aria-labelledby="ge-vos-h">
+      <h2 id="ge-vos-h">Next steps on Tayanch</h2>
+      <ul class="havolalar">
+        {tayanchVositalar.map((v) => (
+          <li>
+            <a href={v.href}>{v.nomi}</a>
+            <span> — {v.tavsif}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <ManbaBlok
+      manbalar={['IE01', 'ID02', 'BC01']}
+      tekshirilgan="2026-12-18"
+      keyingiTekshiruv="2027-01-18"
+      tekshirilmagan={[
+        'The four B1→B2 habits and readiness checklist are Tayanch recommendations, not official IELTS criteria.',
+      ]}
+    />
+  </div>
+</BolimQobiq>
+
+<script>
+  const KALIT = 'tayanch:ielts-general-english:v1';
+  const quti = document.querySelector<HTMLElement>('[data-ge-tekshiruv]');
+  if (quti) {
+    const belgilari = Array.from(quti.querySelectorAll<HTMLInputElement>('input[type="checkbox"][data-ge-id]'));
+    const holat = quti.querySelector<HTMLElement>('[data-ge-holat]');
+
+    const yukla = (): Record<string, boolean> => {
+      try {
+        const raw = localStorage.getItem(KALIT);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch {
+        return {};
+      }
+    };
+
+    const yangilaMatn = () => {
+      if (!holat) return;
+      const soni = belgilari.filter((b) => b.checked).length;
+      holat.textContent = soni === belgilari.length
+        ? '4/4 ready — you can move on to the 30-day IELTS plan and section guides.'
+        : `${soni}/${belgilari.length} checked — keep practising the unchecked habits alongside your daily drills.`;
+    };
+
+    const saqlangan = yukla();
+    for (const b of belgilari) {
+      const id = b.dataset.geId;
+      if (id && saqlangan[id] === true) b.checked = true;
+      b.addEventListener('change', () => {
+        const yozuv: Record<string, boolean> = {};
+        for (const x of belgilari) if (x.dataset.geId) yozuv[x.dataset.geId] = x.checked;
+        try { localStorage.setItem(KALIT, JSON.stringify(yozuv)); } catch {}
+        yangilaMatn();
+      });
+    }
+    yangilaMatn();
+  }
+</script>
+
+<style>
+  .ge { padding-top: var(--space-10); display: flex; flex-direction: column; gap: var(--space-10); }
+  .bosh { display: flex; flex-direction: column; gap: var(--space-4); }
+  .pill-qator { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .ustki-kok { font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-link); }
+  .kok { color: var(--color-link); }
+  h1 { font-size: var(--text-h1-size); line-height: 1.1; font-weight: var(--font-weight-extrabold); letter-spacing: var(--oraliq-sarlavha); }
+  h2 { font-size: var(--text-h2-size); }
+  h3 { font-size: var(--text-h3-size); font-weight: var(--font-weight-semibold); margin: 0; }
+  .lead { font-size: var(--text-body-size); line-height: 1.6; color: var(--color-text-secondary); max-width: 62ch; }
+  .kichik { font-size: var(--text-small-size); color: var(--color-text-secondary); margin: 0; }
+  .ogoh { background: var(--color-warning-subtle); color: var(--color-warning-text); border-radius: var(--radius-md); padding: var(--space-4) var(--space-5); line-height: 1.6; margin: 0; }
+  a { color: var(--color-link); font-weight: var(--font-weight-bold); }
+
+  .bolim { display: flex; flex-direction: column; gap: var(--space-4); }
+  .kartalar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .karta { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+  .karta p { margin: 0; line-height: 1.6; color: var(--color-text-secondary); }
+  .karta .amaliy { color: var(--color-text-primary); font-size: var(--text-small-size); }
+
+  .tekshiruv { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+  .qator { display: flex; align-items: flex-start; gap: var(--space-3); cursor: pointer; min-height: 44px; line-height: 1.5; padding-block: var(--space-1); }
+  .qator input { margin-top: 0.2rem; width: 1.125rem; height: 1.125rem; flex: 0 0 auto; accent-color: var(--color-action-primary-bg); }
+  .holat { margin: var(--space-2) 0 0; font-weight: var(--font-weight-bold); color: var(--color-link); }
+
+  .havolalar { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); line-height: 1.6; }
+  .havolalar a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  @media (max-width: 760px) {
+    .kartalar { grid-template-columns: 1fr; }
+  }
+</style>
