@@ -313,6 +313,15 @@ export const satGuruhlar: SatGuruh[] = [
         manbalar: ['CB31', 'CB32', 'CB33', 'CB34', 'CB35'],
         tekshirilmagan: ["The author's experience sections are not written yet.", 'The checklist is a Tayanch recommendation, not an official list.'],
       },
+      {
+        qism: 'kutubxona/',
+        tayyor: true,
+        nomi: 'Kutubxona',
+        tavsif: 'Free official SAT® resources, open-license textbooks and Tayanch materials.',
+        turi: 'qollanma',
+        manbalar: ['CB03', 'CB20', 'CB21', 'DS01'],
+        tekshirilmagan: ['Only free official links, open-license books and Tayanch guides are included.'],
+      },
     ],
   },
   {
@@ -402,7 +411,7 @@ export const satYonGuruhlar: SatYonGuruh[] = [
   {
     nomi: 'Learn',
     qismlar: [
-      { nomi: 'Guides', sahifalar: ['qollanma/qayerdan-boshlash/', 'qollanma/math-desmos/', 'qollanma/reading-writing/', 'qollanma/strategiya/', 'qollanma/vaqt/'].map(s) },
+      { nomi: 'Guides', sahifalar: ['qollanma/qayerdan-boshlash/', 'qollanma/math-desmos/', 'qollanma/reading-writing/', 'qollanma/strategiya/', 'qollanma/vaqt/', 'kutubxona/'].map(s) },
       { nomi: 'Math lessons', sahifalar: ['vosita/parvoz/', 'vosita/laboratoriya/', 'qollanma/math/hajm/', 'qollanma/math/grafik/', 'qollanma/math/birlik-aylana/', 'qollanma/math/statistika/'].map(s) },
       { nomi: 'Reading & Writing lessons', sahifalar: ['xatoni-toping', 'dalil', 'otish-sozlari', 'lugat-kontekstda'].map((q) => s(`qollanma/reading-writing/${q}/`)) },
     ],

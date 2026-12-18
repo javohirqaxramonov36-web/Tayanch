@@ -13,6 +13,7 @@ import AdmHero from '../../../components/topAdmission/AdmHero.astro';
 import AdmPlitka from '../../../components/topAdmission/AdmPlitka.astro';
 import AdmMuddat from '../../../components/topAdmission/AdmMuddat.astro';
 import AdmTekshirildi from '../../../components/topAdmission/AdmTekshirildi.astro';
+import { KUTUBXONALAR } from '../../../data/kutubxona';
 import MeningRoyxatim from '../../../components/topAdmission/MeningRoyxatim.astro';
 import '../../../styles/adm.css';
 import { taChiptalar } from '../../../data/taChiptalar';
@@ -97,6 +98,7 @@ const tekshirilmagan = [
           Yoʻlimni topish: 3 savol
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
+        <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/top-admission/kutubxona/')}>Kutubxona · {KUTUBXONALAR['top-admission'].elementlar.length}</a>
       </Fragment>
     </AdmHero>
 

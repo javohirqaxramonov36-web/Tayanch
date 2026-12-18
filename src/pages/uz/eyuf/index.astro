@@ -9,6 +9,7 @@ import EyufRoyxat, { type EyufRoyxatQator } from '../../../components/eyuf/EyufR
 import type { EyufIkonkaNomi } from '../../../components/eyuf/EyufIkonka.astro';
 import { yol } from '../../../lib/yol';
 import { eyufGuruhlar } from '../../../data/eyufSahifalar';
+import { KUTUBXONALAR } from '../../../data/kutubxona';
 import '../../../styles/eyuf.css';
 
 // Qator izohi va ikonkasi: izohlar shu sahifalarning o'z tavsifidan (EyufSahifa description).
@@ -16,6 +17,7 @@ const qatorMalumot: Record<string, { ikonka: EyufIkonkaNomi; meta: string }> = {
   'eyuf/tayyorgarlik/': { ikonka: 'hujjat', meta: 'Birinchi kurs: har darsda shaxsiy ish varagʻi' },
   'eyuf/reja/': { ikonka: 'reja', meta: 'Holatingiz, tayyorgarlik yoʻli va kunlik ishlar' },
   'eyuf/kurslar/': { ikonka: 'kurs', meta: 'Kirish kurslari, bepul' },
+  'eyuf/kutubxona/': { ikonka: 'hujjat', meta: `${KUTUBXONALAR.eyuf.elementlar.length} ta bepul manba va qoʻllanma` },
   'eyuf/iq/': { ikonka: 'iq', meta: 'Besh test toʻplami va aralash 20 savol, taymer va xatolar tahlili' },
   'eyuf/trenajyor/': { ikonka: 'trenajyor', meta: 'Tur boʻyicha mashq, sprint va oraliq takrorlash' },
   'eyuf/mock/': { ikonka: 'mock', meta: 'Darajangizga mos ikki blok va taymer' },
@@ -60,6 +62,7 @@ const kurslar = [
       <Fragment slot="tugmalar">
         <a class="t-tugma eyuf-tugma--urgu" href={yol('/uz/eyuf/iq/')}>IQ testni boshlash <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/eyuf/reja/')}>Tayyorgarlik rejasi</a>
+        <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/eyuf/kutubxona/')}>Kutubxona · {KUTUBXONALAR.eyuf.elementlar.length}</a>
       </Fragment>
       <div slot="pastki" class="eyuf-kirish-yol">
         <h2 id="eyuf-yol-h" class="eyuf-kirish-yol-h">Tayyorgarlik yoʻli</h2>

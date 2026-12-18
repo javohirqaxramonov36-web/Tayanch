@@ -25,6 +25,7 @@ export const brauzerKalitlari: BrauzerKalit[] = [
   { kalit: 'tayanch:analitika-kirgan', uz: "Natijalar sahifasi oldin ochilganmi (faqat belgi).", en: 'Whether you have opened the results page before (a flag only).' },
   { kalit: 'tayanch:metrika:…', uz: "Statistika hodisasi oxirgi marta qachon yuborilgani (ortiqcha soʻrov boʻlmasligi uchun, faqat vaqt).", en: 'When a usage statistics event was last sent (to avoid duplicate requests; a time only).', sessiya: true },
   { kalit: 'tayanch-topshirish-yoli', uz: "Topshirish yoʻli vositasidagi belgilaringiz.", en: 'Your marks in the Application path tool.' },
+  { kalit: 'tayanch:*-kutubxona', uz: "Har bir qavat elektron kutubxonasida saqlab qoʻyilgan materiallar roʻyxati.", en: 'Items you saved in the floor E-library pages.' },
 ];
 
 /** Eksportga qo'shilmaydigan kalitlar: sessiya tokenlari (faylga yozilmaydi). */

@@ -36,6 +36,7 @@ export const taGuruhlar: TaGuruh[] = [
       { nomi: 'Platformalar xaritasi', href: 'top-admission/platformalar/' },
       { nomi: "Arzonroq oʻqish yoʻllari", href: 'top-admission/arzon-yollar/' },
       { nomi: 'Ochiq manbalar', href: 'top-admission/manbalar/' },
+      { nomi: 'Kutubxona', href: 'top-admission/kutubxona/' },
     ],
   },
   {
