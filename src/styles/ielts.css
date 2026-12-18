@@ -53,7 +53,6 @@ html[data-floor="4"] main :is(h1, h2, h3) {
 .ielts-qobiq.t-fon { background: var(--color-ielts-bg); }
 :where(.ielts-qobiq) :where(h1, h2, h3) {
   font-family: var(--font-ielts);
-  color: var(--color-ielts-text);
   text-wrap: balance;
 }
 
