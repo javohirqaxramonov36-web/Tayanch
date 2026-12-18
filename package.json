@@ -10,6 +10,7 @@
     "savollar:tekshir": "node scripts/savollarni-tekshir.ts",
     "savollar:jadval": "node scripts/savollarni-tekshir.ts --jadval",
     "repo:tekshir": "node scripts/repo-tekshir.mjs",
+    "kutubxona:tekshir": "node scripts/kutubxona-tekshir.mjs",
     "ai-dars:import": "node scripts/ai-dars-import.mjs",
     "ai-dars:sinov": "node --test scripts/ai-dars/ai-dars.test.mjs",
     "ai-academy:sinov": "node --test 'src/lib/ai-academy/testlar/*.test.ts'",
