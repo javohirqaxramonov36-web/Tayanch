@@ -34,6 +34,7 @@ export const qollanmalar: IeltsBand[] = [
 export const asos: IeltsBand = {
   nomi: 'General English',
   tavsif: 'From B1 to B2: grammar and vocabulary before IELTS.',
+  qism: 'qollanma/general-english/',
   ikonka: IKONKA.general,
 };
 
