@@ -15,8 +15,8 @@ const qadamlar = ['Oʻzbekcha ovozli oʻqish', 'English reading aloud', 'Diksiya
         <p class="muted">Har bir mashqqa 5 daqiqa ajrating.</p>
         <progress data-progress max="5" value="0" aria-label="Bugungi bajarilgan mashqlar"></progress>
         <p data-count role="status">0 / 5 bajarildi</p>
-        <ol>
-          {qadamlar.map((q, i) => <li><label><input type="checkbox" data-step={i}/><span>{q}</span></label><a href={'#' + ['maqolalar','maqolalar','diksiya','shadowing','nutq'][i]} aria-label={q + ' mashqiga oʻtish'}>Ochish</a></li>)}
+        <ol role="list">
+          {qadamlar.map((q, i) => <li><label><input type="checkbox" data-step={i}/><span>{q}</span></label><a href={'#' + ['maqolalar','maqolalar','diksiya','shadowing','nutq'][i]} aria-label={'Ochish: ' + q}>Ochish</a></li>)}
         </ol>
       </div>
       <aside class="nutq-clock">

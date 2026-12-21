@@ -126,8 +126,8 @@ export function ravonNutqniUla() {
         const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='Oʻchirish';remove.addEventListener('click',async()=>{if(!confirm('Bu ovozli yozuvni oʻchirasizmi?'))return;try{await changeRecord('delete',r.id);await showRecordings();}catch{recStatus.textContent='Yozuvni oʻchirib boʻlmadi.';}});
         li.append(audio,a,document.createTextNode(' '),remove);list.append(li);
       }
-      if(!entries.length) list.textContent='Hali ovozli yozuv yoʻq.';
-    }catch{list.textContent='Ovozli yozuvlar xotirasi mavjud emas.';}
+      if(!entries.length){const li=document.createElement('li');li.textContent='Hali ovozli yozuv yoʻq.';list.append(li);}
+    }catch{const li=document.createElement('li');li.textContent='Ovozli yozuvlar xotirasi mavjud emas.';list.replaceChildren(li);}
   }
   const stopRecord=()=>{if(recorder?.state==='recording')recorder.stop();if(limit)clearTimeout(limit);stream?.getTracks().forEach(t=>t.stop());end.disabled=true;};
   rec.addEventListener('click',async()=>{
