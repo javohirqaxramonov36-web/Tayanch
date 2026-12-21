@@ -1,4 +1,5 @@
 import { mavzular } from '../../data/ravonNutq';
+import { nutqManbalar } from '../../data/ravonNutqManbalar';
 type Til = 'uz' | 'en';
 type State = { interests: string[]; lang: Til; days: Record<string, boolean[]> };
 type Recording = { id: string; date: string; title: string; blob: Blob };
@@ -55,7 +56,8 @@ export function ravonNutqniUla() {
     if('speechSynthesis' in window) window.speechSynthesis.cancel();
     const t=selectedLang(), m=selected();
     all('[data-article]').forEach(el=>{el.hidden=el.dataset.article!==m.id||el.dataset.lang!==t; const p=el.querySelector<HTMLElement>('.reading-copy');if(p)p.hidden=hiddenText;});
-    const prompt=q('[data-prompt]');prompt.textContent=m[t].prompt;prompt.lang=t;
+    all('[data-source]').forEach(el=>{el.hidden=el.dataset.source!==m.id||el.dataset.sourceLang!==t;});
+    const prompt=q('[data-prompt]');prompt.textContent=nutqManbalar[m.id][t].question;prompt.lang=t;
     q('[data-hide-text]').textContent=hiddenText?'Matnni koʻrsatish':'Matnni yashirish';
     q('[data-speech-status]').textContent='';
   }
@@ -135,7 +137,7 @@ export function ravonNutqniUla() {
     rec.disabled=true;recStatus.textContent='Mikrofon ruxsati kutilmoqda.';
     try{
       stream=await navigator.mediaDevices.getUserMedia({audio:true});recorder=new MediaRecorder(stream);
-      const chunks:Blob[]=[];const title=selected()[selectedLang()].prompt;
+      const chunks:Blob[]=[];const title=nutqManbalar[selected().id][selectedLang()].question;
       recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
       recorder.onstop=async()=>{
         stream?.getTracks().forEach(t=>t.stop());rec.disabled=false;end.disabled=true;clearTimeout(limit);

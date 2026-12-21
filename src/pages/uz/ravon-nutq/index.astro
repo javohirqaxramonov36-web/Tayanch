@@ -1,6 +1,7 @@
 ---
 import BolimQobiq from '../../../layouts/BolimQobiq.astro';
 import { mavzular } from '../../../data/ravonNutq';
+import { nutqManbalar } from '../../../data/ravonNutqManbalar';
 const qadamlar = ['Oʻzbekcha ovozli oʻqish', 'English reading aloud', 'Diksiya', 'Shadowing', 'Mustaqil nutq'];
 ---
 <BolimQobiq title="Ravon nutq" description="Oʻzbekcha va inglizcha nutqni kundalik mashq qiling." bolim="ravon-nutq" turi="bolim-kirishi" holat="chop-etilgan">
@@ -31,7 +32,7 @@ const qadamlar = ['Oʻzbekcha ovozli oʻqish', 'English reading aloud', 'Diksiya
     </section>
     <section id="maqolalar" class="nutq-section" aria-labelledby="maqola-h">
       <h2 id="maqola-h">Oʻqing va gapiring</h2>
-      <p class="muted">Tayanchning original mashq matnlari. Har kuni tanlangan qiziqishlardan bittasi tavsiya etiladi.</p>
+      <p class="muted">Har kuni qiziqishlaringizga mos oʻqish tavsiyasi. Asl maqolani manba saytida oʻqing, soʻng mazmunini mustaqil aytib bering. Hozircha boshlangʻich 7 juft maqola navbat bilan koʻrsatiladi.</p>
       <div class="nutq-controls">
         <label for="nutq-topic">Mavzu</label>
         <select id="nutq-topic">{mavzular.map(m => <option value={m.id}>{m.nom}</option>)}</select>
@@ -39,6 +40,16 @@ const qadamlar = ['Oʻzbekcha ovozli oʻqish', 'English reading aloud', 'Diksiya
         <select id="nutq-lang"><option value="uz">Oʻzbekcha</option><option value="en">English</option></select>
         <button type="button" class="secondary" data-next>Keyingi mavzu</button>
       </div>
+      {mavzular.map((m,i) => (['uz','en'] as const).map(til => {
+        const manba = nutqManbalar[m.id][til];
+        return <article class="nutq-source" data-source={m.id} data-source-lang={til} hidden={i !== 0 || til !== 'uz'} lang={til}>
+          <div class="nutq-article-meta"><span>{manba.nom}</span>{manba.sana && <time datetime={manba.sana}>{manba.sana}</time>}</div>
+          <h3>{manba.title}</h3><p>{manba.summary}</p>
+          <a class="t-tugma" href={manba.url} target="_blank" rel="noopener noreferrer">{til === 'uz' ? 'Asl maqolani oʻqish (yangi varaq)' : 'Read original article (new tab)'}</a>
+          <div class="retell"><strong>{til === 'uz' ? 'Qayta hikoya qiling' : 'Retell in your own words'}</strong><p>{manba.question}</p></div>
+        </article>;
+      }))}
+      <h3>Qoʻshimcha original mashq matni</h3>
       {mavzular.map((m,i) => (['uz','en'] as const).map(til => <article class="nutq-article" data-article={m.id} data-lang={til} hidden={i !== 0 || til !== 'uz'} lang={til}>
         <div class="nutq-article-meta"><span lang="uz">{m.nom}</span><span lang="uz">{Math.ceil(m[til].text.split(/\s+/).length / 100)} daqiqa</span></div>
         <h3>{m[til].title}</h3>
@@ -59,7 +70,7 @@ const qadamlar = ['Oʻzbekcha ovozli oʻqish', 'English reading aloud', 'Diksiya
     </section>
     <section id="shadowing" class="nutq-section" aria-labelledby="shadow-h">
       <h2 id="shadow-h">Shadowing</h2>
-      <p>Tanlangan maqolani tinglang, soʻzlovchidan biroz ortda qolib takrorlang. Audio qurilmangizdagi mavjud ovozlardan foydalanadi.</p>
+      <p>Tanlangan original mashq matnini tinglang, soʻzlovchidan biroz ortda qolib takrorlang. Audio qurilmangizdagi mavjud ovozlardan foydalanadi.</p>
       <div class="actions"><button type="button" class="t-tugma" data-speak>Tinglash</button><button type="button" class="secondary" data-stop-speech>Toʻxtatish</button></div>
       <p data-speech-status role="status" class="muted"></p>
     </section>
@@ -116,6 +127,9 @@ const qadamlar = ['Oʻzbekcha ovozli oʻqish', 'English reading aloud', 'Diksiya
   .nutq select,.secondary { font: inherit; color: var(--color-text-primary); background: var(--color-surface); border: var(--border-width-1) solid var(--color-border-strong); border-radius: var(--radius-md); padding: var(--space-2) var(--space-4); min-height: var(--size-touch-min); max-width: 100%; }
   .secondary { cursor: pointer; }
   button:disabled { opacity: var(--opacity-50, 0.5); cursor: not-allowed; }
+  .nutq-source { background: var(--color-surface); border: var(--border-width-1) solid var(--floor-ui); padding: var(--space-6); border-radius: var(--radius-lg); margin-block: var(--space-4); }
+  .nutq-source h3 { margin: var(--space-3) 0; }
+  .nutq-source .retell { margin-top: var(--space-4); }
   .nutq-article { background: var(--floor-subtle); padding: var(--space-6); border-radius: var(--radius-lg); margin-block: var(--space-4); }
   .nutq-article h3 { font-size: var(--text-h2-size); line-height: var(--text-h2-lh); margin: var(--space-3) 0; }
   .nutq-article-meta { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; color: var(--color-text-secondary); font-size: var(--text-small-size); }
