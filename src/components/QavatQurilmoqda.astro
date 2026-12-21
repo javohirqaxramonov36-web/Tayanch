@@ -10,7 +10,7 @@ import { qavatlar } from '../data/qavatlar';
 import { korinadiganDeadlinelar } from '../data/deadline';
 import { yol } from '../lib/yol';
 
-interface Props { bolim: Exclude<BolimSlug, 'ai-academy'> }
+interface Props { bolim: Exclude<BolimSlug, 'ai-academy' | 'ravon-nutq'> }
 const { bolim } = Astro.props;
 const b = bolimlar.find((x) => x.slug === bolim)!;
 const q = qavatlar.find((x) => x.slug === bolim)!;

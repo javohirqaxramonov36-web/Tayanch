@@ -31,7 +31,7 @@ interface Props { bolim?: BolimSlug; qm?: boolean }
 const joriy = Astro.url.pathname;
 const { slug } = qavatI(joriyQavat(joriy));
 const bolim = Astro.props.bolim ?? (slug === 'navigator' ? undefined : slug);
-const NOMLAR: Record<BolimSlug, string> = { sat: 'SAT', ielts: 'IELTS', 'top-admission': 'Top Admission', eyuf: 'EYUF', 'ai-academy': 'AI Academy' };
+const NOMLAR: Record<BolimSlug, string> = { sat: 'SAT', ielts: 'IELTS', 'top-admission': 'Top Admission', eyuf: 'EYUF', 'ai-academy': 'AI Academy', 'ravon-nutq': 'Ravon nutq' };
 const NOM = bolim ? NOMLAR[bolim] : 'Tayanch';
 const savdo = satSavdoYolimi(joriy);
 const TIL = savdo ? 'uz' : bolimTili(bolim ?? 'umumiy');
@@ -214,6 +214,15 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
         </ul>
       </div>
     )}
+    {bolim === 'ravon-nutq' && <div class="guruh">
+      <h2 class="guruh-nom">Mashgʻulotlar</h2>
+      <ul class="royxat">
+        {['bugun:Bugungi mashgʻulot', 'maqolalar:Maqolalar', 'diksiya:Diksiya', 'shadowing:Shadowing', 'nutq:Mustaqil nutq', 'progress:Progress', 'sozlamalar:Qiziqishlar'].map((x) => {
+          const [id, nom] = x.split(':');
+          return <li><a href={yol('/uz/ravon-nutq/') + '#' + id}>{nom}</a></li>;
+        })}
+      </ul>
+    </div>}
     {!bolim && <ul class="royxat">
       {umumiy.map(({ path, uz }) => <li>
         <a href={yol(path)} aria-current={joriymi(yol(path)) ? 'page' : undefined}>{uz}</a>
@@ -337,11 +346,14 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
     if (panel) panelniYop(panel);
   });
   const menyuDetails = document.querySelector<HTMLDetailsElement>('.yon-orami')!;
+  menyuDetails.querySelectorAll<HTMLAnchorElement>('a[href*="/ravon-nutq/#"]').forEach(a => {
+    a.addEventListener('click', () => { if (menyuDetails.open) panelniYop(menyuDetails); });
+  });
   menyuDetails.addEventListener('toggle', () => { document.getElementById('panel-ochish')?.setAttribute('aria-expanded', String(menyuDetails.open)); });
   const ustki = document.querySelector<HTMLElement>('header.ustki-qator')!;
   // CSS reading-flow yoʻq brauzerlarda DOM tartibini planshet qatorlariga mosla.
   if (!CSS.supports('reading-flow', 'flex-visual')) {
-    const planshet = matchMedia('(768px <= width < 1200px)');
+    const planshet = matchMedia('(768px <= width < 1440px)');
     const navigatsiya = ustki.querySelector<HTMLElement>('.desktop-nav')!;
     const amallar = ustki.querySelector<HTMLElement>('[data-header-amallar]')!;
     const menyuniJoyla = () => {
@@ -644,7 +656,7 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
     .mavzu-tugma { display: none; }
     .yon-past .mavzu-tugma { display: flex; }
   }
-  @media (768px <= width < 1200px) {
+  @media (768px <= width < 1440px) {
     .ustki-qator { flex-wrap: wrap; row-gap: 0; reading-flow: flex-visual; }
     .ustki-qator > .logo { margin-inline-end: auto; }
     .desktop-nav {
