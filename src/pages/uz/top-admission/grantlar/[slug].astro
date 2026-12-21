@@ -52,7 +52,10 @@ const qoplash = faktRoyxati(q.nimani_qoplaydi_batafsil);
 const hujjatlar = faktRoyxati(q.hujjatlar);
 const bosqichlar = bosqichlarRoyxati(q.bosqichlar);
 const faq = faqRoyxati(q.rasmiy_faq);
-const bolimlar = mundarija(q);
+const shTajriba = g.slug === 'stipendium-hungaricum';
+const bolimlar = mundarija(q).flatMap((b) =>
+  shTajriba && b.id === 'hujjatlar' ? [b, { id: 'ariza-tajribasi', nomi: 'Ariza tajribasi va tekshiruv' }] : [b],
+);
 const deadlineFormat = (v: FaktT['qiymat']) => (typeof v === 'string' ? sanaMatni(v) : String(v ?? ''));
 
 const katalog = yol('/uz/top-admission/grantlar/');
@@ -128,6 +131,23 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
           ) : <Fakt fakt={null} />}
           {qolganMatni(hujjatlar.tekshirilmoqda, hujjatlar.korinadi.length) && <p class="gq-izoh">{qolganMatni(hujjatlar.tekshirilmoqda, hujjatlar.korinadi.length)}</p>}
         </section>
+
+        {shTajriba && (
+          <section id="ariza-tajribasi" class="gq-bolim" aria-labelledby="ariza-tajribasi-h">
+            <h2 id="ariza-tajribasi-h">Ariza tajribasi: bu xatolarni takrorlamang</h2>
+            <p class="gq-matn">Tayanch muallifining tajribasi (21.12.2026): avvalgi arizada familiya xato yozilgan, chet elda bir semestr o‘qilgani ko‘rsatilmagan va o‘sha universitetning baholar varaqasi hamda o‘qishni tark etganlik hujjati kiritilmagan. Ariza dastlabki saralashdan o‘tmagan. Rad etilishning aniq sababi tasdiqlanmagan.</p>
+            <h3>Arizani yuborishdan oldin tekshiring</h3>
+            <ul class="gq-royxat">
+              <li><strong>Shaxsiy ma’lumotlar:</strong> ism, familiya va tug‘ilgan sanani pasportdagi yozuv bilan harfma-harf solishtiring. Xato bo‘lsa, tegishli tashkilotdan tuzatishni so‘rang.</li>
+              <li><strong>Akademik tarix:</strong> ilgari universitetda hatto bir semestr o‘qigan bo‘lsangiz ham, so‘ralgan ta’lim tarixini to‘liq va haqqoniy kiriting. O‘qishni tugatmagan bo‘lsangiz, maqomingizni aniq ko‘rsating.</li>
+              <li><strong>Academic Transcript:</strong> oldingi universitetdan o‘qigan fanlaringiz, baholaringiz va kreditlaringiz ko‘rsatilgan rasmiy hujjatni oldindan so‘rang.</li>
+              <li><strong>Certificate of Withdrawal:</strong> universitetni tark etgan bo‘lsangiz, o‘qishni tark etganingizni tasdiqlovchi rasmiy hujjatni ham so‘rang. Hujjat nomi universitetga qarab farq qilishi mumkin.</li>
+              <li><strong>Masofadan olish:</strong> chet eldagi universitetning akademik bo‘limiga murojaat qilib, rasmiy inglizcha PDF, shaxsni tasdiqlash, imzo va to‘lov tartibini aniqlang. Portalga kirish imkoni bo‘lmasa, parolni tiklashni so‘rang.</li>
+              <li><strong>Yakuniy tekshiruv:</strong> har bir yuklangan faylni oching, o‘qilishi va ma’lumotlar mosligini tekshiring. Joriy tanlovning rasmiy talablari va O‘zbekiston Sending Partner (yuboruvchi hamkor) ko‘rsatmalariga rioya qiling.</li>
+            </ul>
+            <p class="gq-izoh">Bu shaxsiy tajribadan olingan amaliy tavsiyalar, rasmiy talablar ro‘yxati emas. Transcript va withdrawal certificate barcha arizachilar uchun majburiy degani emas; aynan sizga kerakli hujjatlar, til va formatni joriy tanlov talablari asosida aniqlang. Hujjatlarning to‘liqligi nominatsiya yoki grantni kafolatlamaydi.</p>
+          </section>
+        )}
 
         <section id="bosqichlar" class="gq-bolim" aria-labelledby="bosqichlar-h">
           <h2 id="bosqichlar-h">Bosqichlar</h2>
