@@ -4,7 +4,7 @@
 import type { BolimSlug } from './bolimlar';
 
 // AI Academy'ning o'z rasmi hali yo'q: ogQavat uni 1-qavat (navigator) rasmiga tushiradi.
-export type OgSlug = 'navigator' | Exclude<BolimSlug, 'ai-academy'>;
+export type OgSlug = 'navigator' | Exclude<BolimSlug, 'ai-academy' | 'ravon-nutq'>;
 
 export const OG_KENGLIK = 1200;
 export const OG_BALANDLIK = 630;

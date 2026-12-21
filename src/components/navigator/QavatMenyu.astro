@@ -71,6 +71,16 @@ const PANELLAR: Record<string, Panel> = {
     ustunlar: eyufGuruhlar.map((g) => ({ nomi: g.nomi, bandlar: g.bandlar.map((b) => ({ nomi: b.nomi, href: b.href && `/uz/${b.href}` })) })),
   },
   // Kurslar aiAcademy.ts dan: ochiq kurs havola, tez-oradagisi "Tez orada" belgisi bilan. "Barcha kurslar" = qavat kirish sahifasi.
+  'ravon-nutq': {
+    til: 'uz', tavsif: tavsifI('ravon-nutq'), otish: 'Ravon nutq', tezOrada: 'Tez orada',
+    ustunlar: [{ nomi: 'Mashqlar', bandlar: [
+      { nomi: 'Bugungi mashgʻulot', href: '/uz/ravon-nutq/#bugun' },
+      { nomi: 'Maqolalar', href: '/uz/ravon-nutq/#maqolalar' },
+      { nomi: 'Diksiya', href: '/uz/ravon-nutq/#diksiya' },
+      { nomi: 'Mustaqil nutq', href: '/uz/ravon-nutq/#nutq' },
+      { nomi: 'Progress', href: '/uz/ravon-nutq/#progress' },
+    ] }],
+  },
   'ai-academy': {
     til: 'uz', tavsif: tavsifI('ai-academy'), otish: 'Barcha kurslar', tezOrada: 'Tez orada',
     ustunlar: [
@@ -246,7 +256,7 @@ const PANELLAR: Record<string, Panel> = {
   .qm-displey span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transition: transform var(--lift-davom) var(--ease-state), opacity var(--lift-davom) var(--ease-state); }
   .qm-displey .tepada { transform: translateY(calc(-100% * var(--motion-distance))); opacity: 0; }
   .qm-displey .pastda { transform: translateY(calc(100% * var(--motion-distance))); opacity: 0; }
-  .qm-tablar { display: flex; list-style: none; margin: 0; padding: var(--header-pill-pad); border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-full); background: var(--color-surface); }
+  .qm-tablar { display: flex; flex-wrap: wrap; justify-content: center; min-width: 0; list-style: none; margin: 0; padding: var(--header-pill-pad); border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-full); background: var(--color-surface); }
   .qm-juft { position: relative; display: flex; align-items: stretch; border-radius: var(--radius-full); }
   .qm-tab, .qm-och { display: flex; align-items: center; justify-content: center; min-height: var(--size-touch-min); font: inherit; font-size: var(--text-small-size); font-weight: 600; white-space: nowrap; border: 0; color: var(--color-text-secondary); background: transparent; text-decoration: none; cursor: pointer; }
   .qm-tab { padding: 0 var(--space-3); border-radius: var(--radius-full); }
@@ -265,7 +275,7 @@ const PANELLAR: Record<string, Panel> = {
   .qm-royxat a { color: var(--color-text-primary); }
   @media (hover: hover) and (pointer: fine) { .qm-royxat a:hover, .qm-otish:hover { background: var(--color-surface-sunken); } }
   .qm-otish { margin-top: var(--space-2); border-top: var(--border-width-1) solid var(--color-border); border-radius: 0 0 var(--radius-md) var(--radius-md); font-weight: 700; color: var(--color-link); }
-  @media (768px <= width < 1360px) {
+  @media (768px <= width < 1440px) {
     .qm-tab { font-size: var(--text-caption-size); padding-inline: var(--space-1); }
     .qm-tab--juft { padding-inline-end: 0; }
   }

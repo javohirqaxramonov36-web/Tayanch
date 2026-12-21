@@ -1,0 +1,155 @@
+import { mavzular } from '../../data/ravonNutq';
+type Til = 'uz' | 'en';
+type State = { interests: string[]; lang: Til; days: Record<string, boolean[]> };
+type Recording = { id: string; date: string; title: string; blob: Blob };
+const KEY = 'tayanch:ravon-nutq:v1';
+const today = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Tashkent', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+const empty = (): State => ({interests: mavzular.map(m => m.id), lang: 'uz', days: {}});
+function read(): State {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!raw || typeof raw !== 'object') return empty();
+    const interests = Array.isArray(raw.interests) ? raw.interests.filter((id: unknown)=>mavzular.some(m=>m.id===id)) : empty().interests;
+    const days: State['days'] = {};
+    if (raw.days && typeof raw.days === 'object') for (const [k,v] of Object.entries(raw.days)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v)) days[k] = Array.from({length:5},(_,i)=>v[i]===true);
+    return {interests: interests.length ? interests : empty().interests, lang: raw.lang === 'en' ? 'en':'uz', days};
+  } catch { return empty(); }
+}
+async function db(): Promise<IDBDatabase> {
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open('tayanch:ravon-nutq-recordings',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('recordings',{keyPath:'id'});
+    req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
+  });
+}
+async function changeRecord(action: 'put'|'delete', value: Recording|string) {
+  const d=await db();
+  try { await new Promise<void>((resolve,reject)=>{
+    const tx=d.transaction('recordings','readwrite'), store=tx.objectStore('recordings');
+    if(action==='put') store.put(value); else store.delete(value as string);
+    tx.oncomplete=()=>resolve(); tx.onerror=()=>reject(tx.error); tx.onabort=()=>reject(tx.error);
+  }); } finally {d.close();}
+}
+async function recordings(): Promise<Recording[]> {
+  const d=await db();
+  try { return await new Promise((resolve,reject)=>{
+    const req=d.transaction('recordings','readonly').objectStore('recordings').getAll();
+    req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
+  }); } finally {d.close();}
+}
+export function ravonNutqniUla() {
+  const root=document.querySelector<HTMLElement>('[data-ravon]'); if(!root)return;
+  const q=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
+  const all=<T extends HTMLElement=HTMLElement>(s:string)=>[...root.querySelectorAll<T>(s)];
+  const state=read();
+  const storage=q('[data-storage-msg]');
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch{storage.textContent='Brauzer xotirasi yopiq; tanlov va progress faqat shu seansda qoladi.';}};
+  const topic=q<HTMLSelectElement>('#nutq-topic'), lang=q<HTMLSelectElement>('#nutq-lang');
+  const preferred=mavzular.filter(m=>state.interests.includes(m.id));
+  const dayIndex=Math.floor(Date.parse(today()+'T00:00:00Z')/86400000);
+  topic.value=preferred[dayIndex%preferred.length].id; lang.value=state.lang;
+  let hiddenText=false;
+  const selected=()=>mavzular.find(m=>m.id===topic.value)??mavzular[0];
+  const selectedLang=()=>lang.value as Til;
+  function article(){
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    const t=selectedLang(), m=selected();
+    all('[data-article]').forEach(el=>{el.hidden=el.dataset.article!==m.id||el.dataset.lang!==t; const p=el.querySelector<HTMLElement>('.reading-copy');if(p)p.hidden=hiddenText;});
+    const prompt=q('[data-prompt]');prompt.textContent=m[t].prompt;prompt.lang=t;
+    q('[data-hide-text]').textContent=hiddenText?'Matnni koʻrsatish':'Matnni yashirish';
+    q('[data-speech-status]').textContent='';
+  }
+  topic.addEventListener('change',()=>{hiddenText=false;article();});
+  lang.addEventListener('change',()=>{state.lang=selectedLang();hiddenText=false;save();article();});
+  q('[data-next]').addEventListener('click',()=>{topic.selectedIndex=(topic.selectedIndex+1)%mavzular.length;hiddenText=false;article();});
+  q('[data-random]').addEventListener('click',()=>{topic.selectedIndex=(topic.selectedIndex+1)%mavzular.length;hiddenText=false;article();});
+  q('[data-hide-text]').addEventListener('click',()=>{hiddenText=!hiddenText;article();});
+  all<HTMLInputElement>('[data-interest]').forEach(input=>{
+    input.checked=state.interests.includes(input.dataset.interest!);
+    input.addEventListener('change',()=>{
+      const checked=all<HTMLInputElement>('[data-interest]').filter(x=>x.checked).map(x=>x.dataset.interest!);
+      if(!checked.length){input.checked=true; storage.textContent='Kamida bitta qiziqish tanlang.';return;}
+      state.interests=checked;save();
+      const pool=mavzular.filter(m=>checked.includes(m.id));topic.value=pool[dayIndex%pool.length].id;
+      hiddenText=false;article();
+    });
+  });
+  const history=q<HTMLUListElement>('[data-history]');
+  const steps=all<HTMLInputElement>('[data-step]');
+  const current=()=>state.days[today()]??[false,false,false,false,false];
+  const dateBack=(n:number)=>new Date(Date.parse(today()+'T00:00:00Z')-n*86400000).toISOString().slice(0,10);
+  function progress(){
+    const vals=current(); steps.forEach((x,i)=>x.checked=vals[i]===true);
+    const count=vals.filter(Boolean).length;
+    q<HTMLProgressElement>('[data-progress]').value=count;q('[data-count]').textContent=count+' / 5 bajarildi';
+    const complete=(d:string)=>state.days[d]?.every(Boolean)===true;
+    const days=Object.keys(state.days).filter(complete);
+    q('[data-days]').textContent=String(days.length);
+    let streak=0, offset=complete(today())?0:1;while(complete(dateBack(offset+streak)))streak++;
+    q('[data-streak]').textContent=String(streak);
+    history.replaceChildren();
+    const entries=Object.entries(state.days).sort(([a],[b])=>b.localeCompare(a)).slice(0,14);
+    for(const [d,v] of entries){const li=document.createElement('li');li.textContent=d+' — '+v.filter(Boolean).length+' / 5 mashq';history.append(li);}
+    if(!entries.length){const li=document.createElement('li');li.textContent='Hali mashgʻulot belgilanmagan.';history.append(li);}
+  }
+  steps.forEach((step,i)=>step.addEventListener('change',()=>{const v=[...current()];v[i]=step.checked;state.days[today()]=v;save();progress();}));
+  const mins=q<HTMLSelectElement>('#nutq-minutes'), timer=q<HTMLButtonElement>('[data-timer]');
+  let remaining=Number(mins.value)*60000, deadline=0, handle: ReturnType<typeof setInterval>|undefined;
+  const paint=()=>{const sec=Math.ceil(Math.max(0,remaining)/1000);q('[data-time]').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');};
+  function stop(){if(handle)clearInterval(handle);handle=undefined;timer.textContent=remaining>0?'Davom ettirish':'Boshlash';mins.disabled=false;}
+  function tick(){remaining=Math.max(0,deadline-Date.now());paint();if(!remaining){stop();q('[data-timer-status]').textContent='Vaqt tugadi. Mashqni bajargan boʻlsangiz belgilang.';}}
+  function reset(){stop();remaining=Number(mins.value)*60000;paint();timer.textContent='Boshlash';q('[data-timer-status]').textContent='';}
+  mins.addEventListener('change',reset);q('[data-reset]').addEventListener('click',reset);
+  timer.addEventListener('click',()=>{if(handle){tick();stop();return;}if(!remaining)remaining=Number(mins.value)*60000;deadline=Date.now()+remaining;timer.textContent='Pauza';mins.disabled=true;q('[data-timer-status]').textContent='';handle=setInterval(tick,200);paint();});
+  q('[data-speak]').addEventListener('click',()=>{
+    const status=q('[data-speech-status]');if(!('speechSynthesis' in window)){status.textContent='Bu brauzerda audio ovozlashtirish mavjud emas.';return;}
+    const speech=window.speechSynthesis, t=selectedLang();const voice=speech.getVoices().find(v=>v.lang.toLowerCase().startsWith(t));
+    if(!voice){status.textContent=t==='uz'?'Qurilmada oʻzbekcha ovoz topilmadi. Matnni ovoz chiqarib oʻqing.':'English ovozi yuklanmadi. Birozdan keyin qayta urinib koʻring.';return;}
+    speech.cancel();const u=new SpeechSynthesisUtterance(selected()[t].text);u.lang=voice.lang;u.voice=voice;u.rate=0.85;
+    u.onstart=()=>status.textContent='Audio ijro etilmoqda.';u.onend=()=>status.textContent='Audio tugadi.';u.onerror=()=>status.textContent='Audio ijro etilmadi. Qayta urinib koʻring.';
+    speech.speak(u);
+  });
+  q('[data-stop-speech]').addEventListener('click',()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel();q('[data-speech-status]').textContent='Audio toʻxtatildi.';});
+  const rec=q<HTMLButtonElement>('[data-rec]'), end=q<HTMLButtonElement>('[data-rec-stop]'), recStatus=q('[data-rec-status]');
+  let recorder: MediaRecorder|undefined, stream: MediaStream|undefined, limit:ReturnType<typeof setTimeout>|undefined, latestUrl:string|undefined;
+  let archiveUrls:string[]=[];
+  const list=q('[data-recordings]');
+  const extension=(b:Blob)=>b.type.includes('mp4')?'m4a':b.type.includes('ogg')?'ogg':'webm';
+  async function showRecordings(){
+    try{
+      const entries=(await recordings()).sort((a,b)=>b.date.localeCompare(a.date));
+      archiveUrls.forEach(URL.revokeObjectURL);archiveUrls=[];list.replaceChildren();
+      for(const r of entries){
+        const li=document.createElement('li'), text=document.createElement('p');text.textContent=r.date.slice(0,16).replace('T',' ')+' — '+r.title;li.append(text);
+        const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';const url=URL.createObjectURL(r.blob);archiveUrls.push(url);audio.src=url;audio.setAttribute('aria-label',r.title);
+        const a=document.createElement('a');a.href=url;a.download=r.id+'.'+extension(r.blob);a.textContent='Yuklash';
+        const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='Oʻchirish';remove.addEventListener('click',async()=>{if(!confirm('Bu ovozli yozuvni oʻchirasizmi?'))return;try{await changeRecord('delete',r.id);await showRecordings();}catch{recStatus.textContent='Yozuvni oʻchirib boʻlmadi.';}});
+        li.append(audio,a,document.createTextNode(' '),remove);list.append(li);
+      }
+      if(!entries.length) list.textContent='Hali ovozli yozuv yoʻq.';
+    }catch{list.textContent='Ovozli yozuvlar xotirasi mavjud emas.';}
+  }
+  const stopRecord=()=>{if(recorder?.state==='recording')recorder.stop();if(limit)clearTimeout(limit);stream?.getTracks().forEach(t=>t.stop());end.disabled=true;};
+  rec.addEventListener('click',async()=>{
+    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){recStatus.textContent='Mikrofon HTTPS yoki localhost orqali ishlaydi; brauzeringiz ham yozishni qoʻllashi kerak.';return;}
+    rec.disabled=true;recStatus.textContent='Mikrofon ruxsati kutilmoqda.';
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:true});recorder=new MediaRecorder(stream);
+      const chunks:Blob[]=[];const title=selected()[selectedLang()].prompt;
+      recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+      recorder.onstop=async()=>{
+        stream?.getTracks().forEach(t=>t.stop());rec.disabled=false;end.disabled=true;clearTimeout(limit);
+        const blob=new Blob(chunks,{type:recorder?.mimeType||chunks[0]?.type||'audio/webm'});
+        if(!blob.size){recStatus.textContent='Yozuv boʻsh. Qayta urinib koʻring.';return;}
+        const id=crypto.randomUUID(), audio=q<HTMLAudioElement>('[data-recording]');if(latestUrl)URL.revokeObjectURL(latestUrl);
+        latestUrl=URL.createObjectURL(blob);audio.src=latestUrl;audio.hidden=false;const download=q<HTMLAnchorElement>('[data-download]');download.href=latestUrl;download.download=id+'.'+extension(blob);download.textContent='Yozuvni yuklash';q('[data-record-actions]').hidden=false;
+        try{await changeRecord('put',{id,date:new Date().toISOString(),title,blob});recStatus.textContent='Yozuv saqlandi. Endi oʻzingizni tinglang.';await showRecordings();}catch{recStatus.textContent='Saqlab boʻlmadi. Yozuvni hozir yuklab oling.';}
+      };
+      recorder.onerror=()=>{stopRecord();rec.disabled=false;recStatus.textContent='Yozuvda xato yuz berdi.';};
+      recorder.start();end.disabled=false;recStatus.textContent='Ovoz yozilmoqda (koʻpi bilan 3 daqiqa).';limit=setTimeout(stopRecord,180000);
+    }catch{stream?.getTracks().forEach(t=>t.stop());rec.disabled=false;recStatus.textContent='Mikrofon ochilmadi. Ruxsatni tekshiring.';}
+  });
+  end.addEventListener('click',stopRecord);
+  window.addEventListener('pagehide',()=>{stopRecord();stop();if('speechSynthesis'in window)window.speechSynthesis.cancel();});
+  article();progress();paint();void showRecordings();
+}
