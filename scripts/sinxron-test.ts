@@ -112,7 +112,7 @@ await sinov('Kirish: brauzerda ma\'lumot bor → dialog so\'raladi, rozilikgacha
   assert.deepEqual(sorov, {
     'tayanch:sat-javoblar': 2, 'tayanch:sat-dars-progress': 3, 'tayanch:sat-xato-daftari': 2,
     'tayanch:sat-takrorlash': 2, 'tayanch:sat-reja': 1, 'tayanch:sat-xato-sabab': 2,
-    'tayanch:sat-rasmiy-testlar': 3, 'tayanch:sat-afzallik': 0, 'tayanch:admission-shortlist': 0, 'tayanch:admission-grantlar': 0, 'tayanch:ielts-natijalar': 0, 'tayanch:ai-progress': 0,
+    'tayanch:sat-rasmiy-testlar': 3, 'tayanch:sat-afzallik': 0, 'tayanch:admission-shortlist': 0, 'tayanch:admission-grantlar': 0, 'tayanch:admission-tracker:v1': 0, 'tayanch:ielts-natijalar': 0, 'tayanch:ai-progress': 0,
   });
   assert.equal(A.oqishlar + A.yozishlar, 0);
   // Rozilikdan oldingi yozish ham yuborilmaydi
@@ -390,6 +390,31 @@ await sinov("IELTS natijalari: ikki qurilma k bo'yicha birlashadi, tartib d bo'y
   assert.equal(q.length, 100);
   assert.equal(q[0].k, 'n5');
   assert.equal(q[99].k, 'n104');
+  H.uzish();
+});
+
+await sinov('Admission Tracker: consent, per-record merge and deletion', async () => {
+  const key = 'tayanch:admission-tracker:v1';
+  ls.clear();
+  (g.sessionStorage as Xotira).clear();
+  H.uzish();
+  vaqt = 12_000_000;
+  const app = { id: 'app-1', stage: 'Preparing' };
+  H.holatYoz(key, [app]);
+  const S = new SoxtaServer();
+  assert.equal(H.ulash(S, 'tracker-test'), 'sorov');
+  assert.equal(S.oqishlar + S.yozishlar, 0);
+  await H.importQil();
+  assert.deepEqual(S.q(key).qiymat, [app]);
+  vaqt += 1000;
+  H.holatYoz(key, [{ id: '_profile', weeklyGoal: 5 }, { ...app, stage: 'Submitted' }]);
+  await H.sinxronlaHozir();
+  assert.equal(S.q(key).qiymat.length, 2);
+  vaqt += 1000;
+  H.holatYoz(key, [{ id: '_profile', weeklyGoal: 5 }]);
+  await H.sinxronlaHozir();
+  assert.deepEqual(S.q(key).qiymat, [{ id: '_profile', weeklyGoal: 5 }]);
+  assert.equal(S.q(key).o['app-1'], vaqt);
   H.uzish();
 });
 
