@@ -42,6 +42,7 @@ export const taGuruhlar: TaGuruh[] = [
   {
     nomi: 'Vositalar',
     bandlar: [
+      { nomi: 'Admission Tracker', href: 'top-admission/admission-tracker/' },
       { nomi: "Topshirish yoʻli", href: 'top-admission/vosita/topshirish-yoli/' },
       { nomi: 'Hujjat chamadoni', href: 'top-admission/vosita/hujjat-chamadoni/' },
       { nomi: 'Davlatlarni taqqoslash', href: 'top-admission/davlatlar/' },

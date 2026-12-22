@@ -1,0 +1,83 @@
+// Private applicant workspace. No predictions; dates and rules require an explicit source.
+import { kunFarqi, sanaTogri } from '../muddat.ts';
+export const TRACKER_KEY = 'tayanch:admission-tracker:v1';
+export const STAGES = ['Researching', 'Preparing', 'Ready to submit', 'Submitted', 'Interview', 'Decision'] as const;
+export type Stage = typeof STAGES[number];
+export const PRIORITIES = ['Auto', 'High', 'Normal', 'Low'] as const;
+export type Priority = typeof PRIORITIES[number];
+export type Rule = { field: 'sat' | 'ielts' | 'age' | 'graduation' | 'average'; op: '>=' | '<' | '='; value: number; label: string; source: string };
+export type Program = { id: string; name: string; country: string; deadline: string; deadlineSource: string; source: string; funding: string; reviewed: string; deadlineNote?: string; rules?: Rule[]; tasks?: string[] };
+export type Task = { id: string; group: string; title: string; done: boolean; completed: string };
+export type Application = { id: string; programId: string; name: string; country: string; deadline: string; manualDate: boolean; source: string; stage: Stage; priority: Priority; notes: string; tasks: Task[] };
+export type Profile = { id: '_profile'; age: string; graduation: string; sat: string; ielts: string; average: string; interests: string; weeklyGoal: number };
+export type TrackerRecord = Application | Profile;
+export const blankProfile = (): Profile => ({ id: '_profile', age: '', graduation: '', sat: '', ielts: '', average: '', interests: '', weeklyGoal: 5 });
+const str = (v: unknown, max = 180) => typeof v === 'string' ? v.slice(0, max) : '';
+export function safeUrl(v: unknown) {
+  try { const u = new URL(str(v, 1800)); return ['https:', 'http:'].includes(u.protocol) && !u.username && !u.password ? u.href : ''; } catch { return ''; }
+}
+export const validDate = (v: unknown): string => sanaTogri(v) ? v : '';
+export const newId = () => crypto.randomUUID();
+export const groups = ['Research', 'Documents', 'Application', 'After submission'];
+const baseTasks = [
+  ['Research', 'Check degree, eligibility and funding'], ['Research', 'Verify official application deadline'],
+  ['Documents', 'Check passport and name spelling'], ['Documents', 'Prepare diploma and transcripts'],
+  ['Documents', 'Check language / admissions test requirements'], ['Documents', 'Check recommendation and essay requirements'],
+  ['Application', 'Review application and all required fields'], ['Application', 'Submit on official portal'],
+  ['After submission', 'Save confirmation and monitor decision'],
+];
+export function makeApplication(p: Program | null, name: string, country: string, deadline: string, source: string): Application {
+  return { id: newId(), programId: p?.id ?? '', name: p?.name ?? name.trim(), country: p?.country ?? country.trim(),
+    deadline: validDate(deadline), manualDate: !p || deadline !== p.deadline, source: safeUrl(p?.source || source),
+    stage: 'Researching', priority: 'Auto', notes: '', tasks: [...baseTasks, ...(p?.tasks ?? []).map(t => ['Documents', t])].map(([group, title]) => ({ id: newId(), group, title, done: false, completed: '' })) };
+}
+export function cleanRecords(raw: unknown): TrackerRecord[] {
+  if (!Array.isArray(raw)) return [];
+  const records: TrackerRecord[] = [], seen = new Set<string>();
+  for (const v of raw.slice(0, 51)) {
+    if (!v || typeof v !== 'object' || typeof v.id !== 'string' || seen.has(v.id)) continue;
+    seen.add(v.id);
+    if (v.id === '_profile') {
+      records.push({ id: '_profile', age: str(v.age, 3), graduation: str(v.graduation, 4), sat: str(v.sat, 4), ielts: str(v.ielts, 4), average: str(v.average, 5), interests: str(v.interests, 300), weeklyGoal: Math.max(1, Math.min(30, Math.round(Number(v.weeklyGoal) || 5))) });
+      continue;
+    }
+    const name = str(v.name).trim(); if (!name) continue;
+    const taskIds = new Set<string>();
+    const tasks: Task[] = (Array.isArray(v.tasks) ? v.tasks : []).slice(0, 30).flatMap((t: any) => {
+      if (!t || typeof t.id !== 'string' || taskIds.has(t.id) || !str(t.title).trim()) return [];
+      taskIds.add(t.id);
+      return [{ id: str(t.id, 100), group: groups.includes(t.group) ? t.group : 'Application', title: str(t.title), done: t.done === true, completed: t.done === true ? validDate(t.completed) : '' }];
+    });
+    records.push({ id: str(v.id, 100), programId: str(v.programId), name, country: str(v.country, 100), deadline: validDate(v.deadline), manualDate: v.manualDate === true, source: safeUrl(v.source), stage: STAGES.includes(v.stage) ? v.stage : STAGES[0], priority: PRIORITIES.includes(v.priority) ? v.priority : 'Auto', notes: str(v.notes, 700), tasks });
+  }
+  return records;
+}
+export const appsOnly = (records: TrackerRecord[]) => records.filter((r): r is Application => r.id !== '_profile');
+export const progress = (a: Application) => a.tasks.length ? Math.round(100 * a.tasks.filter(t => t.done).length / a.tasks.length) : 0;
+export const active = (a: Application) => STAGES.indexOf(a.stage) < STAGES.indexOf('Submitted');
+export function effectiveDeadline(a: Application, p?: Program) { return !a.manualDate && p ? p.deadline : a.deadline; }
+export function deadlineText(date: string, today: string) {
+  if (!date) return 'Deadline unconfirmed';
+  const n = kunFarqi(today, date);
+  return n < 0 ? `${-n} day${n===-1?'':'s'} overdue` : n === 0 ? 'Due today' : `${n} day${n===1?'':'s'} left`;
+}
+export function priorityFor(a: Application, date: string, today: string): Priority {
+  if (a.priority !== 'Auto') return a.priority;
+  return date && active(a) && kunFarqi(today, date) <= 7 ? 'High' : 'Normal';
+}
+export function evaluateRules(p: Program | undefined, profile: Profile) {
+  return (p?.rules ?? []).map(r => {
+    const raw = profile[r.field], n = Number(raw);
+    const valid = raw.trim() !== '' && Number.isFinite(n) && (r.field === 'sat' ? n >= 400 && n <= 1600 : r.field === 'ielts' ? n >= 0 && n <= 9 : r.field === 'average' ? n >= 0 && n <= 100 : r.field === 'age' ? n > 0 && n <= 120 : n >= 1900 && n <= 2200);
+    const match = r.op === '>=' ? n >= r.value : r.op === '<' ? n < r.value : n === r.value;
+    return { ...r, result: !valid ? 'Not assessed' : match ? 'Meets this criterion' : 'Check mismatch' };
+  });
+}
+export function csvCell(v: unknown) {
+  const s = String(v ?? '');
+  return '"' + (/^[\s]*[=+\-@\t\r]/.test(s) ? "'" + s : s).replaceAll('"', '""') + '"';
+}
+export function trackerCSV(apps: Application[], catalog: Map<string, Program>) {
+  return [['Application', 'Country', 'Stage', 'Deadline', 'Date origin', 'Priority', 'Progress', 'Notes', 'Official link'],
+    ...apps.map(a => [a.name, a.country, a.stage, effectiveDeadline(a, catalog.get(a.programId)), a.manualDate ? 'Personal' : 'Catalog', a.priority, progress(a) + '%', a.notes, a.source])].map(row => row.map(csvCell).join(',')).join('\r\n');
+}
