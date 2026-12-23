@@ -33,7 +33,7 @@ export const taGuruhlar: TaGuruh[] = [
       { nomi: 'Ariza zinapoyasi', href: 'top-admission/qollanma/ariza-zinapoyasi/' },
       { nomi: 'Kurslar', href: 'top-admission/kurslar/' },
       { nomi: 'Kurs: STEM profildan arizaga', href: 'top-admission/kurs/' },
-      { nomi: 'Platformalar xaritasi', href: 'top-admission/platformalar/' },
+      { nomi: 'Integratsiyalar markazi', href: 'top-admission/platformalar/' },
       { nomi: "Arzonroq oʻqish yoʻllari", href: 'top-admission/arzon-yollar/' },
       { nomi: 'Ochiq manbalar', href: 'top-admission/manbalar/' },
       { nomi: 'Kutubxona', href: 'top-admission/kutubxona/' },

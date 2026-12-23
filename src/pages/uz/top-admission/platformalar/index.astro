@@ -1,10 +1,4 @@
 ---
-// 2-qavat mini-DS (ADR 005, PR 7): adm.css (.adm doira, eyebrow, Onest 800 sarlavha; uzun matn zich sirtda).
-// 2-qavat · Top Admission · qo'llanma: Platformalar xaritasi.
-// Qaysi davlatga qaysi platforma orqali topshiriladi va qaysi yordamchi saytlar kerak bo'ladi.
-// Ma'lumot: src/data/taPlatformalar.ts (ariza platformalari topshirishYoli.ts dan, yordamchilar CS01, BF01, ID04, KI01, GR01).
-// Davlat filtri: JS bo'lsa <button aria-pressed>, JS'siz hamma kartalar ko'rinadi.
-// Boshlang'ich tanlov Topshirish yo'li kalitidagi davlatdan (faqat o'qiladi, filtr hech narsa yozmaydi).
 import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
 import { PLATFORMALAR, DAVLATLAR, TEKSHIRILMAGAN, platformaManbalari } from '../../../../data/taPlatformalar';
 import { KALIT } from '../../../../data/topshirishYoli';
@@ -12,146 +6,195 @@ import { manbalar } from '../../../../data/manbalar';
 import { yol } from '../../../../lib/yol';
 import '../../../../styles/adm.css';
 
-const sana = '2026-11-19';
-const keyingi = '2026-12-19';
-const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
-const manbaNomi = (id: string) => manbalar.find((m) => m.id === id)!.tashkilot;
-
+const tracker = yol('/uz/top-admission/admission-tracker/');
+const universitetlar = yol('/uz/top-admission/universitetlar/');
 const guruhlar = [
-  { id: 'ariza', nomi: 'Ariza platformalari', izoh: 'Arizaning o\'zi shu yerda topshiriladi.' },
-  { id: 'yordamchi', nomi: 'Yordamchi saytlar', izoh: 'Qidirish, moliyaviy yordam va maslahat uchun. Ariza ular orqali emas.' },
-] as const;
+  { id: 'hammasi', nomi: 'Hammasi' }, { id: 'ariza', nomi: 'Arizalar' },
+  { id: 'grant', nomi: 'Grantlar' }, { id: 'imtihon', nomi: 'Imtihonlar' },
+  { id: 'yordamchi', nomi: 'Yordamchilar' }, { id: 'saqlangan', nomi: 'Saqlangan' },
+];
+const guruh = (id: string, asl: string) => ['turkiye', 'hungary', 'eyuf'].includes(id) ? 'grant'
+  : ['college-board', 'idp-ielts', 'ielts-org'].includes(id) ? 'imtihon' : asl;
+const izlanadi = ['commonapp', 'coalition', 'pathway', 'college-board', 'idp', 'idp-ielts'];
+const saqlashKaliti = 'tayanch:integratsiyalar:v1';
 ---
-<BolimQobiq
-  title="Platformalar xaritasi · Top Admission"
-  description="Qaysi davlatga qaysi platforma orqali topshiriladi: Common App, Scoir, UCAS, Türkiye Bursları va yordamchi saytlar. Faqat rasmiy manbadan."
-  turi="qollanma"
-  bolim="top-admission"
-  holat="chop-etilgan"
-  tekshirilgan={sana}
-  keyingiTekshiruv={keyingi}
-  manbalar={platformaManbalari}
-  tekshirilmagan={TEKSHIRILMAGAN}
-  yol={["Qo'llanmalar"]}
->
-  <div class="ichki pl-sahifa">
-    <header class="pl-bosh">
-      <p class="adm-eyebrow">Qoʻllanma</p>
-      <h1 class="adm-h1">Platformalar xaritasi</h1>
-      <p class="matn">Har davlatga ariza boshqa platforma orqali topshiriladi. Davlatni tanlang: qaysi platformada ariza berasiz va qaysi saytlar yordam beradi, shu yerda koʻrinadi. Havolalar faqat maʼlumot uchun.</p>
+<BolimQobiq title="Integratsiyalar markazi · Top Admission"
+  description="Ariza portallari, grantlar va imtihon resurslarini qidiring, saralang va saqlang."
+  turi="qollanma" bolim="top-admission" holat="chop-etilgan"
+  tekshirilgan="2026-11-19" keyingiTekshiruv="2026-12-19"
+  manbalar={platformaManbalari} tekshirilmagan={TEKSHIRILMAGAN} yol={["Qo'llanmalar"]}>
+  <div class="ichki integ">
+    <header class="bosh">
+      <h1 class="adm-h1">Integratsiyalar markazi</h1>
+      <p>Universitetlar, grantlar va imtihon portallarini bir joydan toping.</p>
+      <p class="sust">Bu markaz bepul. Tashqi xizmatlar o‘z to‘lovlariga ega bo‘lishi mumkin. Hozircha tashqi hisoblar yoki API ulanmagan.</p>
     </header>
-
-    <div class="filtr" hidden data-filtr>
-      <p class="ustki" id="filtr-sarlavha">Davlat</p>
-      <div class="chiplar" role="group" aria-labelledby="filtr-sarlavha">
-        <button type="button" class="chip" data-davlat="hammasi" aria-pressed="true">Hammasi</button>
-        {DAVLATLAR.map((d) => <button type="button" class="chip" data-davlat={d.id} aria-pressed="false">{d.nomi}</button>)}
-      </div>
-      <p class="sust kichik" aria-live="polite" data-soni></p>
+    <div class="hisoblar" aria-label="Markaz holati">
+      <div class="hisob"><strong>{PLATFORMALAR.length}</strong><span>Platformalar</span></div>
+      <div class="hisob"><strong data-saqlangan-son>0</strong><span>Saqlangan</span></div>
+      <div class="hisob"><strong>0</strong><span>API ulangan</span></div>
     </div>
-
-    {guruhlar.map((g) => (
-      <section class="guruh" aria-labelledby={`g-${g.id}`} data-guruh>
-        <div class="guruh-bosh">
-          <h2 id={`g-${g.id}`}>{g.nomi}</h2>
-          <p class="sust">{g.izoh}</p>
-        </div>
-        <ul class="kartalar">
-          {PLATFORMALAR.filter((p) => p.guruh === g.id).map((p) => (
-            <li class="karta" data-davlatlar={p.davlatlar === 'hamma' ? 'hamma' : p.davlatlar.join(' ')}>
-              <h3>{p.nomi}</h3>
-              <p class="qayerga"><span class="ustki">Qayerga</span> {p.qayerga}</p>
-              <p>{p.tavsif}</p>
-              {p.faktlar.length > 0 && (
-                <ul class="faktlar">
-                  {p.faktlar.map((f) => <li>{f.matn} <span class="manba">({manbaNomi(f.manbaId)}, {f.manbaId})</span></li>)}
-                </ul>
-              )}
-              {(p.sayt || p.tayanch) && (
-                <p class="havolalar">
-                  {p.sayt && <a class="havola" href={p.sayt.href} rel="noopener">{p.sayt.matn}<span class="sr"> (rasmiy sayt)</span></a>}
-                  {p.tayanch && <a class="havola" href={yol(p.tayanch.href)}>Tayanch: {p.tayanch.matn}</a>}
-                </p>
-              )}
+    <div class="tez-havola">
+      <a href={universitetlar}>Universitetlar katalogi</a>
+      <a href={tracker}>Admission Tracker</a>
+    </div>
+    <div class="filtr" hidden data-filtr>
+      <div class="maydonlar">
+        <label>Platforma qidirish<input type="search" data-qidiruv placeholder="Common App, IELTS, UCAS…" /></label>
+        <label>Davlat<select data-davlat><option value="hammasi">Hamma davlatlar</option>{DAVLATLAR.map(d => <option value={d.id}>{d.nomi}</option>)}</select></label>
+      </div>
+      <div class="chiplar" role="group" aria-label="Platforma turi">
+        {guruhlar.map(g => <button type="button" data-guruh={g.id} aria-pressed={g.id === 'hammasi'}>{g.nomi}</button>)}
+      </div>
+      <p class="sust" role="status" data-natija></p>
+    </div>
+    <noscript>Platformalarni qidirish va saqlash uchun JavaScript yoqing. Havolalar quyida mavjud.</noscript>
+    <div class="ish-maydoni">
+      <div class="royxat" hidden data-royxat>
+        <ul>
+          {PLATFORMALAR.map(p => (
+            <li data-platforma={p.id} data-tur={guruh(p.id, p.guruh)} data-davlatlar={p.davlatlar === 'hamma' ? 'hamma' : p.davlatlar.join(' ')} data-qidiriladigan={p.nomi + ' ' + p.qayerga + ' ' + p.tavsif}>
+              <button type="button" data-tanla={p.id} aria-pressed="false" aria-controls={`platforma-${p.id}`}>
+                <span class="belgi" aria-hidden="true">{p.nomi.slice(0, 2).toUpperCase()}</span>
+                <span class="platforma-nom"><strong>{p.nomi}</strong><small>{p.qayerga}</small></span>
+                <span data-belgi={p.id} class="sust" hidden>Saqlangan</span>
+              </button>
             </li>
           ))}
         </ul>
+      </div>
+      <section class="tafsilot" aria-label="Platforma tafsilotlari" data-tafsilot>
+        {PLATFORMALAR.map(p => (
+          <article class="panel" id={`platforma-${p.id}`} data-panel={p.id}>
+            <div class="panel-bosh">
+              <div><h2>{p.nomi}</h2><p class="sust">{p.qayerga}</p></div>
+              <button class="saqlash" type="button" hidden data-saqlash={p.id} aria-pressed="false" aria-label={`${p.nomi}: saqlash`}>Saqlash</button>
+            </div>
+            <div class="holatlar"><span>{p.id === 'grantlar' ? 'Mustaqil sayt' : p.sayt ? 'Rasmiy havola' : 'Katalog orqali'}</span><span>API ulanmagan</span></div>
+            <p>{p.tavsif}</p>
+            {p.faktlar.length > 0 && <ul class="faktlar">{p.faktlar.map(f => <li>{f.matn} <a href={manbalar.find(m => m.id === f.manbaId)!.havola}>{f.manbaId}</a></li>)}</ul>}
+            {izlanadi.includes(p.id) && <p class="sust">Hamkorlik va API orqali ulash imkoniyati hali o‘rganilmoqda.</p>}
+            <div class="amallar">
+              {p.sayt && <a class="asosiy" href={p.sayt.href} rel="noopener">{p.id === 'grantlar' ? 'Saytni ochish' : 'Rasmiy saytni ochish'}</a>}
+              {p.tayanch && <a href={yol(p.tayanch.href)}>{p.tayanch.matn}</a>}
+              <a href={tracker}>Arizalarni Tracker’da boshqarish</a>
+            </div>
+          </article>
+        ))}
+        <div class="panel" data-bosh-holat hidden><h2>Platforma topilmadi</h2><p>Qidiruv yoki filtrlarni o‘zgartiring.</p></div>
       </section>
-    ))}
-
-    <p class="bosh-yol">Qaysi yoʻl sizga mosligini bilmasangiz, <a class="havola-matn" href={vosita}>Topshirish yoʻli</a> vositasida 3 ta savolga javob bering.</p>
+    </div>
+    <p class="sust">Saqlangan platformalar va filtrlar shu brauzerda saqlanadi. Tayanch tashqi hisob parollari yoki ariza hujjatlarini olmaydi. College Board Tayanch bilan bog‘liq emas va uni maʼqullamaydi. SAT® College Board’ning ro‘yxatdan o‘tgan savdo belgisidir.</p>
   </div>
 </BolimQobiq>
 
-<script define:vars={{ KALIT }}>
-  const filtr = document.querySelector('[data-filtr]');
-  if (filtr) {
-    const chiplar = [...filtr.querySelectorAll('button.chip')];
-    const kartalar = [...document.querySelectorAll('.karta[data-davlatlar]')];
-    const soni = filtr.querySelector('[data-soni]');
-    const qoy = (davlat) => {
-      chiplar.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.davlat === davlat)));
-      let n = 0;
-      kartalar.forEach((k) => {
-        const d = k.dataset.davlatlar;
-        const kor = davlat === 'hammasi' || d === 'hamma' || d.split(' ').includes(davlat);
-        k.hidden = !kor;
-        if (kor) n++;
-      });
-      document.querySelectorAll('[data-guruh]').forEach((g) => { g.hidden = !g.querySelector('.karta:not([hidden])'); });
-      soni.textContent = `${n} ta platforma`;
-    };
-    let boshi = 'hammasi';
-    try {
-      const s = JSON.parse(localStorage.getItem(KALIT) || 'null');
-      if (s && chiplar.some((b) => b.dataset.davlat === s.davlat)) boshi = s.davlat;
-    } catch { /* o'qilmadi */ }
-    chiplar.forEach((b) => b.addEventListener('click', () => qoy(b.dataset.davlat)));
-    filtr.hidden = false;
-    qoy(boshi);
+<script define:vars={{ KALIT, saqlashKaliti }}>
+  const root = document.querySelector('.integ');
+  const filtr = root.querySelector('[data-filtr]');
+  const royxat = root.querySelector('[data-royxat]');
+  const rows = [...root.querySelectorAll('[data-platforma]')];
+  const panels = [...root.querySelectorAll('[data-panel]')];
+  const chips = [...root.querySelectorAll('[data-guruh]')];
+  const qidiruv = root.querySelector('[data-qidiruv]');
+  const davlat = root.querySelector('[data-davlat]');
+  const valid = new Set(rows.map(r => r.dataset.platforma));
+  const groups = new Set(chips.map(c => c.dataset.guruh));
+  let tur = 'hammasi', tanlangan = '', saqlangan = new Set();
+  try {
+    const old = JSON.parse(localStorage.getItem(KALIT) || 'null');
+    const s = JSON.parse(localStorage.getItem(saqlashKaliti) || 'null');
+    const d = s?.davlat ?? old?.davlat;
+    if ([...davlat.options].some(o => o.value === d)) davlat.value = d;
+    if (groups.has(s?.tur)) tur = s.tur;
+    if (valid.has(s?.tanlangan)) tanlangan = s.tanlangan;
+    if (typeof s?.qidiruv === 'string') qidiruv.value = s.qidiruv.slice(0, 200);
+    if (Array.isArray(s?.saqlangan)) saqlangan = new Set(s.saqlangan.filter(x => valid.has(x)));
+  } catch {}
+  function saqla() {
+    try { localStorage.setItem(saqlashKaliti, JSON.stringify({ tur, davlat: davlat.value, qidiruv: qidiruv.value.slice(0, 200), tanlangan, saqlangan: [...saqlangan] })); } catch {}
   }
+  function yangila() {
+    const q = qidiruv.value.trim().toLocaleLowerCase();
+    const korinadi = rows.filter(r => {
+      const d = r.dataset.davlatlar;
+      const mos = (tur === 'hammasi' || (tur === 'saqlangan' ? saqlangan.has(r.dataset.platforma) : r.dataset.tur === tur))
+        && (davlat.value === 'hammasi' || d === 'hamma' || d.split(' ').includes(davlat.value))
+        && r.dataset.qidiriladigan.toLocaleLowerCase().includes(q);
+      r.hidden = !mos;
+      return mos;
+    });
+    if (!korinadi.some(r => r.dataset.platforma === tanlangan)) tanlangan = korinadi[0]?.dataset.platforma || '';
+    chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.guruh === tur)));
+    rows.forEach(r => r.querySelector('button').setAttribute('aria-pressed', String(r.dataset.platforma === tanlangan)));
+    panels.forEach(p => p.hidden = p.dataset.panel !== tanlangan);
+    root.querySelector('[data-bosh-holat]').hidden = !!tanlangan;
+    root.querySelector('[data-natija]').textContent = korinadi.length + ' ta platforma';
+    root.querySelector('[data-saqlangan-son]').textContent = String(saqlangan.size);
+    root.querySelectorAll('[data-saqlash]').forEach(b => {
+      const active = saqlangan.has(b.dataset.saqlash);
+      b.textContent = active ? 'Saqlangan' : 'Saqlash';
+      b.setAttribute('aria-pressed', String(active));
+      b.hidden = false;
+    });
+    root.querySelectorAll('[data-belgi]').forEach(b => b.hidden = !saqlangan.has(b.dataset.belgi));
+    saqla();
+  }
+  chips.forEach(c => c.addEventListener('click', () => {tur = c.dataset.guruh; yangila();}));
+  qidiruv.addEventListener('input', yangila);
+  davlat.addEventListener('change', yangila);
+  root.querySelectorAll('[data-tanla]').forEach(b => b.addEventListener('click', () => {
+    tanlangan = b.dataset.tanla; yangila();
+    if (matchMedia('(max-width: 760px)').matches) root.querySelector('[data-tafsilot]').scrollIntoView({ block: 'nearest' });
+  }));
+  root.querySelectorAll('[data-saqlash]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.saqlash;
+    if (saqlangan.has(id)) saqlangan.delete(id); else saqlangan.add(id);
+    yangila();
+    if (b.closest('[data-panel]').hidden) (rows.find(r => !r.hidden)?.querySelector('button') || chips.find(c => c.dataset.guruh === 'saqlangan')).focus();
+  }));
+  filtr.hidden = false; royxat.hidden = false; yangila();
 </script>
 
 <style>
-  .pl-sahifa { display: grid; gap: var(--space-8); padding-bottom: var(--space-6); }
-  .ustki { margin: 0; font-size: var(--text-adm-eyebrow-size); line-height: var(--text-adm-eyebrow-lh); font-weight: var(--font-weight-semibold); letter-spacing: var(--text-adm-eyebrow-ls); text-transform: uppercase; color: var(--color-adm-text-muted); }
-  .matn { max-width: 62ch; }
-  .pl-bosh { display: grid; gap: var(--space-3); }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-  .filtr { display: grid; gap: var(--space-2); }
-  .chiplar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .chip {
-    min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-full);
-    border: 1.5px solid var(--color-adm-line-strong); background: var(--color-adm-surface); color: var(--color-adm-text);
-    font: inherit; font-size: var(--text-small-size); font-weight: var(--font-weight-bold); cursor: pointer;
-    transition: transform var(--harakat-tez) var(--harakat-egri);
-  }
-  .chip:active { transform: var(--bosilish); }
-  .chip[aria-pressed="true"] { background: var(--color-adm-accent); border-color: var(--color-adm-accent); color: var(--color-adm-on-accent); }
-  .chip:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
-
-  .guruh { display: grid; gap: var(--space-4); }
-  .guruh[hidden], .karta[hidden] { display: none; }
-  .guruh-bosh { display: grid; gap: var(--space-1); }
-  .kartalar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
-  .karta {
-    display: flex; flex-direction: column; gap: var(--space-2);
-    padding: var(--space-5); border: var(--border-width-1) solid var(--color-adm-glass-border); border-radius: var(--radius-xl); background: var(--color-adm-glass-strong); box-shadow: var(--shadow-glass);
-  }
-  .karta h3 { margin: 0; }
-  .qayerga { color: var(--color-adm-text-muted); font-size: var(--text-small-size); }
-  .qayerga .ustki { margin-right: var(--space-1); }
-  .faktlar { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-1); font-size: var(--text-small-size); }
-  .manba { color: var(--color-adm-text-muted); }
-  .havolalar { margin-top: auto; display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
-  .havola { color: var(--color-link); font-weight: var(--font-weight-bold); min-height: 44px; display: inline-flex; align-items: center; }
-  .havola-matn { color: var(--color-link); font-weight: var(--font-weight-bold); }
-  .bosh-yol { max-width: 62ch; }
-
-  @media (max-width: 760px) {
-    .chiplar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--space-1); }
-    .chip { flex: none; }
-    .kartalar { grid-template-columns: 1fr; }
-  }
+  .integ { display:grid; gap:var(--space-5); padding-bottom:var(--space-6); }
+  .integ [hidden] { display:none !important; }
+  .bosh { display:grid; gap:var(--space-2); }
+  .bosh p { max-width: 65ch; }
+  .sust { color:var(--color-adm-text-muted); font-size:var(--text-small-size); }
+  .hisoblar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-2); }
+  .hisob, .panel, .royxat { background:var(--color-adm-surface); border:var(--border-width-1) solid var(--color-adm-line); border-radius:var(--radius-lg); }
+  .hisob { display:grid; padding:var(--space-3); gap:var(--space-1); }
+  .hisob strong { font-size:var(--text-adm-h2-size); line-height:var(--text-adm-h2-lh); font-variant-numeric:tabular-nums; }
+  .hisob span { font-size:var(--text-small-size); overflow-wrap:anywhere; }
+  .tez-havola, .amallar { display:flex; gap:var(--space-2); flex-wrap:wrap; }
+  .tez-havola a, .amallar a { display:inline-flex; align-items:center; min-height:var(--control-height-md); }
+  .tez-havola a { padding:var(--space-2) var(--space-3); border:var(--border-width-1) solid var(--color-adm-line-strong); border-radius:var(--radius-md); }
+  .filtr, .tafsilot { display:grid; gap:var(--space-3); }
+  .maydonlar { display:grid; grid-template-columns:2fr 1fr; gap:var(--space-3); }
+  label { display:grid; gap:var(--space-1); font-weight:var(--font-weight-semibold); }
+  input, select, button { font:inherit; color:var(--color-adm-text); min-height:var(--control-height-md); }
+  input, select { width:100%; min-width:0; padding:var(--space-2) var(--space-3); border:var(--border-width-1) solid var(--color-adm-line-strong); background:var(--color-adm-surface); border-radius:var(--radius-md); }
+  .chiplar { display:flex; flex-wrap:wrap; gap:var(--space-2); }
+  button { cursor:pointer; }
+  .chiplar button, .saqlash { border:var(--border-width-1) solid var(--color-adm-line-strong); padding:var(--space-2) var(--space-3); border-radius:var(--radius-full); background:var(--color-adm-surface); }
+  .chiplar button[aria-pressed="true"], .saqlash[aria-pressed="true"], .asosiy { background:var(--color-adm-accent); color:var(--color-adm-on-accent); border-color:var(--color-adm-accent); }
+  .ish-maydoni { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:var(--space-4); align-items:start; }
+  .royxat[hidden] + .tafsilot { grid-column:1 / -1; }
+  .royxat ul { list-style:none; padding:0; margin:0; }
+  .royxat li + li { border-top:var(--border-width-1) solid var(--color-adm-line); }
+  .royxat button { border:0; background:transparent; text-align:start; padding:var(--space-3); width:100%; display:flex; align-items:center; gap:var(--space-2); }
+  .royxat button[aria-pressed="true"] { background:var(--color-adm-accent-subtle); box-shadow:inset var(--space-1) 0 var(--color-adm-accent); }
+  .platforma-nom { display:grid; flex:1; min-width:0; overflow-wrap:anywhere; }
+  .platforma-nom small { color:var(--color-adm-text-muted); font-size:var(--text-small-size); }
+  .belgi { flex:none; display:grid; place-items:center; width:var(--control-height-md); height:var(--control-height-md); border-radius:var(--radius-md); background:var(--color-adm-sunken); font-weight:var(--font-weight-bold); }
+  .panel { display:grid; gap:var(--space-3); padding:var(--space-4); }
+  .panel-bosh { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-2); flex-wrap:wrap; }
+  .panel h2 { margin:0; font-size:var(--text-h3-size); line-height:var(--text-h3-lh); overflow-wrap:anywhere; }
+  .holatlar { display:flex; gap:var(--space-2); flex-wrap:wrap; }
+  .holatlar span { background:var(--color-adm-sunken); border-radius:var(--radius-full); padding:var(--space-1) var(--space-2); font-size:var(--text-small-size); }
+  .faktlar { margin:0; padding-inline-start:var(--space-5); display:grid; gap:var(--space-2); }
+  .amallar { flex-direction:column; align-items:flex-start; }
+  .amallar .asosiy { padding:var(--space-2) var(--space-4); border-radius:var(--radius-md); font-weight:var(--font-weight-bold); width:100%; justify-content:center; text-decoration:none; }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline:var(--focus-ring-width) solid var(--color-focus-ring); outline-offset:var(--space-1); }
+  @media (max-width:760px) { .ish-maydoni,.maydonlar { grid-template-columns:1fr; } .hisob { padding:var(--space-2); } }
 </style>
