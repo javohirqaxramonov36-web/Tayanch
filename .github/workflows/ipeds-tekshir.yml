@@ -5,12 +5,14 @@ on:
       - 'scripts/ipeds-katalog*.py'
       - 'src/components/topAdmission/IpedsKatalog.astro'
       - '.github/workflows/ipeds-tekshir.yml'
+      - '.github/workflows/deploy.yml'
+      - 'scripts/ipeds-brauzer-test.mjs'
 permissions:
   contents: read
 jobs:
   ipeds:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -22,3 +24,10 @@ jobs:
         with:
           name: ipeds-directory
           path: public/data/ipeds-directory.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: node scripts/ipeds-brauzer-test.mjs

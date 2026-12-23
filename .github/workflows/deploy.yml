@@ -50,6 +50,22 @@ jobs:
       - name: IELTS nashr paketini olish
         if: ${{ github.event_name == 'push' || inputs.pages_asset_sha == '' }}
         run: python3 scripts/ielts-import/pages-package.py
+      # Ochiq, tarixiy NCES katalogi. Boshqa sahifalar nashri tashqi manbaga bog'lanmaydi.
+      - name: IPEDS katalogi keshini olish
+        if: ${{ github.event_name == 'push' || inputs.pages_asset_sha == '' }}
+        uses: actions/cache@v4
+        with:
+          path: public/data/ipeds-directory.json
+          key: ipeds-hd2024-${{ hashFiles('scripts/ipeds-katalog.py') }}
+      - name: IPEDS katalogini tayyorlash
+        if: ${{ github.event_name == 'push' || inputs.pages_asset_sha == '' }}
+        shell: bash
+        run: |
+          if [ ! -s public/data/ipeds-directory.json ]; then
+            if ! python3 scripts/ipeds-katalog.py; then
+              echo "::warning::IPEDS manbasi ochilmadi; katalog vaqtincha mavjud emas."
+            fi
+          fi
       - uses: withastro/action@v6
         if: ${{ github.event_name == 'push' || inputs.pages_asset_sha == '' }}
         env:
