@@ -5,7 +5,7 @@ import { makeApplication, cleanRecords, blankProfile, deadlineText, effectiveDea
 import { STARTER_PROGRAMS } from '../admissionTrackerPrograms.ts';
 const kf = STARTER_PROGRAMS.find(p=>p.id==='kfupm-sat')!;
 test('starter catalog is unique and unknown dates stay blank',()=>{
-  assert.equal(STARTER_PROGRAMS.length,9);
+  assert.equal(STARTER_PROGRAMS.length,10);
   assert.equal(new Set(STARTER_PROGRAMS.map(p=>p.id)).size,STARTER_PROGRAMS.length);
   assert.equal(STARTER_PROGRAMS.find(p=>p.id==='brunei-bdgs')!.deadline,'');
   for(const p of STARTER_PROGRAMS) if(p.deadline) {assert.equal(validDate(p.deadline),p.deadline);assert.ok(safeUrl(p.deadlineSource));}
@@ -41,7 +41,7 @@ test('storage normalization and CSV injection prevention',()=>{
 });
 
 test('Saudi external routes remain distinct, conditional and date-safe',()=>{
-  const ids=['king-saud-external-scholarship','madinah-external-scholarship','jouf-external-scholarship'];
+  const ids=['king-saud-external-scholarship','madinah-external-scholarship','jouf-external-scholarship','taibah-external-scholarship'];
   for(const id of ids) {
     const route=STARTER_PROGRAMS.find(p=>p.id===id)!;
     assert.ok(route);
@@ -68,4 +68,7 @@ test('Saudi external routes remain distinct, conditional and date-safe',()=>{
   assert.ok(!jouf.rules!.some(r=>r.field==='sat'));
   assert.match(jouf.deadlineNote!,/placement/);
   assert.match(jouf.deadlineNote!,/4 vs 5/);
+  const taibah=STARTER_PROGRAMS.find(p=>p.id===ids[3])!;
+  assert.ok(!taibah.rules!.some(r=>r.field==='sat'));
+  assert.equal(evaluateRules(taibah,{...blankProfile(),age:'25'})[1].result,'Check mismatch');
 });
