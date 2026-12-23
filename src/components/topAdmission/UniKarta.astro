@@ -5,6 +5,7 @@
 // data-* maydonlarida faqat tasdiqlangan qiymatlar (UniXulosa), skript moslikni shulardan hisoblaydi.
 // E1: IELTS holati (minimum / tavsiya / talab qilinmaydi / topilmadi), "kamida" xarajat tarkibi (UK, Koreya),
 // "Foundation yili kerak" belgisi, to'liq ehtiyoj izohi, "Bu yilgi muddat o'tgan..." belgisi (brauzerda qayta hisoblanadi).
+import { officialAdmissionLinks, officialLinkLabel } from '../../lib/topAdmission/admissionOfficialLinks';
 import Fakt from './Fakt.astro';
 import { faktKorinadimi, sanaMatni, type Fakt as FaktT } from '../../lib/topAdmission/fakt';
 import { MUDDAT_OTGAN_MATNI } from '../../lib/topAdmission/grantKatalog';
@@ -35,6 +36,8 @@ const foundation = foundationKerakmi(u);
 const ehtiyoj = ehtiyojIzohiKerakmi(u);
 // Tozalash (Admission K): oddiy qatorlar faqat tekshirilgan fakt bo'lsa chiqadi; yo'qlari kartaning pastida bitta qatorda.
 const kor = faktKorinadimi;
+const refs = [u.imtihonlar,u.xalqaro_yordam_turi,u.deadline].filter(f=>f && kor(f)).map(f=>({nom:'',url:f!.source_url ?? ''}));
+const officialLinks = officialAdmissionLinks(u.slug,'',refs).slice(0,4);
 const yoqlar = [
   !kor(u.imtihonlar) && 'imtihonlar',
   !kor(u.ariza_tolovi) && "ariza toʻlovi",
@@ -111,6 +114,7 @@ const yoqlar = [
     {kor(u.deadline) && <div><dt>Deadline</dt><dd><Fakt fakt={u.deadline} format={deadlineFormat} /></dd></div>}
   </dl>
   {yoqlar.length > 0 && <p class="um-yoqlar">Hali tekshirilmoqda: {yoqlar.join(', ')}.</p>}
+  {!!officialLinks.length && <div class="um-official-links">{officialLinks.map(l=><a href={l.url} target="_blank" rel="noopener noreferrer">{officialLinkLabel(l)}<span class="um-sr">: {nom} (yangi oyna)</span></a>)}</div>}
   <p class="um-kichik" data-nav-qadam hidden></p>
   <div class="um-karta-amal" hidden data-saqlash-joy>
     <button type="button" class="um-saqlash" data-saqlash aria-pressed="false">
@@ -151,6 +155,8 @@ const yoqlar = [
   .um-maydonlar dd { margin: 0; min-width: 0; display: grid; gap: var(--space-1); }
   .um-solish { font-size: var(--text-small-size); font-weight: var(--font-weight-semibold); }
   .um-solish.um-solish-yoq { color: var(--color-warning-text); }
+.um-official-links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .um-official-links a { display:inline-flex; align-items:center; min-height:var(--size-touch-min); overflow-wrap:anywhere; color:var(--color-link); font-size:var(--text-small-size); }
   .um-karta-amal { margin-top: auto; padding-top: var(--space-2); }
   .um-saqlash {
     display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--size-touch-min); padding: 0 var(--space-4);
