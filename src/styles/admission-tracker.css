@@ -86,3 +86,7 @@
   .at-card { break-inside:avoid; }
   .at-card-title { border:0!important; }
 }
+
+.at-official-links { display:flex; flex-wrap:wrap; gap:0.25rem 0.75rem; min-width:0; }
+.at-official-links[hidden] { display:none; }
+.at-official-links a { display:inline-flex; align-items:center; min-height:44px; max-width:100%; overflow-wrap:anywhere; color:var(--color-link); text-decoration:underline; font-size:var(--text-small-size); }
