@@ -59,6 +59,11 @@ const LINKS: Record<string, OfficialAdmissionLink[]> = {
       "kind": "research",
       "name": "Application steps",
       "url": "https://turkiyeburslari.gov.tr/applysteps"
+    },
+    {
+      "kind": "scholarship",
+      "name": "Merit / full-time scholarships",
+      "url": "https://www.turkiyeburslari.gov.tr/fulltimeprograms"
     }
   ],
   "kfupm-sat": [
@@ -290,8 +295,28 @@ const LINKS: Record<string, OfficialAdmissionLink[]> = {
     },
     {
       "kind": "university",
-      "name": "Princeton University",
-      "url": "https://admission.princeton.edu/apply"
+      "name": "Princeton admissions checklist",
+      "url": "https://admission.princeton.edu/apply/application-checklist"
+    },
+    {
+      "kind": "scholarship",
+      "name": "Need-based aid",
+      "url": "https://admission.princeton.edu/cost-aid"
+    },
+    {
+      "kind": "application",
+      "name": "PFAA (financial aid)",
+      "url": "https://finaidapp.princeton.edu/"
+    },
+    {
+      "kind": "research",
+      "name": "Civil Engineering ABET",
+      "url": "https://cee.princeton.edu/undergraduate/goals-and-outcomes"
+    },
+    {
+      "kind": "research",
+      "name": "First-year vs transfer",
+      "url": "https://admission.princeton.edu/transfer-students"
     }
   ],
   "yale-moliyaviy-yordam": [
@@ -372,6 +397,82 @@ const LINKS: Record<string, OfficialAdmissionLink[]> = {
       "name": "Banach programme requirements",
       "url": "https://nawa.gov.pl/en/students/foreign-students/the-banach-scholarship-programme/information-for-applicants"
     }
+  ],
+  "umy-international-scholarship": [
+    {
+      "kind": "application",
+      "name": "UMY International Admissions",
+      "url": "https://intadmissions.umy.ac.id/foreign-student/fulltime/available"
+    },
+    {
+      "kind": "university",
+      "name": "UMY admissions timeline",
+      "url": "https://internationaladmissions.umy.ac.id/"
+    },
+    {
+      "kind": "scholarship",
+      "name": "Scholarship information",
+      "url": "https://internationaladmissions.umy.ac.id/scholarship-information/"
+    },
+    {
+      "kind": "research",
+      "name": "IUPCE and fees",
+      "url": "https://internationaladmissions.umy.ac.id/tuition-fee/"
+    },
+    {
+      "kind": "research",
+      "name": "Entry requirements",
+      "url": "https://internationaladmissions.umy.ac.id/entry-requirements-2025/"
+    }
+  ],
+  "heydar-aliyev-international-education-grant": [
+    {
+      "kind": "application",
+      "name": "SIACAS (after nomination)",
+      "url": "https://portal.edu.az"
+    },
+    {
+      "kind": "scholarship",
+      "name": "Heydar Aliyev grant",
+      "url": "https://studyinazerbaijan.edu.az/financial-support"
+    },
+    {
+      "kind": "university",
+      "name": "AzUAC 2026/27 programs",
+      "url": "https://azmiu.edu.az/en/pages/526"
+    },
+    {
+      "kind": "research",
+      "name": "2026/27 nomination guide",
+      "url": "https://studyinazerbaijan.edu.az/H.Aliyev_IEG_CALL_18.04.pdf"
+    }
+  ],
+  "kmutt-kisp": [
+    {
+      "kind": "application",
+      "name": "KMUTT regular admission",
+      "url": "https://join.kmutt.ac.th/en"
+    },
+    {
+      "kind": "university",
+      "name": "Civil Engineering",
+      "url": "https://iadmission.kmutt.ac.th/programs/bachelor/1498101797956"
+    },
+    {
+      "kind": "scholarship",
+      "name": "KISP",
+      "url": "https://www.kmutt.ac.th/sfa/scholarships/kmutt-international-scholarship-program-kisp/?lang=en"
+    },
+    {
+      "kind": "research",
+      "name": "Entry requirements",
+      "url": "https://iadmission.kmutt.ac.th/apply/international-student/undergraduate-level/entry-requirement"
+    },
+    {
+      "kind": "research",
+      "name": "2024 KISP regulations",
+      "url": "https://www.kmutt.ac.th/sfa/wp-content/uploads/sites/8/2024/10/Announcement-KISP-Scholarship-2567-2.pdf"
+    }
   ]
 };
 const ALIASES: Record<string,string> = {
@@ -389,7 +490,10 @@ const ALIASES: Record<string,string> = {
   "yale-university": "yale-moliyaviy-yordam",
   "grinnell-college": "grinnell-moliyaviy-yordam",
   "kaist": "kaist-stipendiya",
-  "postech": "postech-xalqaro-stipendiya"
+  "postech": "postech-xalqaro-stipendiya",
+  "universitas-muhammadiyah-yogyakarta": "umy-international-scholarship",
+  "azerbaijan-university-architecture-construction": "heydar-aliyev-international-education-grant",
+  "kmutt": "kmutt-kisp"
 };
 export function safeOfficialUrl(raw: string): string {
   try {
