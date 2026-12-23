@@ -1,12 +1,13 @@
 // Private applicant workspace. No predictions; dates and rules require an explicit source.
 import { kunFarqi, sanaTogri } from '../muddat.ts';
+import type { OfficialAdmissionLink } from './admissionOfficialLinks.ts';
 export const TRACKER_KEY = 'tayanch:admission-tracker:v1';
 export const STAGES = ['Researching', 'Preparing', 'Ready to submit', 'Submitted', 'Interview', 'Decision'] as const;
 export type Stage = typeof STAGES[number];
 export const PRIORITIES = ['Auto', 'High', 'Normal', 'Low'] as const;
 export type Priority = typeof PRIORITIES[number];
 export type Rule = { field: 'sat' | 'ielts' | 'age' | 'graduation' | 'average'; op: '>=' | '<' | '='; value: number; label: string; source: string };
-export type Program = { id: string; name: string; country: string; deadline: string; deadlineSource: string; source: string; funding: string; reviewed: string; deadlineNote?: string; rules?: Rule[]; tasks?: string[] };
+export type Program = { id: string; name: string; country: string; deadline: string; deadlineSource: string; source: string; funding: string; reviewed: string; deadlineNote?: string; rules?: Rule[]; tasks?: string[]; links?: OfficialAdmissionLink[] };
 export type Task = { id: string; group: string; title: string; done: boolean; completed: string };
 export type Application = { id: string; programId: string; name: string; country: string; deadline: string; manualDate: boolean; source: string; stage: Stage; priority: Priority; notes: string; tasks: Task[] };
 export type Profile = { id: '_profile'; age: string; graduation: string; sat: string; ielts: string; average: string; interests: string; weeklyGoal: number };
