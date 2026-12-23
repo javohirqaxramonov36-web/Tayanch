@@ -9,6 +9,7 @@
 // Shortlist: `tayanch:admission-shortlist` (holat.ts orqali; hisob bilan va rozilikdan keyin user_state ga ham).
 import { getCollection } from 'astro:content';
 import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
+import IpedsKatalog from '../../../../components/topAdmission/IpedsKatalog.astro';
 import UniKarta from '../../../../components/topAdmission/UniKarta.astro';
 import kurslarJson from '../../../../data/topAdmission/kurslar.json';
 import { kurslarSxema } from '../../../../lib/topAdmission/sxema';
@@ -176,6 +177,7 @@ const OGOH = "Bu roʻyxat rasmiy talablar boʻyicha saralash, qabul ehtimoli ema
       </>
     )}
 
+    <IpedsKatalog />
     <p class="um-matn">Qaysi davlat sizga mosligini bilmasangiz, <a class="um-havola" href={davlatlarSahifa}>Davlatlarni taqqoslash</a> sahifasida 5 mezon boʻyicha solishtiring. Grantlar <a class="um-havola" href={grantlarSahifa}>Grantlar katalogi</a>da.</p>
   </div>
 </BolimQobiq>
