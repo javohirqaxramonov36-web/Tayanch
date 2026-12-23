@@ -221,6 +221,157 @@ const LINKS: Record<string, OfficialAdmissionLink[]> = {
       "name": "Programs",
       "url": "https://studyinsaudi.sa/en/Programs"
     }
+  ],
+  "amherst-moliyaviy-yordam": [
+    {
+      "kind": "application",
+      "name": "Common App (first-year)",
+      "url": "https://apply.commonapp.org/Login"
+    },
+    {
+      "kind": "university",
+      "name": "Amherst College",
+      "url": "https://www.amherst.edu/admission/apply"
+    }
+  ],
+  "berea-xalqaro-stipendiya": [
+    {
+      "kind": "application",
+      "name": "Berea College",
+      "url": "https://admissions.berea.edu/apply/"
+    },
+    {
+      "kind": "university",
+      "name": "International applicants",
+      "url": "https://www.berea.edu/admissions/admission-information/apply/checklist-items/international-faqs"
+    }
+  ],
+  "dartmouth-moliyaviy-yordam": [
+    {
+      "kind": "application",
+      "name": "Common App (first-year)",
+      "url": "https://apply.commonapp.org/Login"
+    },
+    {
+      "kind": "university",
+      "name": "Dartmouth College",
+      "url": "https://admissions.dartmouth.edu/apply-dartmouth"
+    }
+  ],
+  "harvard-moliyaviy-yordam": [
+    {
+      "kind": "application",
+      "name": "Common App (first-year)",
+      "url": "https://apply.commonapp.org/Login"
+    },
+    {
+      "kind": "university",
+      "name": "Harvard College",
+      "url": "https://college.harvard.edu/admissions/apply"
+    }
+  ],
+  "mit-moliyaviy-yordam": [
+    {
+      "kind": "application",
+      "name": "MIT",
+      "url": "https://apply.mitadmissions.org/portal/apply"
+    },
+    {
+      "kind": "university",
+      "name": "MIT Admissions",
+      "url": "https://mitadmissions.org/apply/"
+    }
+  ],
+  "princeton-moliyaviy-yordam": [
+    {
+      "kind": "application",
+      "name": "Common App (first-year)",
+      "url": "https://apply.commonapp.org/Login"
+    },
+    {
+      "kind": "university",
+      "name": "Princeton University",
+      "url": "https://admission.princeton.edu/apply"
+    }
+  ],
+  "yale-moliyaviy-yordam": [
+    {
+      "kind": "application",
+      "name": "Common App (first-year)",
+      "url": "https://apply.commonapp.org/Login"
+    },
+    {
+      "kind": "university",
+      "name": "Yale University",
+      "url": "https://admissions.yale.edu/apply"
+    }
+  ],
+  "grinnell-moliyaviy-yordam": [
+    {
+      "kind": "application",
+      "name": "Common App (first-year)",
+      "url": "https://apply.commonapp.org/Login"
+    },
+    {
+      "kind": "university",
+      "name": "Grinnell College",
+      "url": "https://www.grinnell.edu/admission/apply"
+    }
+  ],
+  "mext": [
+    {
+      "kind": "research",
+      "name": "Embassy route · 2027 forms",
+      "url": "https://www.studyinjapan.go.jp/en/smap-stopj-applications-undergraduate.html"
+    }
+  ],
+  "kaist-stipendiya": [
+    {
+      "kind": "application",
+      "name": "KAIST",
+      "url": "https://univapply.kaist.ac.kr/"
+    },
+    {
+      "kind": "university",
+      "name": "KAIST international undergraduate",
+      "url": "https://admission.kaist.ac.kr/intl-undergraduate"
+    },
+    {
+      "kind": "research",
+      "name": "Application timeline",
+      "url": "https://admission.kaist.ac.kr/intl-undergraduate/application/ApplicationGuide/ApplicationTimeline"
+    }
+  ],
+  "postech-xalqaro-stipendiya": [
+    {
+      "kind": "university",
+      "name": "POSTECH international admissions",
+      "url": "https://adm-iu.postech.ac.kr/user/admission/guide/international.do"
+    }
+  ],
+  "maeci": [
+    {
+      "kind": "application",
+      "name": "Study in Italy",
+      "url": "https://studyinitaly.esteri.it/"
+    },
+    {
+      "kind": "research",
+      "name": "Grant FAQ",
+      "url": "https://studyinitaly.esteri.it/Static/FAQ"
+    }
+  ],
+  "banach-nawa": [
+    {
+      "kind": "application",
+      "name": "NAWA",
+      "url": "https://programs.nawa.gov.pl/login"
+    },
+    {
+      "kind": "scholarship",
+      "name": "Banach programme requirements",
+      "url": "https://nawa.gov.pl/en/students/foreign-students/the-banach-scholarship-programme/information-for-applicants"
+    }
   ]
 };
 const ALIASES: Record<string,string> = {
@@ -228,7 +379,17 @@ const ALIASES: Record<string,string> = {
   "islamic-university-of-madinah": "madinah-external-scholarship",
   "jouf-university": "jouf-external-scholarship",
   "taibah-university": "taibah-external-scholarship",
-  "kfupm": "kfupm-sat"
+  "kfupm": "kfupm-sat",
+  "amherst-college": "amherst-moliyaviy-yordam",
+  "berea-college": "berea-xalqaro-stipendiya",
+  "dartmouth-college": "dartmouth-moliyaviy-yordam",
+  "harvard-university": "harvard-moliyaviy-yordam",
+  "mit": "mit-moliyaviy-yordam",
+  "princeton-university": "princeton-moliyaviy-yordam",
+  "yale-university": "yale-moliyaviy-yordam",
+  "grinnell-college": "grinnell-moliyaviy-yordam",
+  "kaist": "kaist-stipendiya",
+  "postech": "postech-xalqaro-stipendiya"
 };
 export function safeOfficialUrl(raw: string): string {
   try {
