@@ -5,7 +5,7 @@ import { makeApplication, cleanRecords, blankProfile, deadlineText, effectiveDea
 import { STARTER_PROGRAMS } from '../admissionTrackerPrograms.ts';
 const kf = STARTER_PROGRAMS.find(p=>p.id==='kfupm-sat')!;
 test('starter catalog is unique and unknown dates stay blank',()=>{
-  assert.equal(STARTER_PROGRAMS.length,10);
+  assert.equal(STARTER_PROGRAMS.length,14);
   assert.equal(new Set(STARTER_PROGRAMS.map(p=>p.id)).size,STARTER_PROGRAMS.length);
   assert.equal(STARTER_PROGRAMS.find(p=>p.id==='brunei-bdgs')!.deadline,'');
   for(const p of STARTER_PROGRAMS) if(p.deadline) {assert.equal(validDate(p.deadline),p.deadline);assert.ok(safeUrl(p.deadlineSource));}
@@ -71,4 +71,29 @@ test('Saudi external routes remain distinct, conditional and date-safe',()=>{
   const taibah=STARTER_PROGRAMS.find(p=>p.id===ids[3])!;
   assert.ok(!taibah.rules!.some(r=>r.field==='sat'));
   assert.equal(evaluateRules(taibah,{...blankProfile(),age:'25'})[1].result,'Check mismatch');
+});
+
+test('new international leads preserve uncertain fees and distinct dates',()=>{
+  const umy=STARTER_PROGRAMS.find(p=>p.id==='umy-international-scholarship')!;
+  assert.equal(umy.deadline,'2026-12-31');
+  assert.match(umy.deadlineNote!,/May 31 2027/);
+  assert.ok(!umy.rules?.some(r=>r.field==='ielts'));
+  const az=STARTER_PROGRAMS.find(p=>p.id==='heydar-aliyev-international-education-grant')!;
+  const kmutt=STARTER_PROGRAMS.find(p=>p.id==='kmutt-kisp')!;
+  assert.equal(az.deadline,''); assert.equal(kmutt.deadline,'');
+  assert.match(az.deadlineNote!,/nomination/); assert.match(kmutt.deadlineNote!,/NOT a scholarship deadline/);
+  assert.match(kmutt.funding,/all or some/);
+  for(const p of [umy,az,kmutt]) {
+    const grant=JSON.parse(readFileSync(new URL(`../../../data/topAdmission/grantlar/${p.id}.json`,import.meta.url),'utf8'));
+    assert.equal(grant.slug,p.id); assert.ok(grant.qollanma); assert.ok(safeUrl(grant.rasmiy_havola));
+  }
+});
+
+test('Princeton uses one existing need-based grant ID, separate admissions and aid deadlines',()=>{
+  const p=STARTER_PROGRAMS.find(p=>p.id==='princeton-moliyaviy-yordam')!;
+  assert.equal(p.deadline,'2027-01-01');assert.match(p.deadlineNote!,/Feb 1, 2027/);
+  assert.match(p.funding,/family contribution varies/);
+  const g=JSON.parse(readFileSync(new URL('../../../data/topAdmission/grantlar/princeton-moliyaviy-yordam.json',import.meta.url),'utf8'));
+  assert.equal(g.deadline.qiymat,'2027-02-01');assert.equal(g.toliq_ehtiyoj,true);assert.ok(!g.toliq_qoplaydi?.qiymat);
+  assert.ok(g.qollanma.rasmiy_havolalar.some((x:{url:string})=>x.url.includes('finaidapp.princeton.edu')));
 });
