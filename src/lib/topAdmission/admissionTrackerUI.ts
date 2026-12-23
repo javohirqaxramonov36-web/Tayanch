@@ -1,3 +1,4 @@
+import { officialAdmissionLinks, officialLinkLabel, safeOfficialUrl } from './admissionOfficialLinks';
 import { holatOqi, holatYoz, sinxronHolati, sinxronSoroviniKut, importQil } from '../holat';
 import { hisobniUla } from '../holatHisob';
 import { toshkentBugun, kunFarqi } from '../muddat';
@@ -26,6 +27,23 @@ export function initTracker() {
   const input = (type: string, value: string, max = 180) => { const i = el('input'); i.type = type; i.value = value; i.maxLength = max; return i; };
   const select = (options: readonly string[], current: string) => { const s = el('select'); for (const v of options) { const o = el('option', '', v); o.value = v; s.append(o); } s.value = current; return s; };
   const link = (label: string, url: string) => { const a = el('a', '', label); a.href = safeUrl(url); a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+  function websites(p: Program | undefined, source: string, context: string, compact = false) {
+    const wrap = el('div','at-official-links');
+    const links = p ? (p.links ?? officialAdmissionLinks(p.id,p.source)) : [];
+    const valid = links.filter(l=>safeOfficialUrl(l.url));
+    for (const l of (compact ? valid.slice(0,4) : valid)) {
+      const a = link(officialLinkLabel(l,'en'),l.url);
+      a.setAttribute('aria-label',officialLinkLabel(l,'en')+' for '+context+' (new tab)');
+      wrap.append(a);
+    }
+    if (!p && safeUrl(source)) {
+      const a=link('Saved website (not verified)',source);
+      a.setAttribute('aria-label','Saved website (not verified) for '+context+' (new tab)');
+      wrap.append(a);
+    }
+    wrap.hidden = !wrap.childElementCount;
+    return wrap;
+  }
   const dateLabel = (d: string) => d ? new Intl.DateTimeFormat('en', { dateStyle:'medium', timeZone:'UTC' }).format(new Date(d + 'T00:00:00Z')) : 'Not confirmed';
   const say = (s: string) => { status.textContent = s; const local = body.querySelector<HTMLElement>('[data-dialog-status]'); if (local) local.textContent = s; };
   const readLatest = () => { records = cleanRecords(holatOqi<unknown>(TRACKER_KEY, [])); };
@@ -67,7 +85,7 @@ export function initTracker() {
     c.append(append(el('div','at-row at-meta'), country, el('span','at-tag', priorityFor(a,d,today) + ' priority')),
       title, el('p',due ? 'at-due' : 'at-muted', active(a) ? deadlineText(d,today) : a.stage),
       el('p','at-date',d ? dateLabel(d) + (a.manualDate ? ' · Personal' : ' · Catalog') : 'Verify official date'),
-      bar(a), stageSelect(a));
+      bar(a), websites(program(a),a.source,a.name,true), stageSelect(a));
     if (drag) { c.draggable = true; c.addEventListener('dragstart', e => { e.dataTransfer?.setData('text/plain',a.id); if(e.dataTransfer) e.dataTransfer.effectAllowed='move'; }); }
     return c;
   }
@@ -150,10 +168,11 @@ export function initTracker() {
     const form=el('form','at-form'), picker=el('select'), custom=el('option','','Custom application');custom.value='';picker.append(custom);
     for(const p of catalog.values()){const o=el('option','',p.name+' — '+p.country);o.value=p.id;picker.append(o);} picker.value=initial;
     const name=input('text',''), country=input('text','',100), d=input('date',''), url=input('url','',1800), info=el('p','at-muted');
-    const fields=append(el('div','at-form-grid'),field('Application name',name),field('Country',country),field('Deadline (optional; edit to set personal date)',d),field('Official URL (optional)',url));
-    const change=()=>{const p=catalog.get(picker.value);name.required=!p;name.disabled=country.disabled=url.disabled=!!p;name.value=p?.name||'';country.value=p?.country||'';url.value=p?.source||'';d.value=p?.deadline||'';info.textContent=p?`${p.funding} ${p.deadlineNote||''} ${p.deadline?'Source reviewed '+p.reviewed:'Deadline not confirmed.'}`:'Enter a name and check the deadline at the source.';};picker.addEventListener('change',change);change();
+    const fields=append(el('div','at-form-grid'),field('Application name',name),field('Country',country),field('Deadline (optional; edit to set personal date)',d),field('Website URL (optional)',url));
+    const websiteArea=el('div');
+    const change=()=>{const p=catalog.get(picker.value);websiteArea.replaceChildren(websites(p,'',p?.name ?? ''));name.required=!p;name.disabled=country.disabled=url.disabled=!!p;name.value=p?.name||'';country.value=p?.country||'';url.value=p?.source||'';d.value=p?.deadline||'';info.textContent=p?`${p.funding} ${p.deadlineNote||''} ${p.deadline?'Source reviewed '+p.reviewed:'Deadline not confirmed.'}`:'Enter a name and check the deadline at the source.';};picker.addEventListener('change',change);change();
     const submit=el('button','at-primary','Add application');submit.type='submit';
-    form.append(field('Choose from Tayanch catalog or add manually',picker),fields,info,submit);
+    form.append(field('Choose from Tayanch catalog or add manually',picker),fields,info,websiteArea,submit);
     form.addEventListener('submit',e=>{e.preventDefault();readLatest();const p=catalog.get(picker.value);if(appList().length>=50||(!p&&!name.value.trim())){say('Enter an application name or remove an existing application.');return;}
       if(p&&appList().some(a=>a.programId===p.id)){info.textContent='This program is already in your tracker.';return;}
       if(save([...records,makeApplication(p??null,name.value,country.value,d.value,url.value)],'Application added.'))dialog.close();});
@@ -164,14 +183,15 @@ export function initTracker() {
     const stage=select(STAGES,a.stage), priority=select(PRIORITIES,a.priority), d=input('date',deadline(a)), name=input('text',a.name), country=input('text',a.country,100), url=input('url',a.source,1800), notes=el('textarea');notes.value=a.notes;notes.maxLength=700;
     name.required=true;name.disabled=country.disabled=url.disabled=!!p;
     const form=el('form','at-form');const submit=el('button','at-primary','Save details');submit.type='submit';
-    form.append(append(el('div','at-form-grid'),field('Name',name),field('Country',country),field('Stage',stage),field('Priority',priority),field('Deadline',d),field('Official URL',url)),field('Notes (optional, no sensitive document contents)',notes),submit);
+    form.append(append(el('div','at-form-grid'),field('Name',name),field('Country',country),field('Stage',stage),field('Priority',priority),field('Deadline',d),field('Website URL',url)),field('Notes (optional, no sensitive document contents)',notes),submit);
     form.addEventListener('submit',e=>{e.preventDefault();readLatest();const current=appList().find(x=>x.id===id);if(!current)return;
       if(update({...current,name:name.value.trim(),country:country.value.trim(),source:safeUrl(url.value),stage:stage.value as Stage,priority:priority.value as Priority,deadline:validDate(d.value),manualDate:!p||d.value!==p.deadline,notes:notes.value}))dialog.close();});
     const timeline=el('ol','at-timeline');STAGES.forEach((s,i)=>{const li=el('li',i<=STAGES.indexOf(a.stage)?'at-current':'',s);if(s===a.stage)li.setAttribute('aria-current','step');timeline.append(li);});
     wrap.append(timeline,bar(a));
     if(p){wrap.append(el('p','at-muted',p.funding),el('p','at-muted',(p.deadlineNote||'')+' '+(p.reviewed?'Source reviewed '+p.reviewed+'.':'')));
       if(p.deadlineSource)wrap.append(link('Deadline source',p.deadlineSource));}
-    if(a.source)wrap.append(link('Official program website',a.source));
+    wrap.append(websites(p,a.source,a.name));
+    wrap.append(el('p','at-muted','External links open in a new tab. A listed portal does not mean applications are open or eligibility is confirmed.'));
     wrap.append(form,el('h3','','Eligibility checks'));
     const res=evaluateRules(p,profile()); if(!res.length)wrap.append(el('p','at-muted','No structured rules verified. Review official requirements.'));
     res.forEach(r=>wrap.append(append(el('div','at-rule'),el('strong','',r.result),el('p','',r.label),link('Official criterion',r.source))));
