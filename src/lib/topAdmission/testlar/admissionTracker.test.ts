@@ -1,11 +1,12 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { makeApplication, cleanRecords, blankProfile, deadlineText, effectiveDeadline, evaluateRules, progress, priorityFor, trackerCSV, validDate, safeUrl, csvCell, type Program } from '../admissionTracker.ts';
 import { STARTER_PROGRAMS } from '../admissionTrackerPrograms.ts';
 const kf = STARTER_PROGRAMS.find(p=>p.id==='kfupm-sat')!;
 test('starter catalog is unique and unknown dates stay blank',()=>{
-  assert.equal(STARTER_PROGRAMS.length,6);
-  assert.equal(new Set(STARTER_PROGRAMS.map(p=>p.id)).size,6);
+  assert.equal(STARTER_PROGRAMS.length,8);
+  assert.equal(new Set(STARTER_PROGRAMS.map(p=>p.id)).size,STARTER_PROGRAMS.length);
   assert.equal(STARTER_PROGRAMS.find(p=>p.id==='brunei-bdgs')!.deadline,'');
   for(const p of STARTER_PROGRAMS) if(p.deadline) {assert.equal(validDate(p.deadline),p.deadline);assert.ok(safeUrl(p.deadlineSource));}
 });
@@ -37,4 +38,30 @@ test('storage normalization and CSV injection prevention',()=>{
   assert.equal(cleaned.length,2);assert.equal((cleaned[1] as typeof a).deadline,'');assert.equal((cleaned[1] as typeof a).stage,'Researching');
   assert.equal(csvCell('=1+2'),'"\'=1+2"');
   assert.match(trackerCSV([a],new Map()),/"'=TEST"/);
+});
+
+test('Saudi external routes remain distinct, conditional and date-safe',()=>{
+  const ids=['king-saud-external-scholarship','madinah-external-scholarship'];
+  for(const id of ids) {
+    const route=STARTER_PROGRAMS.find(p=>p.id===id)!;
+    assert.ok(route);
+    assert.equal(route.country,'Saudi Arabia');
+    assert.equal(route.deadline,'');
+    assert.match(route.deadlineNote!,/unconfirmed/i);
+    assert.ok(safeUrl(route.source));
+    assert.ok(safeUrl(route.deadlineSource));
+    assert.equal(makeApplication(route,'','','','').deadline,'');
+    assert.ok(route.tasks!.some(t=>/Civil Engineering/.test(t)));
+    assert.ok(!route.rules!.some(r=>r.field==='ielts'));
+    const grant=JSON.parse(readFileSync(new URL(`../../../data/topAdmission/grantlar/${id}.json`,import.meta.url),'utf8'));
+    assert.equal(grant.slug,id);
+    assert.ok(grant.universitet);
+    assert.equal(grant.deadline.holat,'tasdiqlangan');
+    assert.match(grant.deadline.qiymat,/2027\/28/);
+  }
+  const ksu=STARTER_PROGRAMS.find(p=>p.id===ids[0])!;
+  assert.equal(evaluateRules(ksu,{...blankProfile(),sat:'1010'})[0].result,'Meets this criterion');
+  assert.equal(evaluateRules(ksu,{...blankProfile(),sat:'1000'})[0].result,'Check mismatch');
+  const madinah=STARTER_PROGRAMS.find(p=>p.id===ids[1])!;
+  assert.ok(!madinah.rules!.some(r=>r.field==='sat'));
 });
