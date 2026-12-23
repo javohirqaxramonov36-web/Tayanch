@@ -5,6 +5,7 @@ import { deadlineSanasi, grantKorinadimi, toliqQoplaydimi, type GrantKirish } fr
 import { faktEskirganmi } from '../../../../lib/topAdmission/fakt';
 import { toshkentBugun } from '../../../../lib/muddat';
 import { STARTER_PROGRAMS } from '../../../../lib/topAdmission/admissionTrackerPrograms';
+import { officialAdmissionLinks } from '../../../../lib/topAdmission/admissionOfficialLinks';
 import type { Program } from '../../../../lib/topAdmission/admissionTracker';
 import '../../../../styles/admission-tracker.css';
 const countries: Record<string, string> = { aqsh:'United States', avstraliya:'Australia', avstriya:'Austria', belgiya:'Belgium', 'buyuk-britaniya':'United Kingdom', chexiya:'Czechia', daniya:'Denmark', finlandiya:'Finland', fransiya:'France', germaniya:'Germany', irlandiya:'Ireland', italiya:'Italy', 'janubiy-koreya':'South Korea', kanada:'Canada', malayziya:'Malaysia', niderlandiya:'Netherlands', norvegiya:'Norway', polsha:'Poland', 'saudiya-arabistoni':'Saudi Arabia', shvetsiya:'Sweden', shveytsariya:'Switzerland', singapur:'Singapore', tayvan:'Taiwan', turkiya:'Türkiye', vengriya:'Hungary', xitoy:'China', 'yangi-zelandiya':'New Zealand', yaponiya:'Japan', 'yevropa-ittifoqi':'European Union' };
@@ -16,7 +17,9 @@ const englishNames: Record<string,string> = {
   'kaist-stipendiya':'KAIST Scholarship (international undergraduate)', 'postech-xalqaro-stipendiya':'POSTECH international undergraduate tuition scholarship', 'maeci':'Italian Government Scholarships (MAECI)', 'banach-nawa':'Banach NAWA Scholarship',
 };
 const today = toshkentBugun();
-const approved: Program[] = (await getCollection('grantlar')).map(e => ({ ...e.data, davlat: e.data.davlat && typeof e.data.davlat === 'object' && 'id' in e.data.davlat ? String(e.data.davlat.id) : String(e.data.davlat) }) as unknown as GrantKirish & { rasmiy_havola: string })
+const entries = await getCollection('grantlar');
+const guides = new Map(entries.map(e=>[e.data.slug,e.data.qollanma?.rasmiy_havolalar ?? []]));
+const approved: Program[] = entries.map(e => ({ ...e.data, davlat: e.data.davlat && typeof e.data.davlat === 'object' && 'id' in e.data.davlat ? String(e.data.davlat.id) : String(e.data.davlat) }) as unknown as GrantKirish & { rasmiy_havola: string })
   .filter(g => grantKorinadimi(g) && !STARTER_PROGRAMS.some(p => p.id === g.slug))
   .map(g => {
     const d = deadlineSanasi(g.deadline);
@@ -24,7 +27,7 @@ const approved: Program[] = (await getCollection('grantlar')).map(e => ({ ...e.d
       deadlineSource:g.deadline.source_url ?? '', source:g.rasmiy_havola, reviewed:g.deadline.tekshirilgan_sana ?? '',
       funding:toliqQoplaydimi(g) && !faktEskirganmi(g.toliq_qoplaydi, today) ? 'Catalog: full funding classification; check official terms.' : 'Check official funding terms.' };
   }).sort((a,b) => a.name.localeCompare(b.name));
-const catalog = [...STARTER_PROGRAMS, ...approved];
+const catalog = [...STARTER_PROGRAMS, ...approved].map(p=>({...p,links:officialAdmissionLinks(p.id,p.source,guides.get(p.id))}));
 ---
 <BolimQobiq title="Admission Tracker · Top Admission" description="Private application tracker with deadlines, checklists, board, calendar and comparison." turi="vosita" bolim="top-admission" holat="chop-etilgan" yol={['Vositalar']}>
   <div class="ichki at" lang="en" data-admission-tracker>
