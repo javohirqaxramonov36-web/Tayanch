@@ -199,13 +199,14 @@ as $$
      and not community_private.blocked(p_viewer,p.author_id)
  )
 $$;
--- Lock actor row before count and insert to serialize same-user writes, including concurrent requests.
+-- Lock actor before count and insert using NO KEY UPDATE: same-user writes still serialize,
+-- but FK KEY SHARE on another actor (e.g. opposite block requests) does not deadlock.
 -- Successful actions only; repeated failures need separate gateway rate limiting before public launch.
 create or replace function community_private.rate_limit(p_user uuid,p_category text,p_cap int,p_period interval)
 returns void language plpgsql volatile security definer set search_path=''
 as $$
 begin
- perform 1 from community_private.admission a where a.user_id=p_user for update;
+ perform 1 from community_private.admission a where a.user_id=p_user for no key update;
  if not found or not community_private.enabled(p_user) then raise exception 'community_denied' using errcode='P0001'; end if;
  if (select count(*) from community_private.rate_events e where e.user_id=p_user and e.category=p_category and e.occurred_at>clock_timestamp()-p_period)>=p_cap
  then raise exception 'community_rate_limit' using errcode='P0001'; end if;
@@ -242,7 +243,7 @@ returns boolean language plpgsql volatile security definer set search_path=''
 as $$
 begin
  if auth.uid() is null then raise exception 'community_denied' using errcode='P0001'; end if;
- perform 1 from community_private.admission a where a.user_id=auth.uid() for update;
+ perform 1 from community_private.admission a where a.user_id=auth.uid() for no key update;
  if not found then raise exception 'community_denied' using errcode='P0001'; end if;
  if p_accept is not true then
    update community_private.admission a set revoked_at=now() where a.user_id=auth.uid();
@@ -406,6 +407,14 @@ begin
  join community_private.rooms r on r.id=p.room_id
  where q.id=p_report and r.cohort=p_cohort for update of p;
  if v_post is null then raise exception 'community_denied' using errcode='P0001'; end if;
+ -- Staff authorization must be live after the potentially blocking post lock.
+ -- Lock the assigned staff row (not the JWT or user-editable profile); concurrent
+ -- assignment revocation either precedes this write, or waits until it commits.
+ -- Ordering: admission actor row -> post row -> moderator assignment row.
+ perform 1 from community_private.moderators m
+ where m.user_id=a.user_id and m.cohort=p_cohort and m.active for update;
+ if not found or not community_private.may_moderate(a.user_id,p_cohort)
+ then raise exception 'community_denied' using errcode='P0001'; end if;
  if p_action='hide' then update community_private.posts p set hidden_at=coalesce(p.hidden_at,now()) where p.id=v_post; v_status:='hidden';
  elsif p_action='restore' then update community_private.posts p set hidden_at=null where p.id=v_post; v_status:='restored';
  else v_status:='dismissed';end if;
