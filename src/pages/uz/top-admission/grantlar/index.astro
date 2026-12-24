@@ -18,7 +18,7 @@ import Fakt from '../../../../components/topAdmission/Fakt.astro';
 import { sanaMatni, type Fakt as FaktT } from '../../../../lib/topAdmission/fakt';
 import {
   DARAJALAR, DARAJA_MATNI, KORSATISH_QADAMI, MUDDAT_OTGAN_MATNI, TURLAR, TUR_MATNI, grantKorinadimi, grantXulosasi, ichkiSahifa, muddatHolati,
-  qolganKunBelgisi, saralash, umumiyManba, type GrantKirish,
+  qolganKunBelgisi, katalogSaralash, katalogGuruh, KATALOG_GURUH_NOMLARI, umumiyManba, type GrantKirish,
 } from '../../../../lib/topAdmission/grantKatalog';
 import { EHTIYOJ_IZOHI } from '../../../../lib/topAdmission/universitetMoslik';
 import { toshkentBugun } from '../../../../lib/muddat';
@@ -52,17 +52,18 @@ const grantlar = (await getCollection('grantlar'))
       qolgan: qolganKunBelgisi(xulosa.sana, bugun),
       // Hamma ko'rinadigan fakt bir manba va sanada bo'lsa, manba karta ostida bir marta (audit 2026-11-24)
       manba: umumiyManba([g.nimani_qoplaydi, xulosa.toliq ? g.toliq_qoplaydi : undefined, g.deadline,
-        g.tadqiqot?.talablar, g.tadqiqot?.qoladigan_xarajat, g.tadqiqot?.majburiyat]),
+        g.ariza_tolovi, g.oqish_tili, g.qabul_muddati, g.muddat_izohi, g.tadqiqot?.talablar, g.tadqiqot?.qoladigan_xarajat, g.tadqiqot?.majburiyat]),
     };
   });
-const tartibli = saralash(grantlar.map((x) => ({ ...x, nom: x.xulosa.nom, sana: x.xulosa.sana })), bugun);
+const tartibli = katalogSaralash(grantlar.map((x) => ({ ...x, ...x.xulosa })), bugun);
 const boshHolat = tartibli.length === 0;
 
 // Filtrdagi davlatlar: faqat ko'rinadigan granti bor davlatlar, alifbo tartibida.
 const filtrDavlatlar = [...new Map(tartibli.map((x) => [x.g.davlat, x.davlatNom])).entries()]
   .map(([slug, nom]) => ({ slug, nom }))
   .sort((a, b) => a.nom.localeCompare(b.nom, 'uz'));
-const toliqBor = tartibli.some((x) => x.xulosa.toliq);
+const toliqBor = tartibli.some((x) => x.xulosa.toliq && !x.xulosa.kuzatuv);
+const kuzatuvBor = tartibli.some((x) => x.xulosa.kuzatuv);
 
 const deadlineFormat = (q: FaktT['qiymat']) => (typeof q === 'string' ? sanaMatni(q) : String(q ?? ''));
 
@@ -82,7 +83,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
     <header class="gk-bosh">
       <p class="adm-eyebrow">Vosita</p>
       <h1 class="adm-h1">Grantlar katalogi</h1>
-      <p class="gk-matn">Davlat grantlari va universitetlarning xalqaro talabalarga beradigan yordami bir joyda. Turi, davlat va daraja boʻyicha filtrlang. Roʻyxat deadline boʻyicha: eng yaqini birinchi.</p>
+      <p class="gk-matn">Davlat grantlari va universitetlarning xalqaro talabalarga beradigan yordami bir joyda. Turi, davlat va daraja boʻyicha filtrlang. Bakalavr grantlari birinchi. Har bir guruhda eng yaqin muddatlar ustun; magistratura va doktorantura alohida. Tekshirilayotgan dasturlar tasdiqlangan ochiq qabul degani emas.</p>
       <p class="gk-ogoh" role="note">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3l9.5 17h-19z" /><path d="M12 10v4" /><path d="M12 17.5v.01" />
@@ -131,9 +132,10 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
           </div>
           <div class="gk-guruh">
             <p class="gk-ustki" id="gk-qoplash-sarlavha">Qoplash</p>
-            {toliqBor && (
+            {(toliqBor || kuzatuvBor) && (
               <div class="gk-chiplar" role="group" aria-labelledby="gk-qoplash-sarlavha">
-                <button type="button" class="gk-chip" data-toliq aria-pressed="false">Toʻliq qoplaydi</button>
+                {toliqBor && <button type="button" class="gk-chip" data-toliq aria-pressed="false">Toʻliq qoplaydi</button>}
+                {kuzatuvBor && <button type="button" class="gk-chip" data-kuzatuv aria-pressed="false">Tekshirilmoqda</button>}
               </div>
             )}
             <p class="gk-kichik gk-sust">
@@ -154,9 +156,13 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
         </div>
 
         <ul class="gk-kartalar" data-royxat aria-label="Grantlar">
-          {tartibli.map(({ g, xulosa, davlatNom, univNom, ichki, otgan, qolgan, manba }) => (
+          {KATALOG_GURUH_NOMLARI.map((nom, guruh) => {
+            const kartalar = tartibli.filter(x => katalogGuruh(x.xulosa) === guruh);
+            return kartalar.length > 0 && <>
+            <li class="gk-guruh-sarlavha" data-guruh={guruh}><h2>{nom}</h2></li>
+            {kartalar.map(({ g, xulosa, davlatNom, univNom, ichki, otgan, qolgan, manba }) => (
             <li class="gk-karta" data-slug={g.slug} data-nom={xulosa.nom} data-sana={xulosa.sana ?? ''}
-              data-turi={g.turi} data-davlat={g.davlat} data-daraja={g.daraja} data-toliq={xulosa.toliq ? '1' : ''}>
+              data-turi={g.turi} data-davlat={g.davlat} data-daraja={g.daraja} data-toliq={xulosa.toliq ? '1' : ''} data-kuzatuv={xulosa.kuzatuv ? '1' : ''}>
               <div class="gk-karta-bosh">
                 <h2 class="gk-karta-nom" tabindex="-1">{xulosa.nom}</h2>
                 <span class="gk-belgi gk-belgi-otgan" data-otgan hidden={!otgan}>{MUDDAT_OTGAN_MATNI}</span>
@@ -165,7 +171,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
                 <span class="yorliq">{davlatNom}</span>
                 <span class="yorliq">{TUR_MATNI[g.turi]}</span>
                 <span class="yorliq">{DARAJA_MATNI[g.daraja]}</span>
-                {xulosa.toliq && <span class="gk-belgi gk-belgi-toliq">Toʻliq qoplaydi</span>}
+                {xulosa.kuzatuv ? <span class="gk-belgi gk-belgi-otgan">Tekshirilmoqda</span> : xulosa.toliq && <span class="gk-belgi gk-belgi-toliq">Toʻliq qoplaydi</span>}
               </p>
               {univNom && <p class="gk-kichik gk-sust gk-univ">{univNom}</p>}
               <dl class="gk-maydonlar">
@@ -176,7 +182,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
                     {g.toliq_ehtiyoj && <span class="gk-izoh">{EHTIYOJ_IZOHI}</span>}
                   </dd>
                 </div>
-                {xulosa.toliq && g.toliq_qoplaydi && (
+                {xulosa.toliq && !xulosa.kuzatuv && g.toliq_qoplaydi && (
                   <div>
                     <dt>Toʻliq qoplaydi</dt>
                     <dd><Fakt fakt={g.toliq_qoplaydi} metasiz={!!manba} /></dd>
@@ -186,9 +192,13 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
                   <dt>Deadline</dt>
                   <dd>
                     <Fakt fakt={g.deadline} format={deadlineFormat} metasiz={!!manba} />
+                    {g.muddat_izohi && <Fakt fakt={g.muddat_izohi} metasiz={!!manba} />}
                     <span class:list={['gk-belgi', 'gk-qolgan', { 'gk-qolgan-shosh': qolgan?.shoshilinch }]} data-qolgan hidden={!qolgan}>{qolgan?.matn}</span>
                   </dd>
                 </div>
+                {g.qabul_muddati && <div><dt>Universitetga qabul muddati</dt><dd><Fakt fakt={g.qabul_muddati} format={deadlineFormat} metasiz={!!manba} /></dd></div>}
+                <div><dt>Ariza toʻlovi</dt><dd><Fakt fakt={g.ariza_tolovi} metasiz={!!manba} /></dd></div>
+                <div><dt>Oʻqish tili</dt><dd><Fakt fakt={g.oqish_tili} metasiz={!!manba} /></dd></div>
               </dl>
               {g.tadqiqot && (
                 <details class="gk-batafsil">
@@ -226,7 +236,9 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
                 </button>
               </div>
             </li>
-          ))}
+            ))}
+            </>;
+          })}
         </ul>
 
         <button type="button" class="t-tugma t-tugma--ikkinchi gk-yana" data-yana hidden></button>
@@ -244,7 +256,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
 
 <script>
   import {
-    DARAJALAR, TURLAR, almashtir, filtrBormi, filtrdanOtadimi, holatniOqi, holatniYoz, muddatHolati, saralash,
+    DARAJALAR, TURLAR, almashtir, filtrBormi, filtrdanOtadimi, holatniOqi, holatniYoz, muddatHolati, katalogSaralash, katalogGuruh,
     type Daraja, type DarajaFiltr, type GrantTuri, type KatalogHolati,
   } from '../../../../lib/topAdmission/grantKatalog';
   import { toshkentBugun } from '../../../../lib/muddat';
@@ -267,6 +279,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
       davlat: el.dataset.davlat!,
       daraja: el.dataset.daraja as Daraja,
       toliq: el.dataset.toliq === '1',
+      kuzatuv: el.dataset.kuzatuv === '1',
       otganBelgi: el.querySelector<HTMLElement>('[data-otgan]')!,
       qolganBelgi: el.querySelector<HTMLElement>('[data-qolgan]')!,
       sarlavha: el.querySelector<HTMLElement>('.gk-karta-nom')!,
@@ -277,6 +290,8 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
     const davlatTugmalar = [...asboblar.querySelectorAll<HTMLButtonElement>('[data-davlat]')];
     const darajaTugmalar = [...asboblar.querySelectorAll<HTMLButtonElement>('[data-daraja]')];
     const toliqTugma = asboblar.querySelector<HTMLButtonElement>('[data-toliq]');
+    const kuzatuvTugma = asboblar.querySelector<HTMLButtonElement>('[data-kuzatuv]');
+    const guruhSarlavhalar = new Map([...royxat.querySelectorAll<HTMLElement>('[data-guruh]')].map(el => [Number(el.dataset.guruh), el]));
     const soni = asboblar.querySelector<HTMLElement>('[data-soni]')!;
     const boshFiltr = ildiz.querySelector<HTMLElement>('[data-bosh-filtr]')!;
     const boshMatn = boshFiltr.querySelector<HTMLElement>('[data-bosh-matn]')!;
@@ -315,13 +330,20 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
       davlatTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(h.davlatlar.includes(b.dataset.davlat!))));
       darajaTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(h.darajalar.includes(b.dataset.daraja as DarajaFiltr))));
       toliqTugma?.setAttribute('aria-pressed', String(h.toliq));
+      kuzatuvTugma?.setAttribute('aria-pressed', String(!!h.kuzatuv));
 
       const saqlangan = new Set(sl.map((y) => y.id));
       faqatTugma.setAttribute('aria-pressed', String(faqatSaqlangan));
       saqlanganSoni.textContent = `(${xlar.filter((x) => saqlangan.has(x.slug)).length})`;
 
       let n = 0;
-      for (const x of saralash(xlar, bugun)) {
+      for (const el of guruhSarlavhalar.values()) el.hidden = true;
+      let oldingiGuruh = -1;
+      for (const x of katalogSaralash(xlar, bugun)) {
+        const guruh = katalogGuruh(x);
+        const sarlavha = guruhSarlavhalar.get(guruh);
+        if (oldingiGuruh !== guruh && sarlavha) royxat.append(sarlavha);
+        oldingiGuruh = guruh;
         royxat.append(x.el);
         const bor = saqlangan.has(x.slug);
         x.saqlash.setAttribute('aria-pressed', String(bor));
@@ -329,6 +351,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
         const mos = filtrdanOtadimi(x, h) && (!faqatSaqlangan || bor);
         if (mos) n++;
         x.el.hidden = !mos || n > korsat;
+        if (!x.el.hidden && sarlavha) sarlavha.hidden = false;
       }
       const filtrlangan = filtrBormi(h) || faqatSaqlangan;
       soni.textContent = filtrlangan ? `${xlar.length} tadan ${n} ta grant` : `${n} ta grant`;
@@ -358,7 +381,11 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
       korsat = KORSATISH_QADAMI; chiz();
     }));
     toliqTugma?.addEventListener('click', () => {
-      h = { ...h, toliq: !h.toliq };
+      h = { ...h, toliq: !h.toliq, kuzatuv: false };
+      korsat = KORSATISH_QADAMI; chiz();
+    });
+    kuzatuvTugma?.addEventListener('click', () => {
+      h = { ...h, kuzatuv: !h.kuzatuv, toliq: false };
       korsat = KORSATISH_QADAMI; chiz();
     });
     ildiz.querySelector('[data-filtr-tozala]')?.addEventListener('click', () => {
@@ -471,6 +498,8 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
 
   /* Grant kartalari */
   .gk-kartalar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .gk-guruh-sarlavha { grid-column: 1 / -1; margin-top: var(--space-4); }
+  .gk-guruh-sarlavha h2 { margin: 0; font-size: var(--text-h3-size); line-height: var(--text-h3-lh); }
   .gk-karta {
     display: flex; flex-direction: column; gap: var(--space-3); min-width: 0;
     padding: var(--card-pad); background: var(--card-bg); border: 1px solid var(--card-border);

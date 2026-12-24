@@ -5,6 +5,113 @@ export type OfficialAdmissionLink = {
   url: string;
 };
 const LINKS: Record<string, OfficialAdmissionLink[]> = {
+  "udst-amiri-scholarship": [
+    {
+      "kind": "application",
+      "name": "UDST",
+      "url": "https://apply.udst.edu.qa/"
+    },
+    {
+      "kind": "scholarship",
+      "name": "Amiri Scholarship",
+      "url": "https://www.udst.edu.qa/amirischolarship"
+    },
+    {
+      "kind": "university",
+      "name": "Qabul sanalari",
+      "url": "https://www.udst.edu.qa/admissions/how-apply/application-deadlines"
+    },
+    {
+      "kind": "research",
+      "name": "Construction Engineering",
+      "url": "https://www.udst.edu.qa/academic/our-colleges/college-engineering-and-technology/bachelor-science-construction"
+    }
+  ],
+  "ums-international-priority-scholarship": [
+    {
+      "kind": "application",
+      "name": "IPS",
+      "url": "https://isp.ums.ac.id/"
+    },
+    {
+      "kind": "scholarship",
+      "name": "IPS",
+      "url": "https://isp.ums.ac.id/ums-scholarship"
+    },
+    {
+      "kind": "research",
+      "name": "Yoʻriqnoma",
+      "url": "https://isp.ums.ac.id/index.php/guideline"
+    }
+  ],
+  "tias-indonesian-aid": [
+    {
+      "kind": "application",
+      "name": "TIAS",
+      "url": "https://tias.kemenkeu.go.id/"
+    },
+    {
+      "kind": "scholarship",
+      "name": "ITS — TIAS",
+      "url": "https://www.its.ac.id/international/experiencing-its/prospective-student/scholarship/the-indonesian-aid-scholarship/"
+    },
+    {
+      "kind": "research",
+      "name": "2026 qoʻllanmasi",
+      "url": "https://www.its.ac.id/international/wp-content/uploads/sites/66/2026/02/BOOKLET-The-Indonesian-AID-Scholarship-TIAS-2026.pdf"
+    }
+  ],
+  "kuwait-university-cultural-scholarship": [
+    {
+      "kind": "university",
+      "name": "Rasmiy nominatsiya va qabul yoʻli",
+      "url": "https://do.ku.edu.kw/howtoapply"
+    },
+    {
+      "kind": "scholarship",
+      "name": "Madaniy stipendiya nizomi",
+      "url": "https://www.ku.edu.kw/sites/default/files/2024-11/kuw118895.pdf#page=1"
+    },
+    {
+      "kind": "research",
+      "name": "Civil Engineering",
+      "url": "https://engineering.ku.edu.kw/ce/undergraduates/undergraduate-program"
+    }
+  ],
+  "nazarbayev-university-abay-scholarship": [
+    {
+      "kind": "application",
+      "name": "Nazarbayev University — Uzbekistan",
+      "url": "https://apply.nu.edu.kz/international-uzbekistan"
+    },
+    {
+      "kind": "scholarship",
+      "name": "Financial aid",
+      "url": "https://nu.edu.kz/admissions/how-to-apply/foundation-undergraduate/financial-aid-end-scholarships/"
+    },
+    {
+      "kind": "university",
+      "name": "Xalqaro qabul",
+      "url": "https://apply.nu.edu.kz/international-students"
+    }
+  ],
+  "ytb-isdb-joint-scholarship": [
+    {
+      "kind": "application",
+      "name": "TBBS",
+      "url": "https://tbbs.turkiyeburslari.gov.tr/"
+    },
+    {
+      "kind": "scholarship",
+      "name": "2027 rasmiy eʼlon",
+      "url": "https://www.turkiyeburslari.gov.tr/announcements/ytb-islamic-development-bank-isdb-joint-scholarship-program-2027-applicaiton-period-128"
+    },
+    {
+      "kind": "research",
+      "name": "Mamlakat va daraja jadvali",
+      "url": "https://storagetbbsweb.blob.core.windows.net/tbbsweb/Contents/YTB-IsDB-Joint-Scholarship-Program-2027.pdf"
+    }
+  ],
   "stipendium-hungaricum": [
     {
       "kind": "application",
@@ -476,6 +583,11 @@ const LINKS: Record<string, OfficialAdmissionLink[]> = {
   ]
 };
 const ALIASES: Record<string,string> = {
+  "udst": "udst-amiri-scholarship",
+  "universitas-muhammadiyah-surakarta": "ums-international-priority-scholarship",
+  "institut-teknologi-sepuluh-nopember": "tias-indonesian-aid",
+  "kuwait-university": "kuwait-university-cultural-scholarship",
+  "nazarbayev-university": "nazarbayev-university-abay-scholarship",
   "king-saud-university": "king-saud-external-scholarship",
   "islamic-university-of-madinah": "madinah-external-scholarship",
   "jouf-university": "jouf-external-scholarship",

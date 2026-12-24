@@ -21,3 +21,18 @@ test('unknown routes are source-only; hostile links never render as official',()
   assert.equal(links[0].url,'https://studyinsaudi.sa/en');
   assert.match(officialLinkLabel(links[0]),/Ariza portali/);
 });
+
+test('2027 katalogi: rasmiy havolalar va nominatsiya yo‘li',()=>{
+  const ids=['udst-amiri-scholarship','qatar-university','ums-international-priority-scholarship','tias-indonesian-aid','nazarbayev-university-abay-scholarship','ytb-isdb-joint-scholarship'];
+  for(const id of ids) {
+    const links=officialAdmissionLinks(id);
+    assert.ok(links.some(l=>l.kind==='application'),id);
+    assert.ok(links.some(l=>l.kind==='scholarship'),id);
+    assert.equal(new Set(links.map(l=>l.url)).size,links.length);
+    assert.ok(links.every(l=>safeOfficialUrl(l.url)));
+  }
+  assert.equal(officialAdmissionLinks('udst')[0].url,'https://apply.udst.edu.qa/');
+  const kuwait=officialAdmissionLinks('kuwait-university-cultural-scholarship');
+  assert.ok(kuwait.some(l=>l.kind==='university'));
+  assert.ok(!kuwait.some(l=>l.kind==='application'),'Kuvaytda to‘g‘ridan-to‘g‘ri ariza yo‘li tasdiqlanmagan');
+});

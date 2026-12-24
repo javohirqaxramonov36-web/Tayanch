@@ -16,10 +16,14 @@ const davlatNomlari = new Map((await getCollection('davlatlar')).map((e) => [e.i
 const qatorlar = (await getCollection('grantlar'))
   .map((e) => ({ ...e.data, davlat: refId(e.data.davlat) }) as unknown as GrantKirish & { deadline: Fakt & { source_url?: string } })
   .filter((g) => grantKorinadimi(g))
-  .map((g) => ({ g, sana: deadlineSanasi(g.deadline) }))
-  .filter((x): x is { g: typeof x.g; sana: string } => !!x.sana && muddatHolati(x.sana, bugun) === 'kelajak')
+  .flatMap((g) => [
+    { g, sana: deadlineSanasi(g.deadline), fakt: g.deadline, qabul: false },
+    ...(g.qabul_muddati ? [{ g, sana: deadlineSanasi(g.qabul_muddati), fakt: g.qabul_muddati, qabul: true }] : []),
+  ])
+  .filter((x): x is typeof x & { sana: string } => !!x.sana && muddatHolati(x.sana, bugun) === 'kelajak')
   .sort((a, b) => a.sana.localeCompare(b.sana) || a.g.nom.localeCompare(b.g.nom, 'uz'))
-  .map(({ g, sana }) => ({
+  .map(({ g, sana, fakt, qabul }) => ({
+    fakt, qabul,
     g,
     sana,
     chegara: muddatChegarasi(sana),
@@ -32,17 +36,17 @@ const qatorlar = (await getCollection('grantlar'))
   <p class="sust">Grantlar katalogidan: faqat aniq sanasi rasmiy sahifada tekshirilgan grantlar, eng yaqini birinchi. Oʻtgan muddatlar roʻyxatdan oʻzi chiqib ketadi. Sana universitet yoki dastur vaqt mintaqasida boʻlishi mumkin: rasmiy sahifada tekshiring.</p>
   {qatorlar.length > 0 ? (
     <ul class="grant-royxat" data-grant-muddatlar>
-      {qatorlar.map(({ g, sana, chegara, davlatNom, katalog }) => (
+      {qatorlar.map(({ g, sana, chegara, davlatNom, katalog, fakt, qabul }) => (
         <li data-kun={chegara.kun} data-oxir={chegara.oxir}>
           <div class="grant-sana">
             <strong>{sanaMatni(sana)}</strong>
             <span class="grant-holat" data-grant-holat hidden></span>
           </div>
-          <span class="grant-nom">{g.nom}</span>
+          <span class="grant-nom">{g.nom}{qabul ? ' · Universitetga qabul' : ''}{g.katalog_kuzatuv ? ' · Tekshirilmoqda' : ''}</span>
           <span class="kichik sust">{davlatNom} · {TUR_MATNI[g.turi]} · {DARAJA_MATNI[g.daraja]}</span>
           <span class="kichik sust">
-            {g.deadline.source_url && <><a href={g.deadline.source_url}>Rasmiy manba</a> ({new URL(g.deadline.source_url).hostname}) · </>}
-            Tekshirilgan: {sanaMatni(g.deadline.tekshirilgan_sana)} · <a href={katalog}>Katalogda koʻrish</a>
+            {fakt.source_url && <><a href={g.deadline.source_url}>Rasmiy manba</a> ({new URL(g.deadline.source_url).hostname}) · </>}
+            Tekshirilgan: {sanaMatni(fakt.tekshirilgan_sana)} · <a href={katalog}>Katalogda koʻrish</a>
           </span>
         </li>
       ))}
