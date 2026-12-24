@@ -23,7 +23,7 @@
     "lugat:sinov": "node --test scripts/lugat/*.test.mjs",
     "check": "astro check",
     "ielts:korsatma": "node scripts/ielts-import/korsatma-tekshir.mjs",
-    "test": "node --test 'src/lib/navigator/testlar/*.test.ts' 'src/lib/ielts/reading/testlar/*.test.ts' 'src/lib/ielts/writing/testlar/*.test.ts' 'src/lib/testlar/*.test.ts' 'src/lib/topAdmission/testlar/*.test.ts' 'src/lib/ielts/kalkulyator/testlar/*.test.ts' 'src/lib/ielts/mock/testlar/*.test.ts' 'src/lib/ai-academy/testlar/*.test.ts'",
+    "test": "node --test 'src/lib/navigator/testlar/*.test.ts' 'src/lib/ielts/reading/testlar/*.test.ts' 'src/lib/ielts/writing/testlar/*.test.ts' 'src/lib/testlar/*.test.ts' 'src/lib/topAdmission/testlar/*.test.ts' 'src/lib/ielts/kalkulyator/testlar/*.test.ts' 'src/lib/ielts/mock/testlar/*.test.ts' 'src/lib/ai-academy/testlar/*.test.ts' src/lib/community/domain.test.ts",
     "validate:tests": "node scripts/ielts-testlarni-tekshir.ts",
     "savol:tekshir": "node scripts/savol-tekshir.mjs",
     "savol:korib-chiq": "node scripts/savol-korib-chiq.mjs",
@@ -43,7 +43,8 @@
     "malumot:tadqiqot": "node scripts/malumot/tadqiqot-import.ts",
     "malumot:grant-qa": "python3 scripts/malumot/grant-qa.py",
     "malumot:grant-qa-sinov": "python3 scripts/malumot/grant-qa-sinov.py",
-    "a11y": "node scripts/a11y.mjs"
+    "a11y": "node scripts/a11y.mjs",
+    "community:sinov": "node --test src/lib/community/domain.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.1",
