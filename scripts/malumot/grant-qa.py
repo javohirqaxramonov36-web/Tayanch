@@ -250,6 +250,32 @@ def ariza_tolov_turi_ui(grant, as_of):
     return "nomalum"
 
 
+def route_fee_ui(route, as_of):
+    """Mirror routeFee(): known paid dominates; unknown cannot become free."""
+    result = []
+    for key in ("universitet_tolovi", "grant_tolovi"):
+        comp = route.get(key) or {}
+        toifa, izoh = comp.get("toifa"), comp.get("izoh")
+        if not ts_yangi_fakt(toifa, as_of) or not toifa.get("manba_iborasi") or not ts_yangi_fakt(izoh, as_of) or not izoh.get("manba_iborasi"):
+            result.append("nomalum")
+        elif toifa.get("qiymat") == "talab_qilinmaydi":
+            result.append("bepul")
+        else:
+            result.append(ariza_tolov_turi_ui({"ariza_toifasi": toifa}, as_of))
+    return next(k for k in ("pullik", "nomalum", "imtiyoz", "bepul") if k in result)
+
+
+def route_full_ui(route, as_of):
+    fact = route.get("toliq_qoplaydi")
+    return bool(not route.get("kuzatuv") and ts_yangi_fakt(fact, as_of) and fact.get("manba_iborasi") and fact.get("qiymat") is True)
+
+
+def route_rows(grant, as_of):
+    return [{"slug": r["slug"], "hostlar": [h["davlat"] for h in r.get("hostlar", [])],
+             "fee": route_fee_ui(r, as_of), "intake": qabul_holati_ui(r.get("grant_qabuli"), as_of),
+             "full": route_full_ui(r, as_of)} for r in grant.get("yonalishlar", [])]
+
+
 def toliq_qoplaydi_ui(grant):
     """Mirror toliqQoplaydimi() in grantKatalog.ts."""
     f = grant.get("toliq_qoplaydi")
@@ -569,19 +595,44 @@ def analyze_grants(grants, as_of):
         "active_fee_classification": {k: 0 for k in TOLOV_TURLARI_ORDER},
         "active_intake_status": {k: 0 for k in QABUL_HOLATLARI_ORDER},
         "active_full_funding": {"true": 0, "false": 0},
+        "route_parents": {}, "route_filter_fee_counts": {k:0 for k in TOLOV_TURLARI_ORDER},
+        "route_filter_intake_counts": {k:0 for k in QABUL_HOLATLARI_ORDER},
     }
     for grant in sorted(grants, key=lambda g: g["slug"]):
         active = catalog_active(grant)
         if active:
             active_count += 1
-            fee = ariza_tolov_turi_ui(grant, as_of)
+            rows = route_rows(grant, as_of)
+            if rows:
+                ui_summary["route_parents"][grant["slug"]] = rows
+                # Parent route labels can be mixed. Filter counts are non-exclusive, counted once per parent.
+                for fee in {r["fee"] for r in rows}:
+                    ui_summary["route_filter_fee_counts"][fee] += 1
+                for intake in {r["intake"] for r in rows}:
+                    ui_summary["route_filter_intake_counts"][intake] += 1
+                fee = rows[0]["fee"] if all(r["fee"] == rows[0]["fee"] for r in rows) else "nomalum"
+                intake = rows[0]["intake"] if all(r["intake"] == rows[0]["intake"] for r in rows) else "tekshirilmoqda"
+                full = any(r["full"] for r in rows)
+            else:
+                fee = ariza_tolov_turi_ui(grant, as_of)
+                intake = qabul_holati_ui(grant.get("qabul_holati"), as_of)
+                full = toliq_qoplaydi_ui(grant)
             ui_summary["active_fee_classification"][fee] += 1
-            intake = qabul_holati_ui(grant.get("qabul_holati"), as_of)
             ui_summary["active_intake_status"][intake] += 1
-            full = toliq_qoplaydi_ui(grant)
             ui_summary["active_full_funding"]["true" if full else "false"] += 1
-        for fn in (fee_issue, intake_issue, language_issue, missing_evidence_issue,
-                   funding_schema_issue, funding_review_issue):
+        rows = route_rows(grant, as_of)
+        if rows:
+            fee_unknown = [r["slug"] for r in rows if r["fee"] == "nomalum"]
+            intake_unknown = [r["slug"] for r in rows if r["intake"] == "tekshirilmoqda"]
+            if fee_unknown:
+                issues.append(make_issue(grant["slug"], "unknown_admission_fee", "unknown", "Route-specific fee unknown; not zero: " + ", ".join(fee_unknown), ["yonalishlar"], {"routes": fee_unknown}))
+            if intake_unknown:
+                issues.append(make_issue(grant["slug"], "unknown_intake_status", "pending", "Route-specific intake not confirmed: " + ", ".join(intake_unknown), ["yonalishlar"], {"routes": intake_unknown}))
+            unknown_lang = [r["slug"] for r in grant.get("yonalishlar", []) if get_fact(r,"oqish_tili",as_of)["state"] != "verified"]
+            if unknown_lang:
+                issues.append(make_issue(grant["slug"], "unknown_teaching_language", "unknown", "Route-specific language not confirmed: " + ", ".join(unknown_lang), ["yonalishlar"], {"routes": unknown_lang}))
+        for fn in ((missing_evidence_issue, funding_schema_issue, funding_review_issue) if rows else
+                   (fee_issue, intake_issue, language_issue, missing_evidence_issue, funding_schema_issue, funding_review_issue)):
             issue = fn(grant, as_of)
             if issue:
                 issues.append(issue)
@@ -670,6 +721,9 @@ def format_stdout(report):
         "%s=%d" % (k, ui["active_intake_status"][k]) for k in QABUL_HOLATLARI_ORDER))
     lines.append("active full funding (toliqQoplaydimi): true=%d, false=%d" % (
         ui["active_full_funding"]["true"], ui["active_full_funding"]["false"]))
+    lines.append("Multi-country route parents (non-exclusive route filter counts): %d" % len(ui.get("route_parents", {})))
+    for slug, rows in ui.get("route_parents", {}).items():
+        lines.append("  %s: %s" % (slug, ", ".join("%s=%s/%s" % (r["slug"], r["fee"], r["intake"]) for r in rows)))
     lines.append("=== strict QA backlog (unknown fee detail/unknown facts/evidence/review rows) ===")
     lines.append("totals by category (affected grants):")
     for c in CATEGORY_ORDER:

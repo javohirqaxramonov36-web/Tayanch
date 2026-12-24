@@ -20,7 +20,7 @@ const today = toshkentBugun();
 const entries = await getCollection('grantlar');
 const guides = new Map(entries.map(e=>[e.data.slug,e.data.qollanma?.rasmiy_havolalar ?? []]));
 const approved: Program[] = entries.map(e => ({ ...e.data, davlat: e.data.davlat && typeof e.data.davlat === 'object' && 'id' in e.data.davlat ? String(e.data.davlat.id) : String(e.data.davlat) }) as unknown as GrantKirish & { rasmiy_havola: string })
-  .filter(g => grantKorinadimi(g) && !STARTER_PROGRAMS.some(p => p.id === g.slug))
+  .filter(g => grantKorinadimi(g) && g.turi !== 'xalqaro' && !STARTER_PROGRAMS.some(p => p.id === g.slug))
   .map(g => {
     const q = deadlineSanasi(g.qabul_muddati);
     const d = q && (!deadlineSanasi(g.deadline) || q < deadlineSanasi(g.deadline)!) ? q : deadlineSanasi(g.deadline);

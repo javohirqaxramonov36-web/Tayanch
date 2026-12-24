@@ -21,6 +21,7 @@ import {
   qolganKunBelgisi, katalogSaralash, katalogGuruh, KATALOG_GURUH_NOMLARI, umumiyManba, type GrantKirish,
 } from '../../../../lib/topAdmission/grantKatalog';
 import { TOLOV_TURLARI, TOLOV_MATNI, QABUL_HOLATLARI, QABUL_MATNI, qabulHolati } from '../../../../lib/topAdmission/arizaHolati';
+import { routeNormalize, routeFresh, ROUTE_MIXED } from '../../../../lib/topAdmission/grantYonalish';
 import { EHTIYOJ_IZOHI } from '../../../../lib/topAdmission/universitetMoslik';
 import { toshkentBugun } from '../../../../lib/muddat';
 import { yol } from '../../../../lib/yol';
@@ -35,7 +36,7 @@ const univNomlari = new Map((await getCollection('universitetlar')).map((e) => [
 const grantlar = (await getCollection('grantlar'))
   .map((e) => {
     const d = e.data;
-    const kirish = { ...d, davlat: refId(d.davlat)!, universitet: refId(d.universitet) } as unknown as GrantKirish & {
+    const kirish = { ...d, davlat: refId(d.davlat) ?? '', universitet: refId(d.universitet), yonalishlar: routeNormalize(d.yonalishlar) } as unknown as GrantKirish & {
       universitet?: string; rasmiy_havola: string; qollanma?: {rasmiy_havolalar?: {nom:string;url:string}[]}; tadqiqot?: { talablar: FaktT; qoladigan_xarajat: FaktT; majburiyat: FaktT };
     };
     return kirish;
@@ -46,7 +47,7 @@ const grantlar = (await getCollection('grantlar'))
     const ichki = ichkiSahifa(g);
     return {
       g, xulosa,
-      davlatNom: davlatNomlari.get(g.davlat) ?? g.davlat,
+      davlatNom: g.yonalishlar?.length ? [...new Set(g.yonalishlar.flatMap(r=>r.hostlar.map(h=>davlatNomlari.get(h.davlat) ?? h.davlat)))].join(', ') : davlatNomlari.get(g.davlat) ?? g.davlat,
       univNom: g.universitet ? univNomlari.get(g.universitet) : undefined,
       ichki: ichki ? { href: yol(ichki.yol), nomi: ichki.nomi } : undefined,
       otgan: muddatHolati(xulosa.sana, bugun) === 'otgan',
@@ -60,10 +61,10 @@ const tartibli = katalogSaralash(grantlar.map((x) => ({ ...x, ...x.xulosa })), b
 const boshHolat = tartibli.length === 0;
 
 // Filtrdagi davlatlar: faqat ko'rinadigan granti bor davlatlar, alifbo tartibida.
-const filtrDavlatlar = [...new Map(tartibli.map((x) => [x.g.davlat, x.davlatNom])).entries()]
+const filtrDavlatlar = [...new Map(tartibli.flatMap(x => x.g.yonalishlar?.length ? x.g.yonalishlar.flatMap(r=>r.hostlar.filter(h=>routeFresh(h.dalil,bugun)).map(h=>[h.davlat,davlatNomlari.get(h.davlat) ?? h.davlat] as [string,string])) : [[x.g.davlat,x.davlatNom] as [string,string]])).entries()]
   .map(([slug, nom]) => ({ slug, nom }))
   .sort((a, b) => a.nom.localeCompare(b.nom, 'uz'));
-const toliqBor = tartibli.some((x) => x.xulosa.toliq && !x.xulosa.kuzatuv);
+const toliqBor = tartibli.some(x => (x.xulosa.toliq && !x.xulosa.kuzatuv) || x.g.yonalishlar?.some(r=> !r.kuzatuv && r.toliq_qoplaydi?.qiymat===true && routeFresh(r.toliq_qoplaydi,bugun)));
 const kuzatuvBor = tartibli.some((x) => x.xulosa.kuzatuv);
 
 const deadlineFormat = (q: FaktT['qiymat']) => (typeof q === 'string' ? sanaMatni(q) : String(q ?? ''));
@@ -178,7 +179,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
             {kartalar.map(({ g, xulosa, davlatNom, univNom, ichki, otgan, qolgan, manba }) => (
             <li class:list={['gk-karta', {'gk-yakka': kartalar.length === 1}]} data-slug={g.slug} data-nom={xulosa.nom} data-sana={xulosa.sana ?? ''}
               data-turi={g.turi} data-davlat={g.davlat} data-daraja={g.daraja} data-toliq={xulosa.toliq ? '1' : ''} data-kuzatuv={xulosa.kuzatuv ? '1' : ''}
-              data-ariza-toifa={JSON.stringify(g.ariza_toifasi ?? null)} data-qabul-sikl={JSON.stringify(g.qabul_holati ?? null)} data-uni-qabul={JSON.stringify(g.universitet_qabuli ?? null)}>
+              data-yonalishlar={JSON.stringify(g.yonalishlar ?? [])} data-ariza-toifa={JSON.stringify(g.ariza_toifasi ?? null)} data-qabul-sikl={JSON.stringify(g.qabul_holati ?? null)} data-uni-qabul={JSON.stringify(g.universitet_qabuli ?? null)}>
               <div class="gk-karta-bosh">
                 <h2 class="gk-karta-nom" tabindex="-1">{xulosa.nom}</h2>
                 <span class="gk-belgi gk-belgi-otgan" data-otgan hidden={!otgan}>{MUDDAT_OTGAN_MATNI}</span>
@@ -189,6 +190,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
                 <span class="yorliq">{DARAJA_MATNI[g.daraja]}</span>
                 {xulosa.kuzatuv ? <span class="gk-belgi gk-belgi-otgan">Tekshirilmoqda</span> : xulosa.toliq && <span class="gk-belgi gk-belgi-toliq">Toʻliq qoplaydi</span>}
               </p>
+              {g.yonalishlar?.length ? <p class="gk-kichik gk-sust" data-route-summary>{g.yonalishlar.length} ta tekshirilgan yoʻnalish (barcha mavjud dasturlar emas). Davlat, toʻlov va qabul filtrlari bir yoʻnalishga birgalikda mos kelishi kerak. <a href={ichki?.href}>Yoʻnalishlarni koʻrish</a><span class="gk-kichik" data-route-matches></span></p> : null}
               {univNom && <p class="gk-kichik gk-sust gk-univ">{univNom}</p>}
               <dl class="gk-maydonlar">
                 <div>
@@ -214,7 +216,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
                 </div>
                 {g.qabul_muddati && <div><dt>Universitetga qabul muddati</dt><dd><Fakt fakt={g.qabul_muddati} format={deadlineFormat} metasiz={!!manba} /></dd></div>}
                 <div><dt>Grant qabuli</dt><dd>
-                  <span class="gk-belgi gk-status" data-qabul-belgi>{QABUL_MATNI[xulosa.qabul ?? 'tekshirilmoqda']}</span>
+                  <span class="gk-belgi gk-status" data-qabul-belgi>{g.yonalishlar?.length ? ROUTE_MIXED : QABUL_MATNI[xulosa.qabul ?? 'tekshirilmoqda']}</span>
                   {g.qabul_holati && <>
                     <Fakt fakt={g.qabul_holati.sikl}/>
                     {g.qabul_holati.boshlanishi && <span class="gk-kichik">{g.qabul_holati.keyingi?.length ? "Birinchi oyna: " : "Ochilishi: "}<Fakt fakt={g.qabul_holati.boshlanishi} format={deadlineFormat}/></span>}
@@ -224,7 +226,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
                   {g.universitet_qabuli && <span class="gk-kichik">Universitet qabuli: <strong data-uni-qabul-belgi>{QABUL_MATNI[qabulHolati(g.universitet_qabuli, bugun)]}</strong> · <a href={g.universitet_qabuli.holat.source_url}>Manba</a></span>}
                 </dd></div>
                 <div><dt>Ariza toʻlovi</dt><dd>
-                  <span class="gk-belgi gk-status" data-tolov-belgi>{TOLOV_MATNI[xulosa.tolov ?? 'nomalum']}</span>
+                  <span class="gk-belgi gk-status" data-tolov-belgi>{g.yonalishlar?.length ? ROUTE_MIXED : TOLOV_MATNI[xulosa.tolov ?? 'nomalum']}</span>
                   <Fakt fakt={g.ariza_tolovi} metasiz={!!manba} />
                   {g.ariza_xarajatlari && <details class="gk-xarajat">
                     <summary>Ariza va oldindan xarajatlar</summary>
@@ -298,6 +300,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
   } from '../../../../lib/topAdmission/grantKatalog';
   import { toshkentBugun } from '../../../../lib/muddat';
   import { arizaTolovTuri, qabulHolati, TOLOV_TURLARI, QABUL_HOLATLARI, TOLOV_MATNI, QABUL_MATNI, type TolovTuri, type QabulHolati } from '../../../../lib/topAdmission/arizaHolati';
+  import { routeNormalize, routeFee, mixedStatus, routeMatches, ROUTE_MIXED } from '../../../../lib/topAdmission/grantYonalish';
   import { GRANT_SAQLASH_KALIT, KORSATISH_QADAMI, qolganKunBelgisi } from '../../../../lib/topAdmission/grantKatalog';
   import { shortlistAlmashtir, shortlistTozala, type ShortlistYozuv } from '../../../../lib/topAdmission/universitetMoslik';
   import { holatOqi, holatYoz, importQil, sinxronHolati, sinxronSoroviniKut } from '../../../../lib/holat';
@@ -310,6 +313,8 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
     const bugun = toshkentBugun();
     const xlar = [...royxat.querySelectorAll<HTMLLIElement>('li[data-slug]')].map((el) => ({
       el,
+      bugun,
+      yonalishlar: routeNormalize(JSON.parse(el.dataset.yonalishlar ?? '[]')),
       slug: el.dataset.slug!,
       nom: el.dataset.nom!,
       sana: el.dataset.sana || null,
@@ -355,8 +360,8 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
       const tolovBelgi = x.el.querySelector<HTMLElement>('[data-tolov-belgi]');
       const qabulBelgi = x.el.querySelector<HTMLElement>('[data-qabul-belgi]');
       const uniBelgi = x.el.querySelector<HTMLElement>('[data-uni-qabul-belgi]');
-      if (tolovBelgi) tolovBelgi.textContent = TOLOV_MATNI[x.tolov];
-      if (qabulBelgi) qabulBelgi.textContent = QABUL_MATNI[x.qabul];
+      if (tolovBelgi) { const v=mixedStatus(x.yonalishlar.map(r=>routeFee(r,bugun))); tolovBelgi.textContent=v==='yonalishga_qarab' ? ROUTE_MIXED : v ? TOLOV_MATNI[v] : TOLOV_MATNI[x.tolov]; }
+      if (qabulBelgi) { const v=mixedStatus(x.yonalishlar.map(r=>qabulHolati(r.grant_qabuli,bugun))); qabulBelgi.textContent=v==='yonalishga_qarab' ? ROUTE_MIXED : v ? QABUL_MATNI[v] : QABUL_MATNI[x.qabul]; }
       if (uniBelgi) uniBelgi.textContent = QABUL_MATNI[qabulHolati(JSON.parse(x.el.dataset.uniQabul ?? 'null'), bugun)];
       x.otganBelgi.hidden = muddatHolati(x.sana, bugun) !== 'otgan';
       const q = qolganKunBelgisi(x.sana, bugun);
@@ -399,6 +404,8 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
         x.saqlash.setAttribute('aria-pressed', String(bor));
         x.saqlashMatn.textContent = bor ? 'Saqlangan' : 'Saqlash';
         const mos = filtrdanOtadimi(x, h) && (!faqatSaqlangan || bor);
+        const matched=x.el.querySelector<HTMLElement>('[data-route-matches]');
+        if(matched) { const rs=x.yonalishlar.filter(r=>routeMatches(r,h,bugun)); matched.textContent=filtrBormi(h) && mos ? ' · Mos yoʻnalish: '+rs.map(r=>r.nom).join('; ') : ''; }
         if (mos) n++;
         x.el.hidden = !mos || n > korsat;
         if (!x.el.hidden && sarlavha) sarlavha.hidden = false;

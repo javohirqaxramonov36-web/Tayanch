@@ -1,0 +1,36 @@
+---
+import Fakt from './Fakt.astro';
+import { routeFee, type GrantYonalish } from '../../lib/topAdmission/grantYonalish';
+import { qabulHolati, TOLOV_MATNI, QABUL_MATNI, type QabulSikli } from '../../lib/topAdmission/arizaHolati';
+import { type Fakt as FaktT, sanaMatni } from '../../lib/topAdmission/fakt';
+const { routes, names, today }=Astro.props as {routes: GrantYonalish[]; names: Map<string,string>; today:string};
+const fmt=(v:FaktT['qiymat'])=>typeof v==='string'?sanaMatni(v):String(v??'');
+const gates=(r:GrantYonalish):{label:string;value:QabulSikli|undefined}[]=>[{label:'Universitet qabuli',value:r.universitet_qabuli},{label:'Nominatsiya / oldindan tanlov',value:r.nominatsiya},{label:'Grant qabuli',value:r.grant_qabuli}];
+---
+<section id="yonalishlar" class="gq-bolim" aria-labelledby="yonalishlar-h" data-route-list>
+  <h2 id="yonalishlar-h">Tasdiqlangan yoʻnalishlar</h2>
+  <p class="gq-matn">Bu barcha hostlar roʻyxati emas. Har bir yoʻnalishning manzili, toʻlovi va bosqichlari alohida. Qabuldan oldingi xarajatlar grant qoplashidan farq qiladi. Admission Tracker importi hozircha yoʻnalish tanlovini qoʻllamaydi.</p>
+  {routes.map(r=><details class="adm-karta" data-route={r.slug} open>
+    <summary><strong>{r.nom}</strong> · {TOLOV_MATNI[routeFee(r,today)]} · {QABUL_MATNI[qabulHolati(r.grant_qabuli,today)]}</summary>
+    <dl class="adm-qatorlar">
+      <div><dt>Host mamlakat(lar)</dt><dd><ol>{r.hostlar.map(h=><li>{names.get(h.davlat)??h.davlat} — <Fakt fakt={h.dalil}/></li>)}</ol>{r.harakat==='majburiy_mobillik'&&<p>Majburiy mobillik: bir dastur ichidagi hostlar; yakuniy bosqich joylashuvi uchun rasmiy reja tekshiriladi.</p>}</dd></div>
+      <div><dt>Fuqarolik</dt><dd><Fakt fakt={r.fuqarolik}/></dd></div>
+      <div><dt>Til talabi</dt><dd><Fakt fakt={r.oqish_tili}/></dd></div>
+      <div><dt>Rezidentlik va boshqa talablar</dt><dd><Fakt fakt={r.rezidentlik}/></dd></div>
+      <div><dt>Universitet arizasi</dt><dd><Fakt fakt={r.universitet_tolovi.izoh}/></dd></div>
+      <div><dt>Grant arizasi</dt><dd><Fakt fakt={r.grant_tolovi.izoh}/></dd></div>
+      <div><dt>Oldindan xarajatlar</dt><dd><Fakt fakt={r.oldindan}/></dd></div>
+      {gates(r).map(g=><div><dt>{g.label}</dt><dd>{g.value ? <><strong>{QABUL_MATNI[qabulHolati(g.value,today)]}</strong> · <Fakt fakt={g.value.sikl}/><p>Ochilishi: <Fakt fakt={g.value.boshlanishi} format={fmt}/> · Yakuni: <Fakt fakt={g.value.yakuni} format={fmt}/></p></> : <Fakt fakt={null}/>}</dd></div>)}
+      <div><dt>Nimani qoplaydi</dt><dd><Fakt fakt={r.nimani_qoplaydi}/></dd></div>
+      {r.izoh&&<div><dt>Izoh</dt><dd><Fakt fakt={r.izoh}/></dd></div>}
+      {r.ariza_havola&&<div><dt>Rasmiy ariza yoʻli</dt><dd><a href={r.ariza_havola} rel="noopener">Rasmiy sahifa: {r.nom}</a></dd></div>}
+    </dl>
+  </details>)}
+</section>
+<style>
+  [data-route] { margin-block: var(--space-3); padding: var(--space-3); }
+  [data-route] summary { cursor: pointer; margin-block-end: var(--space-2); }
+  [data-route] dd { min-width:0; overflow-wrap:anywhere; }
+  [data-route] ol { padding-inline-start: var(--space-4); }
+  [data-route] p { margin-block: var(--space-2); }
+</style>
