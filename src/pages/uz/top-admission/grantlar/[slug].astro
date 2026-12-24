@@ -22,6 +22,8 @@ import { arizaTolovTuri, qabulHolati, TOLOV_MATNI, QABUL_MATNI, type QabulSikli 
 import { EHTIYOJ_IZOHI } from '../../../../lib/topAdmission/universitetMoslik';
 import { toshkentBugun } from '../../../../lib/muddat';
 import { yol } from '../../../../lib/yol';
+import GrantYonalishlar from '../../../../components/topAdmission/GrantYonalishlar.astro';
+import { routeNormalize, ROUTE_MIXED } from '../../../../lib/topAdmission/grantYonalish';
 import AdmHero from '../../../../components/topAdmission/AdmHero.astro';
 import '../../../../styles/adm.css';
 
@@ -38,8 +40,10 @@ if (!kirish) throw new Error(`grantlar: '${id}' topilmadi`);
 const g = kirish.data;
 const q = g.qollanma as unknown as Qollanma;
 const davlatId = typeof g.davlat === 'object' && g.davlat && 'id' in g.davlat ? String(g.davlat.id) : String(g.davlat);
-const davlat = await getEntry('davlatlar', davlatId);
-const davlatNom = davlat?.data.nom_uz ?? davlatId;
+const routes=routeNormalize(g.yonalishlar);
+const names=new Map((await getCollection('davlatlar')).map(e=>[e.id,e.data.nom_uz]));
+const davlat = g.davlat ? await getEntry('davlatlar', davlatId) : undefined;
+const davlatNom = routes.length ? 'Yoʻnalishlarda ko‘rsatilgan host mamlakatlar' : davlat?.data.nom_uz ?? davlatId;
 
 const bugun = toshkentBugun();
 const nimaniQoplaydi = g.nimani_qoplaydi as FaktT;
@@ -72,16 +76,17 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
 
     <AdmHero id="gq-sarlavha" yorliq="Grant qo'llanmasi" sarlavha={g.nom} katta={false}>
       <dl class="adm-qatorlar gq-maydon">
-        <div><dt>Turi</dt><dd>{g.turi === 'davlat' ? 'Davlat granti' : 'Universitet granti'}</dd></div>
+        <div><dt>Turi</dt><dd>{g.turi === 'xalqaro' ? 'Xalqaro dastur' : g.turi === 'davlat' ? 'Davlat granti' : 'Universitet granti'}</dd></div>
         <div><dt>Daraja</dt><dd>{DARAJA_MATNI[g.daraja as Daraja]}</dd></div>
         <div><dt>Davlat</dt><dd>{davlatNom}</dd></div>
-        <div><dt>Ariza toʻlov turi</dt><dd>{TOLOV_MATNI[arizaTolovTuri(g.ariza_toifasi as FaktT | undefined, bugun)]}</dd></div>
+        <div><dt>Ariza toʻlov turi</dt><dd>{routes.length ? ROUTE_MIXED : TOLOV_MATNI[arizaTolovTuri(g.ariza_toifasi as FaktT | undefined, bugun)]}</dd></div>
+        {routes.length>0 && <div><dt>Homiy</dt><dd><Fakt fakt={g.homiy as FaktT}/></dd></div>}
         {g.ariza_xarajatlari && <>
           <div><dt>Universitet arizasi</dt><dd><Fakt fakt={g.ariza_xarajatlari.universitet as FaktT | undefined}/></dd></div>
           <div><dt>Grant arizasi</dt><dd><Fakt fakt={g.ariza_xarajatlari.grant as FaktT | undefined}/></dd></div>
           <div><dt>Oldindan xarajatlar</dt><dd><Fakt fakt={g.ariza_xarajatlari.oldindan as FaktT | undefined}/></dd></div>
         </>}
-        <div><dt>Grant qabuli</dt><dd>{QABUL_MATNI[qabulHolati(g.qabul_holati as QabulSikli | undefined, bugun)]} {g.qabul_holati && <Fakt fakt={g.qabul_holati.sikl as FaktT}/>}</dd></div>
+        <div><dt>Grant qabuli</dt><dd>{routes.length ? ROUTE_MIXED : QABUL_MATNI[qabulHolati(g.qabul_holati as QabulSikli | undefined, bugun)]} {g.qabul_holati && <Fakt fakt={g.qabul_holati.sikl as FaktT}/>}</dd></div>
         {g.qabul_holati?.boshlanishi && <div><dt>Grant arizasi ochilishi</dt><dd><Fakt fakt={g.qabul_holati.boshlanishi as FaktT} format={deadlineFormat}/></dd></div>}
         {g.universitet_qabuli && <div><dt>Universitet qabuli</dt><dd>{QABUL_MATNI[qabulHolati(g.universitet_qabuli as QabulSikli, bugun)]} <Fakt fakt={g.universitet_qabuli.sikl as FaktT}/></dd></div>}
         {g.ariza_tolovi && <div><dt>Ariza toʻlovi</dt><dd><Fakt fakt={g.ariza_tolovi as FaktT} /></dd></div>}
@@ -113,6 +118,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
 
     <div class="gq-ikki-ustun">
       <div class="gq-asosiy adm-karta">
+        {routes.length>0 && <GrantYonalishlar routes={routes} names={names} today={bugun}/>}
 
         <section id="kim" class="gq-bolim gq-bolim-birinchi" aria-labelledby="kim-h">
           <h2 id="kim-h">Kim topshira oladi</h2>

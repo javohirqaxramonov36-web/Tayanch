@@ -62,6 +62,8 @@ export function malumotniYig(ildiz: string = STANDART_ILDIZ): { yozuvlar: Yozuv[
       g.forEach((s, i) => tekshir('grantlar', `grant.davlat_grantlari.${i}`, s));
     } else if (y.kolleksiya === 'grantlar') {
       tekshir('davlatlar', 'davlat', y.data.davlat);
+      const routes = (y.data.yonalishlar as {hostlar?: {davlat:unknown}[]}[] | undefined) ?? [];
+      routes.forEach((r,i)=>r.hostlar?.forEach((h,j)=>tekshir('davlatlar', `yonalishlar.${i}.hostlar.${j}.davlat`,h.davlat)));
       if (y.data.universitet !== undefined) tekshir('universitetlar', 'universitet', y.data.universitet);
     } else {
       tekshir('davlatlar', 'davlat', y.data.davlat);

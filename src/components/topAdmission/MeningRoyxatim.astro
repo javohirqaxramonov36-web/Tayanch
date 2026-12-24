@@ -33,7 +33,7 @@ const unilar: Nomzod[] = (await getCollection('universitetlar')).map((e) => {
 });
 const grantlar: Nomzod[] = (await getCollection('grantlar'))
   .map((e) => ({ ...e.data, davlat: refId(e.data.davlat) }) as unknown as GrantKirish & { rasmiy_havola: string })
-  .filter((g) => grantKorinadimi(g) && !g.katalog_kuzatuv && g.daraja !== 'phd')
+  .filter((g) => grantKorinadimi(g) && g.turi !== 'xalqaro' && !g.katalog_kuzatuv && g.daraja !== 'phd')
   .map((g) => ({
     tur: 'grant', slug: g.slug, nom: g.nom, davlat: g.davlat, davlatNom: davlatNom.get(g.davlat) ?? g.davlat,
     daraja: g.daraja as Nomzod['daraja'], sana: deadlineSanasi(g.deadline), muddatMatn: matn(g.deadline), havola: g.rasmiy_havola, toliq: toliqQoplaydimi(g),

@@ -513,5 +513,22 @@ class CatalogQaTests(unittest.TestCase):
             self.assertEqual(stale_issues[0]["state"], "stale")
 
 
+class MultiCountryRouteTest(unittest.TestCase):
+    def test_route_fees_and_parent_overlap(self):
+        comp = lambda v: {"toifa": fact(v), "izoh": fact("fee details")}
+        a = {"slug":"paid","hostlar":[{"davlat":"tailand"}],"universitet_tolovi":comp("pullik"),"grant_tolovi":comp("nomalum")}
+        b = {"slug":"unknown","hostlar":[{"davlat":"yaponiya"}],"universitet_tolovi":comp("bepul"),"grant_tolovi":comp("nomalum")}
+        c = {"slug":"free","hostlar":[{"davlat":"niderlandiya"}],"universitet_tolovi":comp("bepul"),"grant_tolovi":comp("talab_qilinmaydi")}
+        self.assertEqual(qa.route_fee_ui(a,AS_OF),"pullik")
+        self.assertEqual(qa.route_fee_ui(b,AS_OF),"nomalum")
+        self.assertEqual(qa.route_fee_ui(c,AS_OF),"bepul")
+        g=clean_grant(yonalishlar=[a,b,c])
+        r=qa.analyze_grants([g],AS_OF)["ui_classifier_summary"]
+        self.assertEqual(r["active_in_catalog"],1)
+        self.assertEqual(len(r["route_parents"]["clean-grant"]),3)
+        self.assertEqual(r["route_filter_fee_counts"]["pullik"],1)
+        self.assertEqual(r["route_filter_fee_counts"]["nomalum"],1)
+        self.assertEqual(r["route_filter_fee_counts"]["bepul"],1)
+
 if __name__ == "__main__":
     unittest.main()

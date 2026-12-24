@@ -129,12 +129,32 @@ export const qollanmaSxema = z.strictObject({
 const qabulOynaSxema = z.strictObject({ sikl: matnFakt, holat: faktSxema(z.enum(QABUL_HOLATLARI)), boshlanishi: matnFakt.optional(), yakuni: matnFakt.optional() });
 const qabulSiklSxema = qabulOynaSxema.extend({ keyingi: z.array(qabulOynaSxema).optional() });
 
+export function grantYonalishSxema(countryRef: z.ZodType) {
+  const fee = z.strictObject({ toifa: faktSxema(z.enum([...TOLOV_TURLARI, 'talab_qilinmaydi'])), izoh: matnFakt });
+  return z.strictObject({
+    slug, nom: z.string().min(1), daraja: z.enum(['bakalavr', 'magistr', 'phd']),
+    harakat: z.enum(['bitta_host', 'majburiy_mobillik']),
+    hostlar: z.array(z.strictObject({ davlat: countryRef, dalil: matnFakt })).min(1),
+    fuqarolik: matnFakt.optional(), rezidentlik: matnFakt.optional(),
+    universitet_tolovi: fee, grant_tolovi: fee, oldindan: matnFakt.optional(), oqish_tili: matnFakt.optional(),
+    grant_qabuli: qabulSiklSxema.optional(), universitet_qabuli: qabulSiklSxema.optional(), nominatsiya: qabulSiklSxema.optional(),
+    nimani_qoplaydi: matnFakt, toliq_qoplaydi: haYoqFakt.optional(), kuzatuv: z.boolean().optional(),
+    ariza_havola: z.string().regex(HTTPS).optional(),
+    izoh: matnFakt.optional(),
+  }).superRefine((r,c) => {
+    if ((r.harakat === 'bitta_host' && r.hostlar.length !== 1) || (r.harakat === 'majburiy_mobillik' && r.hostlar.length < 2))
+      c.addIssue({code:'custom',path:['hostlar'],message:'Host marshruti turi bilan mos emas'});
+  });
+}
+
 export function grantSxema(ref: Ref) {
   return z.strictObject({
     slug,
     nom: z.string().min(1),
-    turi: z.enum(['davlat', 'universitet']),
-    davlat: ref('davlatlar'),
+    turi: z.enum(['davlat', 'universitet', 'xalqaro']),
+    davlat: ref('davlatlar').optional(),
+    homiy: matnFakt.optional(),
+    yonalishlar: z.array(grantYonalishSxema(ref('davlatlar'))).min(1).optional(),
     universitet: ref('universitetlar').optional(),
     daraja: z.enum(['bakalavr', 'magistr', 'ikkalasi', 'phd']),
     /** Rasmiy manba bor, lekin qabul sikli yoki qoplash shartlari hali aniqlashtirilmoqda. */
@@ -173,6 +193,10 @@ export function grantSxema(ref: Ref) {
       majburiyat: matnFakt,
     }).optional(),
   }).superRefine((g, ctx) => {
+    if (g.turi === 'xalqaro') {
+      if (!g.homiy || !g.yonalishlar?.length || g.davlat !== undefined || g.universitet !== undefined) ctx.addIssue({code:'custom',path:['yonalishlar'],message:'Xalqaro grant: homiy va aniq yoʻnalishlar majburiy, yagona davlat/universitet belgilanmaydi'});
+      if (g.yonalishlar && new Set(g.yonalishlar.map(r=>r.slug)).size !== g.yonalishlar.length) ctx.addIssue({code:'custom',path:['yonalishlar'],message:'Yoʻnalish sluglari takrorlanmasin'});
+    } else if (!g.davlat || g.yonalishlar || g.homiy) ctx.addIssue({code:'custom',path:['davlat'],message:'Bir davlatli grantda davlat majburiy; xalqaro yoʻnalishlar alohida turda'});
     if (g.toliq_ehtiyoj && g.toliq_qoplaydi?.qiymat === true) {
       ctx.addIssue({ code: 'custom', path: ['toliq_qoplaydi'], message: "to'liq ehtiyojga asoslangan yordamga \"to'liq qoplaydi\" qo'yilmaydi" });
     }
