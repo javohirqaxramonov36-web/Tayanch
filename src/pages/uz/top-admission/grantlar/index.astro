@@ -161,7 +161,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
             return kartalar.length > 0 && <>
             <li class="gk-guruh-sarlavha" data-guruh={guruh}><h2>{nom}</h2></li>
             {kartalar.map(({ g, xulosa, davlatNom, univNom, ichki, otgan, qolgan, manba }) => (
-            <li class="gk-karta" data-slug={g.slug} data-nom={xulosa.nom} data-sana={xulosa.sana ?? ''}
+            <li class:list={['gk-karta', {'gk-yakka': kartalar.length === 1}]} data-slug={g.slug} data-nom={xulosa.nom} data-sana={xulosa.sana ?? ''}
               data-turi={g.turi} data-davlat={g.davlat} data-daraja={g.daraja} data-toliq={xulosa.toliq ? '1' : ''} data-kuzatuv={xulosa.kuzatuv ? '1' : ''}>
               <div class="gk-karta-bosh">
                 <h2 class="gk-karta-nom" tabindex="-1">{xulosa.nom}</h2>
@@ -182,7 +182,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
                     {g.toliq_ehtiyoj && <span class="gk-izoh">{EHTIYOJ_IZOHI}</span>}
                   </dd>
                 </div>
-                {xulosa.toliq && !xulosa.kuzatuv && g.toliq_qoplaydi && (
+                {xulosa.toliq && !xulosa.kuzatuv && g.toliq_qoplaydi && g.toliq_qoplaydi.source_url !== g.nimani_qoplaydi.source_url && (
                   <div>
                     <dt>Toʻliq qoplaydi</dt>
                     <dd><Fakt fakt={g.toliq_qoplaydi} metasiz={!!manba} /></dd>
@@ -228,7 +228,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
                 </p>
               )}
               <div class="gk-havolalar">
-                {officialAdmissionLinks(g.slug,g.rasmiy_havola,g.qollanma?.rasmiy_havolalar).slice(0,4).map(l => <a class="gk-havola" href={l.url} target="_blank" rel="noopener noreferrer">{officialLinkLabel(l)}<span class="gk-sr">: {xulosa.nom} (yangi oyna)</span></a>)}
+                {officialAdmissionLinks(g.slug,g.rasmiy_havola,g.qollanma?.rasmiy_havolalar).slice(0,g.qollanma && ichki ? 1 : 4).map(l => <a class:list={['gk-havola', {'gk-apply':l.kind === 'application'}]} href={l.url} target="_blank" rel="noopener noreferrer">{officialLinkLabel(l)}<span class="gk-sr">: {xulosa.nom} (yangi oyna)</span></a>)}
                 {ichki && <a class="gk-ichki" href={ichki.href}>{ichki.nomi}<span class="gk-sr">: {xulosa.nom}</span></a>}
                 <button type="button" class="gk-saqlash" data-saqlash aria-pressed="false" hidden>
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
@@ -353,6 +353,12 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
         x.el.hidden = !mos || n > korsat;
         if (!x.el.hidden && sarlavha) sarlavha.hidden = false;
       }
+      const guruhSoni = new Map<number, number>();
+      for (const x of xlar) if (!x.el.hidden) {
+        const g = katalogGuruh(x);
+        guruhSoni.set(g, (guruhSoni.get(g) ?? 0) + 1);
+      }
+      for (const x of xlar) x.el.classList.toggle('gk-yakka', !x.el.hidden && guruhSoni.get(katalogGuruh(x)) === 1);
       const filtrlangan = filtrBormi(h) || faqatSaqlangan;
       soni.textContent = filtrlangan ? `${xlar.length} tadan ${n} ta grant` : `${n} ta grant`;
       royxat.hidden = n === 0;
@@ -505,6 +511,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
     padding: var(--card-pad); background: var(--card-bg); border: 1px solid var(--card-border);
     border-radius: var(--card-radius); box-shadow: var(--card-shadow);
   }
+  .gk-karta.gk-yakka { grid-column: 1 / -1; }
   .gk-karta-bosh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
   .gk-karta-nom { margin: 0; font-size: var(--text-h3-size); line-height: var(--text-h3-lh); overflow-wrap: anywhere; }
   .gk-yorliqlar { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
@@ -517,7 +524,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
   .gk-maydonlar { margin: 0; display: grid; gap: var(--space-3); }
   .gk-maydonlar > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
   .gk-maydonlar dt { font-size: var(--text-small-size); font-weight: var(--font-weight-bold); color: var(--color-text-secondary); }
-  .gk-maydonlar dd { margin: 0; min-width: 0; display: grid; gap: var(--space-1); }
+  .gk-maydonlar dd { margin: 0; min-width: 0; display: grid; gap: var(--space-1); font-size: var(--text-small-size); line-height: var(--text-small-lh); }
   .gk-izoh { font-size: var(--text-small-size); line-height: var(--text-small-lh); color: var(--color-text-secondary); }
   .gk-batafsil { border-top: 1px solid var(--color-border); padding-top: var(--space-2); }
   .gk-batafsil > summary {
@@ -551,6 +558,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
   .gk-sinxron-tugma { justify-self: start; }
   .gk-havolalar { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding-top: var(--space-2); }
   .gk-havolalar .gk-havola { min-height: var(--size-touch-min); display: inline-flex; align-items: center; }
+  .gk-havolalar .gk-apply { border-radius: var(--radius-full); padding: 0 var(--space-3); color: var(--color-adm-on-accent); background: var(--color-adm-accent); text-decoration: none; }
   .gk-ichki {
     display: inline-flex; align-items: center; min-height: var(--size-touch-min); padding: 0 var(--space-3);
     border: 1.5px solid var(--color-adm-accent-text); border-radius: var(--radius-full);
