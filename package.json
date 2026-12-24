@@ -41,6 +41,8 @@
     "malumot:tekshir": "node scripts/malumot/tekshir.ts",
     "malumot:tasdiq": "node scripts/malumot/tasdiq.ts",
     "malumot:tadqiqot": "node scripts/malumot/tadqiqot-import.ts",
+    "malumot:grant-qa": "python3 scripts/malumot/grant-qa.py",
+    "malumot:grant-qa-sinov": "python3 scripts/malumot/grant-qa-sinov.py",
     "a11y": "node scripts/a11y.mjs"
   },
   "dependencies": {
