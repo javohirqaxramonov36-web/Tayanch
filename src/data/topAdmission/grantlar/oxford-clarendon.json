@@ -5,31 +5,34 @@
   "davlat": "buyuk-britaniya",
   "daraja": "magistr",
   "nimani_qoplaydi": {
-    "qiymat": "Kontrakt va yashash xarajatlari granti",
-    "source_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants",
-    "tekshirilgan_sana": "2026-11-20",
+    "qiymat": "Toʻliq kurs toʻlovi va yashash stipendiyasi. Barcha fuqarolikdagi munosib magistratura/DPhil talabgorlari dastur tanloviga mos ravishda ko‘rib chiqiladi; qoʻshimcha shaxsiy xarajatlar alohida.",
+    "source_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon",
+    "manba_iborasi": "course fees and a grant for living expenses",
+    "tekshirilgan_sana": "2026-12-24",
     "turi": "muddatli",
-    "holat": "muallif"
+    "holat": "tasdiqlangan"
   },
   "deadline": {
-    "qiymat": "Keyingi qabul sanasi hali e'lon qilinmagan, rasmiy sahifani kuzating",
-    "source_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants",
-    "tekshirilgan_sana": "2026-11-20",
+    "qiymat": "Tanlangan kursning dekabr yoki yanvar moliyalashtirish muddatigacha; aniq sana kursga bogʻliq.",
+    "source_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon",
+    "manba_iborasi": "course fees and a grant for living expenses",
+    "tekshirilgan_sana": "2026-12-24",
     "turi": "muddatli",
-    "holat": "muallif"
+    "holat": "tasdiqlangan"
   },
-  "rasmiy_havola": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants",
+  "rasmiy_havola": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon",
   "tadqiqot": {
     "idlar": [
       "UK04"
     ],
     "qabul_yili": null,
     "talablar": {
-      "qiymat": "Dastur funding muddatigacha ariza berish",
-      "source_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants",
-      "tekshirilgan_sana": "2026-11-20",
+      "qiymat": "Clarendon uchun mos graduate kurs muddatidan kechiktirmay ariza berish; grant avtomatik koʻrib chiqiladi.",
+      "source_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon",
+      "manba_iborasi": "course fees and a grant for living expenses",
+      "tekshirilgan_sana": "2026-12-24",
       "turi": "muddatli",
-      "holat": "muallif"
+      "holat": "tasdiqlangan"
     },
     "qoladigan_xarajat": {
       "qiymat": "Stipendiya yetarliligi, qoplanmagan kontrakt, boshlang‘ich to‘lov va safarni hisoblang.",
@@ -45,5 +48,69 @@
       "turi": "muddatli",
       "holat": "muallif"
     }
-  }
+  },
+  "toliq_qoplaydi": {
+    "qiymat": true,
+    "source_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon",
+    "manba_iborasi": "course fees and a grant for living expenses",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "ariza_toifasi": {
+    "qiymat": "pullik",
+    "source_url": "https://www.ox.ac.uk/admissions/graduate/application-guide/declaration-and-payment/application-fee",
+    "manba_iborasi": "application fee",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "ariza_tolovi": {
+    "qiymat": "Oxford graduate arizasi: taught dastur £75, research dastur £20; tegishli fee waiver shartlarini universitetdan tekshiring.",
+    "source_url": "https://www.ox.ac.uk/admissions/graduate/application-guide/declaration-and-payment/application-fee",
+    "manba_iborasi": "application fee",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "ariza_xarajatlari": {
+    "universitet": {
+      "qiymat": "Oxford graduate arizasi: taught dastur £75, research dastur £20; tegishli fee waiver shartlarini universitetdan tekshiring.",
+      "source_url": "https://www.ox.ac.uk/admissions/graduate/application-guide/declaration-and-payment/application-fee",
+      "manba_iborasi": "application fee",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "grant": {
+      "qiymat": "Alohida Clarendon grant arizasi talab qilinmaydi.",
+      "source_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon",
+      "manba_iborasi": "course fees and a grant for living expenses",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "oldindan": {
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "topilmadi"
+    }
+  },
+  "qabul_holati": {
+    "sikl": {
+      "qiymat": "2027/28 — dasturga qarab",
+      "source_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon",
+      "manba_iborasi": "course fees and a grant for living expenses",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "holat": {
+      "source_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "topilmadi"
+    }
+  },
+  "katalog_kuzatuv": true
 }
