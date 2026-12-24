@@ -45,7 +45,7 @@ const qatorlar = (await getCollection('grantlar'))
           <span class="grant-nom">{g.nom}{qabul ? ' · Universitetga qabul' : ''}{g.katalog_kuzatuv ? ' · Tekshirilmoqda' : ''}</span>
           <span class="kichik sust">{davlatNom} · {TUR_MATNI[g.turi]} · {DARAJA_MATNI[g.daraja]}</span>
           <span class="kichik sust">
-            {fakt.source_url && <><a href={g.deadline.source_url}>Rasmiy manba</a> ({new URL(g.deadline.source_url).hostname}) · </>}
+            {fakt.source_url && <><a href={fakt.source_url}>Rasmiy manba</a> ({new URL(fakt.source_url).hostname}) · </>}
             Tekshirilgan: {sanaMatni(fakt.tekshirilgan_sana)} · <a href={katalog}>Katalogda koʻrish</a>
           </span>
         </li>

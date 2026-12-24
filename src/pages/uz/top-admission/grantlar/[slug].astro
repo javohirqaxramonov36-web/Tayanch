@@ -74,10 +74,10 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
         <div><dt>Turi</dt><dd>{g.turi === 'davlat' ? 'Davlat granti' : 'Universitet granti'}</dd></div>
         <div><dt>Daraja</dt><dd>{DARAJA_MATNI[g.daraja as Daraja]}</dd></div>
         <div><dt>Davlat</dt><dd>{davlatNom}</dd></div>
-        {g.ariza_tolovi && <div><dt>Ariza toʻlovi</dt><dd><Fakt fakt={g.ariza_tolovi} /></dd></div>}
-        {g.oqish_tili && <div><dt>Oʻqish tili</dt><dd><Fakt fakt={g.oqish_tili} /></dd></div>}
-        {g.muddat_izohi && <div><dt>Muddat izohi</dt><dd><Fakt fakt={g.muddat_izohi} /></dd></div>}
-        {g.qabul_muddati && <div><dt>Universitetga qabul muddati</dt><dd><Fakt fakt={g.qabul_muddati} format={deadlineFormat} /></dd></div>}
+        {g.ariza_tolovi && <div><dt>Ariza toʻlovi</dt><dd><Fakt fakt={g.ariza_tolovi as FaktT} /></dd></div>}
+        {g.oqish_tili && <div><dt>Oʻqish tili</dt><dd><Fakt fakt={g.oqish_tili as FaktT} /></dd></div>}
+        {g.muddat_izohi && <div><dt>Muddat izohi</dt><dd><Fakt fakt={g.muddat_izohi as FaktT} /></dd></div>}
+        {g.qabul_muddati && <div><dt>Universitetga qabul muddati</dt><dd><Fakt fakt={g.qabul_muddati as FaktT} format={deadlineFormat} /></dd></div>}
         {kuzatuv && <div><dt>Holati</dt><dd>Tekshirilmoqda: yangi qabul sikli, qoplash yoki boshqa shartlar hali aniqlashtiriladi.</dd></div>}
         <div><dt>Rasmiy sahifa</dt><dd><a href={g.rasmiy_havola} rel="noopener">{hostNomi(g.rasmiy_havola)}</a></dd></div>
       </dl>
