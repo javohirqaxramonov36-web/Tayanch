@@ -5,18 +5,20 @@
   "davlat": "buyuk-britaniya",
   "daraja": "bakalavr",
   "nimani_qoplaydi": {
-    "qiymat": "Xalqaro kontrakt va mukofotdagi tegishli qo‘llab-quvvatlash",
+    "qiymat": "Mos tanlangan talabalarga kontrakt/College fees, yashash, viza va IHS. Faqat Cambridge kollejidan taklif olingach, grant taklifi; avtomatik emas.",
     "source_url": "https://www.cambridgetrust.org/scholarship/cambridge-trust-global-impact-scholarship/",
-    "tekshirilgan_sana": "2026-11-20",
+    "manba_iborasi": "maintenance",
+    "tekshirilgan_sana": "2026-12-24",
     "turi": "muddatli",
-    "holat": "muallif"
+    "holat": "tasdiqlangan"
   },
   "deadline": {
-    "qiymat": "Keyingi qabul sanasi hali e'lon qilinmagan, rasmiy sahifani kuzating",
-    "source_url": "https://www.cambridgetrust.org/scholarship/cambridge-trust-global-impact-scholarship/",
-    "tekshirilgan_sana": "2026-11-20",
+    "qiymat": "Kollej orqali taklif etilgandan keyingi ariza; 2027 umumiy grant oynasi tasdiqlanmagan.",
+    "source_url": "https://www.cambridgetrust.org/undergraduate-applicants/",
+    "manba_iborasi": "undergraduate applicants",
+    "tekshirilgan_sana": "2026-12-24",
     "turi": "muddatli",
-    "holat": "muallif"
+    "holat": "tasdiqlangan"
   },
   "rasmiy_havola": "https://www.cambridgetrust.org/scholarship/cambridge-trust-global-impact-scholarship/",
   "tadqiqot": {
@@ -44,6 +46,58 @@
       "tekshirilgan_sana": "2026-11-20",
       "turi": "muddatli",
       "holat": "muallif"
+    }
+  },
+  "toliq_qoplaydi": {
+    "qiymat": true,
+    "source_url": "https://www.cambridgetrust.org/scholarship/cambridge-trust-global-impact-scholarship/",
+    "manba_iborasi": "maintenance",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "katalog_kuzatuv": true,
+  "qabul_holati": {
+    "sikl": {
+      "qiymat": "2027 Cambridge Trust, kollej taklifi orqali",
+      "source_url": "https://www.cambridgetrust.org/scholarship/cambridge-trust-global-impact-scholarship/",
+      "manba_iborasi": "Cambridge Trust Global Impact Scholarship",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "holat": {
+      "source_url": "https://www.cambridgetrust.org/scholarship/cambridge-trust-global-impact-scholarship/",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "topilmadi"
+    }
+  },
+  "ariza_toifasi": {
+    "source_url": "https://www.cambridgetrust.org/undergraduate-applicants/",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "topilmadi"
+  },
+  "ariza_xarajatlari": {
+    "universitet": {
+      "source_url": "https://www.cambridgetrust.org/undergraduate-applicants/",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "topilmadi"
+    },
+    "grant": {
+      "qiymat": "Kollej tanlovi/taklifi orqali; umumiy mustaqil grant arizasi yoʻli tasdiqlanmagan.",
+      "source_url": "https://www.cambridgetrust.org/scholarship/cambridge-trust-global-impact-scholarship/",
+      "manba_iborasi": "College",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "oldindan": {
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "topilmadi"
     }
   }
 }
