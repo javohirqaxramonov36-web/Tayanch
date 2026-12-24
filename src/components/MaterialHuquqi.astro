@@ -1,0 +1,12 @@
+---
+import { yol } from '../lib/yol';
+const { til = 'uz' } = Astro.props as { til?: 'uz' | 'en' };
+const shartlar = til === 'uz' ? '/uz/shartlar/#materiallar' : '/uz/sat/huquqiy/shartlar/#materiallar';
+---
+<p class="material-huquqi" lang={til}>
+  {til === 'uz' ? <>© 2026 Javohir Qaxramonov — Tayanch. Original darslar, savollar, izohlar, saralash, dizayn va kodga doir huquqlar saqlanadi. Rasmiy grant faktlariga egalik da’vo qilinmaydi; uchinchi tomon huquqlari saqlanadi. Shaxsiy ta’lim, havola va manbali qisqa iqtibos uchun ochiq. <a href={yol(shartlar)}>Materiallar va foydalanish qoidalari</a>.</> :
+    <>© 2026 Javohir Qaxramonov — Tayanch. Rights in original lessons, questions, explanations, curation, design and code are reserved. No ownership is claimed over official scholarship facts; third-party rights remain unchanged. Open for personal study, links and brief attributed quotations. <a href={yol(shartlar)}>Materials and use guidelines</a>.</>}
+</p>
+<style>
+  .material-huquqi { margin: 0; color: var(--matn-sust); font-size: var(--matn-kichik); line-height: 1.5; }
+</style>
