@@ -5,9 +5,9 @@
   "davlat": "buyuk-britaniya",
   "daraja": "bakalavr",
   "nimani_qoplaydi": {
-    "qiymat": "Mos tanlangan talabalarga kontrakt/College fees, yashash, viza va IHS. Faqat Cambridge kollejidan taklif olingach, grant taklifi; avtomatik emas.",
+    "qiymat": "Tanlangan xalqaro bakalavr uchun xalqaro kontrakt, College fee, bir kishiga mo‘ljallangan yillik yashash puli, talaba vizasi va Immigration Health Surcharge. Yuqori moliyaviy ehtiyoj va jiddiy to‘siqlarni yengganlik talab etiladi; kollej taklifidan keyin tanlov, avtomatik emas.",
     "source_url": "https://www.cambridgetrust.org/scholarship/cambridge-trust-global-impact-scholarship/",
-    "manba_iborasi": "maintenance",
+    "manba_iborasi": "Annual maintenance (sufficient for a single person)",
     "tekshirilgan_sana": "2026-12-24",
     "turi": "muddatli",
     "holat": "tasdiqlangan"
@@ -27,11 +27,12 @@
     ],
     "qabul_yili": null,
     "talablar": {
-      "qiymat": "Yuqori moliyaviy ehtiyoj va yengib o‘tilgan jiddiy to‘siqlar",
+      "qiymat": "Istalgan fan va kollej, overseas fee status, yuqori moliyaviy ehtiyoj, jiddiy to‘siqlarni yengganlik, avval Cambridge kollejidan qabul taklifi.",
       "source_url": "https://www.cambridgetrust.org/scholarship/cambridge-trust-global-impact-scholarship/",
-      "tekshirilgan_sana": "2026-11-20",
+      "manba_iborasi": "a high level of financial need",
+      "tekshirilgan_sana": "2026-12-24",
       "turi": "muddatli",
-      "holat": "muallif"
+      "holat": "tasdiqlangan"
     },
     "qoladigan_xarajat": {
       "qiymat": "Stipendiya yetarliligi, qoplanmagan kontrakt, boshlang‘ich to‘lov va safarni hisoblang.",
@@ -74,17 +75,21 @@
     }
   },
   "ariza_toifasi": {
-    "source_url": "https://www.cambridgetrust.org/undergraduate-applicants/",
+    "qiymat": "pullik",
+    "source_url": "https://www.ucas.com/faqs/what-is-the-application-fee-for-the-2027-cycle",
+    "manba_iborasi": "£34.50",
     "tekshirilgan_sana": "2026-12-24",
     "turi": "muddatli",
-    "holat": "topilmadi"
+    "holat": "tasdiqlangan"
   },
   "ariza_xarajatlari": {
     "universitet": {
-      "source_url": "https://www.cambridgetrust.org/undergraduate-applicants/",
+      "qiymat": "2027 UCAS £34.50 (bir ariza, ko‘pi bilan beshta tanlov); ayrim UK maktab dasturi/tegishli holatlardagi imtiyozlar bor. My Cambridge Application uchun qo‘shimcha £60 odatiy to‘lov, ayrim nomzodlarda istisno.",
+      "source_url": "https://www.ucas.com/faqs/what-is-the-application-fee-for-the-2027-cycle",
+      "manba_iborasi": "undergraduate and conservatoires application fee is £34.50",
       "tekshirilgan_sana": "2026-12-24",
       "turi": "muddatli",
-      "holat": "topilmadi"
+      "holat": "tasdiqlangan"
     },
     "grant": {
       "qiymat": "Kollej tanlovi/taklifi orqali; umumiy mustaqil grant arizasi yoʻli tasdiqlanmagan.",
@@ -95,9 +100,70 @@
       "holat": "tasdiqlangan"
     },
     "oldindan": {
+      "qiymat": "UCAS va My Cambridge Application xarajatlarini, tarjima va zarur imtihonni oldindan hisoblang. Cambridge Trust grantida bularning qoplanishi tasdiqlanmagan.",
+      "source_url": "https://www.undergraduate.study.cam.ac.uk/sites/default/files/publications/my-cambridge-application-international-students.pdf#page=51",
+      "manba_iborasi": "application fee of £60",
       "tekshirilgan_sana": "2026-12-24",
       "turi": "muddatli",
-      "holat": "topilmadi"
+      "holat": "tasdiqlangan"
     }
+  },
+  "universitet_qabuli": {
+    "sikl": {
+      "qiymat": "2027 odatiy bakalavr qabuli",
+      "source_url": "https://www.undergraduate.study.cam.ac.uk/apply/how/ucas-application",
+      "manba_iborasi": "15 October 2026",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "holat": {
+      "qiymat": "yopiq",
+      "source_url": "https://www.undergraduate.study.cam.ac.uk/apply/how/ucas-application",
+      "manba_iborasi": "15 October 2026",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "yakuni": {
+      "qiymat": "2026-10-15",
+      "source_url": "https://www.undergraduate.study.cam.ac.uk/apply/how/ucas-application",
+      "manba_iborasi": "15 October 2026",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    }
+  },
+  "qabul_muddati": {
+    "qiymat": "2026-10-15",
+    "source_url": "https://www.undergraduate.study.cam.ac.uk/apply/how/ucas-application",
+    "manba_iborasi": "15 October 2026",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "muddat_izohi": {
+    "qiymat": "Odatiy 2027 UCAS arizasi 15-oktabr 2026, 18:00 UK da yopilgan. My Cambridge Application odatda 22-oktabr 2026, 18:00 UK; 20-yanvar 2027 faqat ayrim mature nomzodlar uchun. Grant taklif olgan talabalar uchun alohida kollej tartibi.",
+    "source_url": "https://www.undergraduate.study.cam.ac.uk/apply/how/cambridge-application",
+    "manba_iborasi": "22 October 2026",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "ariza_tolovi": {
+    "qiymat": "My Cambridge Application odatda £60; mamlakatga bog‘liq imtiyozlar bor. O‘zbekiston uchun imtiyoz tasdiqlanmagan. UCAS to‘lovi bundan alohida.",
+    "source_url": "https://www.undergraduate.study.cam.ac.uk/sites/default/files/publications/my-cambridge-application-international-students.pdf#page=51",
+    "manba_iborasi": "application fee of £60",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "oqish_tili": {
+    "qiymat": "Cambridge bakalavr inglizcha, IELTS Academic odatda 7.5, har qism kamida 7.0; dastur va kollej sharti tekshirilsin.",
+    "source_url": "https://www.undergraduate.study.cam.ac.uk/apply/before/entry-requirements",
+    "manba_iborasi": "minimum overall grade of 7.5",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
   }
 }
