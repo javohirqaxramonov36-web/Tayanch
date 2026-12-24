@@ -20,6 +20,7 @@ import {
   DARAJALAR, DARAJA_MATNI, MUDDAT_OTGAN_MATNI, TURLAR, TUR_MATNI, grantKorinadimi, grantXulosasi, ichkiSahifa, muddatHolati,
   qolganKunBelgisi, katalogSaralash, katalogGuruh, KATALOG_GURUH_NOMLARI, umumiyManba, type GrantKirish,
 } from '../../../../lib/topAdmission/grantKatalog';
+import { TOLOV_TURLARI, TOLOV_MATNI, QABUL_HOLATLARI, QABUL_MATNI, qabulHolati } from '../../../../lib/topAdmission/arizaHolati';
 import { EHTIYOJ_IZOHI } from '../../../../lib/topAdmission/universitetMoslik';
 import { toshkentBugun } from '../../../../lib/muddat';
 import { yol } from '../../../../lib/yol';
@@ -41,7 +42,7 @@ const grantlar = (await getCollection('grantlar'))
   })
   .filter((g) => grantKorinadimi(g))
   .map((g) => {
-    const xulosa = grantXulosasi(g);
+    const xulosa = grantXulosasi(g, bugun);
     const ichki = ichkiSahifa(g);
     return {
       g, xulosa,
@@ -52,7 +53,7 @@ const grantlar = (await getCollection('grantlar'))
       qolgan: qolganKunBelgisi(xulosa.sana, bugun),
       // Hamma ko'rinadigan fakt bir manba va sanada bo'lsa, manba karta ostida bir marta (audit 2026-11-24)
       manba: umumiyManba([g.nimani_qoplaydi, xulosa.toliq ? g.toliq_qoplaydi : undefined, g.deadline,
-        g.ariza_tolovi, g.oqish_tili, g.qabul_muddati, g.muddat_izohi, g.tadqiqot?.talablar, g.tadqiqot?.qoladigan_xarajat, g.tadqiqot?.majburiyat]),
+        g.ariza_tolovi, g.ariza_toifasi, g.oqish_tili, g.qabul_muddati, g.muddat_izohi, g.tadqiqot?.talablar, g.tadqiqot?.qoladigan_xarajat, g.tadqiqot?.majburiyat]),
     };
   });
 const tartibli = katalogSaralash(grantlar.map((x) => ({ ...x, ...x.xulosa })), bugun);
@@ -83,7 +84,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
     <header class="gk-bosh">
       <p class="adm-eyebrow">Vosita</p>
       <h1 class="adm-h1">Grantlar katalogi</h1>
-      <p class="gk-matn">Davlat grantlari va universitetlarning xalqaro talabalarga beradigan yordami bir joyda. Turi, davlat va daraja boʻyicha filtrlang. Bakalavr grantlari birinchi. Har bir guruhda eng yaqin muddatlar ustun; magistratura va doktorantura alohida. Tekshirilayotgan dasturlar tasdiqlangan ochiq qabul degani emas.</p>
+      <p class="gk-matn">Davlat grantlari va universitetlarning xalqaro talabalarga beradigan yordami bir joyda. Turi, davlat, daraja, ariza narxi va qabul holati boʻyicha filtrlang. Bakalavr grantlari birinchi. Har bir guruhda eng yaqin muddatlar ustun; magistratura va doktorantura alohida. Tekshirilayotgan dasturlar tasdiqlangan ochiq qabul degani emas.</p>
       <p class="gk-ogoh" role="note">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3l9.5 17h-19z" /><path d="M12 10v4" /><path d="M12 17.5v.01" />
@@ -131,6 +132,20 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
             </div>
           </div>
           <div class="gk-guruh">
+            <p class="gk-ustki" id="gk-tolov-sarlavha">Ariza toʻlovi</p>
+            <div class="gk-chiplar" role="group" aria-labelledby="gk-tolov-sarlavha">
+              {TOLOV_TURLARI.map(t => <button type="button" class="gk-chip" data-tolov-filtr={t} aria-pressed="false">{TOLOV_MATNI[t]}</button>)}
+            </div>
+            <p class="gk-kichik gk-sust">Grant arizasi va universitet qabuli alohida boʻlishi mumkin. Ozodlik shartli; nomaʼlum toʻlov bepul degani emas.</p>
+          </div>
+          <div class="gk-guruh">
+            <p class="gk-ustki" id="gk-qabul-sarlavha">Grant qabuli</p>
+            <div class="gk-chiplar" role="group" aria-labelledby="gk-qabul-sarlavha">
+              {QABUL_HOLATLARI.map(t => <button type="button" class="gk-chip" data-qabul-filtr={t} aria-pressed="false">{QABUL_MATNI[t]}</button>)}
+            </div>
+            <p class="gk-kichik gk-sust">Ochiq holati faqat rasmiy joriy sikl yoki tasdiqlangan ariza oynasidan keladi; kelajakdagi deadline yetarli emas.</p>
+          </div>
+          <div class="gk-guruh">
             <p class="gk-ustki" id="gk-qoplash-sarlavha">Qoplash</p>
             {(toliqBor || kuzatuvBor) && (
               <div class="gk-chiplar" role="group" aria-labelledby="gk-qoplash-sarlavha">
@@ -162,7 +177,8 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
             <li class="gk-guruh-sarlavha" data-guruh={guruh}><h2>{nom}</h2></li>
             {kartalar.map(({ g, xulosa, davlatNom, univNom, ichki, otgan, qolgan, manba }) => (
             <li class:list={['gk-karta', {'gk-yakka': kartalar.length === 1}]} data-slug={g.slug} data-nom={xulosa.nom} data-sana={xulosa.sana ?? ''}
-              data-turi={g.turi} data-davlat={g.davlat} data-daraja={g.daraja} data-toliq={xulosa.toliq ? '1' : ''} data-kuzatuv={xulosa.kuzatuv ? '1' : ''}>
+              data-turi={g.turi} data-davlat={g.davlat} data-daraja={g.daraja} data-toliq={xulosa.toliq ? '1' : ''} data-kuzatuv={xulosa.kuzatuv ? '1' : ''}
+              data-ariza-toifa={JSON.stringify(g.ariza_toifasi ?? null)} data-qabul-sikl={JSON.stringify(g.qabul_holati ?? null)} data-uni-qabul={JSON.stringify(g.universitet_qabuli ?? null)}>
               <div class="gk-karta-bosh">
                 <h2 class="gk-karta-nom" tabindex="-1">{xulosa.nom}</h2>
                 <span class="gk-belgi gk-belgi-otgan" data-otgan hidden={!otgan}>{MUDDAT_OTGAN_MATNI}</span>
@@ -197,7 +213,28 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
                   </dd>
                 </div>
                 {g.qabul_muddati && <div><dt>Universitetga qabul muddati</dt><dd><Fakt fakt={g.qabul_muddati} format={deadlineFormat} metasiz={!!manba} /></dd></div>}
-                <div><dt>Ariza toʻlovi</dt><dd><Fakt fakt={g.ariza_tolovi} metasiz={!!manba} /></dd></div>
+                <div><dt>Grant qabuli</dt><dd>
+                  <span class="gk-belgi gk-status" data-qabul-belgi>{QABUL_MATNI[xulosa.qabul ?? 'tekshirilmoqda']}</span>
+                  {g.qabul_holati && <>
+                    <Fakt fakt={g.qabul_holati.sikl}/>
+                    {g.qabul_holati.boshlanishi && <span class="gk-kichik">{g.qabul_holati.keyingi?.length ? "Birinchi oyna: " : "Ochilishi: "}<Fakt fakt={g.qabul_holati.boshlanishi} format={deadlineFormat}/></span>}
+                    {g.qabul_holati.keyingi?.map(oyna => <span class="gk-kichik"><Fakt fakt={oyna.sikl}/> · <Fakt fakt={oyna.boshlanishi} format={deadlineFormat}/> – <Fakt fakt={oyna.yakuni} format={deadlineFormat}/></span>)}
+                    {g.qabul_holati.holat.source_url && <span class="gk-kichik"><a href={g.qabul_holati.holat.source_url}>Holat manbasi</a> · {sanaMatni(g.qabul_holati.holat.tekshirilgan_sana)}</span>}
+                  </>}
+                  {g.universitet_qabuli && <span class="gk-kichik">Universitet qabuli: <strong data-uni-qabul-belgi>{QABUL_MATNI[qabulHolati(g.universitet_qabuli, bugun)]}</strong> · <a href={g.universitet_qabuli.holat.source_url}>Manba</a></span>}
+                </dd></div>
+                <div><dt>Ariza toʻlovi</dt><dd>
+                  <span class="gk-belgi gk-status" data-tolov-belgi>{TOLOV_MATNI[xulosa.tolov ?? 'nomalum']}</span>
+                  <Fakt fakt={g.ariza_tolovi} metasiz={!!manba} />
+                  {g.ariza_xarajatlari && <details class="gk-xarajat">
+                    <summary>Ariza va oldindan xarajatlar</summary>
+                    <dl class="gk-xarajat-royxat">
+                      <div><dt>Universitet arizasi</dt><dd><Fakt fakt={g.ariza_xarajatlari.universitet}/></dd></div>
+                      <div><dt>Grant arizasi</dt><dd><Fakt fakt={g.ariza_xarajatlari.grant}/></dd></div>
+                      <div><dt>Oldindan xarajatlar</dt><dd><Fakt fakt={g.ariza_xarajatlari.oldindan}/></dd></div>
+                    </dl>
+                  </details>}
+                </dd></div>
                 <div><dt>Oʻqish tili</dt><dd><Fakt fakt={g.oqish_tili} metasiz={!!manba} /></dd></div>
               </dl>
               {g.tadqiqot && (
@@ -260,6 +297,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
     type Daraja, type DarajaFiltr, type GrantTuri, type KatalogHolati,
   } from '../../../../lib/topAdmission/grantKatalog';
   import { toshkentBugun } from '../../../../lib/muddat';
+  import { arizaTolovTuri, qabulHolati, TOLOV_TURLARI, QABUL_HOLATLARI, TOLOV_MATNI, QABUL_MATNI, type TolovTuri, type QabulHolati } from '../../../../lib/topAdmission/arizaHolati';
   import { GRANT_SAQLASH_KALIT, KORSATISH_QADAMI, qolganKunBelgisi } from '../../../../lib/topAdmission/grantKatalog';
   import { shortlistAlmashtir, shortlistTozala, type ShortlistYozuv } from '../../../../lib/topAdmission/universitetMoslik';
   import { holatOqi, holatYoz, importQil, sinxronHolati, sinxronSoroviniKut } from '../../../../lib/holat';
@@ -280,6 +318,8 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
       daraja: el.dataset.daraja as Daraja,
       toliq: el.dataset.toliq === '1',
       kuzatuv: el.dataset.kuzatuv === '1',
+      tolov: arizaTolovTuri(JSON.parse(el.dataset.arizaToifa ?? 'null'), bugun),
+      qabul: qabulHolati(JSON.parse(el.dataset.qabulSikl ?? 'null'), bugun),
       otganBelgi: el.querySelector<HTMLElement>('[data-otgan]')!,
       qolganBelgi: el.querySelector<HTMLElement>('[data-qolgan]')!,
       sarlavha: el.querySelector<HTMLElement>('.gk-karta-nom')!,
@@ -289,6 +329,8 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
     const turTugmalar = [...asboblar.querySelectorAll<HTMLButtonElement>('[data-tur]')];
     const davlatTugmalar = [...asboblar.querySelectorAll<HTMLButtonElement>('[data-davlat]')];
     const darajaTugmalar = [...asboblar.querySelectorAll<HTMLButtonElement>('[data-daraja]')];
+    const tolovTugmalar = [...asboblar.querySelectorAll<HTMLButtonElement>('[data-tolov-filtr]')];
+    const qabulTugmalar = [...asboblar.querySelectorAll<HTMLButtonElement>('[data-qabul-filtr]')];
     const toliqTugma = asboblar.querySelector<HTMLButtonElement>('[data-toliq]');
     const kuzatuvTugma = asboblar.querySelector<HTMLButtonElement>('[data-kuzatuv]');
     const guruhSarlavhalar = new Map([...royxat.querySelectorAll<HTMLElement>('[data-guruh]')].map(el => [Number(el.dataset.guruh), el]));
@@ -310,6 +352,12 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
 
     // Muddat o'tganini bugungi sana bilan qayta hisoblash (sayt build'idan keyin vaqt o'tgan bo'lishi mumkin).
     for (const x of xlar) {
+      const tolovBelgi = x.el.querySelector<HTMLElement>('[data-tolov-belgi]');
+      const qabulBelgi = x.el.querySelector<HTMLElement>('[data-qabul-belgi]');
+      const uniBelgi = x.el.querySelector<HTMLElement>('[data-uni-qabul-belgi]');
+      if (tolovBelgi) tolovBelgi.textContent = TOLOV_MATNI[x.tolov];
+      if (qabulBelgi) qabulBelgi.textContent = QABUL_MATNI[x.qabul];
+      if (uniBelgi) uniBelgi.textContent = QABUL_MATNI[qabulHolati(JSON.parse(x.el.dataset.uniQabul ?? 'null'), bugun)];
       x.otganBelgi.hidden = muddatHolati(x.sana, bugun) !== 'otgan';
       const q = qolganKunBelgisi(x.sana, bugun);
       x.qolganBelgi.hidden = !q;
@@ -329,6 +377,8 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
       turTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(h.turlar.includes(b.dataset.tur as GrantTuri))));
       davlatTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(h.davlatlar.includes(b.dataset.davlat!))));
       darajaTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(h.darajalar.includes(b.dataset.daraja as DarajaFiltr))));
+      tolovTugmalar.forEach(b => b.setAttribute('aria-pressed', String(h.tolovlar?.includes(b.dataset.tolovFiltr as TolovTuri) ?? false)));
+      qabulTugmalar.forEach(b => b.setAttribute('aria-pressed', String(h.qabullar?.includes(b.dataset.qabulFiltr as QabulHolati) ?? false)));
       toliqTugma?.setAttribute('aria-pressed', String(h.toliq));
       kuzatuvTugma?.setAttribute('aria-pressed', String(!!h.kuzatuv));
 
@@ -384,6 +434,14 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
     }));
     darajaTugmalar.forEach((b) => b.addEventListener('click', () => {
       h = { ...h, darajalar: almashtir(h.darajalar, b.dataset.daraja as DarajaFiltr, darajaTartib) };
+      korsat = KORSATISH_QADAMI; chiz();
+    }));
+    tolovTugmalar.forEach(b => b.addEventListener('click', () => {
+      h = { ...h, tolovlar: almashtir(h.tolovlar ?? [], b.dataset.tolovFiltr as TolovTuri, TOLOV_TURLARI) };
+      korsat = KORSATISH_QADAMI; chiz();
+    }));
+    qabulTugmalar.forEach(b => b.addEventListener('click', () => {
+      h = { ...h, qabullar: almashtir(h.qabullar ?? [], b.dataset.qabulFiltr as QabulHolati, QABUL_HOLATLARI) };
       korsat = KORSATISH_QADAMI; chiz();
     }));
     toliqTugma?.addEventListener('click', () => {
@@ -519,6 +577,11 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
     display: inline-flex; align-items: center; min-height: var(--badge-height); padding: 0 var(--badge-pad);
     border-radius: var(--badge-radius); font-size: var(--text-caption-size); font-weight: var(--font-weight-semibold);
   }
+  .gk-status { width: fit-content; background: var(--color-surface-sunken); color: var(--color-text-primary); }
+  .gk-xarajat { border-top: 1px solid var(--color-border); padding-top: var(--space-2); }
+  .gk-xarajat summary { cursor:pointer; min-height: var(--size-touch-min); display:list-item; font-weight: var(--font-weight-bold); padding-block:var(--space-2); }
+  .gk-xarajat-royxat { display:grid; gap:var(--space-2); margin-top:var(--space-2); }
+  .gk-xarajat-royxat div { display:grid; gap:var(--space-1); }
   .gk-belgi-otgan { background: var(--color-warning-subtle); color: var(--color-warning-text); max-width: 100%; padding-block: var(--space-1); }
   .gk-belgi-toliq { background: var(--color-adm-accent-subtle); color: var(--color-text-primary); border: 1px solid var(--color-adm-accent-text); }
   .gk-maydonlar { margin: 0; display: grid; gap: var(--space-3); }

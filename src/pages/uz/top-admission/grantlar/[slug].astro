@@ -18,6 +18,7 @@ import {
   QOLLANMA_OGOH, bosqichSanaMatni, bosqichlarRoyxati, faktRoyxati, faqRoyxati, mundarija, qolganMatni, qollanmaSahifasiBormi,
   type Qollanma,
 } from '../../../../lib/topAdmission/qollanma';
+import { arizaTolovTuri, qabulHolati, TOLOV_MATNI, QABUL_MATNI, type QabulSikli } from '../../../../lib/topAdmission/arizaHolati';
 import { EHTIYOJ_IZOHI } from '../../../../lib/topAdmission/universitetMoslik';
 import { toshkentBugun } from '../../../../lib/muddat';
 import { yol } from '../../../../lib/yol';
@@ -74,6 +75,15 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
         <div><dt>Turi</dt><dd>{g.turi === 'davlat' ? 'Davlat granti' : 'Universitet granti'}</dd></div>
         <div><dt>Daraja</dt><dd>{DARAJA_MATNI[g.daraja as Daraja]}</dd></div>
         <div><dt>Davlat</dt><dd>{davlatNom}</dd></div>
+        <div><dt>Ariza toʻlov turi</dt><dd>{TOLOV_MATNI[arizaTolovTuri(g.ariza_toifasi as FaktT | undefined, bugun)]}</dd></div>
+        {g.ariza_xarajatlari && <>
+          <div><dt>Universitet arizasi</dt><dd><Fakt fakt={g.ariza_xarajatlari.universitet as FaktT | undefined}/></dd></div>
+          <div><dt>Grant arizasi</dt><dd><Fakt fakt={g.ariza_xarajatlari.grant as FaktT | undefined}/></dd></div>
+          <div><dt>Oldindan xarajatlar</dt><dd><Fakt fakt={g.ariza_xarajatlari.oldindan as FaktT | undefined}/></dd></div>
+        </>}
+        <div><dt>Grant qabuli</dt><dd>{QABUL_MATNI[qabulHolati(g.qabul_holati as QabulSikli | undefined, bugun)]} {g.qabul_holati && <Fakt fakt={g.qabul_holati.sikl as FaktT}/>}</dd></div>
+        {g.qabul_holati?.boshlanishi && <div><dt>Grant arizasi ochilishi</dt><dd><Fakt fakt={g.qabul_holati.boshlanishi as FaktT} format={deadlineFormat}/></dd></div>}
+        {g.universitet_qabuli && <div><dt>Universitet qabuli</dt><dd>{QABUL_MATNI[qabulHolati(g.universitet_qabuli as QabulSikli, bugun)]} <Fakt fakt={g.universitet_qabuli.sikl as FaktT}/></dd></div>}
         {g.ariza_tolovi && <div><dt>Ariza toʻlovi</dt><dd><Fakt fakt={g.ariza_tolovi as FaktT} /></dd></div>}
         {g.oqish_tili && <div><dt>Oʻqish tili</dt><dd><Fakt fakt={g.oqish_tili as FaktT} /></dd></div>}
         {g.muddat_izohi && <div><dt>Muddat izohi</dt><dd><Fakt fakt={g.muddat_izohi as FaktT} /></dd></div>}
