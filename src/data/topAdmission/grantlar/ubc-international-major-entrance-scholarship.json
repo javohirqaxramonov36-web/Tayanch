@@ -5,18 +5,20 @@
   "davlat": "kanada",
   "daraja": "bakalavr",
   "nimani_qoplaydi": {
-    "qiymat": "Yillik kontrakt va umumiy xarajatlarga qo‘shimcha mukofot. 2027/28 — yiliga 10 000–25 000 CAD.",
+    "qiymat": "2027/28 IMES CAD 10 000–25 000/yil, shartli 3 yilgacha yangilanish. Maktabdan toʻgʻri kiruvchilar uchun, toʻliq toʻlov+yashash emas.",
     "source_url": "https://you.ubc.ca/financial-planning/scholarships-awards-international-students/international-entrance-scholarships/",
-    "tekshirilgan_sana": "2026-11-20",
+    "manba_iborasi": "$10,000 – $25,000",
+    "tekshirilgan_sana": "2026-12-24",
     "turi": "muddatli",
-    "holat": "muallif"
+    "holat": "tasdiqlangan"
   },
   "deadline": {
-    "qiymat": "Keyingi qabul sanasi hali e'lon qilinmagan, rasmiy sahifani kuzating",
-    "source_url": "https://you.ubc.ca/financial-planning/scholarships-awards-international-students/international-entrance-scholarships/",
-    "tekshirilgan_sana": "2026-11-20",
+    "qiymat": "2027-01-15",
+    "source_url": "https://you.ubc.ca/applying-ubc/dates-deadlines/",
+    "manba_iborasi": "January 15, 2027",
+    "tekshirilgan_sana": "2026-12-24",
     "turi": "muddatli",
-    "holat": "muallif"
+    "holat": "tasdiqlangan"
   },
   "rasmiy_havola": "https://you.ubc.ca/financial-planning/scholarships-awards-international-students/international-entrance-scholarships/",
   "tadqiqot": {
@@ -25,11 +27,12 @@
     ],
     "qabul_yili": null,
     "talablar": {
-      "qiymat": "Kirish arizasi orqali ko‘rib chiqiladi, renewal shartlari bor",
+      "qiymat": "Secondary schooldan bevosita UBCga kirayotgan xalqaro first-year; OIS/International Scholars boshqa grant.",
       "source_url": "https://you.ubc.ca/financial-planning/scholarships-awards-international-students/international-entrance-scholarships/",
-      "tekshirilgan_sana": "2026-11-20",
+      "manba_iborasi": "$10,000 – $25,000",
+      "tekshirilgan_sana": "2026-12-24",
       "turi": "muddatli",
-      "holat": "muallif"
+      "holat": "tasdiqlangan"
     },
     "qoladigan_xarajat": {
       "qiymat": "Kontraktdan mukofotni ayiring, qolgan kontrakt va yashashni hisoblang.",
@@ -45,5 +48,85 @@
       "turi": "muddatli",
       "holat": "muallif"
     }
-  }
+  },
+  "toliq_qoplaydi": {
+    "qiymat": false,
+    "source_url": "https://you.ubc.ca/financial-planning/scholarships-awards-international-students/international-entrance-scholarships/",
+    "manba_iborasi": "$10,000 – $25,000",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "ariza_toifasi": {
+    "qiymat": "pullik",
+    "source_url": "https://you.ubc.ca/apply/",
+    "manba_iborasi": "$173.25",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "ariza_tolovi": {
+    "qiymat": "UBC xalqaro universitet arizasi CAD 173.25; IMES ariza bilan avtomatik ko‘rib chiqiladi.",
+    "source_url": "https://you.ubc.ca/apply/",
+    "manba_iborasi": "$173.25",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "ariza_xarajatlari": {
+    "universitet": {
+      "qiymat": "UBC xalqaro universitet arizasi CAD 173.25; IMES ariza bilan avtomatik ko‘rib chiqiladi.",
+      "source_url": "https://you.ubc.ca/apply/",
+      "manba_iborasi": "$173.25",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "grant": {
+      "source_url": "https://you.ubc.ca/financial-planning/scholarships-awards-international-students/international-entrance-scholarships/",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "topilmadi"
+    },
+    "oldindan": {
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "topilmadi"
+    }
+  },
+  "qabul_holati": {
+    "sikl": {
+      "qiymat": "2027 IMES — admission bilan avtomatik",
+      "source_url": "https://you.ubc.ca/applying-ubc/dates-deadlines/",
+      "manba_iborasi": "January 15, 2027",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "holat": {
+      "qiymat": "ochiq",
+      "source_url": "https://you.ubc.ca/applying-ubc/dates-deadlines/",
+      "manba_iborasi": "January 15, 2027",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "boshlanishi": {
+      "qiymat": "2026-10-26",
+      "source_url": "https://you.ubc.ca/applying-ubc/dates-deadlines/",
+      "manba_iborasi": "January 15, 2027",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "yakuni": {
+      "qiymat": "2027-01-15",
+      "source_url": "https://you.ubc.ca/applying-ubc/dates-deadlines/",
+      "manba_iborasi": "January 15, 2027",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    }
+  },
+  "katalog_kuzatuv": false
 }
