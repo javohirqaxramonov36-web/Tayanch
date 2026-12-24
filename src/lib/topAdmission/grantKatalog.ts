@@ -2,7 +2,8 @@
 // Build paytida (sahifa) va brauzerda (sahifa skripti) bir xil ishlaydi; node --test bilan sinaladi.
 // Qoida: filtr, saralash va "muddat o'tgan" belgisi FAQAT "tasdiqlangan" faktlardan (faktKorinadimi).
 import { faktKorinadimi, type Fakt } from './fakt.ts';
-import { kunFarqi, sanaTogri } from '../muddat.ts';
+import { arizaTolovTuri, qabulHolati, TOLOV_TURLARI, QABUL_HOLATLARI, type TolovTuri, type QabulHolati, type ArizaXarajatlari, type QabulSikli } from './arizaHolati.ts';
+import { kunFarqi, sanaTogri, toshkentBugun } from '../muddat.ts';
 
 export type GrantTuri = 'davlat' | 'universitet';
 export type Daraja = 'bakalavr' | 'magistr' | 'ikkalasi' | 'phd';
@@ -39,6 +40,10 @@ export interface GrantKirish {
   nimani_qoplaydi: Fakt;
   katalog_kuzatuv?: boolean;
   ariza_tolovi?: Fakt;
+  ariza_toifasi?: Fakt;
+  ariza_xarajatlari?: ArizaXarajatlari;
+  qabul_holati?: QabulSikli;
+  universitet_qabuli?: QabulSikli;
   oqish_tili?: Fakt;
   qabul_muddati?: Fakt;
   muddat_izohi?: Fakt;
@@ -56,7 +61,7 @@ export type MuddatHolati = 'kelajak' | 'nomalum' | 'otgan';
  * Tasdiqlangan deadline o'tgan bo'lsa kartadagi belgi (grant va universitet; muallif qarori 2026-11-20).
  * Keyingi sana rasmiy e'lon qilinsa, kontent agenti deadline faktini yangi sana bilan yangilaydi va belgi o'zi yo'qoladi.
  */
-export const MUDDAT_OTGAN_MATNI = "Bu yilgi muddat o'tgan, keyingisi hali e'lon qilinmagan";
+export const MUDDAT_OTGAN_MATNI = "Ko'rsatilgan muddat o'tgan; keyingi sikl yoki bosqichni tekshiring";
 
 export interface GrantXulosa {
   slug: string;
@@ -66,6 +71,8 @@ export interface GrantXulosa {
   daraja: Daraja;
   toliq: boolean;
   kuzatuv?: boolean;
+  tolov?: TolovTuri;
+  qabul?: QabulHolati;
   /** Tasdiqlangan deadline YYYY-MM-DD bo'lsa shu sana, aks holda null (matn yoki tekshirilmoqda). */
   sana: string | null;
 }
@@ -90,8 +97,8 @@ export function deadlineSanasi(f: Fakt | undefined): string | null {
   return sanaTogri(f.qiymat) ? f.qiymat : null;
 }
 
-export function grantXulosasi(g: GrantKirish): GrantXulosa {
-  return { slug: g.slug, nom: g.nom, turi: g.turi, davlat: g.davlat, daraja: g.daraja, toliq: toliqQoplaydimi(g), kuzatuv: g.katalog_kuzatuv === true || !faktKorinadimi(g.deadline), sana: deadlineSanasi(g.deadline) };
+export function grantXulosasi(g: GrantKirish, bugun = toshkentBugun()): GrantXulosa {
+  return { slug: g.slug, nom: g.nom, turi: g.turi, davlat: g.davlat, daraja: g.daraja, toliq: toliqQoplaydimi(g), kuzatuv: g.katalog_kuzatuv === true || !faktKorinadimi(g.deadline), sana: deadlineSanasi(g.deadline), tolov: arizaTolovTuri(g.ariza_toifasi, bugun), qabul: qabulHolati(g.qabul_holati, bugun) };
 }
 
 /** Muddat bugunga nisbatan: bugun ham hali "kelajak" (o'tmagan). Sana yo'q bo'lsa "nomalum". */
@@ -127,21 +134,25 @@ export interface KatalogHolati {
   darajalar: DarajaFiltr[];
   toliq: boolean;
   kuzatuv?: boolean;
+  tolovlar?: TolovTuri[];
+  qabullar?: QabulHolati[];
 }
 
 export const BOSH_HOLAT: KatalogHolati = Object.freeze({ turlar: [], davlatlar: [], darajalar: [], toliq: false }) as KatalogHolati;
 
-export function filtrdanOtadimi(x: Pick<GrantXulosa, 'turi' | 'davlat' | 'daraja' | 'toliq' | 'kuzatuv'>, h: KatalogHolati): boolean {
+export function filtrdanOtadimi(x: Pick<GrantXulosa, 'turi' | 'davlat' | 'daraja' | 'toliq' | 'kuzatuv' | 'tolov' | 'qabul'>, h: KatalogHolati): boolean {
   if (h.turlar.length && !h.turlar.includes(x.turi)) return false;
   if (h.davlatlar.length && !h.davlatlar.includes(x.davlat)) return false;
   if (h.darajalar.length && !h.darajalar.some((d) => DARAJA_MOS[x.daraja].includes(d))) return false;
   if (h.toliq && (!x.toliq || x.kuzatuv)) return false;
   if (h.kuzatuv && !x.kuzatuv) return false;
+  if (h.tolovlar?.length && !h.tolovlar.includes(x.tolov ?? 'nomalum')) return false;
+  if (h.qabullar?.length && !h.qabullar.includes(x.qabul ?? 'tekshirilmoqda')) return false;
   return true;
 }
 
 export function filtrBormi(h: KatalogHolati): boolean {
-  return h.turlar.length > 0 || h.davlatlar.length > 0 || h.darajalar.length > 0 || h.toliq || !!h.kuzatuv;
+  return h.turlar.length > 0 || h.davlatlar.length > 0 || h.darajalar.length > 0 || h.toliq || !!h.kuzatuv || !!h.tolovlar?.length || !!h.qabullar?.length;
 }
 
 const nomTartib = (a: { nom: string }, b: { nom: string }) => a.nom.localeCompare(b.nom, 'uz');
@@ -170,12 +181,16 @@ export function holatniOqi(search: string, davlatSluglar: readonly string[]): Ka
   const tur = royxat(p.get('tur'));
   const d = royxat(p.get('d'));
   const dr = royxat(p.get('dr'));
+  const tolovlar = TOLOV_TURLARI.filter(x => royxat(p.get('tolov')).includes(x));
+  const qabullar = QABUL_HOLATLARI.filter(x => royxat(p.get('qabul')).includes(x));
   return {
     turlar: TURLAR.map((x) => x.id).filter((id) => tur.includes(id)),
     davlatlar: davlatSluglar.filter((s) => d.includes(s)),
     darajalar: DARAJALAR.map((x) => x.id).filter((id) => dr.includes(id)),
     toliq: p.get('toliq') === '1',
     ...(p.get('kuzatuv') === '1' ? { kuzatuv: true, toliq: false } : {}),
+    ...(tolovlar.length ? { tolovlar } : {}),
+    ...(qabullar.length ? { qabullar } : {}),
   };
 }
 
@@ -188,6 +203,8 @@ export function holatniYoz(h: KatalogHolati, mavjud = ''): string {
   qoy('dr', DARAJALAR.map((x) => x.id).filter((id) => h.darajalar.includes(id)).join(','));
   qoy('toliq', h.toliq ? '1' : '');
   qoy('kuzatuv', h.kuzatuv ? '1' : '');
+  qoy('tolov', TOLOV_TURLARI.filter(x => h.tolovlar?.includes(x)).join(','));
+  qoy('qabul', QABUL_HOLATLARI.filter(x => h.qabullar?.includes(x)).join(','));
   const q = p.toString().replace(/%2C/g, ',');
   return q ? `?${q}` : '';
 }

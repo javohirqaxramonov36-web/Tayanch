@@ -4,6 +4,7 @@
 //  - scripts/malumot/*.ts va testlar: node'da (ref = oddiy slug qatori, bog'lanishni skript o'zi tekshiradi).
 // Xato bo'lsa Astro build to'xtaydi va xabarda kolleksiya, fayl (entry) va maydon yo'li ko'rinadi.
 import { z } from 'astro/zod';
+import { TOLOV_TURLARI, QABUL_HOLATLARI } from './arizaHolati.ts';
 import { sanaTogri } from '../muddat.ts';
 import { FAKT_HOLATLARI, FAKT_TURLARI, IELTS_HOLATLARI } from './fakt.ts';
 
@@ -125,6 +126,9 @@ export const qollanmaSxema = z.strictObject({
   })),
 });
 
+const qabulOynaSxema = z.strictObject({ sikl: matnFakt, holat: faktSxema(z.enum(QABUL_HOLATLARI)), boshlanishi: matnFakt.optional(), yakuni: matnFakt.optional() });
+const qabulSiklSxema = qabulOynaSxema.extend({ keyingi: z.array(qabulOynaSxema).optional() });
+
 export function grantSxema(ref: Ref) {
   return z.strictObject({
     slug,
@@ -136,6 +140,10 @@ export function grantSxema(ref: Ref) {
     /** Rasmiy manba bor, lekin qabul sikli yoki qoplash shartlari hali aniqlashtirilmoqda. */
     katalog_kuzatuv: z.boolean().optional(),
     ariza_tolovi: matnFakt.optional(),
+    ariza_toifasi: faktSxema(z.enum(TOLOV_TURLARI)).optional(),
+    ariza_xarajatlari: z.strictObject({ universitet: matnFakt.optional(), grant: matnFakt.optional(), oldindan: matnFakt.optional() }).optional(),
+    qabul_holati: qabulSiklSxema.optional(),
+    universitet_qabuli: qabulSiklSxema.optional(),
     oqish_tili: matnFakt.optional(),
     /** Universitetga alohida (grantdan avval) topshirishning oxirgi kuni. */
     qabul_muddati: matnFakt.optional(),
