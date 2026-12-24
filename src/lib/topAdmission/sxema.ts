@@ -132,7 +132,14 @@ export function grantSxema(ref: Ref) {
     turi: z.enum(['davlat', 'universitet']),
     davlat: ref('davlatlar'),
     universitet: ref('universitetlar').optional(),
-    daraja: z.enum(['bakalavr', 'magistr', 'ikkalasi']),
+    daraja: z.enum(['bakalavr', 'magistr', 'ikkalasi', 'phd']),
+    /** Rasmiy manba bor, lekin qabul sikli yoki qoplash shartlari hali aniqlashtirilmoqda. */
+    katalog_kuzatuv: z.boolean().optional(),
+    ariza_tolovi: matnFakt.optional(),
+    oqish_tili: matnFakt.optional(),
+    /** Universitetga alohida (grantdan avval) topshirishning oxirgi kuni. */
+    qabul_muddati: matnFakt.optional(),
+    muddat_izohi: matnFakt.optional(),
     nimani_qoplaydi: matnFakt,
     /** Ixtiyoriy: "to'liq qoplaydi" filtri faqat shu fakt rasmiy sahifada aniq yozilgan bo'lsa (Q3, Q8). */
     toliq_qoplaydi: haYoqFakt.optional(),

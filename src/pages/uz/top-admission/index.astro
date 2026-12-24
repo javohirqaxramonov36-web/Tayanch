@@ -43,6 +43,10 @@ const boshqaDavlatlar = [
   { kod: 'UZ → JP', nomi: 'Yaponiya', slug: 'yaponiya' },
   { kod: 'UZ → AU', nomi: 'Avstraliya', slug: 'avstraliya' },
   { kod: 'UZ → CN', nomi: 'Xitoy', slug: 'xitoy' },
+  { kod: 'UZ → QA', nomi: 'Qatar', slug: 'qatar' },
+  { kod: 'UZ → ID', nomi: 'Indoneziya', slug: 'indoneziya' },
+  { kod: 'UZ → KW', nomi: 'Quvayt', slug: 'quvayt' },
+  { kod: 'UZ → KZ', nomi: 'Qozogʻiston', slug: 'qozogiston' },
 ]
   .map((d) => ({ ...d, soni: grantSoni(d.slug), href: yol(`/uz/top-admission/grantlar/?d=${d.slug}`) }))
   .filter((d) => d.soni > 0);

@@ -8,7 +8,7 @@ import { STARTER_PROGRAMS } from '../../../../lib/topAdmission/admissionTrackerP
 import { officialAdmissionLinks } from '../../../../lib/topAdmission/admissionOfficialLinks';
 import type { Program } from '../../../../lib/topAdmission/admissionTracker';
 import '../../../../styles/admission-tracker.css';
-const countries: Record<string, string> = { indoneziya:'Indonesia', ozarbayjon:'Azerbaijan', tailand:'Thailand', aqsh:'United States', avstraliya:'Australia', avstriya:'Austria', belgiya:'Belgium', 'buyuk-britaniya':'United Kingdom', chexiya:'Czechia', daniya:'Denmark', finlandiya:'Finland', fransiya:'France', germaniya:'Germany', irlandiya:'Ireland', italiya:'Italy', 'janubiy-koreya':'South Korea', kanada:'Canada', malayziya:'Malaysia', niderlandiya:'Netherlands', norvegiya:'Norway', polsha:'Poland', 'saudiya-arabistoni':'Saudi Arabia', shvetsiya:'Sweden', shveytsariya:'Switzerland', singapur:'Singapore', tayvan:'Taiwan', turkiya:'Türkiye', vengriya:'Hungary', xitoy:'China', 'yangi-zelandiya':'New Zealand', yaponiya:'Japan', 'yevropa-ittifoqi':'European Union' };
+const countries: Record<string, string> = { qatar:'Qatar', quvayt:'Kuwait', qozogiston:'Kazakhstan', indoneziya:'Indonesia', ozarbayjon:'Azerbaijan', tailand:'Thailand', aqsh:'United States', avstraliya:'Australia', avstriya:'Austria', belgiya:'Belgium', 'buyuk-britaniya':'United Kingdom', chexiya:'Czechia', daniya:'Denmark', finlandiya:'Finland', fransiya:'France', germaniya:'Germany', irlandiya:'Ireland', italiya:'Italy', 'janubiy-koreya':'South Korea', kanada:'Canada', malayziya:'Malaysia', niderlandiya:'Netherlands', norvegiya:'Norway', polsha:'Poland', 'saudiya-arabistoni':'Saudi Arabia', shvetsiya:'Sweden', shveytsariya:'Switzerland', singapur:'Singapore', tayvan:'Taiwan', turkiya:'Türkiye', vengriya:'Hungary', xitoy:'China', 'yangi-zelandiya':'New Zealand', yaponiya:'Japan', 'yevropa-ittifoqi':'European Union' };
 const englishNames: Record<string,string> = {
   'amherst-moliyaviy-yordam':'Amherst College need-based financial aid', 'berea-xalqaro-stipendiya':'Berea College international student aid',
   'dartmouth-moliyaviy-yordam':'Dartmouth need-based financial aid', 'harvard-moliyaviy-yordam':'Harvard College need-based financial aid',
@@ -22,10 +22,14 @@ const guides = new Map(entries.map(e=>[e.data.slug,e.data.qollanma?.rasmiy_havol
 const approved: Program[] = entries.map(e => ({ ...e.data, davlat: e.data.davlat && typeof e.data.davlat === 'object' && 'id' in e.data.davlat ? String(e.data.davlat.id) : String(e.data.davlat) }) as unknown as GrantKirish & { rasmiy_havola: string })
   .filter(g => grantKorinadimi(g) && !STARTER_PROGRAMS.some(p => p.id === g.slug))
   .map(g => {
-    const d = deadlineSanasi(g.deadline);
-    return { id:g.slug, name:englishNames[g.slug] ?? g.nom, country:countries[g.davlat] ?? g.davlat, deadline:d && d >= today && !faktEskirganmi(g.deadline, today) ? d : '',
-      deadlineSource:g.deadline.source_url ?? '', source:g.rasmiy_havola, reviewed:g.deadline.tekshirilgan_sana ?? '',
-      funding:toliqQoplaydimi(g) && !faktEskirganmi(g.toliq_qoplaydi, today) ? 'Catalog: full funding classification; check official terms.' : 'Check official funding terms.' };
+    const q = deadlineSanasi(g.qabul_muddati);
+    const d = q && (!deadlineSanasi(g.deadline) || q < deadlineSanasi(g.deadline)!) ? q : deadlineSanasi(g.deadline);
+    const deadlineFact = d === q && g.qabul_muddati ? g.qabul_muddati : g.deadline;
+    return { id:g.slug, name:englishNames[g.slug] ?? g.nom, country:countries[g.davlat] ?? g.davlat, deadline:d && d >= today && !faktEskirganmi(deadlineFact, today) ? d : '',
+      deadlineSource:deadlineFact.source_url ?? '', source:g.rasmiy_havola, reviewed:deadlineFact.tekshirilgan_sana ?? g.nimani_qoplaydi.tekshirilgan_sana ?? '',
+      ...(q ? {deadlineNote:'University application deadline is separate from the scholarship deadline (' + (deadlineSanasi(g.deadline) ?? 'check official call') + ').'} : g.katalog_kuzatuv ? {deadlineNote:'Pending: current intake, funding or eligibility details need confirmation.'} : {}),
+      funding:g.katalog_kuzatuv ? 'Pending verification: check official funding, eligibility and current intake before applying.' : toliqQoplaydimi(g) && !faktEskirganmi(g.toliq_qoplaydi, today) ? 'Catalog: full funding classification; check official terms.' : 'Check official funding terms.',
+      ...(g.ariza_tolovi || g.oqish_tili ? {tasks:['Verify current eligibility and official requirements', 'Check application fee and full living-cost coverage', 'Check program language, dates and required documents']} : {}) };
   }).sort((a,b) => a.name.localeCompare(b.name));
 const catalog = [...STARTER_PROGRAMS, ...approved].map(p=>({...p,links:officialAdmissionLinks(p.id,p.source,guides.get(p.id))}));
 ---
