@@ -5,18 +5,20 @@
   "davlat": "niderlandiya",
   "daraja": "magistr",
   "nimani_qoplaydi": {
-    "qiymat": "Mos dastur uchun kontrakt va tegishli yashash yordami",
+    "qiymat": "Tanlangan non-EU magistrlar uchun kontrakt va yashash stipendiyasi, tegishli paket yordamlari. Faqat tanlangan dasturlar va grant shartlari; boshlangʻich toʻlovlar alohida.",
     "source_url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
-    "tekshirilgan_sana": "2026-11-20",
+    "manba_iborasi": "tuition fee",
+    "tekshirilgan_sana": "2026-12-24",
     "turi": "muddatli",
-    "holat": "muallif"
+    "holat": "tasdiqlangan"
   },
   "deadline": {
     "qiymat": "2027-02-01",
     "source_url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
-    "tekshirilgan_sana": "2026-11-20",
+    "manba_iborasi": "tuition fee",
+    "tekshirilgan_sana": "2026-12-24",
     "turi": "muddatli",
-    "holat": "muallif"
+    "holat": "tasdiqlangan"
   },
   "rasmiy_havola": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
   "tadqiqot": {
@@ -25,11 +27,12 @@
     ],
     "qabul_yili": 2027,
     "talablar": {
-      "qiymat": "Faqat qatnashuvchi dasturlar, non-EU maqom",
+      "qiymat": "Faqat ishtirokchi magistraturaga 10-dekabr 2026 gacha ariza bergan talabgorlar; yangi arizadan ushbu grantga oʻtish mumkin deb hisoblamang.",
       "source_url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
-      "tekshirilgan_sana": "2026-11-20",
+      "manba_iborasi": "tuition fee",
+      "tekshirilgan_sana": "2026-12-24",
       "turi": "muddatli",
-      "holat": "muallif"
+      "holat": "tasdiqlangan"
     },
     "qoladigan_xarajat": {
       "qiymat": "Depozit, viza, shaxsiy xarajat va grant xatida chiqarilgan summalarni tekshiring.",
@@ -45,5 +48,106 @@
       "turi": "muddatli",
       "holat": "muallif"
     }
-  }
+  },
+  "toliq_qoplaydi": {
+    "qiymat": true,
+    "source_url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
+    "manba_iborasi": "tuition fee",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "ariza_toifasi": {
+    "qiymat": "pullik",
+    "source_url": "https://www.maastrichtuniversity.nl/study/admission-enrolment/aanmelden-bij-universiteit-maastricht/handling-fee",
+    "manba_iborasi": "€100",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "ariza_tolovi": {
+    "qiymat": "Universitet arizasi uchun €100 handling fee; tegishli shartlarda oʻqish boshlangach qaytariladi, oldindan bepul emas.",
+    "source_url": "https://www.maastrichtuniversity.nl/study/admission-enrolment/aanmelden-bij-universiteit-maastricht/handling-fee",
+    "manba_iborasi": "€100",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "ariza_xarajatlari": {
+    "universitet": {
+      "qiymat": "Universitet arizasi uchun €100 handling fee; tegishli shartlarda oʻqish boshlangach qaytariladi, oldindan bepul emas.",
+      "source_url": "https://www.maastrichtuniversity.nl/study/admission-enrolment/aanmelden-bij-universiteit-maastricht/handling-fee",
+      "manba_iborasi": "€100",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "grant": {
+      "source_url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "topilmadi"
+    },
+    "oldindan": {
+      "qiymat": "€100 handling fee — tegishli shartlarda oʻqish boshlanganidan keyin qaytarilishi mumkin.",
+      "source_url": "https://www.maastrichtuniversity.nl/study/admission-enrolment/aanmelden-bij-universiteit-maastricht/handling-fee",
+      "manba_iborasi": "€100",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    }
+  },
+  "qabul_holati": {
+    "sikl": {
+      "qiymat": "2027 NL-High Potential — oldindan universitetga ariza berganlar uchun",
+      "source_url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
+      "manba_iborasi": "1 February 2027",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "holat": {
+      "qiymat": "ochiq",
+      "source_url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
+      "manba_iborasi": "1 February 2027",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "yakuni": {
+      "qiymat": "2027-02-01",
+      "source_url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
+      "manba_iborasi": "1 February 2027",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    }
+  },
+  "universitet_qabuli": {
+    "sikl": {
+      "qiymat": "2027 grant uchun magistraturaga oldindan ariza",
+      "source_url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
+      "manba_iborasi": "10 December 2026",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "holat": {
+      "qiymat": "yopiq",
+      "source_url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
+      "manba_iborasi": "10 December 2026",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "yakuni": {
+      "qiymat": "2026-12-10",
+      "source_url": "https://www.maastrichtuniversity.nl/studeren/toelating-inschrijving/financing-your-studies/scholarships/maastricht-university-nl-high",
+      "manba_iborasi": "10 December 2026",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    }
+  },
+  "katalog_kuzatuv": false
 }
