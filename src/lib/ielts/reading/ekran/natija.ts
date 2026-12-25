@@ -3,13 +3,13 @@ import { TUR_NOMI } from '../../../../data/ielts/readingMatn.ts';
 import { RN } from '../../../../data/ielts/readingNatijaMatn.ts';
 import { ieltsPro } from '../../../../data/ielts/pro.ts';
 import { yol } from '../../../yol.ts';
-import { readingBahosi, type Baho, type Stat } from '../ball.ts';
+import { readingBahosi, type Baho, type Stat, type SavolNatija } from '../ball.ts';
 import { bandMatn, bandTop } from '../band.ts';
 import { akademikReading, kalitTekshirilgan, type ReadingTest, type SavolTuriNomi } from '../sxema.ts';
 import { vaqtMatn } from '../taymer.ts';
 import { qoch } from '../turlar/tur.ts';
 import type { Urinish } from '../urinish.ts';
-import { chizSavolTahlili, filtrla, holatHtml, tahlilTuri, tahlilYoli, type NatijaFiltri } from './tahlil.ts';
+import { chizSavolTahlili, filtrla, filtrTop, holatHtml, tahlilTuri, tahlilYoli, type NatijaFiltri } from './tahlil.ts';
 
 interface NatijaSozlama {
   urinish: Urinish;
@@ -52,6 +52,19 @@ export function keyingiMashqlar(stat: Baho['perTypeStats']) {
     .map(([type]) => ({ type, ...MASHQLAR[type]! }));
 }
 
+/** Incorrect answers first; if none, guide the learner to the first unanswered item. */
+export function keyingiTahlil(qatorlar: SavolNatija[]): { qator: SavolNatija; filtr: 'xato' | 'javobsiz'; nom: string } | null {
+  const xato = filtrla(qatorlar, 'xato')[0];
+  if (xato) return { qator: xato, filtr: 'xato', nom: RN.xatolar };
+  const javobsiz = filtrla(qatorlar, 'javobsiz')[0];
+  return javobsiz ? { qator: javobsiz, filtr: 'javobsiz', nom: 'Javobsiz savollarni ko‘rib chiqish' } : null;
+}
+
+/** Inline review links use their own filter; table links retain the selected table filter. */
+export function inlineTahlilTanla(data: Record<string, string | undefined>, filtr: NatijaFiltri) {
+  return { filtr: data.rnTahlil ? filtrTop(data.rnTahlilFiltr ?? null) : filtr, raqam: Number(data.rnTahlil ?? data.rnSavol) };
+}
+
 function bandOynasi(): string {
   const rasmiy = BAND_JADVALI.filter((q) => q.rasmiyNuqta).toReversed()
     .map((q) => `${q.dan} → ${bandMatn(q.band, RN.bandPast)}`).join(', ');
@@ -83,13 +96,13 @@ export function chizNatija(ildiz: HTMLElement, s: NatijaSozlama): void {
   const akademik = akademikBand(test, baho);
   const mashqlar = keyingiMashqlar(baho.perTypeStats);
   const xato = baho.jami - baho.raw - baho.javobsiz;
-  const xatoQator = filtrla(baho.qatorlar, 'xato')[0];
-  const xatoHavola = xatoQator ? tahlilYoli(urinish.id, xatoQator.number, 'xato') : '';
+  const tahlilQadami = keyingiTahlil(baho.qatorlar);
+  const tahlilHavola = tahlilQadami ? tahlilYoli(urinish.id, tahlilQadami.qator.number, tahlilQadami.filtr) : '';
   const mashqHavolalari = (primaryFirst: boolean, royxat = mashqlar) => royxat.map((m, i) =>
     `<a class="t-tugma ${primaryFirst && i === 0 ? 'ielts-tugma--urgu' : 't-tugma--ikkinchi'}" href="${qoch(yol(m.href))}">${qoch(m.nom)}</a>`,
   ).join('');
-  const xatoAmal = (primary: boolean) => xatoQator
-    ? `<a href="${qoch(xatoHavola)}" class="t-tugma ${primary ? 'ielts-tugma--urgu' : 't-tugma--ikkinchi'}" data-rn-xato="${xatoQator.number}">${RN.xatolar}</a>` : '';
+  const tahlilAmal = (primary: boolean) => tahlilQadami
+    ? `<a href="${qoch(tahlilHavola)}" class="t-tugma ${primary ? 'ielts-tugma--urgu' : 't-tugma--ikkinchi'}" data-rn-tahlil="${tahlilQadami.qator.number}" data-rn-tahlil-filtr="${tahlilQadami.filtr}">${qoch(tahlilQadami.nom)}</a>` : '';
 
   ildiz.innerHTML = `
   <div class="rn-tarkib">
@@ -112,7 +125,7 @@ export function chizNatija(ildiz: HTMLElement, s: NatijaSozlama): void {
         <p>${s.saqlanmagan ? RN.saqlanmadi : RN.saqlandi}</p>
       </div>
     </div>
-    <div class="rn-orta${mashqlar.length || xatoQator ? '' : ' rn-yakka'}">
+    <div class="rn-orta${mashqlar.length || tahlilQadami ? '' : ' rn-yakka'}">
       <section class="rn-karta rn-stat" aria-labelledby="rn-tur-h">
         <h2 id="rn-tur-h">${RN.turStat}</h2>
         <ul class="rn-turlar">
@@ -122,9 +135,9 @@ export function chizNatija(ildiz: HTMLElement, s: NatijaSozlama): void {
         ).join('')}
         </ul>
       </section>
-      ${mashqlar.length || xatoQator ? `<section class="rn-karta rn-keyingi" aria-labelledby="rn-qadam-h"><h2 id="rn-qadam-h">${RN.qadam}</h2>
+      ${mashqlar.length || tahlilQadami ? `<section class="rn-karta rn-keyingi" aria-labelledby="rn-qadam-h"><h2 id="rn-qadam-h">${RN.qadam}</h2>
         ${mashqlar.length ? `<p>${mashqlar.map((m) => `<strong lang="en">${qoch(TUR_NOMI[m.type])}</strong>`).join(' va ')} bo‘yicha mashq qiling.</p>` : ''}
-        <div class="rn-qadam-amal">${mashqHavolalari(true)}${xatoAmal(mashqlar.length === 0)}</div>
+        <div class="rn-qadam-amal">${mashqHavolalari(true)}${tahlilAmal(mashqlar.length === 0)}</div>
         ${mashqlar.length > 1 ? `<div class="rn-qadam-qoshimcha">${mashqHavolalari(false, mashqlar.slice(1))}</div>` : ''}
       </section>` : ''}
     </div>
@@ -146,7 +159,7 @@ export function chizNatija(ildiz: HTMLElement, s: NatijaSozlama): void {
       <p class="rn-bosh-xabar" data-rn-bosh hidden>${RN.filtrBosh}</p>
       <p class="ekranda-yoq" role="status" data-rn-son></p>
     </section>
-    ${mashqlar.length || xatoQator ? `<div class="rn-mobil-amal">${xatoAmal(true)}${mashqHavolalari(!xatoQator, mashqlar.slice(0, 1))}</div>` : ''}
+    ${mashqlar.length || tahlilQadami ? `<div class="rn-mobil-amal">${tahlilAmal(true)}${mashqHavolalari(!tahlilQadami, mashqlar.slice(0, 1))}</div>` : ''}
     ${akademik ? bandOynasi() : ''}
   </div>
   ${s.saqlanmagan ? '<div class="rn-tahlil-sahifa rn-inline" data-rn-inline hidden></div>' : ''}`;
@@ -215,12 +228,13 @@ export function chizNatija(ildiz: HTMLElement, s: NatijaSozlama): void {
       inline.querySelector<HTMLElement>('#rn-savol-h')?.focus();
     };
     tarkib.addEventListener('click', (e) => {
-      const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-rn-savol], [data-rn-xato]');
+      const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-rn-savol], [data-rn-tahlil]');
       if (!link) return;
       e.preventDefault();
       qaytish = link;
-      tahlilFiltri = link.dataset.rnXato ? 'xato' : filtr;
-      kor(Number(link.dataset.rnXato ?? link.dataset.rnSavol));
+      const tanlov = inlineTahlilTanla(link.dataset, filtr);
+      tahlilFiltri = tanlov.filtr;
+      kor(tanlov.raqam);
     });
   }
 }
