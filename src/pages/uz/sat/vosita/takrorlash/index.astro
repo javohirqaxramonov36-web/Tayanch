@@ -81,9 +81,12 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
       <p class="holat-matn" id="holat-matn"></p>
       <div class="tugmalar">
         <button type="button" class="t-tugma sat-tugma--kok" id="boshla" hidden>Start review</button>
+        <button type="button" class="t-tugma t-tugma--ikkinchi" id="tez-boshla" hidden aria-describedby="tez-izoh">Review 5 lesson exercises</button>
         <button type="button" class="t-tugma sat-tugma--kok" id="bank-boshla" hidden>Review practice questions</button>
         <button type="button" class="t-tugma t-tugma--ikkinchi" id="oldin" hidden>Review upcoming ones now</button>
       </div>
+      <p class="kichik ikkinchi" id="tez-izoh" hidden>Start with the oldest due lessons. The remaining exercises stay in your review list.</p>
+      <p class="kichik ikkinchi" id="dars-mavjudmas" role="status" hidden></p>
       <p class="bank-xato" id="bank-xato" role="status"></p>
 
       <div class="darslar" id="darslar" hidden>
@@ -192,6 +195,7 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
   import { javobniYoz, bugun } from '../../../../../lib/darsSaqlash';
   import { holatOchir } from '../../../../../lib/holat';
   import { sinxronla, guruhla, javobdanKeyin, holatniYoz, takrorKalit, type TakrorHolat } from '../../../../../lib/takrorlash';
+  import { availableLessonReview, lessonReviewRemaining } from '../../../../../lib/sat/lessonReviewBatch';
   import { sababOqi, sababYoz } from '../../../../../lib/xatoSabab';
   import { hisobMijoz } from '../../../../../lib/hisob';
   import { SESSIYA_KALITI, xatoTuri } from '../../../../../lib/savolBanki';
@@ -240,6 +244,8 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
   const ochiq = new Set<string>();
 
   const kun = () => serverKun ?? bugun();
+  const lessonIds = new Set(savol.keys());
+  const lessonGroups = () => availableLessonReview(guruhla(holat, bugun()), lessonIds);
 
   const saqlashHolati = (ok: boolean) => {
     $('saqlash-holat').textContent = ok
@@ -282,7 +288,7 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
 
   // ---------- Ro'yxat ----------
   function royxatniChiz() {
-    const g = guruhla(holat, bugun());
+    const g = lessonGroups();
     const hamma = hammaBandlar();
     const sonlar = tabSonlari(hamma, kun());
     const due = dueSoni(hamma, kun());
@@ -291,17 +297,25 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
     const dueJami = due.dars + due.bank;
 
     $('holat-matn').textContent = jami === 0
-      ? 'The mistake log is empty. Exercises you get wrong in the lessons land here and are reviewed the next day.'
+      ? (g.unavailable ? 'No available lesson exercises or loaded practice items. Saved lesson history is retained.' : 'The mistake log is empty. Exercises you get wrong in the lessons land here and are reviewed the next day.')
       : dueJami > 0
         ? `Today you have ${dueJami} ${dueJami === 1 ? 'exercise' : 'exercises'} to review.`
         : keyin.length > 0
           ? `Nothing to review today. Next: ${sanaMatn(keyin[0].keyingi!)}.`
-          : 'All mistakes are mastered. New mistakes will come from the lessons.';
+          : g.unavailable ? 'No available exercises are due. Some saved lesson entries are unavailable.' : 'All loaded mistakes are mastered. New mistakes will come from the lessons.';
 
     const bankBor = hisob === 'tayyor';
     const boshla = $<HTMLButtonElement>('boshla');
     boshla.hidden = g.bugun.length === 0;
-    boshla.textContent = bankBor ? `Review lessons (${g.bugun.length})` : `Start review (${g.bugun.length})`;
+    boshla.textContent = g.bugun.length > g.quick.length ? `Review all due lessons (${g.bugun.length})` : bankBor ? `Review lessons (${g.bugun.length})` : `Start review (${g.bugun.length})`;
+    const tez = $<HTMLButtonElement>('tez-boshla');
+    tez.hidden = g.bugun.length <= g.quick.length;
+    $('tez-izoh').hidden = tez.hidden;
+    const mavjudmas = $('dars-mavjudmas');
+    mavjudmas.hidden = g.unavailable === 0;
+    mavjudmas.textContent = g.unavailable
+      ? `${g.unavailable} saved lesson ${g.unavailable === 1 ? 'entry is' : 'entries are'} unavailable in this version. Your history is kept.`
+      : '';
     const bb = $<HTMLButtonElement>('bank-boshla');
     bb.hidden = !bankBor || due.bank === 0;
     bb.textContent = `Review practice questions (${due.bank})`;
@@ -720,7 +734,9 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
 
   // ---------- Sessiya (darslar, o'zgarmagan) ----------
   function boshla(ids: string[]) {
-    navbat = ids; joriy = 0; togriSoni = 0;
+    navbat = ids.filter(id => lessonIds.has(id));
+    if (!navbat.length) { royxatniChiz(); return; }
+    joriy = 0; togriSoni = 0;
     $('royxat').hidden = true;
     $('sessiya').hidden = false;
     $('karta').hidden = false;
@@ -807,8 +823,8 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
     $('toxtat').hidden = true;
     $('yakun').hidden = false;
     $('s-hisob').textContent = '';
-    const g = guruhla(holat, bugun());
-    $('yakun-matn').textContent = `${togriSoni} of ${navbat.length} correct. ${g.bugun.length > 0 ? `${g.bugun.length} more left for today.` : "Today's review is done."}`;
+    const g = lessonGroups();
+    $('yakun-matn').textContent = `${togriSoni} of ${navbat.length} correct. ${lessonReviewRemaining(g.bugun.length, g.unavailable)}`;
     $('yakun-matn').focus();
   });
 
@@ -820,8 +836,9 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
   };
   $('qaytish').addEventListener('click', royxatgaQayt);
   $('toxtat').addEventListener('click', royxatgaQayt);
-  $('boshla').addEventListener('click', () => boshla(guruhla(holat, bugun()).bugun));
-  $('oldin').addEventListener('click', () => boshla(guruhla(holat, bugun()).keyinroq));
+  $('boshla').addEventListener('click', () => boshla(lessonGroups().bugun));
+  $('tez-boshla').addEventListener('click', () => boshla(lessonGroups().quick));
+  $('oldin').addEventListener('click', () => boshla(lessonGroups().keyinroq));
 
   // ---------- O'chirish: sahifa ichidagi tasdiq ----------
   const tozala = $<HTMLButtonElement>('tozala');
