@@ -133,8 +133,12 @@ const tema = (id: string) => SPEAKING_TEMALAR.find((t) => t.id === id)!.nomi;
 
     const ta = li.querySelector<HTMLTextAreaElement>('[data-eslatma]')!;
     ta.value = typeof h.eslatma[id] === 'string' ? h.eslatma[id] : '';
-    let t: number | undefined;
-    ta.addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(() => { if (ta.value.trim()) h.eslatma[id] = ta.value.slice(0, 600); else delete h.eslatma[id]; saqla(); }, 400); });
+    // Qisqa eslatmani darhol saqlash: yozuvdan keyin boshqa sahifaga oʻtilsa ham yoʻqolmaydi.
+    ta.addEventListener('input', () => {
+      if (ta.value.trim()) h.eslatma[id] = ta.value.slice(0, 600);
+      else delete h.eslatma[id];
+      saqla();
+    });
 
     // Part 2 taymeri: 1 daqiqa tayyorlanish, keyin ixtiyoriy 2 daqiqa gapirish
     const vaqt = li.querySelector<HTMLElement>('[data-vaqt]')!, bosqich = li.querySelector<HTMLElement>('[data-bosqich]')!, elon = li.querySelector<HTMLElement>('[data-elon]')!;
