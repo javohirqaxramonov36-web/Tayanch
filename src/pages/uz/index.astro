@@ -29,6 +29,15 @@ const yonalishlar = qavatlar.flatMap((q) => {
 const binoQavatlari = [...qavatlar].reverse();
 const qavatNomi = (q: typeof qavatlar[number]) => q.slug === 'eyuf' ? 'El-Yurt Umidi' : q.nomi.replace(/ prep$/, '');
 
+// Sizes match the homepage grid gutters and responsive hero/card widths.
+// Width descriptors allow the browser to choose DPR-appropriate originals or
+// pre-encoded small WebP variants, without an additional JS loader.
+const responsiveBino = (slug: string, widths: number[]) => widths.map((w, i) =>
+  `${yol(`/rasmlar/bino/${slug}${i === widths.length - 1 ? '' : '-' + w}.webp`)} ${w}w`
+).join(', ');
+const binoSizes = '(max-width: 767px) calc(100vw - 74px), (max-width: 1199px) calc(50vw - 73px), (max-width: 1375px) calc(44vw - 68px), 538px';
+const roomSizes = '(max-width: 767px) calc(50vw - 46px), (max-width: 1375px) calc(33.333vw - 63px), 396px';
+
 const strelka = '<path d="M5 12h14M13 6l6 6-6 6" />';
 
 // Qidiruv tizimlari uchun tuzilgan ma'lumot (schema.org): tashkilot va sayt. Faqat bosh sahifada.
@@ -77,7 +86,7 @@ const tuzilganMalumot = {
         </div>
       </div>
       <nav class="home-bino" aria-label="Tayanch binosi qavatlari">
-        <img class="home-bino-rasm" src={yol('/rasmlar/bino/bino.webp')} alt="" width="864" height="1152" fetchpriority="high" />
+        <img class="home-bino-rasm" src={yol('/rasmlar/bino/bino.webp')} srcset={responsiveBino('bino', [384, 576, 640, 864])} sizes={binoSizes} alt="" width="864" height="1152" loading="eager" fetchpriority="high" />
         <ol class="home-bino-qavatlar" role="list">
           {binoQavatlari.map((q) => <li data-floor={q.raqam}>
             <a href={yol(q.manzil)} aria-current={q.raqam === 1 ? 'page' : undefined}>
@@ -93,7 +102,7 @@ const tuzilganMalumot = {
       <ul class="home-cards" role="list">
         {yonalishlar.map((q) => <li class:list={{ 'home-asosiy-li': q.slug === 'top-admission' }}>
           <a class="home-card" href={yol(q.manzil)} data-qavat={q.slug} data-floor={q.raqam}>
-            <img class="home-room" src={yol(`/rasmlar/bino/${q.slug}.webp`)} alt="" width="640" height="640" loading="lazy" decoding="async" />
+            <img class="home-room" src={yol(`/rasmlar/bino/${q.slug}.webp`)} srcset={responsiveBino(q.slug, [320, 480, 640])} sizes={roomSizes} alt="" width="640" height="640" loading="lazy" decoding="async" />
             <span class="home-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={q.ikonka} /></span>
             <h3 class="home-maqsad">{q.slug === 'eyuf' ? 'El-Yurt Umidi' : q.nomi.replace(/ prep$/, '')}</h3>
             <p class="home-long">{q.izoh}</p>

@@ -177,7 +177,7 @@ Keyingi vazifa (taklif): `inpay-webhook` xato hodisa saqlaganda yoki Cron yiqilg
 
 ### 5.3 Uptime
 
-`.github/workflows/uptime.yml` (shu PR): kuniga 4 marta (UTC 01:17, 07:17, 13:17, 19:17) sayt sahifalarini (`/`, `/uz/sat/`, `/uz/hisob/kirish/`, `/uz/sat/hisob/obuna/`) va Supabase `auth/v1/health` ni (ochiq kalit bilan) tekshiradi. Kod checkout qilinmaydi, Secret ishlatilmaydi.
+`.github/workflows/uptime.yml` (shu PR): kuniga 4 marta (UTC 01:17, 07:17, 13:17, 19:17) saytning 9 ta sahifasini (`/`, `/uz/sat/`, `/uz/hisob/kirish/`, `/uz/sat/hisob/obuna/`, `/uz/top-admission/grantlar/`, `/uz/ielts/`, `/uz/eyuf/`, `/uz/ai-academy/`, `/uz/ravon-nutq/`), robots.txt va sitemap.xml manzil/shaklini (jami 11 ta odatiy GET, 4 marta/kun) va Supabase `auth/v1/health` ni (ochiq kalit bilan) tekshiradi. Kod checkout qilinmaydi, Secret ishlatilmaydi.
 
 | Band | Holat |
 | --- | --- |

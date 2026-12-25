@@ -21,6 +21,14 @@ async function htmlFayllar(papka) {
 
 const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// lastmod ixtiyoriy: build sanasi sahifa mazmuni oxirgi o'zgargan sana emas.
+// Ishonchli per-sahifa sana bo'lmaguncha uydirma sana bermaymiz.
+// https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
+export function sitemapXml(urls) {
+  const body = [...new Set(urls)].sort().map(u => `  <url><loc>${xml(u)}</loc></url>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+}
+
 export function sitemapYoli(html, nisbiy) {
   if (NOINDEX.test(html) || REFRESH.test(html)) return null;
   const qism = nisbiy.split(sep).slice(0, -1).join('/');
@@ -49,11 +57,7 @@ export default function sitemap() {
           const yol = sitemapYoli(await readFile(fayl, 'utf8'), relative(dist, fayl));
           if (yol) manzillar.push(new URL(yol.slice(1), ildiz).href);
         }
-        manzillar.sort();
-        const bugun = new Date().toISOString().slice(0, 10);
-        const body = manzillar.map((u) => `  <url><loc>${xml(u)}</loc><lastmod>${bugun}</lastmod></url>`).join('\n');
-        await writeFile(join(dist, 'sitemap.xml'),
-          `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`);
+        await writeFile(join(dist, 'sitemap.xml'), sitemapXml(manzillar));
         await writeFile(join(dist, 'robots.txt'),
           `User-agent: *\nAllow: /\n\nSitemap: ${new URL('sitemap.xml', ildiz).href}\n`);
         logger.info(`sitemap.xml: ${manzillar.length} sahifa, robots.txt yozildi`);
