@@ -111,7 +111,31 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
       </section>
     ) : (
       <>
-        <div class="gk-asboblar" hidden data-asboblar>
+        <div class="gk-asboblar" hidden inert data-asboblar>
+          <script is:inline>
+            // Reserve the real filter layout during HTML parsing, not after the
+            // deferred module initializes. No JS keeps the original hidden state.
+            (function () {
+              var el = document.currentScript && document.currentScript.parentElement;
+              if (!el) return;
+              el.hidden = false;
+              // Fail open for the SSR catalog, not for nonfunctional controls.
+              window.addEventListener("load", function () {
+                if (el.hasAttribute("inert")) el.hidden = true;
+              }, { once: true });
+            })();
+          </script>
+          <details class="gk-qoshimcha" open data-qoshimcha>
+            <summary class="gk-qoshimcha-sarlavha" data-qoshimcha-sarlavha>Barcha filtrlar <span class="gk-kichik gk-sust" data-qoshimcha-soni>· Turi va davlat</span></summary>
+            <script is:inline>
+              (function () {
+                var el = document.currentScript && document.currentScript.parentElement;
+                if (!el || !window.matchMedia("(max-width: 760px)").matches) return;
+                var query = new URLSearchParams(location.search);
+                if (!query.get("tur") && !query.get("d")) el.open = false;
+              })();
+            </script>
+            <div class="gk-qoshimcha-ichki">
           <div class="gk-guruh">
             <p class="gk-ustki" id="gk-tur-sarlavha">Turi</p>
             <div class="gk-chiplar" role="group" aria-labelledby="gk-tur-sarlavha">
@@ -126,6 +150,8 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
               </div>
             </div>
           )}
+            </div>
+          </details>
           <div class="gk-guruh">
             <p class="gk-ustki" id="gk-daraja-sarlavha">Daraja</p>
             <div class="gk-chiplar" role="group" aria-labelledby="gk-daraja-sarlavha">
@@ -165,10 +191,10 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
             <div class="gk-chiplar" role="group" aria-labelledby="gk-royxat-sarlavha">
               <button type="button" class="gk-chip" data-faqat-saqlangan aria-pressed="false">Saqlanganlar <span data-saqlangan-soni>(0)</span></button>
             </div>
-            <p class="gk-kichik gk-sust" data-sinxron-matn role="status">Saqlanganlar shu brauzerda turadi.</p>
+            <p class="gk-kichik gk-sust" data-sinxron-matn role="status">Saqlanganlar shu brauzerda turadi. Hisobga kirsangiz, boshqa qurilmalarda ham koʻrasiz.</p>
             <button type="button" class="t-tugma t-tugma--ikkinchi gk-sinxron-tugma" data-sinxron-tugma hidden>Hisobga saqlash</button>
           </div>
-          <p class="gk-kichik" aria-live="polite" data-soni></p>
+          <p class="gk-kichik" aria-live="polite" data-soni>{tartibli.length} ta grant</p>
         </div>
 
         <ul class="gk-kartalar" data-royxat aria-label="Grantlar">
@@ -355,6 +381,14 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
 
     let h: KatalogHolati = holatniOqi(location.search, davlatSluglar);
     if (!toliqTugma) h = { ...h, toliq: false };
+    const qoshimcha = asboblar.querySelector<HTMLDetailsElement>('[data-qoshimcha]')!;
+    const qoshimchaSon = asboblar.querySelector<HTMLElement>('[data-qoshimcha-soni]')!;
+    const ixcham = window.matchMedia('(max-width: 760px)');
+    const qoshimchaOch = () => {
+      qoshimcha.open = !ixcham.matches || h.turlar.length + h.davlatlar.length > 0;
+    };
+    qoshimchaOch();
+    ixcham.addEventListener('change', qoshimchaOch);
 
     // Muddat o'tganini bugungi sana bilan qayta hisoblash (sayt build'idan keyin vaqt o'tgan bo'lishi mumkin).
     for (const x of xlar) {
@@ -379,7 +413,26 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
     // Bo'lib ko'rsatish: filtr o'zgarsa yana birinchi KORSATISH_QADAMI ta.
     let korsat = KORSATISH_QADAMI;
 
+    // Bugungi sana asosidagi tartib faqat sahifa ochilganda o'zgaradi. SSR
+    // tartibi eskirgan bo'lsa bir marta moslashtir; filtr va saqlashda
+    // mavjud DOM tugunlarini ortiqcha siljitma (fokus ham saqlanadi).
+    const tartib = katalogSaralash(xlar, bugun);
+    const tugunlar: HTMLElement[] = [];
+    let guruhOldin = -1;
+    for (const x of tartib) {
+      const guruh = katalogGuruh(x);
+      const sarlavha = guruhSarlavhalar.get(guruh);
+      if (guruhOldin !== guruh && sarlavha) tugunlar.push(sarlavha);
+      guruhOldin = guruh;
+      tugunlar.push(x.el);
+    }
+    if (tugunlar.length === royxat.children.length && tugunlar.some((el, i) => royxat.children[i] !== el)) {
+      royxat.append(...tugunlar);
+    }
+
     const chiz = () => {
+      const faolQoshimcha = h.turlar.length + h.davlatlar.length;
+      qoshimchaSon.textContent = faolQoshimcha ? `· ${faolQoshimcha} ta faol` : '· Turi va davlat';
       turTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(h.turlar.includes(b.dataset.tur as GrantTuri))));
       davlatTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(h.davlatlar.includes(b.dataset.davlat!))));
       darajaTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(h.darajalar.includes(b.dataset.daraja as DarajaFiltr))));
@@ -394,13 +447,9 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
 
       let n = 0;
       for (const el of guruhSarlavhalar.values()) el.hidden = true;
-      let oldingiGuruh = -1;
-      for (const x of katalogSaralash(xlar, bugun)) {
+      for (const x of tartib) {
         const guruh = katalogGuruh(x);
         const sarlavha = guruhSarlavhalar.get(guruh);
-        if (oldingiGuruh !== guruh && sarlavha) royxat.append(sarlavha);
-        oldingiGuruh = guruh;
-        royxat.append(x.el);
         const bor = saqlangan.has(x.slug);
         x.saqlash.setAttribute('aria-pressed', String(bor));
         x.saqlashMatn.textContent = bor ? 'Saqlangan' : 'Saqlash';
@@ -464,7 +513,8 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
       h = { turlar: [], davlatlar: [], darajalar: [], toliq: false };
       faqatSaqlangan = false;
       korsat = KORSATISH_QADAMI; chiz();
-      turTugmalar[0]?.focus();
+      if (ixcham.matches && !qoshimcha.open) qoshimcha.querySelector<HTMLElement>('summary')?.focus();
+      else turTugmalar[0]?.focus();
     });
 
     faqatTugma.addEventListener('click', () => {
@@ -527,9 +577,10 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
     window.addEventListener('storage', (e) => { if (e.key === GRANT_SAQLASH_KALIT) qaytaOqi(); });
     window.addEventListener('pageshow', (e) => { if (e.persisted) qaytaOqi(); });
 
-    asboblar.hidden = false;
     chiz();
     sinxronChiz();
+    asboblar.hidden = false;
+    asboblar.inert = false;
     void hisobniUla().then(sinxronChiz, sinxronChiz);
   }
 </script>
@@ -557,6 +608,9 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
 
   /* Asboblar: filtrlar */
   .gk-asboblar { display: grid; gap: var(--space-5); }
+  .gk-qoshimcha { min-width: 0; }
+  .gk-qoshimcha-ichki { display: grid; gap: var(--space-5); }
+  .gk-qoshimcha-sarlavha { display: none; }
   .gk-guruh { display: grid; gap: var(--space-2); }
   .gk-chiplar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .gk-chip {
@@ -654,6 +708,15 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
     .gk-ichki:hover { background: var(--color-adm-accent-subtle); }
   }
   @media (max-width: 760px) {
+    .gk-asboblar { gap: var(--space-3); }
+    .gk-qoshimcha-sarlavha {
+      display: list-item; cursor: pointer; min-height: var(--size-touch-min); padding: var(--space-3) var(--space-4);
+      border: var(--border-width-1) solid var(--color-adm-line-strong); border-radius: var(--card-radius);
+      color: var(--color-adm-text); background: var(--color-adm-surface); font-weight: var(--font-weight-bold);
+      box-sizing: border-box;
+    }
+    .gk-qoshimcha[open] > .gk-qoshimcha-sarlavha { margin-bottom: var(--space-3); }
+    .gk-qoshimcha-ichki { gap: var(--space-3); }
     .gk-chiplar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--space-1); }
     .gk-chip { flex: none; }
     .gk-kartalar { grid-template-columns: 1fr; }

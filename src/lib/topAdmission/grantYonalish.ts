@@ -44,7 +44,7 @@ export interface RouteFilter {
 export const routeFresh = (f: Fakt | undefined, today: string): boolean =>
   !!f && f.holat === 'tasdiqlangan' && !!f.source_url && !!f.manba_iborasi &&
   !!f.tekshirilgan_sana && f.tekshirilgan_sana <= today && !faktEskirganmi(f, today);
-export function routeFee(r: GrantYonalish, today: string): TolovTuri {
+export function routeFee(r: Pick<GrantYonalish, 'universitet_tolovi' | 'grant_tolovi'>, today: string): TolovTuri {
   const fs = [r.universitet_tolovi, r.grant_tolovi].map(c =>
     !routeFresh(c.toifa, today) || !routeFresh(c.izoh, today) ? 'nomalum' :
     c.toifa.qiymat === 'talab_qilinmaydi' ? 'bepul' : arizaTolovTuri(c.toifa, today));

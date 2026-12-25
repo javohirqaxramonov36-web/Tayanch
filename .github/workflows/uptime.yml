@@ -27,15 +27,59 @@ jobs:
       SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
       SUPABASE_OCHIQ_KALIT: ${{ vars.PUBLIC_SUPABASE_ANON_KEY }}
     steps:
-      - name: Sayt sahifalari
+      - name: Sayt sahifalari va indeks fayllari
         run: |
           xato=0
-          for yol in / /uz/sat/ /uz/hisob/kirish/ /uz/sat/hisob/obuna/; do
-            kod=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 --retry-delay 10 "$SAYT$yol" || echo 000)
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+
+          # Faqat bitta rasmiy host; redirect kuzatilmaydi. 2 urinishdan
+          # oshmaydi, har biriga 8s, umumiy retry oynasi 9s.
+          tekshir() {
+            local yol="$1" chiqish="$2" chegara="$3" kod
+            if ! kod=$(curl -sS --compressed --connect-timeout 4 --max-time 8 \
+              --retry 1 --retry-delay 1 --retry-max-time 9 --max-filesize "$chegara" \
+              -o "$chiqish" -w '%{http_code}' "$SAYT$yol"); then kod=000; fi
             echo "$yol -> $kod"
-            [ "$kod" = "200" ] || xato=1
+            [ "$kod" = "200" ]
+          }
+
+          for yol in / /uz/sat/ /uz/hisob/kirish/ /uz/sat/hisob/obuna/ \
+            /uz/top-admission/grantlar/ /uz/ielts/ /uz/eyuf/ /uz/ai-academy/ /uz/ravon-nutq/; do
+            tekshir "$yol" /dev/null 4194304 || xato=1
           done
-          exit $xato
+
+          if tekshir /robots.txt "$tmp/robots.txt" 131072; then
+            if [ "$(wc -c < "$tmp/robots.txt")" -gt 131072 ] ||
+              ! grep -Fxq 'User-agent: *' "$tmp/robots.txt" ||
+              ! grep -Fxq 'Allow: /' "$tmp/robots.txt" ||
+              ! grep -Fxq "Sitemap: $SAYT/sitemap.xml" "$tmp/robots.txt"; then
+              echo "::error::robots.txt kutilgan indeks qoidalariga mos emas."
+              xato=1
+            fi
+          else
+            xato=1
+          fi
+
+          if tekshir /sitemap.xml "$tmp/sitemap.xml" 131072; then
+            if [ "$(wc -c < "$tmp/sitemap.xml")" -gt 131072 ] ||
+              ! grep -Fq '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' "$tmp/sitemap.xml" ||
+              ! grep -Fq '</urlset>' "$tmp/sitemap.xml"; then
+              echo "::error::sitemap.xml kutilgan hajm yoki shaklga mos emas."
+              xato=1
+            else
+              for yol in /uz/ /uz/sat/ /uz/top-admission/grantlar/ /uz/ielts/ \
+                /uz/eyuf/ /uz/ai-academy/ /uz/ravon-nutq/; do
+                if ! grep -Fq "<loc>$SAYT$yol</loc>" "$tmp/sitemap.xml"; then
+                  echo "::error::sitemap.xml da $yol yo'q."
+                  xato=1
+                fi
+              done
+            fi
+          else
+            xato=1
+          fi
+          exit "$xato"
 
       - name: Supabase Auth health
         run: |
