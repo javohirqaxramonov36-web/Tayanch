@@ -158,7 +158,13 @@ const tema = (id: string) => SPEAKING_TEMALAR.find((t) => t.id === id)!.nomi;
     }
     tayyor.addEventListener('click', () => {
       gapir.hidden = true;
-      boshla(60, 'Preparation', () => { bosqich.textContent = 'Now speak for 1–2 minutes'; elon.textContent = 'Preparation time is over. Now speak for 1 to 2 minutes.'; gapir.hidden = false; gapir.focus(); });
+      boshla(60, 'Preparation', () => {
+        bosqich.textContent = 'Now speak for 1–2 minutes';
+        elon.textContent = 'Preparation time is over. Now speak for 1 to 2 minutes.';
+        gapir.hidden = false;
+        // Faqat joriy ochiq mavzudagi fokusni davom ettirish, boshqa mashqni boʻlmaslik.
+        if (!li.hidden && li.querySelector<HTMLDetailsElement>('details')?.open && li.contains(document.activeElement)) gapir.focus();
+      });
     });
     gapir.addEventListener('click', () => {
       gapir.hidden = true;
