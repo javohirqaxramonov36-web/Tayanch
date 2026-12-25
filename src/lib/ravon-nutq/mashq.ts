@@ -1,22 +1,9 @@
 import { mavzular } from '../../data/ravonNutq';
 import { haftalikMashq, birinchiMashq, mashqTili } from './progress';
 import { nutqManbalar } from '../../data/ravonNutqManbalar';
-type Til = 'uz' | 'en';
-type State = { interests: string[]; lang: Til; days: Record<string, boolean[]> };
+import { nutqOmbori, RAVON_KALIT, type Til } from './ombor';
 type Recording = { id: string; date: string; title: string; blob: Blob };
-const KEY = 'tayanch:ravon-nutq:v1';
 const today = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Tashkent', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
-const empty = (): State => ({interests: mavzular.map(m => m.id), lang: 'uz', days: {}});
-function read(): State {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (!raw || typeof raw !== 'object') return empty();
-    const interests = Array.isArray(raw.interests) ? raw.interests.filter((id: unknown)=>mavzular.some(m=>m.id===id)) : empty().interests;
-    const days: State['days'] = {};
-    if (raw.days && typeof raw.days === 'object') for (const [k,v] of Object.entries(raw.days)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v)) days[k] = Array.from({length:5},(_,i)=>v[i]===true);
-    return {interests: interests.length ? interests : empty().interests, lang: raw.lang === 'en' ? 'en':'uz', days};
-  } catch { return empty(); }
-}
 async function db(): Promise<IDBDatabase> {
   return new Promise((resolve,reject)=>{
     const req = indexedDB.open('tayanch:ravon-nutq-recordings',1);
@@ -43,9 +30,21 @@ export function ravonNutqniUla() {
   const root=document.querySelector<HTMLElement>('[data-ravon]'); if(!root)return;
   const q=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
   const all=<T extends HTMLElement=HTMLElement>(s:string)=>[...root.querySelectorAll<T>(s)];
-  const state=read();
+  const ombor=nutqOmbori(mavzular.map(m=>m.id), {
+    read:()=>localStorage.getItem(RAVON_KALIT),
+    write:raw=>localStorage.setItem(RAVON_KALIT,raw),
+  });
+  let {state}=ombor.holat();
   const storage=q('[data-storage-msg]');
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch{storage.textContent='Brauzer xotirasi yopiq; tanlov va progress faqat shu seansda qoladi.';}};
+  const storageStatus=(doimiy:boolean, ogoh='')=>{
+    const text=[ogoh,doimiy?'Tanlovlaringiz va progress shu brauzerda saqlanadi.':'Brauzer xotirasi yopiq yoki oʻqib boʻlmadi; tanlov va progress faqat shu seansda qoladi.'].filter(Boolean).join(' ');
+    if(storage.textContent!==text)storage.textContent=text;
+  };
+  const interestsUI=()=>all<HTMLInputElement>('[data-interest]').forEach(input=>input.checked=state.interests.includes(input.dataset.interest!));
+  function yangilangan(result: ReturnType<typeof ombor.holat>, ogoh=''){
+    state=result.state;interestsUI();storageStatus(result.doimiy,ogoh);
+  }
+  storageStatus(ombor.holat().doimiy);
   const topic=q<HTMLSelectElement>('#nutq-topic'), lang=q<HTMLSelectElement>('#nutq-lang');
   const preferred=mavzular.filter(m=>state.interests.includes(m.id));
   const dayIndex=Math.floor(Date.parse(today()+'T00:00:00Z')/86400000);
@@ -63,17 +62,18 @@ export function ravonNutqniUla() {
     q('[data-speech-status]').textContent='';
   }
   topic.addEventListener('change',()=>{hiddenText=false;article();});
-  lang.addEventListener('change',()=>{state.lang=selectedLang();hiddenText=false;save();article();});
+  lang.addEventListener('change',()=>{yangilangan(ombor.tahrir({turi:'til',til:selectedLang()}));hiddenText=false;article();progress();});
   q('[data-next]').addEventListener('click',()=>{topic.selectedIndex=(topic.selectedIndex+1)%mavzular.length;hiddenText=false;article();});
   q('[data-random]').addEventListener('click',()=>{topic.selectedIndex=(topic.selectedIndex+1)%mavzular.length;hiddenText=false;article();});
   q('[data-hide-text]').addEventListener('click',()=>{hiddenText=!hiddenText;article();});
+  interestsUI();
   all<HTMLInputElement>('[data-interest]').forEach(input=>{
-    input.checked=state.interests.includes(input.dataset.interest!);
     input.addEventListener('change',()=>{
-      const checked=all<HTMLInputElement>('[data-interest]').filter(x=>x.checked).map(x=>x.dataset.interest!);
-      if(!checked.length){input.checked=true; storage.textContent='Kamida bitta qiziqish tanlang.';return;}
-      state.interests=checked;save();
-      const pool=mavzular.filter(m=>checked.includes(m.id));topic.value=pool[dayIndex%pool.length].id;
+      const result=ombor.tahrir({turi:'qiziqish',id:input.dataset.interest!,checked:input.checked});
+      yangilangan(result,result.accepted?'':'Kamida bitta qiziqish tanlang.');
+      progress();
+      if(!result.accepted)return;
+      const pool=mavzular.filter(m=>state.interests.includes(m.id));topic.value=pool[dayIndex%pool.length].id;
       hiddenText=false;article();
     });
   });
@@ -104,9 +104,19 @@ export function ravonNutqniUla() {
     for(const [d,v] of entries){const li=document.createElement('li');li.textContent=d+' — '+v.filter(Boolean).length+' / 5 mashq';history.append(li);}
     if(!entries.length){const li=document.createElement('li');li.textContent='Hali mashgʻulot belgilanmagan.';history.append(li);}
   }
-  steps.forEach((step,i)=>step.addEventListener('change',()=>{const kun=today();if(kun!==renderedDay){progress();return;}const v=[...current(kun)];v[i]=step.checked;state.days[kun]=v;save();progress();}));
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==renderedDay)progress();});
-  window.addEventListener('pageshow',()=>{if(today()!==renderedDay)progress();});
+  steps.forEach((step,i)=>step.addEventListener('change',()=>{
+    const kun=today();
+    if(kun!==renderedDay){yangilangan(ombor.yangila());progress();return;}
+    yangilangan(ombor.tahrir({turi:'mashq',kun,index:i,checked:step.checked}));progress();
+  }));
+  // Mirror saved marks from other tabs without changing the current article, language
+  // selector, timer or recording. The storage event is read-only.
+  window.addEventListener('storage',event=>{
+    if(event.key===RAVON_KALIT||event.key===null){yangilangan(ombor.yangila());progress();}
+  });
+  const saqlanganniYangila=()=>{yangilangan(ombor.yangila());progress();};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)saqlanganniYangila();});
+  window.addEventListener('pageshow',saqlanganniYangila);
   // Both the recommended link and explicit checklist links open the requested language.
   // Modified clicks retain native link behavior without changing the current tab's exercise.
   const odatiyBosish=(event: MouseEvent)=>!event.defaultPrevented&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey;
