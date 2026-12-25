@@ -73,7 +73,7 @@ const IKON_MIK = '<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 
     <span class="izoh">Not scored</span>
   </div>
   {fokus && <SpeakingAi />}
-  <p class="maxfiy">Practice recordings stay in this tab while it is open. Use Download to keep a copy.</p>
+  <p class="maxfiy">Practice recordings stay in this tab only. Each part keeps only its latest take. Use Download before recording again or closing the tab if you want to compare recordings later.</p>
   <p class="ogoh" id="mik-xabar" role="status" hidden></p>
   <p class="ogoh" id="faol-yozuv" role="status" hidden></p>
 
@@ -173,6 +173,7 @@ const IKON_MIK = '<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 
   <Tekshiruv class="tekshiruv">
     {fokus ? <summary>Self-check after listening</summary> : <h3>Listen to the recording and check yourself</h3>}
     <div class="tekshiruv-ichi">
+      <p class="maxfiy">Choose one unticked item to focus on in your next recording. This is your own practice review, not an IELTS band score.</p>
       {tekshiruv.map((g) => (
         <fieldset class="t-guruh">
           <legend lang="en">{g.mezon}</legend>
