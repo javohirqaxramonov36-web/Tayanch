@@ -30,3 +30,24 @@ test('actual UI handlers gate result behind prediction, then display equilibrium
 test('actual invalid numeric input disables prediction and keeps last valid diagram, correction restores work',()=>{const u=simulateDOM(),n=u.nodes;const prior=n['model-summary'].textContent;u.input('load-number','');assert(!n['input-error'].hidden);assert(n.prediction.disabled);assert(n.check.disabled);assert.equal(n['model-summary'].textContent,prior);assert.equal(n['load-number'].attrs['aria-invalid'],'true');assert.equal(n['load-number'].attrs['aria-describedby'],'beam-input-error');u.input('load-number','0');assert(n['input-error'].hidden);assert(!n.prediction.disabled);assert.equal(n.load.value,'0');assert.equal(n['load-number'].attrs['aria-invalid'],undefined);u.guess('equal');u.click('check');assert(!n.result.hidden);assert.equal(n.ra.textContent,'0 kN');assert.equal(n.rb.textContent,'0 kN');assert.equal(n['fbd-load'].style.display,'none');});
 
 test('disabled prediction keeps readable colors and no transition on re-enable',()=>{assert.match(html,/button:disabled\{opacity:1;color:var\(--muted\);background:var\(--surface\);border-color:var\(--muted\);cursor:not-allowed\}button\{transition:none\}/);});
+
+
+test('static ideal-model hand exercise is independent of JavaScript, has correct dimensions and a closed answer disclosure',()=>{
+  const section=html.match(/<section class="card" aria-labelledby="beam-hand-title">([\s\S]*?)<\/section>/)?.[1];
+  assert(section);
+  assert.match(section,/Faqat ideal o‘quv modeli/);
+  assert.match(section,/L = 4 m, P = 8 kN, yuk A dan 25%/);
+  assert.match(section,/1 kN = 1000 N/);
+  assert.match(section,/kN bilan kN·m ni bir-biriga qo‘shib bo‘lmaydi/);
+  assert.match(section,/<details>\s*<summary>Javob va muvozanat tekshiruvini ochish<\/summary>/);
+  assert.match(section,/x = 1 m.*R_A = 6 kN, R_B = 2 kN/);
+  assert.match(section,/6 kN \+ 2 kN − 8 kN = 0 kN/);
+  assert.match(section,/2 kN × 4 m − 8 kN × 1 m = 0 kN·m/);
+  assert.match(section,/haqiqiy konstruksiyaning xavfsizligini tasdiqlamaydi/);
+  assert.match(section,/https:\/\/engineeringstatics\.org\/Chapter_05-free-body-diagrams\.html/);
+  assert.match(section,/https:\/\/www\.nist\.gov\/pml\/special-publication-811/);
+  const r=solveBeam({span:4,load:8,position:25});
+  assert.equal(r.x,1);assert.equal(r.RA,6);assert.equal(r.RB,2);
+  assert.equal(r.force,0);assert.equal(r.moment,0);
+  assert(html.indexOf('aria-labelledby="beam-hand-title"')>html.indexOf('</section>',html.indexOf('id="beam-result"')));
+});
