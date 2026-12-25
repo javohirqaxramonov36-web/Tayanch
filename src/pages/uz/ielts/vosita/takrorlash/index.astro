@@ -148,6 +148,7 @@ const malumot = {
   import { urinishOmbori } from '../../../../../lib/ielts/reading/ombor';
   import { yuklaTest } from '../../../../../lib/ielts/reading/ekran/yollar';
   import { testJavobTekshir, testSavollari, testXatolari, type TestSavolJoyi, type TestXato } from '../../../../../lib/ielts/reading/takrorlash';
+  import { reviewAvailabilityNotice, reviewListStatus, reviewSessionStatus, type ReviewAvailability } from '../../../../../lib/ielts/reading/reviewAvailability';
   import { savolTuri } from '../../../../../lib/ielts/reading/turlar/registr';
   import { savolRaqamlari, type ReadingTest } from '../../../../../lib/ielts/reading/sxema';
 
@@ -176,6 +177,8 @@ const malumot = {
   let joriy = 0;
   let togriSoni = 0;
   let sinxKutilmoqda = false;
+  const testHolat: ReviewAvailability = { loading: false, failed: 0, unavailable: 0 };
+  const availability = () => ({ ...testHolat, deferred: sinxKutilmoqda });
 
   /** Faqat ko'rsatib bo'ladigan savollar (testi yuklanmagan yozuvlar holatda qoladi, lekin ro'yxatga chiqmaydi). */
   const korinadigan = (): TakrorHolat => ({
@@ -215,13 +218,13 @@ const malumot = {
     $('son-keyin').textContent = String(g.keyinroq.length);
     $('son-ozl').textContent = String(g.ozlashtirildi.length);
     const bosh = g.bugun.length + g.keyinroq.length + g.ozlashtirildi.length === 0;
-    $('holat-matn').textContent = bosh
-      ? 'No mistakes. Questions you get wrong in lessons and the Reading test land here and come back the next day.'
-      : g.bugun.length > 0
-        ? `You have ${g.bugun.length} ${g.bugun.length === 1 ? 'question' : 'questions'} to review today.`
-        : g.keyinroq.length > 0
-          ? `Nothing to review today. Next: ${sanaMatn(k.savollar[g.keyinroq[0]].keyingi)}.`
-          : 'All mistakes mastered. New ones will come from lessons and tests.';
+    $('holat-matn').textContent = reviewListStatus({
+      due: g.bugun.length, later: g.keyinroq.length, mastered: g.ozlashtirildi.length,
+    }, availability(), g.keyinroq.length ? sanaMatn(k.savollar[g.keyinroq[0]].keyingi) : '');
+    const status = $('yuklash-holat');
+    const notice = reviewAvailabilityNotice(availability());
+    status.hidden = !notice;
+    if (status.textContent !== notice) status.textContent = notice;
     $<HTMLButtonElement>('boshla').hidden = g.bugun.length === 0;
     $<HTMLButtonElement>('boshla').textContent = `Start review (${g.bugun.length})`;
     $<HTMLButtonElement>('oldin').hidden = !(g.bugun.length === 0 && g.keyinroq.length > 0);
@@ -240,20 +243,19 @@ const malumot = {
     const urinishlar = urinishOmbori().urinishlar();
     const idlar = [...new Set(urinishlar.map((u) => u.testId))];
     if (idlar.length === 0) return;
-    const holatEl = $('yuklash-holat');
-    holatEl.hidden = false;
-    holatEl.textContent = 'Loading Reading test mistakes…';
+    // Counts live in this page only; failures are never stored as mistakes or permanent exclusions.
+    testHolat.loading = true;
+    royxatniChiz();
     const testlar = new Map<string, ReadingTest>();
-    let xatoBor = false;
     await Promise.all(idlar.map(async (id) => {
       const t = await yuklaTest(id);
-      if (t === 'xato') xatoBor = true;
-      else if (t !== 'yoq') testlar.set(id, t);
+      if (t === 'xato') testHolat.failed++;
+      else if (t === 'yoq') testHolat.unavailable++;
+      else testlar.set(id, t);
     }));
     testJoy = testSavollari(testlar);
     testXato = testXatolari(urinishlar, testlar);
-    if (xatoBor) holatEl.textContent = "Some Reading test questions didn't load (check your internet connection). They will appear next time.";
-    else holatEl.hidden = true;
+    testHolat.loading = false;
     if (!$('sessiya').hidden) { sinxKutilmoqda = true; return; }
     holat = sinxronla(BOLIM, mavjud(), testXato);
     royxatniChiz();
@@ -441,7 +443,7 @@ const malumot = {
     $('yakun').hidden = false;
     $('s-hisob').textContent = '';
     const g = guruhla(korinadigan(), bugun());
-    $('yakun-matn').textContent = `${togriSoni} of ${navbat.length} correct. ${g.bugun.length > 0 ? `${g.bugun.length} more left today.` : "Today's review is done."}`;
+    $('yakun-matn').textContent = reviewSessionStatus(togriSoni, navbat.length, g.bugun.length, availability());
     $('yakun-matn').focus();
   });
 
