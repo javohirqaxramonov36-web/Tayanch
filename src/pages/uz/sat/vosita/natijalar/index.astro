@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../lib/jsonSkript';
 import Bilim from '../../../../../components/sat/Bilim.astro';
 import { kursTavsiyaYollari } from '../../../../../lib/sat/kursKatalog';
 // Mening natijalarim. Dizayn: Tayanch-SAT-dizayn.md, "Natijalar" ekrani.
@@ -30,7 +31,7 @@ const holatIzohi = [
   holat="chop-etilgan"
   sahifaSinfi="sat t-fon"
 >
-  <script type="application/json" id="namuna-data" set:html={JSON.stringify(namunaJavoblar)} />
+  <script type="application/json" id="namuna-data" set:html={jsonSkript(namunaJavoblar)} />
   <div class="ichki natija" data-kurs={JSON.stringify(kursTavsiyaYollari())}>
     <section class="bosh" aria-labelledby="nat-h">
       <p class="pill-qator"><span class="pill">Tool</span><span class="pill pill-chiziq" id="mock-pill" hidden>Sample data</span></p>

@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../lib/jsonSkript';
 // Interaktiv dars qolipi (barcha bo'limlar). Standart: docs/interaktiv-dars-standarti.md.
 // Tuzilish: Maqsad → laboratoriya (sahna + 1 Animatsiya / 2 Formula / 3 Sinab ko'r) → Mashqlar → Xulosa va Xato daftari → Manbalar.
 // Saqlash: tayanch:<bolim>-dars-progress, tayanch:<bolim>-xato-daftari (faqat shu brauzer).
@@ -279,7 +280,7 @@ const urgu = bolim === 'sat' ? 'sat-tugma--kok' : bolim === 'top-admission' ? 'a
     />
   </div>
 
-  <script type="application/json" id="dars-data" set:html={JSON.stringify({ bolim, modul, savollar })} />
+  <script type="application/json" id="dars-data" set:html={jsonSkript({ bolim, modul, savollar })} />
 </BolimQobiq>
 
 <script>

@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../../lib/jsonSkript';
 // "Xatoni toping" (SAT R&W, Standard English Conventions): gapdagi xatoli bo'lakni bosib belgilash, keyin tuzatish.
 // Sahna: 5 ta misol gap (har mavzuga bittasi). So'zlar <button aria-pressed>, strelka bilan o'tish, Enter bilan belgilash.
 // Misol va Qoida qadamida xato joyi va tuzatilgan gap ko'rsatiladi; Sinab ko'r qadamida foydalanuvchi o'zi topadi (saqlanmaydi).
@@ -63,7 +64,7 @@ const misollar = [
       {misollar.map((m, i) => <button type="button" data-misol={i} aria-pressed={i === 0 ? 'true' : 'false'}>{m.mavzu}</button>)}
     </div>
     <p class="sahna-izoh" id="rw-holat" aria-live="polite"></p>
-    <script type="application/json" id="rw-misollar" set:html={JSON.stringify(misollar)} />
+    <script type="application/json" id="rw-misollar" set:html={jsonSkript(misollar)} />
   </div>
 
   <div slot="animatsiya">

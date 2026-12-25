@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../lib/jsonSkript';
 // AI Academy dars qobig'i (ADR 007, docs/ai-academy-reja.md 3-bo'lim, standart: docs/interaktiv-dars-standarti.md 10-bo'lim).
 // Server: sarlavha, maqsad, 1-qadam (tanishtiruv, hammaga ochiq va indekslanadi), darvoza, xulosa.
 // Brauzer: qolgan qadamlar JSON'dan aiDarsChiz.ts bilan chiziladi. Pullik darsda sahifada faqat tanishtiruv bor,
@@ -84,7 +85,7 @@ const xulosa = 'xulosa' in dars ? dars.xulosa : [];
 
   <p class="saqlash-xato" data-saqlash-xato role="alert" hidden>Progress bu brauzerda saqlanmadi (saqlash bloklangan bo'lishi mumkin). Dars ishlaydi.</p>
   <p class="sr" data-elon role="status"></p>
-  <script type="application/json" data-ai-dars is:inline set:html={JSON.stringify(dars).replace(/</g, '\\u003c')}></script>
+  <script type="application/json" data-ai-dars is:inline set:html={jsonSkript(dars)}></script>
 </article>
 
 <script>

@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../lib/jsonSkript';
 // Navigator tepasidagi shaxsiy blok: salom, "Keyingi qadam" kartasi, yo'l xaritasi va "qayta tuzish".
 // Ko'rinish: Navigator mini-DS (nav.css) qora sahnasi; kartasi NavRamka, qadamlar NavYol (navYol.ts chizadi).
 // Ko'rinishi data-yol="bor" yoki "umumiy" ga bog'liq (YolBelgisi.astro). Mazmunni skript chizadi.
@@ -69,7 +70,7 @@ const kanal = telegramKorsat ? telegram.kanal : '';
 </section>
 
 <Onboarding />
-<script type="application/json" id="navigator-sahifalar" set:html={JSON.stringify(sahifalar)} />
+<script type="application/json" id="navigator-sahifalar" set:html={jsonSkript(sahifalar)} />
 
 <script>
   import { navigatorniIshgaTushir } from '../../lib/navigator/boshqaruv';

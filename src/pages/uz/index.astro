@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../lib/jsonSkript';
 // 1-qavat · Bosh sahifa: Navigator mini-DS (nav.css, DESIGN.md "Qavat mini-DS'lari").
 import onestLatin from '@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url';
 import onestSymbols from '@fontsource-variable/onest/files/onest-symbols-wght-normal.woff2?url';
@@ -70,7 +71,7 @@ const tuzilganMalumot = {
   description="SAT, IELTS va El-Yurt Umidiga tayyorgarlik, chet el universitetlariga hujjat topshirish yoʻli, grantlar va muddatlar. Har qavatda bepul qism bor."
   turi="bosh-sahifa" bolim="umumiy" holat="chop-etilgan" sahifaOxiri={false}
 >
-  <script type="application/ld+json" slot="bosh" set:html={JSON.stringify(tuzilganMalumot)} />
+  <script type="application/ld+json" slot="bosh" set:html={jsonSkript(tuzilganMalumot)} />
   <Fragment slot="bosh"><link rel="preload" href={onestLatin} as="font" type="font/woff2" crossorigin /><link rel="preload" href={onestSymbols} as="font" type="font/woff2" crossorigin /></Fragment>
   <div class="home">
     <section class="nav-sahna t-fon home-hero" aria-labelledby="home-h1" data-home-hero>

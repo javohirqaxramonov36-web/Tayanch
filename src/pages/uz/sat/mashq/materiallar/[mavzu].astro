@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../lib/jsonSkript';
 import type { GetStaticPaths } from 'astro';
 import SatFokus from '../../../../../layouts/SatFokus.astro';
 import DesmosHavola from '../../../../../components/sat/DesmosHavola.astro';
@@ -78,7 +79,7 @@ const katalog = yol('/uz/sat/#math-worksheets');
         {boshqalar.map(({ id, name }) => <a href={yol(`/uz/sat/mashq/materiallar/${id}/`)}>{name}</a>)}
       </nav>
     )}
-    <script type="application/json" data-questions set:html={JSON.stringify(mavzu.items).replace(/</g, '\\u003c')} />
+    <script type="application/json" data-questions set:html={jsonSkript(mavzu.items)} />
   </div>
 </SatFokus>
 
