@@ -16,7 +16,8 @@ const tests = await saytListeningTestlari();
           <label for="ls-tanlov">Choose a mock</label>
           <select id="ls-tanlov">{tests.map((test) => <option value={test.testId}>{test.title} · {test.durationMinutes} minutes</option>)}</select>
           <p class="ls-izoh">40 questions · 4 parts</p>
-          <button type="button" class="t-tugma ielts-tugma--urgu" id="ls-boshla">Start</button>
+          <p class="ls-izoh" id="ls-practice-note">Guided practice: you can pause or replay the audio, but the test timer keeps running. In the official IELTS Listening test, you hear each recording only once.</p>
+          <button type="button" class="t-tugma ielts-tugma--urgu" id="ls-boshla" aria-describedby="ls-practice-note">Start</button>
         </>
       ) : <p>Listening mocks are being prepared.</p>}
     </section>
