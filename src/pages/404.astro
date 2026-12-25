@@ -18,7 +18,15 @@ import { yol } from '../lib/yol';
       (function () {
         var p = location.pathname;
         if (p === '/Tayanch' || p.indexOf('/Tayanch/') === 0) {
-          location.replace((p.slice('/Tayanch'.length) || '/') + location.search + location.hash);
+          var yol = p.slice('/Tayanch'.length) || '/';
+          // Faqat shu origin ichidagi aniq manzilga o'tamiz. Manzilni
+          // absolyut URL sifatida tekshir va aynan tekshirilgan URL'ga o't.
+          if (yol.charAt(0) !== '/' || yol.charAt(1) === '/' || yol.charAt(1) === '\\') return;
+          try {
+            var manzil = new URL(yol + location.search + location.hash, location.origin);
+            if (manzil.origin !== location.origin || manzil.username || manzil.password || manzil.pathname.indexOf('//') === 0) return;
+            location.replace(manzil.href);
+          } catch (e) { /* noaniq eski manzil: odatiy 404 sahifasini ko'rsat */ }
         }
       })();
     </script>
