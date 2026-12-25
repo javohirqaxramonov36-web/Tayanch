@@ -77,6 +77,8 @@ const uz = {
   qadamProgress: (n: number, jami: number) => `${n} / ${jami} mavjud qadam bajarildi`,
   qadamProgressIzoh: 'Bu siz belgilagan qadamlar, bilim darajasi emas. Belgini qayta olib tashlash mumkin. Faqat shu brauzerda saqlanadi.',
   qadamHammasi: 'Barcha mavjud qadamlarni bajardingiz.',
+  grantKatalogIzoh: 'Mashq rejasidagi belgilar sertifikat yoki grantga moslikni anglatmaydi. Chet elda oʻqishni rejalashtirsangiz, rasmiy talablarni oʻzingiz tekshiring.',
+  grantKatalogHavola: 'Rasmiy manbali grantlar katalogini koʻrish',
   qadamHammasiIzoh: 'Xohlasangiz, qadamlarni qayta koʻrib chiqing yoki yoʻl xaritangizni qayta tuzing.',
   qadamSaqlanmadi: 'Brauzer xotirasida saqlab boʻlmadi. Belgilar faqat shu sahifada qoladi.',
   hammasiTezOrada: "Bu yoʻnalishdagi sahifalar hali tayyorlanmoqda.",
