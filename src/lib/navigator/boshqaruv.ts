@@ -16,7 +16,7 @@ import { serverga, sinxronla } from './sinxronMijoz.ts';
 import { kirganFoydalanuvchi } from '../hisobHolat.ts';
 import { yol } from '../yol.ts';
 import { navQadam, type NavYorliqMalumot } from './navYol.ts';
-import { QADAM_HOLATI_PREFIX, rejaKaliti, tayyorQadam, bajarilganlarniOqi, qadamniBelgila, bajarilganlarniYoz, qadamXulosa } from './qadamHolati.ts';
+import { QADAM_HOLATI_PREFIX, rejaKaliti, tayyorQadam, bajarilganlarniOqi, qadamniBelgila, bajarilganlarniYoz, qadamXulosa, grantKataloginiTaklifQil } from './qadamHolati.ts';
 import { selectedGateway } from './actionCenter.ts';
 
 type Rejim = 'birinchi' | 'qayta';
@@ -376,6 +376,7 @@ export function navigatorniIshgaTushir(): void {
     // Existing expiring module override keeps precedence; only explicit checklist marks are excluded.
     const keyingi = tanlaKeyingiQadam(qadamlar, oqiKeyingiQadam(ombor, hozir), bajarilgan);
     $('[data-yol-tugallandi]', blok!).hidden = !!keyingi || !xulosa.hammasi;
+    $('[data-yol-grant-katalog]', blok!).hidden = !grantKataloginiTaklifQil(qadamlar, bajarilgan, !!keyingi, profil.goals);
     const karta = $('[data-yol-keyingi]', blok!);
     karta.hidden = !keyingi;
     if (keyingi) {

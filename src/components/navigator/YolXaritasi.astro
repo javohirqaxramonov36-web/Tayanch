@@ -1,5 +1,6 @@
 ---
 import { jsonSkript } from '../../lib/jsonSkript';
+import { yol } from '../../lib/yol';
 // Navigator tepasidagi shaxsiy blok: salom, "Keyingi qadam" kartasi, yo'l xaritasi va "qayta tuzish".
 // Ko'rinish: Navigator mini-DS (nav.css) qora sahnasi; kartasi NavRamka, qadamlar NavYol (navYol.ts chizadi).
 // Ko'rinishi data-yol="bor" yoki "umumiy" ga bog'liq (YolBelgisi.astro). Mazmunni skript chizadi.
@@ -52,6 +53,10 @@ const kanal = telegramKorsat ? telegram.kanal : '';
     <NavRamka sarlavha={m.keyingiQadam} class="keyingi" data-yol-tugallandi hidden>
       <p class="keyingi-nom">{m.qadamHammasi}</p>
       <p class="keyingi-izoh">{m.qadamHammasiIzoh}</p>
+      <div class="keyingi-grant" data-yol-grant-katalog hidden>
+        <p class="keyingi-izoh" id="yol-grant-katalog-izoh">{m.grantKatalogIzoh}</p>
+        <a class="keyingi-grant-havola" href={yol('/uz/top-admission/grantlar/')} aria-describedby="yol-grant-katalog-izoh">{m.grantKatalogHavola}</a>
+      </div>
     </NavRamka>
 
     <div class="yol-royxat">
@@ -103,6 +108,9 @@ const kanal = telegramKorsat ? telegram.kanal : '';
   .keyingi-izoh { margin: 0; color: var(--color-nav-on-stage-muted); }
   .keyingi-izoh:empty { display: none; }
   .keyingi-tugma { flex: none; }
+  .keyingi-grant { display: grid; justify-items: start; gap: var(--space-3); margin-block-start: var(--space-4); }
+  .keyingi-grant[hidden] { display: none; }
+  .keyingi-grant-havola { display: inline-flex; align-items: center; min-block-size: var(--size-touch-min); max-inline-size: 100%; overflow-wrap: anywhere; }
 
   .yol-royxat { display: flex; flex-direction: column; gap: var(--space-4); }
   .yol-royxat [hidden] { display: none; }

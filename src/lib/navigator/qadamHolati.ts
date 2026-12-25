@@ -1,6 +1,7 @@
 // Explicit roadmap checklist, separate from academic progress and account sync.
 // A plan key is only the sorted set of public step IDs; no personal profile fields.
 import type { Ombor } from './ombor.ts';
+import type { Maqsad } from '../../data/navigatorSahifalar.ts';
 import type { Qadam } from './yolXaritasi.ts';
 
 export const QADAM_HOLATI_PREFIX = 'tayanch:navigator-bajarildi:v1:';
@@ -49,4 +50,12 @@ export function qadamXulosa(qadamlar: readonly PlanQadam[], done: ReadonlySet<st
   const bajarildi = tayyor.filter(id => done.has(id)).length;
   const jami = tayyor.length;
   return { bajarildi, jami, hammasi: jami > 0 && bajarildi === jami };
+}
+
+/** Optional public catalogue link after explicit learning-plan marks, never a qualification check. */
+export function grantKataloginiTaklifQil(qadamlar: readonly Qadam[], done: ReadonlySet<string>, keyingiBormi: boolean, goals: readonly Maqsad[]): boolean {
+  return !keyingiBormi && goals.some(g => g === 'sat' || g === 'ielts')
+    && goals.every(g => g === 'sat' || g === 'ielts') && qadamXulosa(qadamlar, done).hammasi
+    && qadamlar.some(q => tayyorQadam(q) && (q.maqsad === 'sat' || q.maqsad === 'ielts'))
+    && qadamlar.every(q => q.maqsad === 'sat' || q.maqsad === 'ielts' || q.maqsad === 'umumiy');
 }
