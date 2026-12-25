@@ -359,6 +359,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
       sarlavha: el.querySelector<HTMLElement>('.gk-karta-nom')!,
       saqlash: el.querySelector<HTMLButtonElement>('[data-saqlash]')!,
       saqlashMatn: el.querySelector<HTMLElement>('[data-saqlash-matn]')!,
+      matched: el.querySelector<HTMLElement>('[data-route-matches]'),
     }));
     const turTugmalar = [...asboblar.querySelectorAll<HTMLButtonElement>('[data-tur]')];
     const davlatTugmalar = [...asboblar.querySelectorAll<HTMLButtonElement>('[data-davlat]')];
@@ -432,55 +433,65 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
       royxat.append(...tugunlar);
     }
 
+    // Faqat o'zgargan qiymatlarni DOM'ga yozamiz: katta katalogda har filtr
+    // bosilishida bir xil atribut/matnni qayta yozish yuzlab ortiqcha mutatsiya beradi.
+    const matnYoz = (el: HTMLElement, matn: string) => { if (el.textContent !== matn) el.textContent = matn; };
+    const bosilganYoz = (el: HTMLElement | null, qiymat: boolean) => {
+      const matn = String(qiymat);
+      if (el && el.getAttribute('aria-pressed') !== matn) el.setAttribute('aria-pressed', matn);
+    };
+    const yashir = (el: HTMLElement, qiymat: boolean) => { if (el.hidden !== qiymat) el.hidden = qiymat; };
     const chiz = () => {
       const faolQoshimcha = h.turlar.length + h.davlatlar.length;
-      qoshimchaSon.textContent = faolQoshimcha ? `· ${faolQoshimcha} ta faol` : '· Turi va davlat';
-      turTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(h.turlar.includes(b.dataset.tur as GrantTuri))));
-      davlatTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(h.davlatlar.includes(b.dataset.davlat!))));
-      darajaTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(h.darajalar.includes(b.dataset.daraja as DarajaFiltr))));
-      tolovTugmalar.forEach(b => b.setAttribute('aria-pressed', String(h.tolovlar?.includes(b.dataset.tolovFiltr as TolovTuri) ?? false)));
-      qabulTugmalar.forEach(b => b.setAttribute('aria-pressed', String(h.qabullar?.includes(b.dataset.qabulFiltr as QabulHolati) ?? false)));
-      toliqTugma?.setAttribute('aria-pressed', String(h.toliq));
-      kuzatuvTugma?.setAttribute('aria-pressed', String(!!h.kuzatuv));
+      matnYoz(qoshimchaSon, faolQoshimcha ? `· ${faolQoshimcha} ta faol` : '· Turi va davlat');
+      turTugmalar.forEach((b) => bosilganYoz(b, h.turlar.includes(b.dataset.tur as GrantTuri)));
+      davlatTugmalar.forEach((b) => bosilganYoz(b, h.davlatlar.includes(b.dataset.davlat!)));
+      darajaTugmalar.forEach((b) => bosilganYoz(b, h.darajalar.includes(b.dataset.daraja as DarajaFiltr)));
+      tolovTugmalar.forEach(b => bosilganYoz(b, h.tolovlar?.includes(b.dataset.tolovFiltr as TolovTuri) ?? false));
+      qabulTugmalar.forEach(b => bosilganYoz(b, h.qabullar?.includes(b.dataset.qabulFiltr as QabulHolati) ?? false));
+      bosilganYoz(toliqTugma, h.toliq);
+      bosilganYoz(kuzatuvTugma, !!h.kuzatuv);
 
       const saqlangan = new Set(sl.map((y) => y.id));
-      faqatTugma.setAttribute('aria-pressed', String(faqatSaqlangan));
-      saqlanganSoni.textContent = `(${xlar.filter((x) => saqlangan.has(x.slug)).length})`;
+      bosilganYoz(faqatTugma, faqatSaqlangan);
+      matnYoz(saqlanganSoni, `(${xlar.filter((x) => saqlangan.has(x.slug)).length})`);
 
       let n = 0;
-      for (const el of guruhSarlavhalar.values()) el.hidden = true;
+      const filtrBor = filtrBormi(h);
+      const guruhSoni = new Map<number, number>();
       for (const x of tartib) {
         const guruh = katalogGuruh(x);
-        const sarlavha = guruhSarlavhalar.get(guruh);
         const bor = saqlangan.has(x.slug);
-        x.saqlash.setAttribute('aria-pressed', String(bor));
-        x.saqlashMatn.textContent = bor ? 'Saqlangan' : 'Saqlash';
+        bosilganYoz(x.saqlash, bor);
+        matnYoz(x.saqlashMatn, bor ? 'Saqlangan' : 'Saqlash');
         const mos = filtrdanOtadimi(x, h) && (!faqatSaqlangan || bor);
-        const matched=x.el.querySelector<HTMLElement>('[data-route-matches]');
-        if(matched) { const rs=x.yonalishlar.filter(r=>routeMatches(r,h,bugun)); matched.textContent=filtrBormi(h) && mos ? ' · Mos yoʻnalish: '+rs.map(r=>r.nom).join('; ') : ''; }
+        if (x.matched) {
+          const rs = filtrBor && mos ? x.yonalishlar.filter(r=>routeMatches(r,h,bugun)) : [];
+          matnYoz(x.matched, filtrBor && mos ? ' · Mos yoʻnalish: '+rs.map(r=>r.nom).join('; ') : '');
+        }
         if (mos) n++;
-        x.el.hidden = !mos || n > korsat;
-        if (!x.el.hidden && sarlavha) sarlavha.hidden = false;
+        const korinadi = mos && n <= korsat;
+        yashir(x.el, !korinadi);
+        if (korinadi) guruhSoni.set(guruh, (guruhSoni.get(guruh) ?? 0) + 1);
       }
-      const guruhSoni = new Map<number, number>();
-      for (const x of xlar) if (!x.el.hidden) {
-        const g = katalogGuruh(x);
-        guruhSoni.set(g, (guruhSoni.get(g) ?? 0) + 1);
+      for (const [guruh, el] of guruhSarlavhalar) yashir(el, !guruhSoni.has(guruh));
+      for (const x of xlar) {
+        const yakka = !x.el.hidden && guruhSoni.get(katalogGuruh(x)) === 1;
+        if (x.el.classList.contains('gk-yakka') !== yakka) x.el.classList.toggle('gk-yakka', yakka);
       }
-      for (const x of xlar) x.el.classList.toggle('gk-yakka', !x.el.hidden && guruhSoni.get(katalogGuruh(x)) === 1);
-      const filtrlangan = filtrBormi(h) || faqatSaqlangan;
-      soni.textContent = filtrlangan ? `${xlar.length} tadan ${n} ta grant` : `${n} ta grant`;
-      royxat.hidden = n === 0;
-      boshFiltr.hidden = n !== 0;
-      boshMatn.textContent = faqatSaqlangan && !filtrBormi(h)
+      const filtrlangan = filtrBor || faqatSaqlangan;
+      matnYoz(soni, filtrlangan ? `${xlar.length} tadan ${n} ta grant` : `${n} ta grant`);
+      yashir(royxat, n === 0);
+      yashir(boshFiltr, n !== 0);
+      matnYoz(boshMatn, faqatSaqlangan && !filtrBor
         ? 'Hali grant saqlanmagan. Kartadagi "Saqlash" tugmasini bosing.'
-        : BOSH_FILTR_MATN;
+        : BOSH_FILTR_MATN);
       const qoldi = n - Math.min(n, korsat);
-      yana.hidden = qoldi <= 0;
-      yana.textContent = `Yana ${Math.min(qoldi, KORSATISH_QADAMI)} ta ko'rsatish (${n} tadan ${Math.min(n, korsat)} ta ko'rinmoqda)`;
+      yashir(yana, qoldi <= 0);
+      matnYoz(yana, `Yana ${Math.min(qoldi, KORSATISH_QADAMI)} ta ko'rsatish (${n} tadan ${Math.min(n, korsat)} ta ko'rinmoqda)`);
 
       const q = holatniYoz(h, location.search);
-      history.replaceState(history.state, '', location.pathname + q + location.hash);
+      if (q !== location.search) history.replaceState(history.state, '', location.pathname + q + location.hash);
     };
 
     turTugmalar.forEach((b) => b.addEventListener('click', () => {
