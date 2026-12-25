@@ -85,6 +85,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
     <header class="gk-bosh">
       <p class="adm-eyebrow">Vosita</p>
       <h1 class="adm-h1">Grantlar katalogi</h1>
+      {!boshHolat && <a class="t-tugma t-tugma--ikkinchi gk-sakrash" href="#grantlar-royxati">Grantlar roʻyxatiga oʻtish</a>}
       <p class="gk-matn">Davlat grantlari va universitetlarning xalqaro talabalarga beradigan yordami bir joyda. Turi, davlat, daraja, ariza narxi va qabul holati boʻyicha filtrlang. Bakalavr grantlari birinchi. Har bir guruhda eng yaqin muddatlar ustun; magistratura va doktorantura alohida. Tekshirilayotgan dasturlar tasdiqlangan ochiq qabul degani emas.</p>
       <p class="gk-ogoh" role="note">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -197,7 +198,8 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
           <p class="gk-kichik" aria-live="polite" data-soni>{tartibli.length} ta grant</p>
         </div>
 
-        <ul class="gk-kartalar" data-royxat aria-label="Grantlar">
+        <h2 id="grantlar-royxati" class="gk-royxat-sarlavha" tabindex="-1">Grantlar roʻyxati</h2>
+        <ul class="gk-kartalar" data-royxat aria-labelledby="grantlar-royxati">
           {KATALOG_GURUH_NOMLARI.map((nom, guruh) => {
             const kartalar = tartibli.filter(x => katalogGuruh(x.xulosa) === guruh);
             return kartalar.length > 0 && <>
@@ -621,6 +623,13 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
   }
   .gk-chip:active { transform: var(--bosilish); }
   .gk-chip[aria-pressed="true"] { background: var(--color-adm-accent); border-color: var(--color-adm-accent); color: var(--color-adm-on-accent); }
+
+  .gk-sakrash { justify-self: start; }
+  .gk-royxat-sarlavha { margin: 0; font-size: var(--text-h3-size); line-height: var(--text-h3-lh); scroll-margin-top: var(--space-16); }
+  .gk-royxat-sarlavha:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-gap); }
+  /* Header wraps a second navigation row at narrow/tablet widths. Global scroll padding contributes separately. */
+  @media (max-width: 360px) { .gk-royxat-sarlavha { scroll-margin-top: calc(var(--space-16) + var(--size-touch-min)); } }
+  @media (768px <= width < 1200px) { .gk-royxat-sarlavha { scroll-margin-top: var(--size-touch-min); } }
 
   /* Grant kartalari */
   .gk-kartalar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
