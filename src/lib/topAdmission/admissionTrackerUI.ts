@@ -2,7 +2,7 @@ import { officialAdmissionLinks, officialLinkLabel, safeOfficialUrl } from './ad
 import { holatOqi, holatYoz, sinxronHolati, sinxronSoroviniKut, importQil } from '../holat';
 import { hisobniUla } from '../holatHisob';
 import { toshkentBugun, kunFarqi } from '../muddat';
-import { TRACKER_KEY, STAGES, PRIORITIES, groups, cleanRecords, appsOnly, blankProfile, makeApplication, progress, active, effectiveDeadline, deadlineText, priorityFor, evaluateRules, trackerCSV, newId, safeUrl, validDate, type Program, type Application, type Profile, type TrackerRecord, type Stage, type Priority } from './admissionTracker';
+import { TRACKER_KEY, STAGES, PRIORITIES, groups, cleanRecords, appsOnly, blankProfile, makeApplication, progress, active, effectiveDeadline, deadlineAlertGroups, deadlineText, priorityFor, evaluateRules, trackerCSV, newId, safeUrl, validDate, type Program, type Application, type Profile, type TrackerRecord, type Stage, type Priority } from './admissionTracker';
 
 export function initTracker() {
   const root = document.querySelector<HTMLElement>('[data-admission-tracker]');
@@ -109,20 +109,27 @@ export function initTracker() {
   }
   function dashboard() {
     const apps = appList(), total = apps.reduce((n,a)=>n+a.tasks.length,0), done = apps.reduce((n,a)=>n+a.tasks.filter(t=>t.done).length,0);
-    const due = ordered(apps.filter(a=>active(a)&&deadline(a)&&kunFarqi(today,deadline(a))<=14));
-    const unknown = apps.filter(a=>active(a)&&!deadline(a));
+    const { upcoming, overdue, unknown } = deadlineAlertGroups(apps, catalog, today);
     const mismatches=apps.filter(a=>active(a)&&evaluateRules(program(a),profile()).some(r=>r.result==='Check mismatch'));
     const weekly = apps.reduce((n,a)=>n+a.tasks.filter(t=>t.done&&t.completed&&kunFarqi(t.completed,today)>=0&&kunFarqi(t.completed,today)<7).length,0);
-    const upcoming = due.filter(a=>kunFarqi(today,deadline(a))>=0);
-    const grid = append(el('div','at-metrics'),metric('Applications',String(apps.length),`${apps.filter(active).length} in preparation`),metric('Due within 14 days',String(upcoming.length),`${due.length-upcoming.length} overdue`),metric('Overall checklist',total ? Math.round(done*100/total)+'%' : '0%',`${done} of ${total} tasks`),metric('Weekly goal',`${weekly}/${profile().weeklyGoal}`,'Tasks completed in the last 7 days'));
-    main.append(grid);
-    if (due.length || unknown.length || mismatches.length) {
+    if (upcoming.length || overdue.length || unknown.length || mismatches.length) {
       const alerts = append(el('section','at-alerts'),el('h2','','Action needed'));
-      due.slice(0,5).forEach(a=>alerts.append(detailButton(a,`${a.name} · ${deadlineText(deadline(a),today)}`,'deadline-alert','at-alert')));
+      const deadlineGroup = (title: string, items: Application[]) => {
+        if (!items.length) return;
+        const group = append(el('div','at-alert-group'),el('h3','',title));
+        items.slice(0,5).forEach(a=>group.append(detailButton(a,`${a.name} · ${deadlineText(deadline(a),today)}`,'deadline-alert','at-alert')));
+        if (items.length > 5) group.append(el('p','at-muted',`${items.length-5} more in All applications.`));
+        alerts.append(group);
+      };
+      deadlineGroup('Due today or within 14 days',upcoming);
+      deadlineGroup('Past dates — verify current status',overdue);
       mismatches.slice(0,3).forEach(a=>alerts.append(detailButton(a,a.name+' · Check eligibility mismatch','eligibility-alert','at-alert')));
+      if(mismatches.length > 3) alerts.append(el('p','at-muted',`${mismatches.length-3} more eligibility checks in All applications.`));
       if(unknown.length) alerts.append(el('p','at-muted',`${unknown.length} active application(s) have an unconfirmed deadline. Check the official source.`));
       main.append(alerts);
     }
+    const grid = append(el('div','at-metrics'),metric('Applications',String(apps.length),`${apps.filter(active).length} in preparation`),metric('Due within 14 days',String(upcoming.length),`${overdue.length} overdue`),metric('Overall checklist',total ? Math.round(done*100/total)+'%' : '0%',`${done} of ${total} tasks`),metric('Weekly goal',`${weekly}/${profile().weeklyGoal}`,'Tasks completed in the last 7 days'));
+    main.append(grid);
     const heading = append(el('div','at-row at-section-head'),el('h2','','All applications'),el('span','at-muted',`${apps.length} tracked`)); main.append(heading);
     if(!apps.length) {
       const empty = append(el('section','at-empty'),el('h3','','Start with a scholarship'),el('p','at-muted','Add an opportunity from the catalog or create a custom application.'),button('Browse opportunities',()=>addDialog(),'at-primary')); main.append(empty);

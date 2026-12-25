@@ -13,11 +13,13 @@ const qadamlar = ['Oʻzbekcha ovozli oʻqish', 'English reading aloud', 'Diksiya
     <section class="nutq-today" id="bugun" aria-labelledby="bugun-h">
       <div class="nutq-plan">
         <h2 id="bugun-h">Bugungi mashgʻulot</h2>
-        <p class="muted">Har bir mashqqa 5 daqiqa ajrating.</p>
+        <p class="muted">Har bir mashqqa 5 daqiqa ajrating. Bittasini bajarsangiz ham, bu progress.</p>
         <progress data-progress max="5" value="0" aria-label="Bugungi bajarilgan mashqlar"></progress>
         <p data-count role="status">0 / 5 bajarildi</p>
+        <p data-next-task-wrap hidden><a class="t-tugma t-tugma--ikkinchi" data-next-task href="#maqolalar">Keyingi 5 daqiqalik mashq</a></p>
+        <p data-today-done hidden>Bugungi barcha mashqlar belgilandi. Xohlasangiz dam oling.</p>
         <ol role="list">
-          {qadamlar.map((q, i) => <li><label><input type="checkbox" data-step={i}/><span>{q}</span></label><a href={'#' + ['maqolalar','maqolalar','diksiya','shadowing','nutq'][i]} aria-label={'Ochish: ' + q}>Ochish</a></li>)}
+          {qadamlar.map((q, i) => <li><label><input type="checkbox" data-step={i}/><span>{q}</span></label><a data-step-link={i} href={'#' + ['maqolalar','maqolalar','diksiya','shadowing','nutq'][i]} aria-label={'Ochish: ' + q}>Ochish</a></li>)}
         </ol>
       </div>
       <aside class="nutq-clock">
@@ -88,6 +90,7 @@ const qadamlar = ['Oʻzbekcha ovozli oʻqish', 'English reading aloud', 'Diksiya
     <section id="progress" class="nutq-section" aria-labelledby="progress-h">
       <h2 id="progress-h">Progress</h2>
       <div class="nutq-grid"><div class="nutq-box"><p class="stat" data-days>0</p><p>Toʻliq mashgʻulot kuni</p></div><div class="nutq-box"><p class="stat" data-streak>0</p><p>Ketma-ket bajarilgan kun</p></div></div>
+      <p data-week-summary hidden class="muted"></p>
       <h3>Oxirgi mashqlar</h3><ul data-history class="nutq-history"></ul>
       <h3>Ovozli yozuvlar</h3><p class="muted">Faqat shu brauzerda. Yozuvni tinglash, yuklash yoki oʻchirish mumkin.</p><ul data-recordings class="nutq-history"></ul>
     </section>

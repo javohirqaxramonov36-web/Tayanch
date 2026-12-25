@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { makeApplication, cleanRecords, blankProfile, deadlineText, effectiveDeadline, evaluateRules, progress, priorityFor, trackerCSV, validDate, safeUrl, csvCell, type Program } from '../admissionTracker.ts';
+import { makeApplication, cleanRecords, blankProfile, deadlineText, effectiveDeadline, deadlineAlertGroups, evaluateRules, progress, priorityFor, trackerCSV, validDate, safeUrl, csvCell, type Program } from '../admissionTracker.ts';
 import { STARTER_PROGRAMS } from '../admissionTrackerPrograms.ts';
 const kf = STARTER_PROGRAMS.find(p=>p.id==='kfupm-sat')!;
 test('starter catalog is unique and unknown dates stay blank',()=>{
@@ -96,4 +96,28 @@ test('Princeton uses one existing need-based grant ID, separate admissions and a
   const g=JSON.parse(readFileSync(new URL('../../../data/topAdmission/grantlar/princeton-moliyaviy-yordam.json',import.meta.url),'utf8'));
   assert.equal(g.deadline.qiymat,'2027-02-01');assert.equal(g.toliq_ehtiyoj,true);assert.ok(!g.toliq_qoplaydi?.qiymat);
   assert.ok(g.qollanma.rasmiy_havolalar.some((x:{url:string})=>x.url.includes('finaidapp.princeton.edu')));
+});
+
+
+test('upcoming deadline alerts cannot be hidden behind overdue records',()=>{
+  const today='2026-12-25';
+  const make=(name:string,date:string)=>makeApplication(null,name,'',date,'');
+  const old=Array.from({length:7},(_,i)=>make('Old '+i,'2026-12-0'+(i+1)));
+  const dueToday=make('Today',today), tomorrow=make('Tomorrow','2026-12-26'), edge=make('Within 14','2027-01-08');
+  const later=make('Outside window','2027-01-09'), unknown=make('Unknown',''), submitted={...make('Submitted',today),stage:'Submitted' as const};
+  const result=deadlineAlertGroups([...old,later,unknown,edge,tomorrow,dueToday,submitted],new Map(),today);
+  assert.deepEqual(result.upcoming.map(a=>a.name),['Today','Tomorrow','Within 14']);
+  assert.deepEqual(result.overdue.map(a=>a.name),old.map(a=>a.name).reverse());
+  assert.deepEqual(result.unknown.map(a=>a.name),['Unknown']);
+});
+test('deadline alerts respect catalog changes, personal dates and inactive stages',()=>{
+  const today='2026-12-25', program={...kf,deadline:'2026-12-30'};
+  const selected=makeApplication(program,'','','2026-12-30','');
+  const revised={...program,deadline:''};
+  const personal={...selected,id:'personal',manualDate:true,deadline:'2026-12-26'};
+  const decision={...selected,id:'decision',stage:'Decision' as const};
+  const groups=deadlineAlertGroups([selected,personal,decision],new Map([[program.id,revised]]),today);
+  assert.deepEqual(groups.upcoming.map(a=>a.id),['personal']);
+  assert.deepEqual(groups.unknown.map(a=>a.id),[selected.id]);
+  assert.equal(groups.overdue.length,0);
 });

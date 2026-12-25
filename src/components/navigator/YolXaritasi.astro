@@ -49,10 +49,18 @@ const kanal = telegramKorsat ? telegram.kanal : '';
       </div>
     </NavRamka>
 
+    <NavRamka sarlavha={m.keyingiQadam} class="keyingi" data-yol-tugallandi hidden>
+      <p class="keyingi-nom">{m.qadamHammasi}</p>
+      <p class="keyingi-izoh">{m.qadamHammasiIzoh}</p>
+    </NavRamka>
+
     <div class="yol-royxat">
       <h3 class="nav-nom yol-sarlavha">{m.yolXaritasi}</h3>
       <p class="yol-asosiy" data-yol-asosiy hidden></p>
+      <p class="yol-asosiy" data-yol-progress role="status" hidden></p>
+      <p class="yol-izoh" data-yol-progress-izoh hidden>{m.qadamProgressIzoh}</p>
       <NavYol aria-label={m.yolXaritasiRoyxat} data-yol-qadamlar />
+      <p class="yol-izoh" data-yol-progress-saqlanmadi role="status" hidden>{m.qadamSaqlanmadi}</p>
       <p class="yol-ogoh" data-yol-ogoh hidden></p>
       <p class="yol-izoh" data-yol-izoh></p>
       <p class="yol-izoh" data-yol-saqlanmadi hidden>{m.saqlanmadi}</p>
@@ -101,6 +109,14 @@ const kanal = telegramKorsat ? telegram.kanal : '';
   .yol-sarlavha { margin-bottom: var(--space-2); }
   .yol-tugmalar { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   .yol-asosiy { margin: 0; color: var(--color-nav-on-stage-muted); }
+  .yol-royxat :global(.nav-qadam-bajar) {
+    display: flex; align-items: center; gap: var(--space-2); justify-self: start;
+    min-height: var(--size-touch-min); cursor: pointer; color: var(--color-nav-on-stage);
+  }
+  .yol-royxat :global(.nav-qadam-bajar input) {
+    flex: none; inline-size: var(--space-5); block-size: var(--space-5); margin: 0;
+    accent-color: var(--color-nav-lime);
+  }
   .yol-izoh { margin: 0; color: var(--color-nav-on-stage-muted); font-size: var(--text-small-size); line-height: var(--text-small-lh); }
   /* Ogohlik: holat juftligi (poydevor), sahnada ham tekis fonda */
   .yol-ogoh {

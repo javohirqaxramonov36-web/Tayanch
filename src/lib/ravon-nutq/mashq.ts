@@ -1,4 +1,5 @@
 import { mavzular } from '../../data/ravonNutq';
+import { haftalikMashq, birinchiMashq } from './progress';
 import { nutqManbalar } from '../../data/ravonNutqManbalar';
 type Til = 'uz' | 'en';
 type State = { interests: string[]; lang: Til; days: Record<string, boolean[]> };
@@ -78,23 +79,35 @@ export function ravonNutqniUla() {
   });
   const history=q<HTMLUListElement>('[data-history]');
   const steps=all<HTMLInputElement>('[data-step]');
-  const current=()=>state.days[today()]??[false,false,false,false,false];
-  const dateBack=(n:number)=>new Date(Date.parse(today()+'T00:00:00Z')-n*86400000).toISOString().slice(0,10);
+  const current=(kun:string)=>state.days[kun]??[false,false,false,false,false];
+  let renderedDay=today();
+  const dateBack=(kun:string,n:number)=>new Date(Date.parse(kun+'T00:00:00Z')-n*86400000).toISOString().slice(0,10);
+  const nextLink=q<HTMLAnchorElement>('[data-next-task]'), nextWrap=q('[data-next-task-wrap]');
+  let nextStep:number|null=null;
   function progress(){
-    const vals=current(); steps.forEach((x,i)=>x.checked=vals[i]===true);
+    const kun=today(); renderedDay=kun;
+    const vals=current(kun); steps.forEach((x,i)=>x.checked=vals[i]===true);
     const count=vals.filter(Boolean).length;
     q<HTMLProgressElement>('[data-progress]').value=count;q('[data-count]').textContent=count+' / 5 bajarildi';
     const complete=(d:string)=>state.days[d]?.every(Boolean)===true;
     const days=Object.keys(state.days).filter(complete);
     q('[data-days]').textContent=String(days.length);
-    let streak=0, offset=complete(today())?0:1;while(complete(dateBack(offset+streak)))streak++;
+    let streak=0, offset=complete(kun)?0:1;while(complete(dateBack(kun,offset+streak)))streak++;
     q('[data-streak]').textContent=String(streak);
+    const week=haftalikMashq(state.days,kun), weekEl=q('[data-week-summary]');
+    weekEl.hidden=false;weekEl.textContent=`Oxirgi 7 kun (bugun bilan): ${week.kunlar} kun mashq qilindi · ${week.mashqlar} ta mashq. Qisman bajarilgan kunlar ham hisoblanadi.`;
+    nextStep=birinchiMashq(vals);
+    nextWrap.hidden=nextStep===null;q('[data-today-done]').hidden=nextStep!==null;
+    if(nextStep!==null){const source=q<HTMLAnchorElement>(`[data-step-link="${nextStep}"]`);nextLink.setAttribute('href',source.getAttribute('href')??'#bugun');nextLink.textContent=`Keyingi mashq (5 daqiqa): ${steps[nextStep].nextElementSibling?.textContent??'Davom ettirish'}`;}
     history.replaceChildren();
     const entries=Object.entries(state.days).sort(([a],[b])=>b.localeCompare(a)).slice(0,14);
     for(const [d,v] of entries){const li=document.createElement('li');li.textContent=d+' — '+v.filter(Boolean).length+' / 5 mashq';history.append(li);}
     if(!entries.length){const li=document.createElement('li');li.textContent='Hali mashgʻulot belgilanmagan.';history.append(li);}
   }
-  steps.forEach((step,i)=>step.addEventListener('change',()=>{const v=[...current()];v[i]=step.checked;state.days[today()]=v;save();progress();}));
+  steps.forEach((step,i)=>step.addEventListener('change',()=>{const kun=today();if(kun!==renderedDay){progress();return;}const v=[...current(kun)];v[i]=step.checked;state.days[kun]=v;save();progress();}));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==renderedDay)progress();});
+  window.addEventListener('pageshow',()=>{if(today()!==renderedDay)progress();});
+  nextLink.addEventListener('click',(event)=>{if(today()!==renderedDay){event.preventDefault();progress();return;}if(nextStep===0||nextStep===1){lang.value=nextStep===0?'uz':'en';hiddenText=false;article();}});
   const mins=q<HTMLSelectElement>('#nutq-minutes'), timer=q<HTMLButtonElement>('[data-timer]');
   let remaining=Number(mins.value)*60000, deadline=0, handle: ReturnType<typeof setInterval>|undefined;
   const paint=()=>{const sec=Math.ceil(Math.max(0,remaining)/1000);q('[data-time]').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');};

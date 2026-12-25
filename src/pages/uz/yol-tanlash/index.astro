@@ -6,6 +6,7 @@ import Asosiy from '../../../layouts/Asosiy.astro';
 import YolBelgisi from '../../../components/navigator/YolBelgisi.astro';
 import YolXaritasi from '../../../components/navigator/YolXaritasi.astro';
 import NavYorliq from '../../../components/navigator/NavYorliq.astro';
+import { yol } from '../../../lib/yol';
 ---
 <Asosiy title="Yo'l tanlash" description="Uch savolga javob berib, o'z yo'lingizni tanlang." turi="vosita" bolim="umumiy" holat="chop-etilgan" sahifaOxiri={false}>
   <YolBelgisi slot="bosh" />
@@ -17,9 +18,20 @@ import NavYorliq from '../../../components/navigator/NavYorliq.astro';
     </div>
   </section>
   <YolXaritasi telegram />
+  <section class="ichki portfolio-kirish" aria-labelledby="navigator-portfolio-h">
+    <div>
+      <h2 id="navigator-portfolio-h">Loyiha portfelim</h2>
+      <p>Oʻrganayotgan narsangizni amaliy loyihaga aylantiring. Qadamlaringizni oʻzingiz yozasiz; portfel faqat shu brauzerda saqlanadi, ulashilmaydi.</p>
+      <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/loyiha-portfeli/')} rel="nofollow">Shaxsiy loyiha portfelini ochish</a>
+    </div>
+  </section>
 </Asosiy>
 <style>
   .tanlash-orami { padding-block: var(--space-6) 0; }
+  .portfolio-kirish { padding-block: var(--space-6); }
+  .portfolio-kirish > div { display: grid; gap: var(--space-3); justify-items: start; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); background: var(--color-surface); }
+  .portfolio-kirish h2, .portfolio-kirish p { margin: 0; }
+  .portfolio-kirish p { max-width: 62ch; }
   .tanlash { display: grid; gap: var(--space-6); justify-items: start; }
   /* Yo'l xaritasi tuzilgach (boshqaruv.ts html[data-yol="bor"]) hero qayta "3 savol" so'ramaydi: sarlavha "Mening yo'lim",
      tugma yashirin; javoblarni o'zgartirish xarita ostidagi "Yo'l xaritamni qayta tuzish" orqali (2026-12-06). */

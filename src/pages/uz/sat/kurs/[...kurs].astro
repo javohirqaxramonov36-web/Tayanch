@@ -70,6 +70,7 @@ const toplam = mavzu && (sahifa.tur === 'mashq' || sahifa.tur === 'mini')
       {orqaga && <a class="kurs-havola" href={orqaga.href}>{orqaga.yorliq}</a>}
       <h1>{sarlavha}</h1>
       {mavzu && sahifa.tur !== 'mavzu' && <p>{mavzu.topic}</p>}
+      {sahifa.tur === 'dars' && dars && <p>Stage {kursBosqichlari.indexOf(sahifa.bosqich) + 1} of {kursBosqichlari.length} · {sahifa.bosqich.nom}</p>}
       {sahifa.tur === 'katalog' && <p>Choose a topic to see its lessons, practice and mini-test.</p>}
     </header>
 
@@ -137,7 +138,14 @@ const toplam = mavzu && (sahifa.tur === 'mashq' || sahifa.tur === 'mini')
     )}
 
     {sahifa.tur === 'dars' && (dars ? (
-      <section class="kurs-bolim" aria-label="Lesson material" set:html={dars} />
+      <Fragment>
+        <section class="kurs-bolim" aria-label="Lesson material" set:html={dars} />
+        <section class="kurs-bolim" aria-labelledby="kurs-keyingi">
+          <h2 id="kurs-keyingi">Next step: practise</h2>
+          <p>Check your understanding in the {sahifa.bosqich.nom} practice set. Sign in is required to start a practice session.</p>
+          <a class="kurs-havola" href={kursHavola(`${mavzuYoli}${sahifa.bosqich.slug}/mashq/`)}>Continue to {sahifa.bosqich.nom} practice</a>
+        </section>
+      </Fragment>
     ) : namuna ? (
       <section class="kurs-bolim" aria-labelledby="kurs-namuna">
         <h2 id="kurs-namuna">Sample: Keep both sides equal</h2>
