@@ -77,6 +77,10 @@ const deadlineFormat = (v: FaktT['qiymat']) => (typeof v === 'string' ? sanaMatn
 
 const katalog = yol('/uz/top-admission/grantlar/');
 const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
+// The tracker can import ordinary public catalog records, not route-specific selections.
+// This is navigation only: no program is added or personal data exchanged by opening it.
+const trackerBor = g.turi !== 'xalqaro' && routes.length === 0 && grantKorinadimi(g as unknown as GrantKirish);
+const tracker = yol('/uz/top-admission/admission-tracker/');
 ---
 <BolimQobiq
   title={`${g.nom} · Top Admission`}
@@ -259,6 +263,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
             <p class="gq-ustki">Keyingi qadam</p>
             <p id="keyingi-h" class="gq-keyingi-sarlavha">Boshqa grantlarni ham solishtiring.</p>
             <a class="gq-havola gq-havola-katta" href={vosita}>Topshirish yoʻli</a>
+            {trackerBor && <p class="gq-izoh"><a class="gq-havola gq-havola-katta" href={tracker}>Admission Tracker’ni ochish</a><br />Grantni u yerda o‘zingiz tanlang. Bu havola ariza yaratmaydi yoki yubormaydi.</p>}
           </div>
           <a class="t-tugma adm-tugma--urgu gq-katta-tugma" href={katalog}>Grantlar katalogi</a>
         </section>

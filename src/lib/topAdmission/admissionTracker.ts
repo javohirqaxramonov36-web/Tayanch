@@ -57,6 +57,22 @@ export const appsOnly = (records: TrackerRecord[]) => records.filter((r): r is A
 export const progress = (a: Application) => a.tasks.length ? Math.round(100 * a.tasks.filter(t => t.done).length / a.tasks.length) : 0;
 export const active = (a: Application) => STAGES.indexOf(a.stage) < STAGES.indexOf('Submitted');
 export function effectiveDeadline(a: Application, p?: Program) { return !a.manualDate && p ? p.deadline : a.deadline; }
+// Keep still-actionable deadlines visible even if many older dates need review.
+export function deadlineAlertGroups(apps: readonly Application[], catalog: ReadonlyMap<string, Program>, today: string) {
+  const upcoming: Application[] = [], overdue: Application[] = [], unknown: Application[] = [];
+  const date = (a: Application) => validDate(effectiveDeadline(a, catalog.get(a.programId)));
+  for (const a of apps) {
+    if (!active(a)) continue;
+    const d = date(a);
+    if (!d) { unknown.push(a); continue; }
+    const days = kunFarqi(today, d);
+    if (days < 0) overdue.push(a);
+    else if (days <= 14) upcoming.push(a);
+  }
+  upcoming.sort((a,b) => date(a).localeCompare(date(b)) || a.name.localeCompare(b.name));
+  overdue.sort((a,b) => date(b).localeCompare(date(a)) || a.name.localeCompare(b.name));
+  return { upcoming, overdue, unknown };
+}
 export function deadlineText(date: string, today: string) {
   if (!date) return 'Deadline unconfirmed';
   const n = kunFarqi(today, date);

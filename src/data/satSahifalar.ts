@@ -102,6 +102,15 @@ export const satGuruhlar: SatGuruh[] = [
         tekshirilmagan: ['The review intervals are a Tayanch choice, not an official recommendation.'],
       },
       {
+        qism: 'vosita/offline/',
+        tayyor: true,
+        nomi: 'Offline study pack',
+        tavsif: 'Download three short lessons with original Tayanch practice questions and explanations as one lightweight HTML file. No account or internet needed after downloading.',
+        turi: 'vosita',
+        manbalar: [],
+        tekshirilmagan: ['Original Tayanch practice, not official SAT material. Questions not yet reviewed by the author are individually marked in the file.'],
+      },
+      {
         qism: 'vosita/reyting/',
         tayyor: true,
         nomi: 'Leaderboard',
@@ -407,7 +416,7 @@ const s = (qism: string) => {
 };
 
 export const satYonGuruhlar: SatYonGuruh[] = [
-  { nomi: 'Practice', qismlar: [{ sahifalar: ['mashq/bank/', 'mashq/mock/', 'mashq/test/', 'mashq/lugat/', 'mashq/kitoblar/'].map(s) }] },
+  { nomi: 'Practice', qismlar: [{ sahifalar: ['mashq/bank/', 'mashq/mock/', 'mashq/test/', 'mashq/lugat/', 'mashq/kitoblar/', 'vosita/offline/'].map(s) }] },
   {
     nomi: 'Learn',
     qismlar: [

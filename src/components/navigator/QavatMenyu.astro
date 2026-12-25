@@ -5,7 +5,7 @@
 // Yonidagi ▾ tugmasi (sichqonchada hover ham) qisqa ro'yxatni ochadi: 6 tagacha asosiy sahifa + "hammasi →", bir vaqtda bittasi.
 // Esc yopadi va fokusni ▾ ga qaytaradi; ←/→ ▾ tugmalari orasida, ↓ ro'yxatni ochib birinchi havolaga o'tadi.
 // Telefonda (< 768px) bu menyu yashirin, o'rniga BolimChiplar.
-// Tashqariga bosish, fokus chiqib ketishi yoki sichqoncha ketishi yopadi. Hech narsa saqlanmaydi.
+// Tashqariga bosish va fokus chiqishi yopadi. Sichqoncha ketishi faqat ochiq tugma/panelda fokus qolmaganida yopadi.
 // SAT va IELTS panellari inglizcha (lang="en"), qolganlari o'zbekcha.
 import { qavatlar, joriyQavat } from '../../data/qavatlar';
 import { bolimlar } from '../../data/bolimlar';
@@ -176,6 +176,8 @@ const PANELLAR: Record<string, Panel> = {
     const sichqoncha = matchMedia('(hover: hover) and (pointer: fine)');
     let ochiq: HTMLButtonElement | null = null;
     let kechikish = 0;
+    // Pointer hover must not hide the element receiving keyboard focus.
+    const fokusOchiqda = () => !!ochiq && (document.activeElement === ochiq || panelI(ochiq).contains(document.activeElement));
 
     const yop = (fokus = false) => {
       if (!ochiq) return;
@@ -204,7 +206,7 @@ const PANELLAR: Record<string, Panel> = {
         else och(t);
       });
       t.closest('[data-qm-juft]')?.addEventListener('mouseenter', () => {
-        if (!sichqoncha.matches || ochiq === t) return;
+        if (!sichqoncha.matches || ochiq === t || fokusOchiqda()) return;
         hoverVaqt = performance.now();
         och(t);
       });
@@ -230,7 +232,7 @@ const PANELLAR: Record<string, Panel> = {
     });
     nav.addEventListener('mouseleave', () => {
       if (!sichqoncha.matches) return;
-      kechikish = window.setTimeout(() => yop(), 200);
+      kechikish = window.setTimeout(() => { if (!fokusOchiqda()) yop(); }, 200);
     });
     nav.addEventListener('mouseenter', () => clearTimeout(kechikish));
     nav.addEventListener('focusout', (e) => {

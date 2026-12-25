@@ -1,0 +1,65 @@
+---
+import Asosiy from '../../../layouts/Asosiy.astro';
+import { AREAS } from '../../../lib/loyihaPortfeli';
+import { yol } from '../../../lib/yol';
+---
+<Asosiy title="Loyiha portfelim" description="O‘zingiz bajaradigan taʼlim loyihalarini ushbu qurilmada rejalashtiring." turi="umumiy" bolim="umumiy" holat="qoralama" sahifaOxiri={false}>
+  <section class="ichki portfolio-sahifa" data-portfolio>
+    <nav class="portfolio-return" aria-label="Taʼlim boʻlimlariga qaytish">
+      <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/yol-tanlash/')}>← Navigator</a>
+      <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/top-admission/')}>Top Admission</a>
+    </nav>
+    <h1>Loyiha portfelim</h1>
+    <p>O‘rganayotgan narsangizni kichik amaliy loyihaga aylantiring: maqsad, qadamlar va yakuniy dalilni o‘zingiz yozing. Bu Tayanch tomonidan tasdiqlangan sertifikat yoki ochiq profil emas.</p>
+    <aside class="portfolio-panel" aria-labelledby="portfolio-private"><h2 id="portfolio-private">Sizning shaxsiy ish daftaringiz</h2><p>Yozuvlar faqat ushbu brauzerda saqlanadi va serverga yuborilmaydi. Ular Navigator yoki Admission Tracker’dan avtomatik olinmaydi, boshqa foydalanuvchilarga ulashilmaydi. Brauzer maʼlumotlari o‘chsa, yozuvlar ham yo‘qolishi mumkin. Umumiy qurilmada maxfiy maʼlumot, telefon, pasport yoki parol kiritmang. JSON nusxani istasangiz yuklab oling.</p></aside>
+    <section class="portfolio-panel" aria-labelledby="portfolio-ideas">
+      <h2 id="portfolio-ideas">Nimadan boshlash mumkin?</h2>
+      <ul>
+        <li>SAT: bir matematik mavzuni o‘rganing, 10 ta mashq yeching, xatolarni tahlil qiling.</li>
+        <li>IELTS yoki Ravon nutq: mavzuni tanlang, matn tuzing, mashq qiling va o‘zgarishlarni yozing.</li>
+        <li>AI Academy: sodda foydali ish jarayonini rejalashtiring, natijani tekshiring va xulosani yozing.</li>
+        <li>Top Admission: o‘zingiz qiziqqan yo‘nalish bo‘yicha rasmiy talablarni o‘rganing, amaliy loyiha g‘oyasini tanlang va natijangizni o‘zingiz yozing.</li>
+      </ul>
+      <p>Bu faqat g‘oyalar. Bajarilgan deb avtomatik belgilanmaydi.</p>
+    </section>
+    <p data-portfolio-status role="status" aria-live="polite" aria-atomic="true" hidden></p>
+    <noscript><p>Portfel yaratish uchun JavaScript kerak. <a href={yol('/uz/')}>Tayanch bosh sahifasiga</a> qaytib, taʼlim bo‘limlaridan foydalanishingiz mumkin.</p></noscript>
+    <div hidden data-portfolio-controls class="portfolio-controls">
+      <form class="portfolio-panel portfolio-form" aria-labelledby="portfolio-editor">
+        <h2 id="portfolio-editor" data-editor-heading>Yangi loyiha</h2>
+        <label for="portfolio-title">Loyiha nomi (majburiy)</label><input id="portfolio-title" required maxlength="100" autocomplete="off" />
+        <label for="portfolio-area">Yo‘nalish</label><select id="portfolio-area">{AREAS.map(a=><option>{a}</option>)}</select>
+        <label for="portfolio-goal">Maqsad (250 belgi)</label><textarea id="portfolio-goal" maxlength="250" rows="3"></textarea>
+        <label for="portfolio-tasks">Qadamlar (har qatorda bittadan, 12 tagacha)</label><textarea id="portfolio-tasks" rows="5" maxlength="1200" placeholder={'Mavzuni tanlash\nMateriallarni o‘rganish\nNatijani yaratish\nXulosani yozish'}></textarea>
+        <label for="portfolio-notes">Shaxsiy izoh (1000 belgi)</label><textarea id="portfolio-notes" maxlength="1000" rows="4"></textarea>
+        <label for="portfolio-link">Dalil havolasi (ixtiyoriy, HTTPS)</label><input id="portfolio-link" type="url" maxlength="500" autocomplete="off" placeholder="https://…" aria-describedby="portfolio-link-help" />
+        <small id="portfolio-link-help">Maxfiy yoki parolli havolani kiritmang. Havola avtomatik ochilmaydi.</small>
+        <div class="portfolio-actions"><button type="submit">Loyihani saqlash</button><button type="button" data-cancel-edit hidden>Bekor qilish</button></div>
+      </form>
+      <section aria-labelledby="portfolio-list-title">
+        <div class="portfolio-list-title"><h2 id="portfolio-list-title">Loyihalarim</h2><button type="button" data-portfolio-export>JSON nusxani yuklab olish</button></div>
+        <div class="portfolio-list" data-project-list></div>
+      </section>
+    </div>
+  </section>
+</Asosiy>
+<script>
+  import { startPortfolio } from '../../../lib/loyihaPortfeliUi';
+  startPortfolio();
+</script>
+<style>
+  .portfolio-sahifa { padding-block:var(--b-14); display:grid; gap:var(--b-5); max-width:52rem; }
+  .portfolio-return { display:flex; flex-wrap:wrap; gap:var(--b-3); align-items:center; }
+  .portfolio-panel,.portfolio-sahifa :global(.portfolio-card) { padding:var(--b-4); background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); display:grid; gap:var(--b-3); min-width:0; overflow-wrap:anywhere; }
+  .portfolio-controls,.portfolio-list { display:grid; gap:var(--b-4); }
+  .portfolio-list-title,.portfolio-sahifa :global(.portfolio-actions) { display:flex; align-items:center; flex-wrap:wrap; gap:var(--b-3); justify-content:space-between; margin-block:var(--b-3); }
+  .portfolio-form { display:grid; gap:var(--b-2); min-width:0; }
+  .portfolio-form :is(input,textarea,select), .portfolio-sahifa :global(button) { box-sizing:border-box; min-width:0; max-width:100%; padding:var(--b-2); min-height:44px; font:inherit; color:var(--color-text-primary); background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-md); }
+  .portfolio-form textarea { resize:vertical; }
+  .portfolio-sahifa :global(button) { cursor:pointer; }
+  .portfolio-sahifa :global(:focus-visible) { outline:2px solid currentColor; outline-offset:3px; }
+  .portfolio-sahifa :global(fieldset) { min-width:0; border:1px solid var(--color-border); border-radius:var(--radius-md); display:grid; gap:var(--b-2); padding:var(--b-3); }
+  .portfolio-sahifa :global(fieldset label) { display:flex; align-items:center; gap:var(--b-2); min-height:44px; overflow-wrap:anywhere; }
+  .portfolio-sahifa :global(fieldset input) { flex:none; width:20px; height:20px; }
+  .portfolio-sahifa :global([hidden]) { display:none!important; }
+</style>
