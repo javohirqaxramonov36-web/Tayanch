@@ -28,6 +28,26 @@ import { yol } from '../../../../lib/yol';
 <div class="result-grid"><div class="measure"><span>Chap reaksiya R_A</span><strong id="beam-ra"></strong></div><div class="measure"><span>O‘ng reaksiya R_B</span><strong id="beam-rb"></strong></div><div class="measure"><span>Gorizontal reaksiya</span><strong>0 kN</strong></div></div>
 <h2>4. Nega aynan shunday?</h2><p>Musbat vertikal yo‘nalish yuqoriga, musbat moment soat strelkasiga teskari.</p><p class="math" id="beam-moment-eq"></p><p class="math" id="beam-force-eq"></p><p class="math" id="beam-residual"></p><p id="beam-explanation"></p><p class="muted">Reaksiya yo‘nalishlari diagrammada, aniq qiymatlar matnda. O‘qlar uzunligi faqat nisbiy ko‘rgazma. Fuqaro muhandisligi bo‘yicha navbatdagi bosqich: kesuvchi kuch va eguvchi moment; bu demo ularni hisoblamaydi.</p></section>
 
+<section class="card" aria-labelledby="beam-hand-title">
+  <h2 id="beam-hand-title">Qog‘ozda tekshiring: kuch va moment</h2>
+  <p>Faqat ideal o‘quv modeli uchun yangi mashq: L = 4 m, P = 8 kN, yuk A dan 25% masofada. Diagrammani qog‘ozda chizing va javobni ochmasdan oldin x, R_A va R_B ni taxmin qiling.</p>
+  <ol>
+    <li>Foizni masofaga aylantiring: x = 25% × L. Masofa birligi metr (m).</li>
+    <li>Yuk va reaksiyalarni alohida belgilang. Kuch birligi kN; 1 kN = 1000 N. Kilogramm (kg) esa massa birligi.</li>
+    <li>A nuqtaga nisbatan momentlarni solishtiring. Kuch × masofa birligi kN·m; kN bilan kN·m ni bir-biriga qo‘shib bo‘lmaydi.</li>
+  </ol>
+  <details>
+    <summary>Javob va muvozanat tekshiruvini ochish</summary>
+    <p>x = 1 m. A ga yaqin yuk uchun A reaksiyasi kattaroq. R_A = 6 kN, R_B = 2 kN.</p>
+    <ul>
+      <li>Kuch tekshiruvi: 6 kN + 2 kN − 8 kN = 0 kN.</li>
+      <li>Moment tekshiruvi: 2 kN × 4 m − 8 kN × 1 m = 0 kN·m.</li>
+    </ul>
+    <p>Bu ikki tekshiruv faqat soddalashtirilgan model muvozanatini ko‘rsatadi. Ular materialning mustahkamligi yoki haqiqiy konstruksiyaning xavfsizligini tasdiqlamaydi.</p>
+  </details>
+  <p class="muted">O‘qish uchun: <a href="https://engineeringstatics.org/Chapter_05-free-body-diagrams.html" rel="noopener">Erkin jism diagrammasi (Engineering Statics)</a> · <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes" rel="noopener">SI birliklari va prefikslar (NIST)</a>.</p>
+</section>
+
   </div>
 </Asosiy>
 <script>
