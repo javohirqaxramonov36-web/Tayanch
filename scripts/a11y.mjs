@@ -10,6 +10,8 @@
 import { createServer } from 'node:http';
 import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { availableParallelism } from 'node:os';
+import { auditVariants } from './a11y-variants.mjs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -22,6 +24,8 @@ const DIST = resolve('dist');
 const args = process.argv.slice(2);
 const hammasi = args.includes('--hammasi');
 const prefiks = args.find((a) => a.startsWith('--yol='))?.slice(6) ?? '';
+// Parallel only independent theme/viewport variants; one existing page per context.
+const parallel = args.includes('--ketma-ket') || availableParallelism() < 2 ? 1 : 2;
 const KENGLIKLAR = [390, 1280];
 const MAVZULAR = ['yorug', 'qorongi'];
 const TEGLAR = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -73,16 +77,19 @@ if (!yollar.length) {
 }
 
 const brauzer = await chromium.launch();
-const xatolar = [];
+let xatolar = [];
 let tekshirildi = 0;
+const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
-  for (const mavzu of MAVZULAR) {
-    for (const kenglik of KENGLIKLAR) {
+  const reports = await auditVariants(variants, async ({ mavzu, kenglik }) => {
+      const xatolar = [];
+      let tekshirildi = 0;
       const ctx = await brauzer.newContext({
         viewport: { width: kenglik, height: 900 },
         colorScheme: mavzu === 'qorongi' ? 'dark' : 'light',
         reducedMotion: 'reduce',
       });
+      try {
       await ctx.addInitScript((m) => { try { localStorage.setItem('tayanch:mavzu', m); } catch {} }, mavzu);
       // Tashqi so'rovlar (Supabase va h.k.) tekshiruvga ta'sir qilmasin: faqat lokal server.
       await ctx.route((url) => !url.href.startsWith(ASOS), (r) => r.abort());
@@ -114,9 +121,14 @@ try {
         tekshirildi++;
         for (const v of r) xatolar.push({ yol, kenglik, mavzu, ...v });
       }
-      await ctx.close();
-    }
-  }
+      return { tekshirildi, xatolar };
+      } finally {
+        await ctx.close();
+      }
+  }, parallel);
+  // Same theme, width, route and rule ordering as the serial audit.
+  tekshirildi = reports.reduce((n, r) => n + r.tekshirildi, 0);
+  xatolar = reports.flatMap(r => r.xatolar);
 } finally {
   await brauzer.close();
   server.close();
