@@ -1,0 +1,41 @@
+---
+import Asosiy from '../../../layouts/Asosiy.astro';
+import { yol } from '../../../lib/yol';
+const boLimlar = [
+  ['Top Admission', '/uz/top-admission/'], ['Grantlar katalogi', '/uz/top-admission/grantlar/'],
+  ['SAT', '/uz/sat/'], ['IELTS', '/uz/ielts/'], ['El-Yurt Umidi', '/uz/eyuf/'],
+  ['AI Academy', '/uz/ai-academy/'], ['Ravon nutq', '/uz/ravon-nutq/']
+];
+---
+<Asosiy title="Tayanch bo‘ylab qidirish" description="Ochiq darslar, mavzular va grant sahifalarini qidirish." turi="umumiy" bolim="umumiy" holat="qoralama" sahifaOxiri={false}>
+  <section class="ichki qidiruv-sahifa">
+    <h1>Tayanch bo‘ylab qidirish</h1>
+    <p>Ochiq darslar, mavzular va grantlar bo‘yicha qidiring. Grantning amaldagi shartlarini rasmiy manbada tekshiring.</p>
+    <form hidden data-search-form role="search" data-bundle={yol('/pagefind/pagefind.js')} data-base={yol('/')}>
+      <label for="tayanch-search">Mavzu, universitet yoki grant</label>
+      <div><input disabled id="tayanch-search" name="q" type="search" minlength="2" maxlength="120" required autocomplete="off" /><button disabled type="submit">Qidirish</button></div>
+    </form>
+    <p hidden data-search-status role="status" aria-live="polite" aria-atomic="true">Qidiruv tayyorlanmoqda.</p>
+    <noscript><p>Qidiruv uchun JavaScript kerak. Quyidagi bo‘limlar orqali sayohatni davom ettirishingiz mumkin.</p></noscript>
+    <ol data-search-results aria-label="Qidiruv natijalari"></ol>
+    <nav aria-label="Ochiq taʼlim bo‘limlari"><h2>Bo‘limlar</h2><ul>{boLimlar.map(([nom,href])=><li><a href={yol(href)}>{nom}</a></li>)}</ul></nav>
+  </section>
+</Asosiy>
+<script>
+  import { startSearch } from '../../../lib/publicSearch';
+  startSearch();
+</script>
+<style>
+  .qidiruv-sahifa { padding-block: var(--b-14); display:grid; gap:var(--b-5); max-width:var(--size-measure); }
+  [hidden] { display:none !important; }
+  form { display:grid; gap:var(--b-2); }
+  form > div { display:flex; flex-wrap:wrap; align-items:stretch; gap:var(--b-2); }
+  input, button { border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-text-primary); font:inherit; border-radius:var(--radius-md); min-height:44px; padding:var(--b-2); }
+  input { flex:1 1 16rem; min-width:0; max-width:100%; }
+  button { cursor:pointer; }
+  form :focus-visible, a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+  ol { padding-inline-start:1.5rem; margin:0; display:grid; gap:var(--b-4); }
+  ol :global(small) { display:block; overflow-wrap:anywhere; }
+  ol :global(a) { overflow-wrap:anywhere; }
+  nav ul { display:grid; gap:var(--b-2); padding-inline-start:1.5rem; }
+</style>
