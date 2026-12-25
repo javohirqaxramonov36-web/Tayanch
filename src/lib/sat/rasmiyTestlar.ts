@@ -5,6 +5,7 @@
 // Modul savollari 27 (R&W) va 22 (Math): CB03 dagi jami 54 va 44 ikki modulga teng bo'lingan (tekshirish kerak).
 // Ko'nikma statistikasi (konikmaStatistikasi) P13 va P14 uchun manba.
 import { savolTaksonomiya, type SavolBolim } from '../../data/satTaksonomiya.ts';
+import { konikmaBankRef } from './keyingiQadam.ts';
 
 export const KALIT_RASMIY_TESTLAR = 'tayanch:sat-rasmiy-testlar';
 
@@ -267,6 +268,13 @@ export function konikmaStatistikasi(xatolar: readonly RasmiyXato[], bolim?: Savo
   return [...m.values()].sort((a, b) =>
     b.halQilinmagan - a.halQilinmagan || b.jami - a.jami
     || (a.konikma === '' ? 1 : 0) - (b.konikma === '' ? 1 : 0) || a.konikma.localeCompare(b.konikma));
+}
+
+/** Faqat hal qilinmagan va shu bo'limda tanilgan ko'nikma uchun Tayanch mashq filtri. */
+export function rasmiyXatoMashqRef(q: Pick<KonikmaQator, 'bolim' | 'konikma' | 'halQilinmagan'>): string | null {
+  if (!Number.isInteger(q.halQilinmagan) || q.halQilinmagan <= 0) return null;
+  if (q.bolim !== 'rw' && q.bolim !== 'math') return null;
+  return domenTop(q.bolim, q.konikma) ? konikmaBankRef(q.bolim, q.konikma) : null;
 }
 
 // ---------- CSV ----------
