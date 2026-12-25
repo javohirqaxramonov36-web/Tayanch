@@ -62,7 +62,13 @@ qoplash.korinadi = qoplash.korinadi.filter(f => !(f.qiymat === nimaniQoplaydi.qi
 const hujjatlar = faktRoyxati(q.hujjatlar);
 const bosqichlar = bosqichlarRoyxati(q.bosqichlar);
 const faq = faqRoyxati(q.rasmiy_faq);
-const bolimlar = mundarija(q);
+const shTekshiruv = g.slug === 'stipendium-hungaricum';
+const shArizaQollanma = 'https://stipendiumhungaricum.hu/wp-content/uploads/2026/12/Application_Guide_for_the_Stipendium_Hungaricum_Programme_2027_28.pdf';
+const shArizaElon = 'https://stipendiumhungaricum.hu/wp-content/uploads/2026/12/BA_MA_OTM_Call_for_Applications_2027_28.pdf';
+const shUzaytirish = 'https://stipendiumhungaricum.hu/news/application-deadline-extended-to-1-february-2027-important-updates-for-applicants/';
+const bolimlar = mundarija(q).flatMap((b) =>
+  shTekshiruv && b.id === 'hujjatlar' ? [b, { id: 'ariza-tekshiruv', nomi: 'Ariza oldidan tekshiruv' }] : [b],
+);
 const deadlineFormat = (v: FaktT['qiymat']) => (typeof v === 'string' ? sanaMatni(v) : String(v ?? ''));
 
 const katalog = yol('/uz/top-admission/grantlar/');
@@ -162,6 +168,23 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
           ) : <Fakt fakt={null} />}
           {qolganMatni(hujjatlar.tekshirilmoqda, hujjatlar.korinadi.length) && <p class="gq-izoh">{qolganMatni(hujjatlar.tekshirilmoqda, hujjatlar.korinadi.length)}</p>}
         </section>
+
+        {shTekshiruv && (
+          <section id="ariza-tekshiruv" class="gq-bolim" aria-labelledby="ariza-tekshiruv-h">
+            <h2 id="ariza-tekshiruv-h">Ariza oldidan amaliy tekshiruv</h2>
+            <p class="gq-matn">Hujjat yig‘ish va ariza to‘ldirishda tez-tez e’tibordan chetda qoladigan bandlarni birma-bir tekshiring. Quyidagi tavsiyalar qo‘shimcha majburiy hujjatlar ro‘yxati emas; tanlagan dasturingiz va yuboruvchi hamkor talablariga qarang.</p>
+            <ul class="gq-royxat">
+              <li><strong>Ism, familiya va sana.</strong> Pasportdagi lotin yozuvi, tug‘ilgan sana va ariza profilini solishtiring. <a class="gq-havola" href={shArizaQollanma + '#page=10'} rel="noopener">Profil bo‘yicha ko‘rsatma</a>.</li>
+              <li><strong>Akademik tarix.</strong> O‘qigan har bir dasturni alohida, so‘nggisidan boshlab kiriting; tugallanmagan ta’limni tugallangan deb belgilamang. Maqom va sanalarni hujjatlar bilan moslang. <a class="gq-havola" href={shArizaQollanma + '#page=13'} rel="noopener">Education bo‘limi</a>.</li>
+              <li><strong>Transcript of Records.</strong> O‘qigan eng yuqori ta’lim bosqichingizdagi tugallangan barcha semestr yoki o‘quv yillari uchun rasmiy baholar varaqasini oling; zarur bo‘lsa rasmiy notarial tarjima qiling. Bu hujjatni muddatdan keyin yuklab bo‘lmaydi. <a class="gq-havola" href={shArizaQollanma + '#page=25'} rel="noopener">Transcript talabi</a>.</li>
+              <li><strong>O‘qishni tark etganlik hujjati (amaliy tavsiya).</strong> Agar avval o‘qishni tugatmasdan tark etgan bo‘lsangiz, o‘sha universitetdan maqomingizni tasdiqlovchi hujjat so‘rash foydali. Certificate of Withdrawal barcha arizachilar uchun majburiy deb tasdiqlanmagan va transcript o‘rnini bosmaydi; aynan sizga kerakligini qabul bo‘limidan tekshiring.</li>
+              <li><strong>Hujjatlarni oldindan so‘rang (amaliy tavsiya).</strong> Avvalgi ta’lim muassasasining rasmiy akademik bo‘limidan hujjat berish, tasdiqlangan elektron nusxa, tarjima va to‘lov tartibini aniqlang. Elektron nusxa yoki boshqa format qabul qilinishini oldindan tekshiring.</li>
+              <li><strong>Yuborishdan avval.</strong> Har bir fayl o‘qilishini, asl hujjat va kerakli tarjima yuklanganini, Tasks holatlarini va 4 MB hajm chegarasini tekshiring. Statement for Application tizimda qabul qilinadi; Save bilan cheklanmay, Submit bosqichini tugating. <a class="gq-havola" href={shArizaElon + '#page=13'} rel="noopener">Hujjatlar va fayl talablari</a>; <a class="gq-havola" href={shArizaElon + '#page=16'} rel="noopener">Arizani yuborish</a>.</li>
+            </ul>
+            <p class="gq-matn"><strong>Muddatlarni aralashtirmang.</strong> 2027/28 qo‘llanmasida transcript va ruxsat etilgan kechikuvchi hujjatlar deklaratsiyasi uchun 15-yanvar ko‘rsatilgan. <a class="gq-havola" href={shUzaytirish} rel="noopener">Umumiy ariza muddati 1-fevralgacha uzaytirilgan</a>, lekin yuboruvchi hamkor va alohida hujjat muddatlari ham uzayganini tasdiqlovchi yangilanishni tekshiring. O‘zbekiston uchun 15-yanvar 2027, 18:00 (Toshkent) ni xavfsiz chegara deb oling. Faqat chaqiriqda ruxsat etilgan yetishmagan hujjatlar 1-avgust 2027 gacha to‘ldirilishi mumkin; transcript istisnoga kirmaydi.</p>
+            <p class="gq-izoh">Rasmiy 2027/28 manbalari 25.12.2026 holatida tekshirildi. <a class="gq-havola" href="https://apply.stipendiumhungaricum.hu/" rel="noopener">Onlayn ariza tizimi</a>dagi amaldagi shartlarni tekshiring. To‘liq hujjatlar nominatsiya, qabul yoki grantni kafolatlamaydi.</p>
+          </section>
+        )}
 
         <section id="bosqichlar" class="gq-bolim" aria-labelledby="bosqichlar-h">
           <h2 id="bosqichlar-h">Bosqichlar</h2>
