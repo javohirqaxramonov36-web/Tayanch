@@ -60,6 +60,32 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
 
     {MATH_DESMOS_BOLIMLAR.map((b) => <QollanmaBolim bolim={b} />)}
 
+    <section class="keyingi" aria-labelledby="data-claims-h">
+      <h2 id="data-claims-h" class="h3">Data claims: what can the study support?</h2>
+      <p class="kichik">Tayanch recommendation · Original illustrative scenarios, not official test questions.</p>
+      <details class="data-claims">
+        <summary>Try two study-design examples</summary>
+        <p>Before choosing a conclusion, ask:</p>
+        <ol>
+          <li><strong>Who?</strong> Who could be selected, and was selection random?</li>
+          <li><strong>What?</strong> Was a treatment assigned at random, or were existing choices observed?</li>
+          <li><strong>Which claim?</strong> Can the results inform the sampled population, support a causal effect, or show only an association?</li>
+        </ol>
+        <h3>Example A · Random selection</h3>
+        <p>A fictional library randomly selects 80 of its members. Of those surveyed, 48 report studying after 6 p.m.</p>
+        <p><strong>Think:</strong> What proportion does this estimate, and for whom?</p>
+        <details><summary>Show reasoning</summary>
+          <p>48 ÷ 80 = 60%. With a suitable sampling process, this estimates the proportion of the library's members who study after 6 p.m. It does not establish the proportion for the entire city, and it is not an exact census. The survey alone cannot show what causes the habit.</p>
+        </details>
+        <h3>Example B · Random assignment</h3>
+        <p>In a fictional study, 60 volunteers are randomly assigned to two document layouts (30 in each group). On the same task, 18 in the first group and 12 in the second group complete it accurately.</p>
+        <p><strong>Think:</strong> Which kind of claim is supported if layout is the only systematic difference?</p>
+        <details><summary>Show reasoning</summary>
+          <p>The rates are 60% and 40%, a difference of 20 percentage points. Random assignment in a well-designed experiment provides evidence about the effect of layout. This small volunteer study does not automatically represent all people or prove the effect with certainty. If volunteers had chosen the layout themselves instead, an observed association alone would not establish a causal effect.</p>
+        </details>
+      </details>
+    </section>
+
     <section class="keyingi" aria-labelledby="keyingi-h">
       <h2 id="keyingi-h" class="h3">Next: interactive Math labs &amp; practice</h2>
       <ul>
@@ -114,6 +140,10 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
   .keyingi { display: flex; flex-direction: column; gap: var(--space-3); }
   .keyingi ul { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); line-height: 1.6; }
   .keyingi a { display: inline-flex; align-items: center; min-height: 44px; }
+  .data-claims { line-height: 1.6; }
+  .data-claims summary { min-height: var(--size-touch-min); cursor: pointer; font-weight: var(--font-weight-bold); padding-block: var(--space-2); }
+  .data-claims h3 { margin-block: var(--space-4) var(--space-2); }
+  .data-claims ol { padding-left: var(--space-5); }
 
   @media (max-width: 760px) {
     .jadval thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

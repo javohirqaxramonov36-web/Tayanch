@@ -81,11 +81,27 @@ const qadamlar = ['Oʻzbekcha ovozli oʻqish', 'English reading aloud', 'Diksiya
       <p class="muted">Savolga 1–3 daqiqa davomida oʻz soʻzlaringiz bilan javob bering.</p>
       <p class="prompt" data-prompt>{nutqManbalar[mavzular[0].id].uz.question}</p>
       <button type="button" class="secondary" data-random>Boshqa savol</button>
+      <details id="nutq-takror">
+        <summary>Ikki urinish: javob bering, yaxshilang (ixtiyoriy)</summary>
+        <div lang="uz">
+          <p><strong>Javobdan oldin:</strong> asosiy fikr · sabab · misol yoki keyingi qadam.</p>
+          <ol>
+            <li>Shu savolga shoshilmasdan javob bering. Yozuv olish shart emas.</li>
+            <li>Oʻzingizni tekshiring: fikr aniqmi, misol tushunarlimi, pauza va talaffuz tabiiy boʻldimi? Bitta jihatni tanlang va savolni almashtirmasdan yana bir marta javob bering.</li>
+          </ol>
+        </div>
+        <div lang="en">
+          <p><strong>Before you speak:</strong> main point · reason · example or next step.</p>
+          <ol>
+            <li>Answer this question at a comfortable pace. Recording is optional.</li>
+            <li>Reflect on your main point, example, pauses and pronunciation. Pick one thing to improve, then answer the same question once more.</li>
+          </ol>
+        </div>
+      </details>
       <div class="actions"><button type="button" class="t-tugma" data-rec>Ovoz yozishni boshlash</button><button type="button" class="secondary" data-rec-stop disabled>Yakunlash</button></div>
       <p data-rec-status role="status" class="muted">Ovoz mahalliy brauzerda saqlanadi. Tayanch serveriga yuborilmaydi. Mikrofon ruxsati zarur.</p>
       <audio controls data-recording hidden aria-label="Soʻnggi nutq yozuvi"></audio>
       <div data-record-actions hidden><a data-download download>Yozuvni yuklash</a></div>
-      <details><summary>Oʻzingizni tekshiring</summary><ul><li>Fikrimni boshida aniq aytdimmi?</li><li>Misol bilan tushuntirdimmi?</li><li>Pauza, takror va talaffuzga eʼtibor berdimmi?</li></ul></details>
     </section>
     <section id="progress" class="nutq-section" aria-labelledby="progress-h">
       <h2 id="progress-h">Progress</h2>
