@@ -9,6 +9,10 @@ export function birinchiMashq(vals: readonly boolean[] | undefined): number | nu
   for (let i = 0; i < 5; i++) if (vals?.[i] !== true) return i;
   return null;
 }
+/** Only the first two explicit tasks specify a language; never infer one for other exercises. */
+export function mashqTili(qadam: number | null): 'uz' | 'en' | null {
+  return qadam === 0 ? 'uz' : qadam === 1 ? 'en' : null;
+}
 export function haftalikMashq(days: NutqKunlari, bugun: string) {
   let kunlar = 0, mashqlar = 0;
   if (!sanaTogri(bugun)) return { kunlar, mashqlar };

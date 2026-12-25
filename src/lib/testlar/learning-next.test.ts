@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { saqlanganTakror, keyingiVazifa } from '../ielts/keyingiVazifa.ts';
-import { birinchiMashq, haftalikMashq } from '../ravon-nutq/progress.ts';
+import { birinchiMashq, haftalikMashq, mashqTili } from '../ravon-nutq/progress.ts';
 import { toshkentBugun } from '../muddat.ts';
 const ids = new Set(['a','b','c','d','e','f']);
 const item = (quti:number,keyingi:string,xatoSana='2026-12-20')=>({quti,keyingi,xatoSana});
@@ -24,3 +24,10 @@ test('7 calendar days includes partial and today, excludes 8th day and future',(
  assert.deepEqual(haftalikMashq({},'2027-01-01'),{kunlar:0,mashqlar:0});assert.deepEqual(haftalikMashq(d,'2027-02-30'),{kunlar:0,mashqlar:0});
 });
 test('Tashkent day transition not UTC day transition',()=>{assert.equal(toshkentBugun(new Date('2026-12-31T18:59:59Z')),'2026-12-31');assert.equal(toshkentBugun(new Date('2026-12-31T19:00:00Z')),'2027-01-01');});
+
+
+test('Ravon opens explicit bilingual tasks in their own language without inferring other task language', () => {
+  assert.equal(mashqTili(0), 'uz');
+  assert.equal(mashqTili(1), 'en');
+  for (const qadam of [2, 3, 4, -1, 5, 0.5, NaN, Infinity, null]) assert.equal(mashqTili(qadam), null);
+});

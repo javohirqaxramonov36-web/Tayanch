@@ -1,5 +1,5 @@
 import { mavzular } from '../../data/ravonNutq';
-import { haftalikMashq, birinchiMashq } from './progress';
+import { haftalikMashq, birinchiMashq, mashqTili } from './progress';
 import { nutqManbalar } from '../../data/ravonNutqManbalar';
 type Til = 'uz' | 'en';
 type State = { interests: string[]; lang: Til; days: Record<string, boolean[]> };
@@ -107,7 +107,23 @@ export function ravonNutqniUla() {
   steps.forEach((step,i)=>step.addEventListener('change',()=>{const kun=today();if(kun!==renderedDay){progress();return;}const v=[...current(kun)];v[i]=step.checked;state.days[kun]=v;save();progress();}));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==renderedDay)progress();});
   window.addEventListener('pageshow',()=>{if(today()!==renderedDay)progress();});
-  nextLink.addEventListener('click',(event)=>{if(today()!==renderedDay){event.preventDefault();progress();return;}if(nextStep===0||nextStep===1){lang.value=nextStep===0?'uz':'en';hiddenText=false;article();}});
+  // Both the recommended link and explicit checklist links open the requested language.
+  // Modified clicks retain native link behavior without changing the current tab's exercise.
+  const odatiyBosish=(event: MouseEvent)=>!event.defaultPrevented&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey;
+  function mashqniOch(qadam: number | null) {
+    const til=mashqTili(qadam);
+    if(til){lang.value=til;hiddenText=false;article();}
+  }
+  all<HTMLAnchorElement>('[data-step-link]').forEach(link=>link.addEventListener('click',event=>{
+    if(!odatiyBosish(event))return;
+    if(today()!==renderedDay)progress();
+    mashqniOch(Number(link.dataset.stepLink));
+  }));
+  nextLink.addEventListener('click',event=>{
+    if(!odatiyBosish(event))return;
+    if(today()!==renderedDay){event.preventDefault();progress();return;}
+    mashqniOch(nextStep);
+  });
   const mins=q<HTMLSelectElement>('#nutq-minutes'), timer=q<HTMLButtonElement>('[data-timer]');
   let remaining=Number(mins.value)*60000, deadline=0, handle: ReturnType<typeof setInterval>|undefined;
   const paint=()=>{const sec=Math.ceil(Math.max(0,remaining)/1000);q('[data-time]').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');};
