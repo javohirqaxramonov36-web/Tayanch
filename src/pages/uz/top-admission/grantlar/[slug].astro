@@ -69,6 +69,10 @@ const shUzaytirish = 'https://stipendiumhungaricum.hu/news/application-deadline-
 const bolimlar = mundarija(q).flatMap((b) =>
   shTekshiruv && b.id === 'hujjatlar' ? [b, { id: 'ariza-tekshiruv', nomi: 'Ariza oldidan tekshiruv' }] : [b],
 );
+// Long visible facts need reading width, not the compact summary tiles.
+const kengFakt = (f: FaktT | null | undefined) =>
+  faktKorinadimi(f) && typeof f?.qiymat === 'string' && f.qiymat.trim().length > 72;
+
 const deadlineFormat = (v: FaktT['qiymat']) => (typeof v === 'string' ? sanaMatni(v) : String(v ?? ''));
 
 const katalog = yol('/uz/top-admission/grantlar/');
@@ -90,20 +94,20 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
         <div><dt>Daraja</dt><dd>{DARAJA_MATNI[g.daraja as Daraja]}</dd></div>
         <div><dt>Davlat</dt><dd>{davlatNom}</dd></div>
         <div><dt>Ariza toʻlov turi</dt><dd><GrantVaqt value={routes.length ? {kind:"routeFeeSummary",routes} : {kind:"fee",fee:g.ariza_toifasi as FaktT | undefined}} today={bugun}/></dd></div>
-        {routes.length>0 && <div><dt>Homiy</dt><dd><Fakt fakt={g.homiy as FaktT}/></dd></div>}
+        {routes.length>0 && <div class:list={{ "gq-maydon-keng": kengFakt(g.homiy as FaktT | undefined) }}><dt>Homiy</dt><dd><Fakt fakt={g.homiy as FaktT}/></dd></div>}
         {g.ariza_xarajatlari && <>
-          <div><dt>Universitet arizasi</dt><dd><Fakt fakt={g.ariza_xarajatlari.universitet as FaktT | undefined}/></dd></div>
-          <div><dt>Grant arizasi</dt><dd><Fakt fakt={g.ariza_xarajatlari.grant as FaktT | undefined}/></dd></div>
-          <div><dt>Oldindan xarajatlar</dt><dd><Fakt fakt={g.ariza_xarajatlari.oldindan as FaktT | undefined}/></dd></div>
+          <div class:list={{ "gq-maydon-keng": kengFakt(g.ariza_xarajatlari.universitet as FaktT | undefined) }}><dt>Universitet arizasi</dt><dd><Fakt fakt={g.ariza_xarajatlari.universitet as FaktT | undefined}/></dd></div>
+          <div class:list={{ "gq-maydon-keng": kengFakt(g.ariza_xarajatlari.grant as FaktT | undefined) }}><dt>Grant arizasi</dt><dd><Fakt fakt={g.ariza_xarajatlari.grant as FaktT | undefined}/></dd></div>
+          <div class:list={{ "gq-maydon-keng": kengFakt(g.ariza_xarajatlari.oldindan as FaktT | undefined) }}><dt>Oldindan xarajatlar</dt><dd><Fakt fakt={g.ariza_xarajatlari.oldindan as FaktT | undefined}/></dd></div>
         </>}
         <div><dt>Grant qabuli</dt><dd><GrantVaqt value={routes.length ? {kind:"routeIntakeSummary",routes} : {kind:"intake",cycle:g.qabul_holati as QabulSikli | undefined}} today={bugun}/> {g.qabul_holati && <Fakt fakt={g.qabul_holati.sikl as FaktT}/>}</dd></div>
         {g.qabul_holati?.boshlanishi && <div><dt>Grant arizasi ochilishi</dt><dd><Fakt fakt={g.qabul_holati.boshlanishi as FaktT} format={deadlineFormat}/> <GrantVaqt value={{kind:"dateReview",fact:g.qabul_holati.boshlanishi as FaktT}} today={bugun}/></dd></div>}
         {g.universitet_qabuli && <div><dt>Universitet qabuli</dt><dd><GrantVaqt value={{kind:"intake",cycle:g.universitet_qabuli as QabulSikli}} today={bugun}/> <Fakt fakt={g.universitet_qabuli.sikl as FaktT}/></dd></div>}
-        {g.ariza_tolovi && <div><dt>Ariza toʻlovi</dt><dd><Fakt fakt={g.ariza_tolovi as FaktT} /></dd></div>}
-        {g.oqish_tili && <div><dt>Oʻqish tili</dt><dd><Fakt fakt={g.oqish_tili as FaktT} /></dd></div>}
-        {g.muddat_izohi && <div><dt>Muddat izohi</dt><dd><Fakt fakt={g.muddat_izohi as FaktT} /></dd></div>}
+        {g.ariza_tolovi && <div class:list={{ "gq-maydon-keng": kengFakt(g.ariza_tolovi as FaktT) }}><dt>Ariza toʻlovi</dt><dd><Fakt fakt={g.ariza_tolovi as FaktT} /></dd></div>}
+        {g.oqish_tili && <div class:list={{ "gq-maydon-keng": kengFakt(g.oqish_tili as FaktT) }}><dt>Oʻqish tili</dt><dd><Fakt fakt={g.oqish_tili as FaktT} /></dd></div>}
+        {g.muddat_izohi && <div class:list={{ "gq-maydon-keng": kengFakt(g.muddat_izohi as FaktT) }}><dt>Muddat izohi</dt><dd><Fakt fakt={g.muddat_izohi as FaktT} /></dd></div>}
         {g.qabul_muddati && <div><dt>Universitetga qabul muddati</dt><dd><Fakt fakt={g.qabul_muddati as FaktT} format={deadlineFormat} /> <GrantVaqt value={{kind:"dateReview",fact:g.qabul_muddati as FaktT}} today={bugun}/></dd></div>}
-        {kuzatuv && <div><dt>Holati</dt><dd>Tekshirilmoqda: yangi qabul sikli, qoplash yoki boshqa shartlar hali aniqlashtiriladi.</dd></div>}
+        {kuzatuv && <div class="gq-maydon-keng"><dt>Holati</dt><dd>Tekshirilmoqda: yangi qabul sikli, qoplash yoki boshqa shartlar hali aniqlashtiriladi.</dd></div>}
         <div><dt>Rasmiy sahifa</dt><dd><a href={g.rasmiy_havola} rel="noopener">{hostNomi(g.rasmiy_havola)}</a></dd></div>
       </dl>
     </AdmHero>
@@ -328,6 +332,17 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
   .gq-havola { color: var(--color-adm-accent-text); font-weight: var(--font-weight-bold); text-decoration: underline; text-decoration-thickness: var(--border-width-1); }
   .gq-havola-katta { min-height: var(--size-touch-min); display: inline-flex; align-items: center; }
 
+  /* The shared AdmHero already establishes an inline-size container. Keep
+     compact facts readable, even beside a desktop sidebar; narrative spans
+     the entire row without reordering or hiding any source/date. */
+  .gq-maydon { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @container (min-width: 30rem) {
+    .gq-maydon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (min-width: 45rem) {
+    .gq-maydon { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .gq-maydon > .gq-maydon-keng { grid-column: 1 / -1; }
   .gq-maydon dd a { color: var(--color-adm-accent-text); }
 
   .gq-ogoh {

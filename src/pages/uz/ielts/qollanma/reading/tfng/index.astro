@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../../lib/jsonSkript';
 // IELTS Reading: "True / False / Not Given" (IE02, Identifying information).
 // Sahna: bitta namuna parcha (4 gap) va da'vo. Misol qadamida har da'vo uchun dalil gap va munosabat (mos / zid / yo'q) ko'rsatiladi.
 // Sinab ko'r qadamida foydalanuvchi avval dalil gapni belgilaydi yoki "Bunday gap yo'q" ni tanlaydi, keyin javobni (saqlanmaydi).
@@ -84,7 +85,7 @@ const JAVOBLAR: Javob[] = ['True', 'False', 'Not Given'];
       <p class="ir-yoq" id="ir-yoq" hidden>No sentence in the text deals with this statement.</p>
     </div>
     <p class="sahna-izoh" id="ir-holat" aria-live="polite"></p>
-    <script type="application/json" id="ir-data" set:html={JSON.stringify({ misollar, sinovlar })} />
+    <script type="application/json" id="ir-data" set:html={jsonSkript({ misollar, sinovlar })} />
   </div>
 
   <div slot="animatsiya">

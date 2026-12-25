@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../lib/jsonSkript';
 import { kursHavola, kursOchiq } from '../../../../../lib/sat/kursKatalog';
 // P16 "Where to start": 4 savollik "My path" -> 7 bosqichli shaxsiy ro'yxat (checkbox) va bepul resurslar xaritasi.
 // Spetsifikatsiya muallif tasdiqlagan (2026-11-11). Topshirish yo'li g'oyasi (savol -> yo'l), lekin alohida kod.
@@ -191,7 +192,7 @@ const sanaQisqa = (s: string) => s.split('-').reverse().join('.');
       ]}
     />
   </div>
-  <script type="application/json" id="yx-sozlama" set:html={JSON.stringify({ kalit: KALIT_YOL_XARITASI, jami: BOSQICHLAR.length })} />
+  <script type="application/json" id="yx-sozlama" set:html={jsonSkript({ kalit: KALIT_YOL_XARITASI, jami: BOSQICHLAR.length })} />
 </BolimQobiq>
 
 <script>

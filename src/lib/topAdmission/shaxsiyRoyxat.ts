@@ -25,6 +25,9 @@ export interface Nomzod {
   xulosa?: UniXulosa;
   /** Faqat grant: "to'liq qoplaydi" tasdiqlangan */
   toliq?: boolean;
+  /** Grant bo‘yicha tekshirilgan izoh; raqamli talab sifatida talqin qilinmaydi. */
+  tilTalabi?: string | null;
+  tolovTalabi?: string | null;
 }
 
 /** Topshirish yo'li javoblari (variant id'lari, src/data/topshirishYoli.ts). */
@@ -74,23 +77,35 @@ export function guruhla(n: Nomzod, k: RoyxatKirish, bugun: string): RoyxatQator 
 
   if (n.tur === 'grant') {
     if (k.javob.grant === 'toliq' && !n.toliq) return null;
-    if (!n.sana) return { n, guruh: 'tekshirish', sabab: 'Aniq muddat sanasi hali eʼlon qilinmagan, rasmiy sahifani kuzating' };
-    return { n, guruh: 'mos', sabab: n.toliq ? "Daraja va davlat mos, to'liq qoplaydi" : 'Daraja va davlat mos' };
+    // A future deadline and funding coverage do not establish individual eligibility.
+    // The catalog has no structured, complete grant-specific eligibility inputs.
+    const qismlar = ['Daraja va davlat bo‘yicha tanlangan variant; shaxsiy talablar tekshirilmagan (IELTS, byudjet, boshqa shartlar).'];
+    if (n.toliq) qismlar.push('To‘liq qamrov faqat grant g‘oliblariga.');
+    if (!n.sana) qismlar.push('Aniq muddat sanasini rasmiy sahifadan tekshiring.');
+    if (n.tilTalabi) qismlar.push(`Til: ${n.tilTalabi}`);
+    if (n.tolovTalabi) qismlar.push(`Ariza to‘lovi: ${n.tolovTalabi}`);
+    return { n, guruh: 'tekshirish', sabab: qismlar.join(' ') };
   }
 
   const x = n.xulosa;
   if (!x) return null;
   if (grantKerak && x.yordam === false) return null;
-  const m = moslik(x, { davlatlar: [], ielts: k.ielts, byudjet: k.byudjet, yordam: false, faqatMos: false });
+  const m = moslik(x, { davlatlar: [], ielts: k.ielts, byudjet: k.byudjet, yordam: grantKerak, faqatMos: false });
   if (m.guruh === 'yashirin') return null;
-  if (m.guruh === 'tekshirilmoqda') return { n, guruh: 'tekshirish', sabab: 'Rasmiy IELTS yoki xarajat maʼlumoti hali tasdiqlanmagan' };
+  if (m.guruh === 'tekshirilmoqda') return { n, guruh: 'tekshirish', sabab: 'Rasmiy IELTS, xarajat yoki tanlangan moliyaviy yordam sharti yetarlicha tasdiqlanmagan.' };
   if (m.guruh === 'mos') {
     if (k.ielts === null && x.ielts !== null) {
       return { n, guruh: 'tekshirish', sabab: `Rasmiy IELTS talabi ${x.ielts.toFixed(1)}: balingizni kiritsangiz solishtiriladi` };
     }
-    const qismlar: string[] = [x.ielts !== null ? `IELTS talabi ${x.ielts.toFixed(1)}` : 'IELTS minimumi yoʻq'];
-    if (x.xarajatUsd !== null) qismlar.push(`yiliga taxminan ${x.xarajatUsd.toLocaleString('en-US')} USD${k.byudjet !== null ? ', byudjet ichida' : ''}`);
-    return { n, guruh: 'mos', sabab: `Talabga mos: ${qismlar.join(', ')}` };
+    if (k.javob.grant === 'toliq') {
+      return { n, guruh: 'tekshirish', sabab: 'Moliyaviy yordam mavjudligi to‘liq grant berilishini anglatmaydi. Shaxsiy grant shartlarini tekshiring.' };
+    }
+    const qismlar: string[] = [];
+    if (k.ielts !== null && x.ielts !== null) qismlar.push(`IELTS umumiy bali kamida ${x.ielts.toFixed(1)}`);
+    if (k.byudjet !== null && x.xarajatUsd !== null) qismlar.push(`taxminiy yillik xarajat ${x.xarajatUsd.toLocaleString('en-US')} USD kiritilgan byudjet ichida`);
+    if (!qismlar.length) return { n, guruh: 'tekshirish', sabab: 'Solishtirish uchun IELTS yoki byudjetni kiriting; boshqa qabul talablari alohida tekshiriladi.' };
+    const qolgan = k.byudjet === null ? ' Byudjet kiritilmagan.' : '';
+    return { n, guruh: 'mos', sabab: `Kiritilgan mezonlar: ${qismlar.join(', ')}.${qolgan} Bu to‘liq qabulga moslik emas; bo‘lim ballari, hujjatlar va boshqa shartlarni tekshiring.` };
   }
   // "yetmaydi": faqat bitta kichik farq bo'lsa "yaqin", aks holda ro'yxatga kirmaydi.
   const ieltsFarq = m.ieltsPast && k.ielts !== null && x.ielts !== null ? x.ielts - k.ielts : 0;

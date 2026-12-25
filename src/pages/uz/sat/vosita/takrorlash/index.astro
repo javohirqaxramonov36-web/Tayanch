@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../lib/jsonSkript';
 import { kursTavsiyaYollari } from '../../../../../lib/sat/kursKatalog';
 // SAT Xato daftari: takrorlash (interaktiv darslar 2-bosqich, P09).
 // Darslardagi xatolar (tayanch:sat-xato-daftari, faqat o'qiladi) Leitner qutilariga tushadi: tayanch:sat-takrorlash.
@@ -182,7 +183,7 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
       <p class="sabab-holat" aria-live="polite"></p>
     </fieldset>
   </template>
-  <script type="application/json" id="takror-malumot" set:html={JSON.stringify(malumot)} />
+  <script type="application/json" id="takror-malumot" set:html={jsonSkript(malumot)} />
 </BolimQobiq>
 
 <script>

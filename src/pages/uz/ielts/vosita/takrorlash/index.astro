@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../lib/jsonSkript';
 // IELTS takrorlash: darslardagi xatolar (tayanch:ielts-xato-daftari) va Reading test urinishlaridagi
 // xato yoki javobsiz savollar (tayanch:ielts-reading-urinishlar:v2) Leitner qutilariga tushadi: tayanch:ielts-takrorlash.
 // Ikkala manba faqat o'qiladi. Dars javobi darsSaqlash.javobniYoz orqali dars progressiga ham yoziladi.
@@ -138,7 +139,7 @@ const malumot = {
       ]}
     />
   </div>
-  <script type="application/json" id="takror-malumot" set:html={JSON.stringify(malumot)} />
+  <script type="application/json" id="takror-malumot" set:html={jsonSkript(malumot)} />
 </BolimQobiq>
 
 <script>

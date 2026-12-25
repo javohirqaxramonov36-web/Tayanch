@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../lib/jsonSkript';
 // 30 kunlik IELTS rejasi. Dizayn: Tayanch-IELTS-dizayn.md, "Reja", "RejaTelefon", "RejaHolatlar".
 // Uch savol bittadan; eng qiyin bo'limga 30 kundan 12 tasi, har hafta oxiri takrorlash, 29–30: rasmiy namuna va tahlil.
 // Holat faqat shu brauzerda: tayanch:ielts-reja. Ball ham, band ham yo'q.
@@ -19,7 +20,7 @@ const ikonkalar = {
   bolim="ielts"
   holat="chop-etilgan"
 >
-  <script type="application/json" id="reja-sozlama" set:html={JSON.stringify({ kalit: KALIT_IELTS_REJA, ikonkalar })} />
+  <script type="application/json" id="reja-sozlama" set:html={jsonSkript({ kalit: KALIT_IELTS_REJA, ikonkalar })} />
   <div class="ichki reja">
     <header class="bosh">
       <p class="ustki-kok">Tool</p>

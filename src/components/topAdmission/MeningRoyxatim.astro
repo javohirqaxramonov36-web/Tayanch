@@ -1,13 +1,14 @@
 ---
+import { jsonSkript } from '../../lib/jsonSkript';
 // Top Admission: "Mening ro'yxatim" (spetsifikatsiya muallif tasdig'i bilan, 2026-12-06).
 // Topshirish yo'li javoblari (davlat, daraja, grant; KALIT dan faqat o'qiladi) + ixtiyoriy IELTS va byudjet →
-// 30 universitet va ko'rinadigan grantlardan 12 tagacha dastur, "Talabga mos / Yaqin / Tekshirish kerak" guruhlari va oylik reja.
+// 30 universitet va ko'rinadigan grantlardan 12 tagacha dastur, "Kiritilgan mezonlarga mos / Yaqin / Tekshirish kerak" guruhlari va oylik reja.
 // Qabul ehtimoli hisoblanmaydi. IELTS va byudjet hech qayerga saqlanmaydi (universitetlar sahifasi qoidasi bilan bir xil).
 // JS bo'lmasa: forma o'rniga universitetlar va grantlar katalogiga havolalar.
 import { getCollection } from 'astro:content';
 import kurslarJson from '../../data/topAdmission/kurslar.json';
 import { kurslarSxema } from '../../lib/topAdmission/sxema';
-import { faktKorinadimi, type Fakt } from '../../lib/topAdmission/fakt';
+import { faktKorinadimi, faktEskirganmi, type Fakt } from '../../lib/topAdmission/fakt';
 import { IELTS_BALLARI, ieltsMatni, uniXulosasi, yashashTanla, type UniKirish } from '../../lib/topAdmission/universitetMoslik';
 import { deadlineSanasi, grantKorinadimi, toliqQoplaydimi, type GrantKirish } from '../../lib/topAdmission/grantKatalog';
 import type { Nomzod } from '../../lib/topAdmission/shaxsiyRoyxat';
@@ -20,6 +21,7 @@ const davlatlar = await getCollection('davlatlar');
 const davlatNom = new Map(davlatlar.map((e) => [e.id, e.data.nom_uz as string]));
 const davlatNarx = new Map(davlatlar.map((e) => [e.id, e.data.narx as { viza_yashash_summasi: Fakt; viza_yashash_summasi_london?: Fakt; valyuta: string }]));
 const matn = (f: Fakt | undefined) => (f && faktKorinadimi(f) && typeof f.qiymat === 'string' ? f.qiymat : null);
+const grantIzoh = (f: Fakt | undefined) => f?.holat === 'tasdiqlangan' && !faktEskirganmi(f) ? matn(f) : null;
 
 const unilar: Nomzod[] = (await getCollection('universitetlar')).map((e) => {
   const u = { ...e.data, davlat: refId(e.data.davlat) } as unknown as UniKirish & { deadline: Fakt };
@@ -37,13 +39,14 @@ const grantlar: Nomzod[] = (await getCollection('grantlar'))
   .map((g) => ({
     tur: 'grant', slug: g.slug, nom: g.nom, davlat: g.davlat, davlatNom: davlatNom.get(g.davlat) ?? g.davlat,
     daraja: g.daraja as Nomzod['daraja'], sana: deadlineSanasi(g.deadline), muddatMatn: matn(g.deadline), havola: g.rasmiy_havola, toliq: toliqQoplaydimi(g),
+    tilTalabi: grantIzoh(g.oqish_tili), tolovTalabi: grantIzoh(g.ariza_tolovi),
   }));
 const malumot = { KALIT, nomzodlar: [...unilar, ...grantlar], kurs: yol('/uz/top-admission/kurs/'), chamadon: yol('/uz/top-admission/vosita/hujjat-chamadoni/') };
 const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
 ---
 <section class="royxat adm-karta" id="mening-royxatim" aria-labelledby="royxat-sarlavha" data-royxat>
   <h2 id="royxat-sarlavha" class="adm-eyebrow">Mening roʻyxatim</h2>
-  <p class="sust kichik">Topshirish yoʻli javoblaringiz va rasmiy talablar asosida 12 tagacha dastur hamda oylik reja. Qabul ehtimoli hisoblanmaydi.</p>
+  <p class="sust kichik">Topshirish yoʻli javoblaringiz va ma’lum mezonlar asosida 12 tagacha dastur hamda oylik reja. Grantlar uchun shaxsiy moslik hali tekshirilmaydi. Qabul natijasi yoki to‘liq moslik kafolatlanmaydi.</p>
   <p class="sust kichik" data-javobsiz hidden>Davlat, daraja va grant boʻyicha javob yoʻq, shuning uchun hamma dasturlar koʻrib chiqiladi. <a class="havola" href={vosita}>3 savolga javob berish</a></p>
 
   <noscript><p>Roʻyxat uchun JavaScript kerak. <a class="havola" href={yol('/uz/top-admission/universitetlar/')}>Universitetlar</a> va <a class="havola" href={yol('/uz/top-admission/grantlar/')}>Grantlar</a> katalogida qoʻlda tanlang.</p></noscript>
@@ -65,7 +68,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
   </form>
 
   <div class="natija" data-natija aria-live="polite"></div>
-  <script type="application/json" id="ta-royxat-malumot" set:html={JSON.stringify(malumot)} />
+  <script type="application/json" id="ta-royxat-malumot" set:html={jsonSkript(malumot)} />
 </section>
 
 <script>
@@ -88,7 +91,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
         return s && typeof s === 'object' ? { davlat: s.davlat, daraja: s.daraja, grant: s.grant } : {};
       } catch { return {}; }
     };
-    const NOMLAR: Record<RoyxatGuruh, string> = { mos: 'Talabga mos', yaqin: 'Yaqin', tekshirish: 'Tekshirish kerak' };
+    const NOMLAR: Record<RoyxatGuruh, string> = { mos: 'Kiritilgan mezonlarga mos', yaqin: 'Yaqin', tekshirish: 'Tekshirish kerak' };
     const yarat = <K extends keyof HTMLElementTagNameMap>(t: K, cls?: string, txt?: string) => {
       const e = document.createElement(t); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e;
     };

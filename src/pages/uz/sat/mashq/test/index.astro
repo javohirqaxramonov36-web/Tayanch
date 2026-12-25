@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../lib/jsonSkript';
 // Mashq testi: savol ekrani. Dizayn: Tayanch-SAT-dizayn.md, "Mashq" ekrani.
 // Javoblar faqat shu brauzerda saqlanadi (tayanch:sat-javoblar). Ball hisoblanmaydi.
 import SatFokus from '../../../../../layouts/SatFokus.astro';
@@ -17,7 +18,7 @@ import { yol } from '../../../../../lib/yol';
 >
   <DesmosHavola slot="amal" id="desmos" hidden={savollar[0].bolim !== 'Math'} />
 
-  <script type="application/json" id="savollar-data" set:html={JSON.stringify(savollar)} />
+  <script type="application/json" id="savollar-data" set:html={jsonSkript(savollar)} />
 
   <div class="ustun" id="mashq">
     <section class="savol-karta" aria-labelledby="savol">

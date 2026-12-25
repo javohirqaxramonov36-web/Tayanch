@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../lib/jsonSkript';
 // Savol ko'rsatkichi (P06) namuna sahifasi: noindex (SatFokus = qoralama), yon panelda yo'q.
 // Komponent: src/lib/sat/savolKorsatkich.ts. Bu sahifa uning "ota"si: holatni xotirada saqlaydi (localStorage yo'q),
 // hodisalarni qabul qilib yangila() ni chaqiradi. Namuna savollar: src/data/satSavolNamuna.ts ("Sample").
@@ -22,7 +23,7 @@ const malumot = namunaSavollar.map((n) => ({
   yol={['Tools']}
 >
   <SatSavol />
-  <script type="application/json" id="namuna-data" set:html={JSON.stringify(malumot).replace(/</g, "\\u003c")} />
+  <script type="application/json" id="namuna-data" set:html={jsonSkript(malumot)} />
 
   <div class="namuna">
     <header class="namuna-bosh">

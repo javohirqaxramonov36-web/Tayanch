@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../../lib/jsonSkript';
 // "O'tish so'zlari" (SAT R&W, Expression of Ideas): ikki gap orasidagi ma'no munosabatini topib, bog'lovchi so'zni tanlash.
 // Sahna: 4 ta misol juft gap (har munosabatga bittasi) va munosabat jadvali (4 ta <button aria-pressed>, strelka va Enter bilan).
 // Misol va Qoida qadamida bo'sh joy to'ldirilgan va to'g'ri munosabat ko'rsatiladi; Sinab ko'r qadamida foydalanuvchi o'zi tanlaydi (saqlanmaydi).
@@ -75,7 +76,7 @@ const misollar = [
     </div>
     <p class="sahna-izoh" id="otish-holat" aria-live="polite"></p>
     <div class="segment otish-boshqaruv"><button type="button" class="t-tugma t-tugma--ikkinchi" id="otish-keyingi">Next example</button></div>
-    <script type="application/json" id="otish-data" set:html={JSON.stringify({ munosabatlar, misollar })} />
+    <script type="application/json" id="otish-data" set:html={jsonSkript({ munosabatlar, misollar })} />
   </div>
 
   <div slot="animatsiya">

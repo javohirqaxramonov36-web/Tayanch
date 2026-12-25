@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../lib/jsonSkript';
 // P18 "Timing and retakes": qachon boshlash (muallif), rasmiy qoidalar va sanalar (CB31–CB35, 2026-11-11),
 // qachon qayta topshirish (rasmiy + muallif) va qayta topshirishdan oldingi ro'yxat (interaktiv checkbox).
 // Saqlash: localStorage tayanch:sat-retake-tekshiruv = { v: 1, belgilar: { [id]: true } } (faqat shu brauzer).
@@ -120,7 +121,7 @@ const muallifBosh = [VAQT_MUALLIF.boshlash, VAQT_MUALLIF.qachon].filter((b) => b
       ]}
     />
   </div>
-  <script type="application/json" id="rt-sozlama" set:html={JSON.stringify({ kalit: KALIT_RETAKE, jami: RETAKE_ROYXAT.length })} />
+  <script type="application/json" id="rt-sozlama" set:html={jsonSkript({ kalit: KALIT_RETAKE, jami: RETAKE_ROYXAT.length })} />
 </BolimQobiq>
 
 <script>
