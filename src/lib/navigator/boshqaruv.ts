@@ -17,6 +17,7 @@ import { kirganFoydalanuvchi } from '../hisobHolat.ts';
 import { yol } from '../yol.ts';
 import { navQadam, type NavYorliqMalumot } from './navYol.ts';
 import { QADAM_HOLATI_PREFIX, rejaKaliti, tayyorQadam, bajarilganlarniOqi, qadamniBelgila, bajarilganlarniYoz, qadamXulosa } from './qadamHolati.ts';
+import { selectedGateway } from './actionCenter.ts';
 
 type Rejim = 'birinchi' | 'qayta';
 type Qoralama = Pick<YolProfil, 'goals' | 'primaryGoal' | 'timeLeft' | 'examDate' | 'dailyMinutes'>;
@@ -333,6 +334,15 @@ export function navigatorniIshgaTushir(): void {
     const toliq = profilToliqmi(profil);
     const yolHolati = toliq ? 'bor' : profil ? 'umumiy' : 'yoq';
     document.documentElement.setAttribute('data-yol', yolHolati);
+    // Gateway selection is only a view of the existing profile; no new storage,
+    // progress estimates, account/portfolio/Tracker reads, or URL state.
+    const selected = selectedGateway(profil);
+    document.querySelectorAll<HTMLElement>('[data-action-center] [data-gateway]').forEach(card => {
+      const active = card.dataset.gateway === selected;
+      card.toggleAttribute('data-selected-goal', active);
+      const badge = card.querySelector<HTMLElement>('[data-gateway-selected]');
+      if (badge) badge.hidden = !active;
+    });
     // "Boshlash" opens a dialog unless the profile is complete (then it is an in-page jump).
     const dialogOchadi = !toliq;
     boshlashlar().forEach((b) => (dialogOchadi ? b.setAttribute('aria-haspopup', 'dialog') : b.removeAttribute('aria-haspopup')));

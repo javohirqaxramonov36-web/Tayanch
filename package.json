@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "postbuild": "python3 scripts/pagefind-build.py",
+    "search:sinov": "python3 scripts/pagefind-build-test.py",
     "check:live-paths": "node scripts/check-live-paths.mjs",
     "preview": "astro preview",
     "savollar:tekshir": "node scripts/savollarni-tekshir.ts",
@@ -64,6 +66,7 @@
     "@types/three": "0.186.0",
     "axe-core": "^4.14.1",
     "katex": "^0.19.1",
+    "pagefind": "1.4.0",
     "playwright": "^1.63.0",
     "typescript": "^6.0.3"
   },
