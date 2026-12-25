@@ -12,6 +12,7 @@ import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
 import { auditVariants } from './a11y-variants.mjs';
+import { PUBLIC_SEARCH_EXPECTED_CHECKS, publicSearchBrowserRegression } from './public-search-browser-regression.mjs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -79,6 +80,7 @@ if (!yollar.length) {
 const brauzer = await chromium.launch();
 let xatolar = [];
 let tekshirildi = 0;
+let publicSearchDynamic = { expected: 0, passed: 0, reports: [] };
 const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
   const reports = await auditVariants(variants, async ({ mavzu, kenglik }) => {
@@ -129,18 +131,42 @@ try {
   // Same theme, width, route and rule ordering as the serial audit.
   tekshirildi = reports.reduce((n, r) => n + r.tekshirildi, 0);
   xatolar = reports.flatMap(r => r.xatolar);
+
+  // Keep the full existing static axe/contrast audit and its counts unchanged.
+  // The full --hammasi run and explicit search route audits also require the dynamic fixture.
+  const searchRoute = '/uz/qidiruv/';
+  if ((hammasi && searchRoute.startsWith(prefiks)) || yollar.includes(searchRoute)) {
+    publicSearchDynamic.expected=PUBLIC_SEARCH_EXPECTED_CHECKS;
+    const dynamicFailure = (message, width = 0, step = 'setup') => {
+      xatolar.push({ yol: searchRoute, kenglik: width, mavzu: 'yorug',
+        id: 'tayanch-public-search-regression', impact: 'serious', yordam: 'Synthetic public search: ' + step + ': ' + message, joylar: [], soni: 1 });
+    };
+    try {
+      if (!yollar.includes(searchRoute)) throw new Error('Required search route missing from dist audit');
+      publicSearchDynamic = await publicSearchBrowserRegression(brauzer, ASOS, axeManba, TEGLAR);
+      for (const report of publicSearchDynamic.reports) {
+        if (report.failed) dynamicFailure(report.message, report.width, report.failed);
+      }
+      if (publicSearchDynamic.passed !== publicSearchDynamic.expected && !publicSearchDynamic.reports.some(report => report.failed)) {
+        dynamicFailure('Unexpected dynamic check count');
+      }
+    } catch (error) {
+      dynamicFailure(error instanceof Error ? error.message : String(error));
+    }
+  }
 } finally {
   await brauzer.close();
   server.close();
 }
 
-await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, xatolar }, null, 2));
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, xatolar }, null, 2));
 const guruh = new Map();
 for (const x of xatolar) {
   const k = `${x.id} (${x.impact})`;
   guruh.set(k, (guruh.get(k) ?? new Set()).add(x.yol));
 }
 console.log(`a11y: ${yollar.length} sahifa × ${KENGLIKLAR.length} kenglik × ${MAVZULAR.length} mavzu = ${tekshirildi} tekshiruv.`);
+if (publicSearchDynamic.expected) console.log(`public search synthetic dynamic: ${publicSearchDynamic.passed}/${publicSearchDynamic.expected} checks.`);
 if (!xatolar.length) {
   console.log('a11y: xato yo\'q.');
 } else {
