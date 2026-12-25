@@ -62,3 +62,21 @@ test('MIT admission waiver is separate from CSS Profile, Bristol deadline has an
   assert.match(b.muddat_izohi.qiymat, /13:00/);
   assert.equal(toliqQoplaydimi(b), false);
 });
+
+test('KFUPM 2027 SAT Track guidance separates requirements, online test arrangements and unknown fees', () => {
+  const g = grant('kfupm-sat');
+  const faq = g.qollanma.rasmiy_faq;
+  const guide = 'https://admissions.kfupm.edu.sa/docs/default-source/default-document-library/digital-version_en_2027.pdf';
+  assert.equal(faq.length, 2);
+  assert.match(faq[0].javob.qiymat, /bitta imtihon/);
+  assert.match(faq[1].javob.qiymat, /onlayn.*Ariza muddati tugagach.*aniq imtihon kuni tasdiqlanmagan/);
+  assert.ok(faq.every((f: { javob: { source_url: string; holat: string } }) => f.javob.source_url === guide + '#page=7' && f.javob.holat === 'tasdiqlangan'));
+  const requirements = g.qollanma.kim_topshira_oladi;
+  assert.ok(requirements.some((f: { qiymat: string; source_url: string }) => f.source_url === guide + '#page=7' && /maktab baholari hisoblanmaydi, lekin bitiruv.*Qudrat, Tahsili va ingliz tili imtihoni/.test(f.qiymat)));
+  assert.ok(g.qollanma.hujjatlar.some((f: { qiymat: string; source_url: string }) => f.source_url === guide + '#page=3' && /arabcha yoki inglizcha rasmiy tavsiyanoma/.test(f.qiymat)));
+  assert.equal(g.deadline.qiymat, '2027-02-11');
+  assert.equal(qabulHolati(g.qabul_holati, today), 'kutilmoqda');
+  assert.equal(arizaTolovTuri(g.ariza_toifasi, today), 'nomalum');
+  assert.equal(g.toliq_qoplaydi.holat, 'topilmadi');
+  assert.equal(g.katalog_kuzatuv, true);
+});
