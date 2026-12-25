@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  balXatosi, testniTekshir, xatoniTekshir, omborniTozala, urinishlar, konikmaStatistikasi,
+  balXatosi, testniTekshir, xatoniTekshir, omborniTozala, urinishlar, konikmaStatistikasi, rasmiyXatoMashqRef,
   csvKatak, testlarCsv, xatolarCsv, chizmaHisobla, domenTop, omborHajmi, sigadimi, HAJM_CHEGARA,
   type RasmiyTest, type RasmiyXato, type Ombor,
 } from '../sat/rasmiyTestlar.ts';
@@ -72,6 +72,20 @@ test('skill stats: unresolved first, then total', () => {
   const s = konikmaStatistikasi([x('Circles', true), x('Circles', true), x('Circles', true), x('Percentages', false), x('', false), x('Transitions', false, 'rw')]);
   assert.deepEqual(s.map((q) => [q.konikma, q.jami, q.halQilinmagan]), [['Percentages', 1, 1], ['Transitions', 1, 1], ['', 1, 1], ['Circles', 3, 0]]);
   assert.deepEqual(konikmaStatistikasi([x('Transitions', false, 'rw'), x('Circles', false)], 'rw').map((q) => q.konikma), ['Transitions']);
+});
+
+test('official mistake practice: only unresolved known skills get a filtered Tayanch practice link', () => {
+  const q = { bolim: 'math' as const, konikma: 'Percentages', halQilinmagan: 1 };
+  const math = new URL(rasmiyXatoMashqRef(q)!, 'https://example.invalid');
+  assert.equal(math.pathname, '/uz/sat/mashq/bank/');
+  assert.deepEqual(Object.fromEntries(math.searchParams), { section: 'math', skills: 'Percentages', mode: 'practice', size: '10' });
+  const rw = new URL(rasmiyXatoMashqRef({ bolim: 'rw', konikma: 'Command of Evidence: Textual', halQilinmagan: 2 })!, 'https://example.invalid');
+  assert.deepEqual(Object.fromEntries(rw.searchParams), { section: 'rw', skills: 'Command of Evidence: Textual', mode: 'practice', size: '10' });
+  for (const wrong of [
+    { ...q, halQilinmagan: 0 }, { ...q, halQilinmagan: -1 }, { ...q, halQilinmagan: NaN },
+    { ...q, konikma: '' }, { ...q, konikma: 'Unknown' }, { ...q, konikma: 'Transitions' },
+  ]) assert.equal(rasmiyXatoMashqRef(wrong), null);
+  assert.deepEqual(q, { bolim: 'math', konikma: 'Percentages', halQilinmagan: 1 });
 });
 
 test('csv: quotes, commas, newlines, formula injection, BOM', () => {
