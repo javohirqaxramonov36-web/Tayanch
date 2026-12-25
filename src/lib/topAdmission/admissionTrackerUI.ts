@@ -56,15 +56,30 @@ export function initTracker() {
   function update(a: Application, message = 'Application updated.') {
     readLatest(); return save(records.map(r => r.id === a.id ? a : r), message);
   }
-  function open(title: string, contents: HTMLElement) {
-    if (!dialog.open) opener = document.activeElement as HTMLElement;
+  function open(title: string, contents: HTMLElement, trigger?: HTMLElement) {
+    if (!dialog.open) opener = trigger ?? document.activeElement as HTMLElement;
     const titleEl = el('h2', '', title); titleEl.id = 'at-dialog-title';
     const message = el('p','at-status');message.dataset.dialogStatus='';message.setAttribute('role','status');
     body.replaceChildren(append(el('div','at-dialog-head'),titleEl,button('Close',() => dialog.close())), message, contents);
     if (!dialog.open) dialog.showModal();
     titleEl.tabIndex = -1; titleEl.focus();
   }
-  dialog.addEventListener('close', () => { if (opener?.isConnected) opener.focus(); else $<HTMLButtonElement>('[data-action="add"]').focus(); });
+  // Saving details rebuilds the active view. Restore the same logical opener, not the global Add button.
+  dialog.addEventListener('close', () => {
+    const appId = opener?.dataset.detailApp;
+    const origin = opener?.dataset.detailOrigin;
+    const candidates = appId ? Array.from(main.querySelectorAll<HTMLButtonElement>('button[data-detail-app]'))
+      .filter(b => b.dataset.detailApp === appId) : [];
+    const restored = opener?.isConnected ? opener : candidates.find(b => b.dataset.detailOrigin === origin) ?? candidates[0];
+    (restored ?? $<HTMLButtonElement>('[data-action="add"]')).focus();
+    opener = null;
+  });
+  function detailButton(a: Application, label: string, origin: string, cls = '') {
+    const b = button(label, () => details(a.id, b), cls);
+    b.dataset.detailApp = a.id;
+    b.dataset.detailOrigin = origin;
+    return b;
+  }
   function bar(a: Application) {
     const p = el('progress'); p.max = 100; p.value = progress(a); p.setAttribute('aria-label', 'Checklist progress');
     return append(el('div','at-progress'), append(el('div','at-row'),el('span','at-muted','Checklist'),el('strong','',`${progress(a)}%`)), p);
@@ -80,7 +95,7 @@ export function initTracker() {
   function card(a: Application, drag = false) {
     const d = deadline(a), due = d && active(a) && kunFarqi(today,d) <= 7;
     const c = el('article','at-card'); c.dataset.app = a.id;
-    const title = button(a.name, () => details(a.id), 'at-card-title');
+    const title = detailButton(a, a.name, 'card', 'at-card-title');
     const country = el('span','at-country', a.country || 'Country not set');
     c.append(append(el('div','at-row at-meta'), country, el('span','at-tag', priorityFor(a,d,today) + ' priority')),
       title, el('p',due ? 'at-due' : 'at-muted', active(a) ? deadlineText(d,today) : a.stage),
@@ -103,8 +118,8 @@ export function initTracker() {
     main.append(grid);
     if (due.length || unknown.length || mismatches.length) {
       const alerts = append(el('section','at-alerts'),el('h2','','Action needed'));
-      due.slice(0,5).forEach(a=>alerts.append(button(`${a.name} · ${deadlineText(deadline(a),today)}`,()=>details(a.id),'at-alert')));
-      mismatches.slice(0,3).forEach(a=>alerts.append(button(a.name+' · Check eligibility mismatch',()=>details(a.id),'at-alert')));
+      due.slice(0,5).forEach(a=>alerts.append(detailButton(a,`${a.name} · ${deadlineText(deadline(a),today)}`,'deadline-alert','at-alert')));
+      mismatches.slice(0,3).forEach(a=>alerts.append(detailButton(a,a.name+' · Check eligibility mismatch','eligibility-alert','at-alert')));
       if(unknown.length) alerts.append(el('p','at-muted',`${unknown.length} active application(s) have an unconfirmed deadline. Check the official source.`));
       main.append(alerts);
     }
@@ -139,12 +154,12 @@ export function initTracker() {
     for(let i=0;i<(start.getUTCDay()+6)%7;i++) cal.append(el('div','at-day at-blank'));
     for(let day=1;day<=end.getUTCDate();day++){
       const d=new Date(Date.UTC(y,m-1,day)).toISOString().slice(0,10), box=append(el('div',d===today?'at-day at-today':'at-day'),el('strong','',String(day)));
-      appList().filter(a=>deadline(a)===d).forEach(a=>box.append(button(a.name,()=>details(a.id),'at-event')));
+      appList().filter(a=>deadline(a)===d).forEach(a=>box.append(detailButton(a,a.name,'calendar-event','at-event')));
       cal.append(box);
     }
     main.append(cal,el('h2','at-section-head','Deadlines this month'));
     const dates=ordered(appList().filter(a=>deadline(a).startsWith(month)));
-    const list=el('div','at-list'); dates.forEach(a=>list.append(button(`${dateLabel(deadline(a))} · ${a.name}`,()=>details(a.id))));
+    const list=el('div','at-list'); dates.forEach(a=>list.append(detailButton(a,`${dateLabel(deadline(a))} · ${a.name}`,'calendar-list')));
     if(!dates.length) list.append(el('p','at-muted','No confirmed or personal deadlines this month.'));
     main.append(list);
   }
@@ -153,7 +168,7 @@ export function initTracker() {
     const wrap=el('div','at-table-wrap'),table=el('table'),head=el('thead'),hr=el('tr');
     ['Application','Country','Funding','Deadline','Eligibility checks','Progress'].forEach(x=>{const th=el('th','',x);th.scope='col';hr.append(th);});
     head.append(hr);table.append(head);const tb=el('tbody');
-    ordered(appList()).forEach(a=>{const p=program(a), row=el('tr'), name=el('th');name.scope='row';name.append(button(a.name,()=>details(a.id),'at-card-title'));
+    ordered(appList()).forEach(a=>{const p=program(a), row=el('tr'), name=el('th');name.scope='row';name.append(detailButton(a,a.name,'compare-row','at-card-title'));
       const res=evaluateRules(p,profile());row.append(name,el('td','',a.country),el('td','',p?.funding||'Not verified'),el('td','',dateLabel(deadline(a))),el('td','',res.length?res.map(r=>r.result).join(' · '):'Review official criteria'),el('td','',progress(a)+'%'));tb.append(row);});
     table.append(tb);wrap.append(table);main.append(wrap);
     if(!appList().length)main.append(el('p','at-muted','Add applications to compare them.'));
@@ -178,7 +193,7 @@ export function initTracker() {
       if(save([...records,makeApplication(p??null,name.value,country.value,d.value,url.value)],'Application added.'))dialog.close();});
     open('Add application',form);
   }
-  function details(id:string) {
+  function details(id:string, trigger: HTMLButtonElement) {
     const a=appList().find(x=>x.id===id);if(!a)return;const p=program(a), wrap=el('div','at-form');
     const stage=select(STAGES,a.stage), priority=select(PRIORITIES,a.priority), d=input('date',deadline(a)), name=input('text',a.name), country=input('text',a.country,100), url=input('url',a.source,1800), notes=el('textarea');notes.value=a.notes;notes.maxLength=700;
     name.required=true;name.disabled=country.disabled=url.disabled=!!p;
@@ -209,7 +224,7 @@ export function initTracker() {
     taskForm.append(field('New checklist task',newTask),field('Group',group),taskSubmit);
     taskForm.addEventListener('submit',e=>{e.preventDefault();readLatest();const cur=appList().find(x=>x.id===id);if(!cur||!newTask.value.trim())return;if(cur.tasks.length>=30){say('Task limit: 30 per application.');return;}if(update({...cur,tasks:[...cur.tasks,{id:newId(),group:group.value,title:newTask.value.trim(),done:false,completed:''}]},'Task added.')){newTask.value='';refreshTasks();}});
     wrap.append(taskForm,button('Remove application',()=>{if(!window.confirm('Remove this application and its checklist?'))return;readLatest();if(save(records.filter(r=>r.id!==id),'Application removed.'))dialog.close();},'at-danger'));
-    open(a.name,wrap);
+    open(a.name,wrap,trigger);
   }
   function editProfile() {
     const p=profile(), form=el('form','at-form'), row=el('div','at-form-grid');
