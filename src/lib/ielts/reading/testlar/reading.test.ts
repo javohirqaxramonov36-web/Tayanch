@@ -9,7 +9,7 @@ import { baholash, engZaifTur, readingBahosi } from '../ball.ts';
 import { bandMatn, bandTop, jadvalXatolari } from '../band.ts';
 import { boshliqTogri, normalMatn } from '../normallash.ts';
 import { aniqDalil, filtrla, xabarManzili } from '../ekran/tahlil.ts';
-import { akademikBand, keyingiMashqlar } from '../ekran/natija.ts';
+import { akademikBand, keyingiMashqlar, keyingiTahlil, inlineTahlilTanla } from '../ekran/natija.ts';
 import { FAOL_KALIT, ESKI_URINISHLAR_KALIT, URINISHLAR_KALIT, urinishOmbori } from '../ombor.ts';
 import { QULF_ESKIRADI_MS, QULF_KALIT, qulfBoshat, qulfEgasi, qulfOl } from '../qulf.ts';
 import { kalitTekshirilgan, tekshirTest, type ReadingTest, type Savol } from '../sxema.ts';
@@ -472,4 +472,33 @@ test('wrong and unanswered filters are disjoint; recommendations require a match
     'matching-headings': { togri: 2, jami: 5 },
   }).map((m) => m.type), ['matching-headings', 'tfng']);
   assert.deepEqual(keyingiMashqlar({ tfng: { togri: 13, jami: 20 }, mcq: { togri: 0, jami: 3 } }), []);
+});
+
+
+test('next-step analysis offers unanswered questions when correct answered items leave unsupported types blank', () => {
+  const score = readingBahosi(fixture, { '1': 'FALSE', '2': 'ii' })!;
+  assert.equal(score.raw, 2); assert.equal(score.javobsiz, 3);
+  assert.deepEqual(keyingiMashqlar(score.perTypeStats), []);
+  const next = keyingiTahlil(score.qatorlar)!;
+  assert.equal(next.filtr, 'javobsiz'); assert.equal(next.qator.number, 3);
+  assert.match(next.nom, /Javobsiz/);
+  assert.equal(filtrla(score.qatorlar, next.filtr)[0], next.qator);
+});
+
+test('next-step analysis preserves incorrect-answer priority; perfect or no scored rows need no review action', () => {
+  const mixed = readingBahosi(fixture, { '1': 'TRUE', '2': 'ii' })!;
+  const next = keyingiTahlil(mixed.qatorlar)!;
+  assert.equal(next.filtr, 'xato'); assert.equal(next.qator.number, 1);
+  assert.equal(filtrla(mixed.qatorlar, next.filtr)[0], next.qator);
+  assert.equal(keyingiTahlil(readingBahosi(fixture, TOGRI)!.qatorlar), null);
+  assert.equal(keyingiTahlil([]), null);
+  const noKey = nusxa(); delete noKey.passages[0].groups[0].questions[0].answer;
+  assert.equal(readingBahosi(noKey, {}), null);
+});
+
+
+test('unsaved inline action preserves unanswered filter independently from table filter', () => {
+  assert.deepEqual(inlineTahlilTanla({ rnTahlil: '3', rnTahlilFiltr: 'javobsiz' }, 'xato'), { filtr: 'javobsiz', raqam: 3 });
+  assert.deepEqual(inlineTahlilTanla({ rnTahlil: '1', rnTahlilFiltr: 'xato' }, 'javobsiz'), { filtr: 'xato', raqam: 1 });
+  assert.deepEqual(inlineTahlilTanla({ rnSavol: '4' }, 'javobsiz'), { filtr: 'javobsiz', raqam: 4 });
 });
