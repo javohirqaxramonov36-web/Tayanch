@@ -1,0 +1,64 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { grantKorinadimi, toliqQoplaydimi } from '../grantKatalog.ts';
+import { arizaTolovTuri, qabulHolati } from '../arizaHolati.ts';
+
+const grant = (slug: string) => JSON.parse(readFileSync(new URL(`../../../data/topAdmission/grantlar/${slug}.json`, import.meta.url), 'utf8'));
+const university = (slug: string) => JSON.parse(readFileSync(new URL(`../../../data/topAdmission/universitetlar/${slug}.json`, import.meta.url), 'utf8'));
+const today = '2026-12-25';
+
+test('university-specific grants reference existing canonical university entries', () => {
+  const refs: Record<string, string> = {
+    'ucl-global-undergraduate': 'ucl', 'ucl-global-masters': 'ucl',
+    'cambridge-trust-global-impact-scholarship': 'cambridge', 'gates-cambridge': 'cambridge',
+    'reach-oxford': 'oxford', 'oxford-clarendon': 'oxford', 'karsh-international-scholars-duke': 'duke-university',
+  };
+  for (const [slug, ref] of Object.entries(refs)) {
+    const g = grant(slug);
+    assert.equal(g.universitet, ref);
+    assert.equal(university(ref).slug, ref);
+    assert.equal(grantKorinadimi(g), true);
+  }
+});
+
+test('Master Mind award has both amounts and is not a full-cost scholarship', () => {
+  const g = grant('flanders-master-mind');
+  assert.match(g.nimani_qoplaydi.qiymat, /€5 375 yoki €10 750/);
+  assert.match(g.nimani_qoplaydi.qiymat, /EEA kontrakt stavkasi toʻlanadi/);
+  assert.equal(g.nimani_qoplaydi.source_url, 'https://www.studyinflanders.be/scholarships/master-mind-scholarships');
+  assert.equal(g.toliq_qoplaydi.qiymat, false);
+});
+
+test('Princeton keeps admissions and financial aid deadlines distinct and current status cautious', () => {
+  const g = grant('princeton-moliyaviy-yordam');
+  assert.equal(g.deadline.qiymat, '2027-02-01');
+  assert.equal(g.qabul_holati.yakuni.qiymat, g.deadline.qiymat);
+  assert.equal(g.qabul_muddati.qiymat, '2027-01-01');
+  assert.equal(g.universitet_qabuli.yakuni.qiymat, g.qabul_muddati.qiymat);
+  assert.equal(qabulHolati(g.universitet_qabuli, today), 'tekshirilmoqda');
+  assert.equal(qabulHolati(g.qabul_holati, today), 'tekshirilmoqda');
+  assert.equal(arizaTolovTuri(g.ariza_toifasi, today), 'imtiyoz');
+});
+
+test('Chevening and Azerbaijan do not conflate central no-fee applications with all costs', () => {
+  const c = grant('chevening'), a = grant('heydar-aliyev-international-education-grant');
+  assert.equal(c.ariza_xarajatlari.grant.qiymat, 'Chevening markaziy arizasi: 0.');
+  assert.match(c.ariza_xarajatlari.universitet.qiymat, /toʻlov soʻralishi mumkin/);
+  assert.equal(c.ariza_xarajatlari.grant.source_url, 'https://www.chevening.org/resource-hub/guidance/application-criteria/');
+  assert.match(a.ariza_xarajatlari.universitet.qiymat, /SIACAS.*bepul/);
+  assert.equal(a.ariza_xarajatlari.grant.holat, 'topilmadi');
+  for (const g of [c, a]) assert.equal(arizaTolovTuri(g.ariza_toifasi, today), 'nomalum');
+});
+
+test('MIT admission waiver is separate from CSS Profile, Bristol deadline has an official time', () => {
+  const m = grant('mit-moliyaviy-yordam'), b = grant('bristol-think-big');
+  assert.equal(arizaTolovTuri(m.ariza_toifasi, today), 'imtiyoz');
+  assert.match(m.ariza_xarajatlari.grant.qiymat, /fee waiver yoʻq/);
+  assert.equal(m.ariza_xarajatlari.grant.source_url, 'https://sfs.mit.edu/help/faq/how-do-i-get-my-fee-waived-for-the-css-profile/');
+  assert.equal(b.deadline.holat, 'tasdiqlangan');
+  assert.equal(b.deadline.qiymat, b.qabul_holati.yakuni.qiymat);
+  assert.equal(b.deadline.qiymat, '2027-03-19');
+  assert.match(b.muddat_izohi.qiymat, /13:00/);
+  assert.equal(toliqQoplaydimi(b), false);
+});
