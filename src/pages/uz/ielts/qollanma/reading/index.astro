@@ -113,7 +113,7 @@ const tuzoqlar = [
           <div class="qoida" role="group" aria-label="Rule and example">
             <div class="q-chap">
               <p class="ustki-kok">Rule</p>
-              <p class="q-asosiy">False needs a sentence in the text that contradicts the statement. If you can't find one, the answer is Not Given.</p>
+              <p class="q-asosiy">Choose False when the text contradicts the statement. Choose Not Given when the relevant text neither confirms nor contradicts it. Not finding the evidence quickly is not proof that it is absent.</p>
               <p class="ikkinchi-m">Don't rely on general knowledge: only the text counts.</p>
             </div>
             <figure class="q-ong">
@@ -142,6 +142,26 @@ const tuzoqlar = [
               <button type="button" class="t-tugma t-tugma--ikkinchi" id="qayta">Try again</button>
             </div>
           </section>
+          <div class="kul">
+            <p class="ustki-yorliq">Original Tayanch Reading example · not scored</p>
+            <h3>Yes, No or Not Given: whose view is it?</h3>
+            <p lang="en">Fictional passage: In my view, a city should keep its streetlights switched on along walking routes after dark. Turning those lights off to save energy would make those routes less useful.</p>
+            <p class="ikkinchi-m">Decide whether each statement agrees with the writer's view, contradicts it, or is not addressed.</p>
+            <p class="ikkinchi-m" lang="uz">Bu yerda o‘zingizning fikringizni emas, muallifning bildirgan qarashini tekshiring.</p>
+            <ol lang="en">
+              <li>The writer supports keeping lights on along walking routes after dark.</li>
+              <li>The writer recommends turning off those lights after dark.</li>
+              <li>The writer prefers solar-powered streetlights to other types.</li>
+            </ol>
+            <details class="skim-namuna ynng-namuna">
+              <summary>Reveal the writer-view answers</summary>
+              <p><b>1. Yes:</b> the first sentence supports the statement. <span lang="uz">Muallif bu fikrni qo‘llab-quvvatlaydi.</span></p>
+              <p><b>2. No:</b> the recommendation contradicts the writer's stated view. <span lang="uz">Bu muallifning fikriga zid.</span></p>
+              <p><b>3. Not Given:</b> the writer does not compare types of streetlights. <span lang="uz">Bu haqda muallifning fikri berilmagan.</span></p>
+              <p class="ikkinchi-m">True/False/Not Given asks about information in the text; Yes/No/Not Given asks about the writer's views or claims. Do not use outside knowledge for either.</p>
+            </details>
+            <p class="izoh-m">See <a href={ie02.havola} rel="noopener">the official IELTS explanation of writer-view questions</a>.</p>
+          </div>
           <p class="dars-havolalar">More practice: the <a href={yol('/uz/ielts/qollanma/reading/tfng/')}>True / False / Not Given lesson</a> and the <a href={yol('/uz/ielts/qollanma/reading/sarlavhalar/')}>Matching headings lesson</a> (interactive, 5 exercises each).</p>
         </section>
 
