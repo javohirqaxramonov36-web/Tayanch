@@ -151,8 +151,38 @@ async function cohesion(page){
  await toggle(details,summary,'Space',false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
 }
+async function lexicalChoice(page){
+ const wrapper=page.locator('#mezonlar > div.kul:has(details.lexical-namuna)');
+ assert.equal(await wrapper.count(),1);
+ const label=wrapper.locator(':scope > p.ustki-yorliq');
+ assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+ assert.equal(await label.textContent(),'Original Tayanch vocabulary example · not scored');
+ assert.equal(await label.innerText(),'ORIGINAL TAYANCH VOCABULARY EXAMPLE · NOT SCORED');
+ assert.equal(await wrapper.locator(':scope > h3').innerText(),'Choose words that fit together');
+ assert.equal(await wrapper.locator(':scope > p[lang="en"]').innerText(),'The council should perform a decision about bus routes after collecting feedback.');
+ assert.equal(await wrapper.locator(':scope > p.ikkinchi-m').innerText(),'The meaning is understandable, but which verb naturally goes with decision in this context?');
+ const details=wrapper.locator(':scope > details.lexical-namuna');
+ const summary=await nativeSummary(details,'Reveal two natural alternatives');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'vocabulary summary touch target');
+ const rows=details.locator(':scope > ul > li');
+ assert.equal(await rows.count(),2);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const source=wrapper.locator(':scope > p.izoh-m > a[href="https://takeielts.britishcouncil.org/prepare/writing/tips-lexical-resources"]');
+ assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);
+ assert.equal(await source.innerText(),'British Council guidance on lexical resource');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await rows.nth(0).innerText(),'The council should make a decision about bus routes after collecting feedback.');
+ assert.equal(await rows.nth(1).innerText(),'The council should decide what to do about bus routes after collecting feedback.');
+ assert.equal(await details.locator(':scope > p.ikkinchi-m').innerText(),'Make a decision is a natural word combination (collocation). Decide is another precise way to express the action. A longer or less common word does not automatically improve the sentence; choose vocabulary that conveys your intended meaning in context.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ assert.equal(await page.locator('#mezonlar details.boglanish-namuna').evaluate(el=>el.open),false);
+}
 async function ielts(page){
  await cohesion(page);
+ await lexicalChoice(page);
  const details=page.locator('#turlar details.reja-namuna');
  const summary=await nativeSummary(details,'Reveal one possible plan');
  const label=page.locator('#turlar > .kul > p.ustki-yorliq');
