@@ -5,6 +5,7 @@ const WIDTHS=[390,1280],TIMEOUT=8000,LIMIT=20000,CLOSE_LIMIT=3000;
 const RAVON='/uz/ravon-nutq/';
 const SAT='/uz/sat/qollanma/reading-writing/';
 const IELTS='/uz/ielts/qollanma/writing-task-2/';
+const SPEAKING_GUIDE='/uz/ielts/qollanma/speaking/';
 const BLUEBOOK='/uz/sat/qollanma/qayerdan-boshlash/';
 const TASK1='/uz/ielts/writing/';
 const TASK1_OTHER=Object.freeze(['/uz/ielts/listening/','/uz/ielts/reading/','/uz/ielts/speaking/']);
@@ -15,7 +16,7 @@ const MATH_DESMOS='/uz/sat/qollanma/math-desmos/';
 const AU_CATALOG='/uz/top-admission/grantlar/';
 const AU_SLUG='american-university-emerging-global-leader-scholarship';
 const AU_DETAIL=AU_CATALOG+AU_SLUG+'/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG]);
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -492,6 +493,32 @@ async function planner(page){
  assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);
  await page.evaluate(()=>{delete globalThis.__guidanceQA.plannerNodes;});
 }
+async function speakingPart3(page){
+ const section=page.locator('#qismlar > div.kul');
+ assert.equal(await section.count(),1,'one Part 3 practice example');
+ const label=section.locator(':scope > p.ustki-yorliq');
+ assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+ assert.equal(await label.textContent(),'Original Tayanch Part 3 practice · not scored');
+ assert.equal(await label.innerText(),'ORIGINAL TAYANCH PART 3 PRACTICE · NOT SCORED');
+ assert.equal(await section.locator(':scope > h3').innerText(),'Develop an idea beyond a personal story');
+ assert.equal(await section.locator(':scope > p[lang="en"]').innerText(),'Why might public parks become more important as cities grow?');
+ assert.equal(await section.locator(':scope > p.ikkinchi-m').innerText(),'Try giving your own reason and explaining a possible effect. A personal example can support a wider point, but it need not be the whole answer.');
+ const details=section.locator(':scope > details.part3-namuna'),summary=await nativeSummary(details,'Reveal one possible discussion');
+ const rows=details.locator(':scope > p');
+ assert.equal(await rows.count(),2);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('tayanch:ielts-speaking')),null);
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await rows.nth(0).innerText(),'Parks may become more important in areas where homes have little outdoor space. A shared park could give people somewhere to exercise and meet neighbours. However, if it is difficult to reach, not everyone will benefit.');
+ assert.equal(await rows.nth(1).innerText(),'This answer connects a wider reason to a possible effect and considers a condition. Words like may and could suit uncertain predictions. Develop the ideas that fit the actual question; there is no required answer formula, and you should not memorise this example.');
+ const source=section.locator('a[href="https://takeielts.britishcouncil.org/prepare/speaking/tips-fluency-coherence"]');
+ assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);assert.equal(await source.innerText(),'British Council guidance on developing Speaking answers');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('tayanch:ielts-speaking')),null);
+}
 async function visit(page,base,route){
  page.setDefaultTimeout(TIMEOUT);page.setDefaultNavigationTimeout(TIMEOUT);
  const response=await page.goto(base+route,{waitUntil:'load'});
@@ -509,11 +536,13 @@ async function visit(page,base,route){
  else if(route===PLANNER)await planner(page);
  else if(route===MATH_DESMOS)await probability(page);
  else if(route===AU_CATALOG)await auGrant(page,base);
+ else if(route===SPEAKING_GUIDE)await speakingPart3(page);
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
  const counts=await page.evaluate(()=>globalThis.__guidanceQA);
  assert.equal(counts.microphoneCalls+counts.mediaPlayCalls,0,'unexpected microphone or playback attempt');
  if(route===PLANNER)assert.equal(counts.plannerWrites,0,'unexpected planner storage write attempt');
+ if(route===SPEAKING_GUIDE)assert.equal(counts.speakingWrites+counts.recordingAttempts,0,'unexpected speaking storage or recording attempt');
  return counts;
 }
 export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_REGRESSION_ROUTES){
@@ -524,6 +553,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
   let context,aborted=false;
   const report={width,route,passed:false,fatal:false,failed:null,blockedMutation:0,blockedWebSockets:0,blockedMedia:0,errors:0};
   if(route===PLANNER)Object.assign(report,{blockedExternal:0,plannerWrites:0});
+  if(route===SPEAKING_GUIDE)Object.assign(report,{blockedExternal:0,speakingWrites:0,recordingAttempts:0});
   try{
    await bounded((async()=>{
     const c=await browser.newContext({viewport:{width,height:900},permissions:[],serviceWorkers:'block'});
@@ -531,7 +561,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     await c.route('**/*',async r=>{
      const req=r.request();if(!['GET','HEAD'].includes(req.method())){report.blockedMutation++;return r.abort();}
      if(req.resourceType()==='media'){report.blockedMedia++;return r.abort();}
-     if(new URL(req.url()).origin!==base){if(route===PLANNER)report.blockedExternal++;return r.abort();}
+     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE)report.blockedExternal++;return r.abort();}
      return r.continue();
     });
     assert.equal(typeof c.routeWebSocket,'function');
@@ -550,6 +580,17 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
        }});
       }
      }
+     if(route==='/uz/ielts/qollanma/speaking/'){
+      q.speakingWrites=0;q.recordingAttempts=0;
+      for(const method of ['setItem','removeItem','clear']){
+       const native=Storage.prototype[method];
+       Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(...args){
+        if(this===localStorage&&(method==='clear'||String(args[0])==='tayanch:ielts-speaking')){q.speakingWrites++;throw new DOMException('QA speaking storage write blocked','NotAllowedError');}
+        return native.apply(this,args);
+       }});
+      }
+      if(typeof MediaRecorder==='function')Object.defineProperty(globalThis,'MediaRecorder',{configurable:true,writable:true,value:new Proxy(MediaRecorder,{construct(){q.recordingAttempts++;throw new DOMException('QA recording blocked','NotAllowedError');}})});
+     }
      const media=navigator.mediaDevices;
      if(typeof media?.getUserMedia==='function')Object.defineProperty(media,'getUserMedia',{configurable:true,value:async()=>{q.microphoneCalls++;throw new DOMException('QA microphone blocked','NotAllowedError');}});
      Object.defineProperty(HTMLMediaElement.prototype,'play',{configurable:true,writable:true,value:function(){q.mediaPlayCalls++;return Promise.reject(new DOMException('QA media playback blocked','NotAllowedError'));}});
@@ -557,6 +598,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     const p=await c.newPage();p.on('pageerror',()=>report.errors++);
     const counts=await visit(p,base,route);
     if(route===PLANNER){report.plannerWrites=counts.plannerWrites;assert.equal(report.blockedExternal+report.plannerWrites,0,'unexpected planner external or storage attempt');}
+    if(route===SPEAKING_GUIDE){report.speakingWrites=counts.speakingWrites;report.recordingAttempts=counts.recordingAttempts;assert.equal(report.blockedExternal+report.speakingWrites+report.recordingAttempts,0,'unexpected speaking external, storage or recording attempt');}
     assert.equal(report.blockedMutation+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
    })(),LIMIT);
    report.passed=true;
