@@ -239,6 +239,7 @@ async function lexicalChoice(page){
  assert.equal(await page.locator('#mezonlar details.boglanish-namuna').evaluate(el=>el.open),false);
 }
 async function ielts(page){
+ assert.deepEqual(await page.locator('section.format[aria-label="Format card"] > div:nth-child(2) > .f-qiymat, section.format[aria-label="Format card"] > div:nth-child(2) > .f-izoh').allTextContents(),['About 40 minutes','recommended; both tasks share 60 minutes']);
  await cohesion(page);
  await lexicalChoice(page);
  {
@@ -1359,6 +1360,36 @@ async function listeningCompletion(page,base){
  assert.equal(await label.isVisible(),false);
  await listeningDrill(page);
  await listeningContents(page);
+ {
+  const wrapper=page.locator('#strategiya > div.kul:has(details.lecture-signpost)');
+  assert.equal(await wrapper.count(),1);
+  const label=wrapper.locator(':scope > p.ustki-yorliq');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch Part 4 example · text only, not scored');
+  assert.equal(await label.innerText(),'ORIGINAL TAYANCH PART 4 EXAMPLE · TEXT ONLY, NOT SCORED');
+  assert.equal(await wrapper.locator(':scope > h3').innerText(),"Follow the speaker's changes of direction");
+  assert.equal(await wrapper.locator(':scope > p.ikkinchi-m').nth(0).innerText(),'Read this fictional lecture extract as preparation for recognizing signposts in a recording. It is not a recording or official IELTS question.');
+  assert.equal(await wrapper.locator(':scope > p[lang="en"]').innerText(),"Let's start with the benefits of shade around a building. Trees can make an outdoor waiting area cooler. There is a limitation, though: young trees take time to grow. Turning to maintenance, new trees may need extra watering during dry weather.");
+  assert.equal(await wrapper.locator(':scope > p.ikkinchi-m').nth(1).innerText(),'Which words introduce the first topic, mark a contrast, and signal a move to the next topic?');
+  const details=wrapper.locator(':scope > details.lecture-signpost'),summary=await nativeSummary(details,'Reveal the three signposts and what they do');
+  assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'signpost summary touch target');
+  const rows=details.locator(':scope > ul > li'),explanation=details.locator(':scope > p');
+  assert.equal(await rows.count(),3);assert.equal(await explanation.count(),1);
+  for(const row of [...await rows.all(),explanation])assert.equal(await row.isVisible(),false);
+  const video=wrapper.locator('a[href="https://www.youtube.com/watch?v=WsalKKtxbfs"]');
+  const guide=wrapper.locator('a[href="https://info.ielts.idp.com/rs/561-EIU-022/images/IELTS%20Focus%20-%20Listening%20-%20Student%20Updated.pdf"]');
+  assert.equal(await video.count(),1);assert.equal(await video.isVisible(),true);assert.equal(await video.innerText(),'IDP IELTS Listening preparation video');
+  assert.equal(await guide.count(),1);assert.equal(await guide.isVisible(),true);assert.equal(await guide.innerText(),'IDP Listening study guide');
+  assert.match(await wrapper.locator(':scope > p.izoh-m').innerText(),/signposting strategy, not current test-format details/);
+  await toggle(details,summary,'Enter',true);
+  for(const row of [...await rows.all(),explanation])assert.equal(await row.isVisible(),true);
+  assert.deepEqual(await rows.allTextContents(),["Let's start with: introduces the benefits, so anticipate information about shade.",'There is a limitation, though: signals the contrast, so expect a constraint rather than another benefit.','Turning to maintenance: marks a new topic, so move to notes about care and maintenance.']);
+  assert.equal(await explanation.innerText(),'Before listening, notice the headings and likely order of ideas. While listening, look for changes in meaning, not just familiar words: a signpost helps you follow the speaker but is not itself the answer. This text exercise develops awareness without testing listening or playback.');
+  await noOverflow(page);
+  await toggle(details,summary,'Space',false);
+  for(const row of [...await rows.all(),explanation])assert.equal(await row.isVisible(),false);
+  for(const prior of [outer,nested,page.locator('details.mundarija-tel')])assert.equal(await prior.evaluate(el=>el.open),false);
+ }
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.listeningWrites),0);
 }
 async function visit(page,base,route){
