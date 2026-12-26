@@ -425,7 +425,7 @@ try {
       satResetDynamic=result;
       const order=[390,1280].map(width=>[width,satResetRoute]);
       if(JSON.stringify(result.reports.map(r=>[r.width,r.route]))!==JSON.stringify(order))satResetFailure('Missing or unexpected SAT reset reports');
-      for(const r of result.reports)if(r.passed!==true||r.fatal!==false||r.failed!==null||r.blockedMutation!==0||r.blockedExternal!==0||r.blockedWebSockets!==0||r.blockedMedia!==0||r.errors!==0||r.cases!==3||r.writes!==2||r.removes!==2||r.metadata!==4||r.failRemoves!==1||r.failReads!==1||r.denied!==0||r.mic!==0||r.media!==0)satResetFailure(r.failed||'SAT reset scenario failed or unsafe',r.width);
+      for(const r of result.reports)if(r.passed!==true||r.fatal!==false||r.failed!==null||r.blockedMutation!==0||r.blockedExternal!==0||r.blockedWebSockets!==0||r.blockedMedia!==0||r.errors!==0||r.cases!==3||!Number.isInteger(r.probePairs)||r.probePairs<0||r.probePairs>3||r.writes!==2||r.removes!==2||r.metadata!==4||r.failRemoves!==1||r.failReads!==1||r.denied!==0||r.mic!==0||r.media!==0)satResetFailure(r.failed||'SAT reset scenario failed or unsafe',r.width);
       if(result.passed!==2) satResetFailure('Unexpected SAT reset check count');
     }catch(error){satResetFailure(error instanceof Error?error.message:String(error));}
   }
