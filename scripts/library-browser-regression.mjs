@@ -22,16 +22,40 @@ const savedFilter=p=>p.locator('[data-kt-saqlangan-filtr]');
 const query=p=>p.locator('input[data-kt-qidiruv]');
 const status=p=>p.locator('[data-kt-saqlash-holat]');
 
+// Every polling failure identifies the exact assertion and only public synthetic
+// fixture state; no learner storage, account, or private text is logged.
+async function waitNamed(p,name,predicate,arg){
+  try{
+    await p.waitForFunction(predicate,arg,{timeout:TIMEOUT});
+  }catch(error){
+    const observed=await p.evaluate(()=>{
+      const active=document.activeElement;
+      return {
+        savedCount:document.querySelector('[data-kt-saqlangan-son]')?.textContent,
+        visibleIds:Array.from(document.querySelectorAll('.kt-karta:not([hidden])'),e=>e.dataset.ktId),
+        pressedSections:Array.from(document.querySelectorAll('button[data-kt-bolim][aria-pressed="true"]'),e=>e.dataset.ktBolim),
+        pressedIds:Array.from(document.querySelectorAll('[data-kt-saqla][aria-pressed="true"]'),e=>e.dataset.ktSaqla),
+        savedFilter:document.querySelector('[data-kt-saqlangan-filtr]')?.getAttribute('aria-pressed'),
+        focusedControl:active?.getAttribute('data-kt-saqla')??active?.id??active?.tagName,
+      };
+    }).catch(()=>({unavailable:true}));
+    throw Error(name+'; observed='+JSON.stringify(observed)+'; '+String(error));
+  }
+}
+async function sectionOnlyButtons(p,selected='hammasi'){
+  assert.deepEqual(await p.locator('button[data-kt-bolim][aria-pressed="true"]').evaluateAll(nodes=>nodes.map(e=>e.dataset.ktBolim)),[selected],'category filter selection changed unexpectedly');
+  assert.equal(await p.locator('.kt-karta[aria-pressed], .kt-karta.faol').count(),0,'category handler polluted card semantics');
+}
 async function count(p,expected){
-  await p.waitForFunction(n=>document.querySelector('[data-kt-saqlangan-son]')?.textContent===String(n),expected,{timeout:TIMEOUT});
+  await waitNamed(p,'saved count expected '+expected,n=>document.querySelector('[data-kt-saqlangan-son]')?.textContent===String(n),expected);
 }
 async function expectRows(p,ids){
-  await p.waitForFunction(ids=>JSON.stringify(Array.from(document.querySelectorAll('.kt-karta:not([hidden])'),x=>x.dataset.ktId))===JSON.stringify(ids),ids,{timeout:TIMEOUT});
+  await waitNamed(p,'visible material IDs expected '+JSON.stringify(ids),ids=>JSON.stringify(Array.from(document.querySelectorAll('.kt-karta:not([hidden])'),x=>x.dataset.ktId))===JSON.stringify(ids),ids);
   assert.equal(await p.locator('[data-kt-bosh]').isVisible(),ids.length===0);
   assert.equal(await p.locator('[data-kt-holat]').textContent(),'Ko‘rsatilmoqda: '+ids.length+' ta material');
 }
 async function pressed(p,id,yes){
-  await p.waitForFunction(({id,value})=>document.querySelector('[data-kt-saqla="'+id+'"]')?.getAttribute('aria-pressed')===value,{id,value:String(yes)},{timeout:TIMEOUT});
+  await waitNamed(p,'bookmark pressed '+id+' expected '+yes,({id,value})=>document.querySelector('[data-kt-saqla="'+id+'"]')?.getAttribute('aria-pressed')===value,{id,value:String(yes)});
   await checkName(p,id);
 }
 async function checkName(p,id){
@@ -143,6 +167,7 @@ async function oneVariant(browser,origin,route,width,axeSource,tags){
     const normal=await newCase('normal');
     const {p,key,other,otherRaw}=normal;
     await count(p,1);await pressed(p,route.a,true);await pressed(p,route.b,false);
+    await sectionOnlyButtons(p);
     assert.equal(await actualRaw(p,key),start);
     assert.equal(await actualRaw(p,other),otherRaw);
     assert.equal(await status(p).textContent(),'');
@@ -151,19 +176,32 @@ async function oneVariant(browser,origin,route,width,axeSource,tags){
     stage='keyboard-saved-filter';
     await button(p,route.b).press('Space');
     await count(p,2);await pressed(p,route.b,true);
+    await sectionOnlyButtons(p);
     assert.deepEqual(JSON.parse(await actualRaw(p,key)),[route.a,STALE,route.b]);
     await savedFilter(p).press('Enter');
     assert.equal(await savedFilter(p).getAttribute('aria-pressed'),'true');
     await expectRows(p,[route.a,route.b]);
+    await sectionOnlyButtons(p);
     await button(p,route.a).press('Space');
     await expectRows(p,[route.b]);await focus(p,button(p,route.b));await count(p,1);
+    await sectionOnlyButtons(p);
     await button(p,route.b).press('Enter');
     await expectRows(p,[]);await focus(p,savedFilter(p));await count(p,0);
+    await sectionOnlyButtons(p);
     assert.deepEqual(JSON.parse(await actualRaw(p,key)),[STALE]);
     await axe(p,axeSource,tags);
     await p.locator('[data-kt-tozala]').press('Enter');
     await focus(p,query(p));assert.equal(await savedFilter(p).getAttribute('aria-pressed'),'false');
     assert.equal(await p.locator('[data-kt-bosh]').isVisible(),false);
+    // Genuine category buttons must still filter; bookmark activation must not.
+    const section=await row(p,route.a).getAttribute('data-kt-bolim');
+    const sectionButton=p.locator('button[data-kt-bolim]').filter({hasText:section});
+    assert.equal(await sectionButton.count(),1);
+    const sectionIds=await p.locator('.kt-karta').evaluateAll((nodes,section)=>nodes.filter(n=>n.dataset.ktBolim===section).map(n=>n.dataset.ktId),section);
+    await sectionButton.press('Enter');
+    await expectRows(p,sectionIds);await sectionOnlyButtons(p,section);
+    await p.locator('button[data-kt-bolim="hammasi"]').press('Enter');
+    await sectionOnlyButtons(p);
     passed.push(stage);
 
     stage='reload-and-cross-tab';
@@ -210,7 +248,7 @@ async function oneVariant(browser,origin,route,width,axeSource,tags){
 
     stage='blocked-read';
     const blocked=await newCase('read-denied');
-    await blocked.p.waitForFunction(w=>document.querySelector('[data-kt-saqlash-holat]')?.textContent?.includes(w),WARNING,{timeout:TIMEOUT});
+    await waitNamed(blocked.p,'blocked read warning expected',w=>document.querySelector('[data-kt-saqlash-holat]')?.textContent?.includes(w),WARNING);
     await count(blocked.p,0);
     await button(blocked.p,route.a).press('Space');
     await count(blocked.p,1);

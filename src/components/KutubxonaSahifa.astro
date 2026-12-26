@@ -184,9 +184,9 @@ const qavatManzil = yol(`/uz/${qavat}/`);
   const ildiz = document.querySelector<HTMLElement>('[data-kt-kalit]');
   if (ildiz) {
     const kalit = ildiz.dataset.ktKalit!;
-    const qidiruv = ildiz.querySelector<HTMLInputElement>('[data-kt-qidiruv]');
+    const qidiruv = ildiz.querySelector<HTMLInputElement>('input[data-kt-qidiruv]');
     const darajaSelect = ildiz.querySelector<HTMLSelectElement>('[data-kt-daraja]');
-    const bolimTugmalar = Array.from(ildiz.querySelectorAll<HTMLButtonElement>('[data-kt-bolim]'));
+    const bolimTugmalar = Array.from(ildiz.querySelectorAll<HTMLButtonElement>('button[data-kt-bolim]'));
     const saqlanganFiltrTugma = ildiz.querySelector<HTMLButtonElement>('[data-kt-saqlangan-filtr]');
     const saqlanganSon = ildiz.querySelector<HTMLElement>('[data-kt-saqlangan-son]');
     const holatEl = ildiz.querySelector<HTMLElement>('[data-kt-holat]');
