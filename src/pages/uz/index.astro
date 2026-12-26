@@ -68,7 +68,11 @@ const tuzilganMalumot = {
 <Asosiy
   title="Tayanch"
   qidiruvSarlavha="Tayanch: chet elda oʻqishga tayyorgarlik, SAT, IELTS va grantlar"
-  description="SAT, IELTS va El-Yurt Umidiga tayyorgarlik, chet el universitetlariga hujjat topshirish yoʻli, grantlar va muddatlar. Har qavatda bepul qism bor."
+  description={
+    import.meta.env.PUBLIC_IELTS_PULLI === '1'
+      ? 'SAT, IELTS va El-Yurt Umidiga tayyorgarlik, chet el universitetlariga hujjat topshirish yoʻli, grantlar va muddatlar.'
+      : 'SAT, IELTS va El-Yurt Umidiga tayyorgarlik, chet el universitetlariga hujjat topshirish yoʻli, grantlar va muddatlar. Har qavatda bepul qism bor.'
+  }
   turi="bosh-sahifa" bolim="umumiy" holat="chop-etilgan" sahifaOxiri={false}
 >
   <script type="application/ld+json" slot="bosh" set:html={jsonSkript(tuzilganMalumot)} />
