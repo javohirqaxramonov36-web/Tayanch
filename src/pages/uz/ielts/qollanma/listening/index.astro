@@ -152,15 +152,15 @@ const strategiyalar = [
               <p id="mashq-h" class="ustki-kok">Mini drill · sample</p>
               <span class="izoh">Not scored</span>
             </div>
-            <p class="dawo">Limit: NO MORE THAN TWO WORDS AND/OR A NUMBER. Which answer loses the mark?</p>
-            <div class="variantlar" role="radiogroup" aria-labelledby="mashq-h">
-              <button type="button" role="radio" aria-checked="false" data-v="a" lang="en">train station</button>
-              <button type="button" role="radio" aria-checked="false" data-v="b" lang="en">the train station</button>
-              <button type="button" role="radio" aria-checked="false" data-v="c" lang="en">platform 2</button>
+            <p class="dawo" id="mini-question">Limit: NO MORE THAN TWO WORDS AND/OR A NUMBER. Which answer loses the mark?</p>
+            <div class="variantlar" role="group" aria-labelledby="mini-question">
+              <button type="button" data-v="a" lang="en">train station</button>
+              <button type="button" data-v="b" lang="en">the train station</button>
+              <button type="button" data-v="c" lang="en">platform 2</button>
             </div>
-            <div class="javob" id="javob" aria-live="polite" hidden>
-              <p class="j-sarlavha" id="j-sarlavha"></p>
-              <p class="ikkinchi-m">"the train station" is three words: "the" counts as a word too. "train station" is two words and "platform 2" is one word and one number: both fit the limit.</p>
+            <div class="javob" id="javob" hidden>
+              <p class="j-sarlavha" id="j-sarlavha" tabindex="-1" aria-describedby="mini-explanation"></p>
+              <p class="ikkinchi-m" id="mini-explanation">"the train station" is three words: "the" counts as a word too. "train station" is two words and "platform 2" is one word and one number: both fit the limit.</p>
               <button type="button" class="t-tugma t-tugma--ikkinchi" id="qayta">Try again</button>
             </div>
           </section>
@@ -237,7 +237,6 @@ const strategiyalar = [
     if (!javob.hidden) return;
     const togrimi = b.dataset.v === TOGRI;
     tugmalar.forEach((x) => {
-      x.setAttribute('aria-checked', String(x === b));
       x.setAttribute('aria-disabled', 'true');
       x.classList.toggle('togri', x.dataset.v === TOGRI);
       x.classList.toggle('xato', x === b && !togrimi);
@@ -246,12 +245,12 @@ const strategiyalar = [
     javob.classList.toggle('j-togri', togrimi);
     document.getElementById('j-sarlavha')!.textContent = togrimi ? 'Correct: "the train station"' : 'Not this time. "the train station" loses the mark';
     javob.hidden = false;
+    document.getElementById('j-sarlavha')!.focus();
   };
   tugmalar.forEach((b) => b.addEventListener('click', () => tanla(b)));
   document.getElementById('qayta')!.addEventListener('click', () => {
     javob.hidden = true;
     tugmalar.forEach((x) => {
-      x.setAttribute('aria-checked', 'false');
       x.removeAttribute('aria-disabled');
       x.classList.remove('togri', 'xato', 'sust');
     });

@@ -85,6 +85,30 @@ const boshqalar = konikmalar.filter((x) => x.id !== k.id);
                 <p class="kichik">Sources: <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing">IELTS Academic Writing format</a> · <a href="https://ielts.org/news-and-insights/preparing-learners-for-task-1-on-the-ielts-academic-writing-test">IELTS Task 1 preparation guidance</a>.</p>
               </div>
             )}
+            {k.id === 'writing' && b.id === 'qollanma' && (
+              <div class="task1-namuna task1-data-namuna">
+                <p class="ustki">Original Tayanch Task 1 data example · not scored</p>
+                <h3>Academic Writing: compare two changing totals</h3>
+                <table class="task1-data-table">
+                  <caption>Fictional monthly bicycle repairs (number of repairs)</caption>
+                  <thead><tr><th scope="col">Month</th><th scope="col">Workshop A</th><th scope="col">Workshop B</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Jan</th><td>20</td><td>60</td></tr>
+                    <tr><th scope="row">Feb</th><td>35</td><td>45</td></tr>
+                    <tr><th scope="row">Mar</th><td>50</td><td>30</td></tr>
+                  </tbody>
+                </table>
+                <p class="kichik">Try an overall comparison first, then select two figures to support the main pattern.</p>
+                <details>
+                  <summary>Reveal a comparison and supporting figures</summary>
+                  <p><b>Overview:</b> Overall, repairs increased at Workshop A but fell at Workshop B; by March, A recorded more repairs than B.</p>
+                  <p><b>Supporting detail:</b> The number of repairs at Workshop A rose from 20 in January to 50 in March, whereas the figure for B fell from 60 to 30.</p>
+                  <p class="kichik">The overview identifies the main trends and the change in their relative positions. The figures support that comparison. Do not invent reasons for the changes or add opinions that the table does not show.</p>
+                </details>
+                <p class="kichik">This is an original short planning exercise, not a full response or an official IELTS question.</p>
+                <p class="kichik">Source: <a href="https://ielts.org/news-and-insights/preparing-learners-for-task-1-on-the-ielts-academic-writing-test">IELTS Task 1 preparation guidance</a>.</p>
+              </div>
+            )}
           </div>
         </li>
       ))}
@@ -128,6 +152,9 @@ const boshqalar = konikmalar.filter((x) => x.id !== k.id);
   .task1-namuna h3 { font-size: var(--text-h3-size); line-height: var(--text-h3-lh); }
   .task1-namuna summary { min-height: var(--size-touch-min); padding-block: var(--space-3); cursor: pointer; color: var(--color-link); font-weight: var(--text-button-weight); }
   .task1-namuna details > p { margin-block: var(--space-2); }
+  .task1-data-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  .task1-data-table caption { text-align: start; font-weight: var(--text-button-weight); }
+  .task1-data-table th, .task1-data-table td { padding: var(--space-2); border-bottom: var(--border-width-1) solid var(--color-border); text-align: start; overflow-wrap: anywhere; }
   .strelka { color: var(--color-text-secondary); }
   .nofaol .ikonka { color: var(--color-text-secondary); }
   .yorliq { padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); font-size: var(--text-caption-size); line-height: var(--text-caption-lh); color: var(--color-text-secondary); background: var(--color-surface-sunken); white-space: nowrap; }

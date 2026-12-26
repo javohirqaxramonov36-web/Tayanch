@@ -234,8 +234,8 @@ async function ielts(page){
 async function task1(page,positive){
  const all=page.locator('.task1-namuna');
  if(!positive){assert.equal(await all.count(),0,'Task 1 example absent outside Writing');return;}
- assert.equal(await all.count(),1,'Writing-only Task 1 example');
- const example=page.locator('li[aria-labelledby="b-qollanma"] .task1-namuna');
+ assert.equal(await all.count(),2,'Writing-only Task 1 examples');
+ const example=page.locator('li[aria-labelledby="b-qollanma"] .task1-namuna:not(.task1-data-namuna)');
  assert.equal(await example.count(),1);
  const label=example.locator(':scope > p.ustki');
  assert.equal(await label.count(),1);
@@ -261,6 +261,43 @@ async function task1(page,positive){
  await noOverflow(page);
  await toggle(details,summary,'Space',false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const data=page.locator('li[aria-labelledby="b-qollanma"] .task1-namuna.task1-data-namuna');
+ assert.equal(await data.count(),1);
+ const dataLabel=data.locator(':scope > p.ustki');
+ assert.equal(await dataLabel.count(),1);assert.equal(await dataLabel.isVisible(),true);
+ assert.equal(await dataLabel.textContent(),'Original Tayanch Task 1 data example · not scored');
+ assert.equal(await data.locator(':scope > h3').innerText(),'Academic Writing: compare two changing totals');
+ const table=data.locator(':scope > table.task1-data-table');
+ assert.equal(await table.count(),1);assert.equal(await table.isVisible(),true);
+ assert.equal(await table.locator(':scope > caption').innerText(),'Fictional monthly bicycle repairs (number of repairs)');
+ assert.deepEqual(await table.locator(':scope > thead > tr > th[scope="col"]').allTextContents(),['Month','Workshop A','Workshop B']);
+ assert.deepEqual(await table.locator(':scope > tbody > tr > th[scope="row"]').allTextContents(),['Jan','Feb','Mar']);
+ assert.equal(await table.locator('th').count(),6);
+ const body=table.locator(':scope > tbody > tr');
+ assert.equal(await body.count(),3);
+ const values=[['20','60'],['35','45'],['50','30']];
+ for(let i=0;i<values.length;i++)assert.deepEqual(await body.nth(i).locator(':scope > td').allTextContents(),values[i]);
+ const tree=await table.ariaSnapshot();
+ assert(tree.includes('table "Fictional monthly bicycle repairs (number of repairs)"'),'accessible data table caption');
+ assert(tree.includes('columnheader "Workshop A"')&&tree.includes('rowheader "Jan"'),'accessible row and column headers');
+ const dataDetails=data.locator(':scope > details');
+ const dataSummary=await nativeSummary(dataDetails,'Reveal a comparison and supporting figures');
+ assert(await dataSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'data summary touch target');
+ const dataRows=dataDetails.locator(':scope > p');
+ assert.equal(await dataRows.count(),3);
+ for(const row of await dataRows.all())assert.equal(await row.isVisible(),false);
+ const source=data.locator(':scope > p.kichik > a[href="https://ielts.org/news-and-insights/preparing-learners-for-task-1-on-the-ielts-academic-writing-test"]');
+ assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);
+ assert.equal(await source.innerText(),'IELTS Task 1 preparation guidance');
+ await toggle(dataDetails,dataSummary,'Enter',true);
+ for(const row of await dataRows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await dataRows.nth(0).innerText(),'Overview: Overall, repairs increased at Workshop A but fell at Workshop B; by March, A recorded more repairs than B.');
+ assert.equal(await dataRows.nth(1).innerText(),'Supporting detail: The number of repairs at Workshop A rose from 20 in January to 50 in March, whereas the figure for B fell from 60 to 30.');
+ assert.equal(await dataRows.nth(2).innerText(),'The overview identifies the main trends and the change in their relative positions. The figures support that comparison. Do not invent reasons for the changes or add opinions that the table does not show.');
+ await noOverflow(page);
+ await toggle(dataDetails,dataSummary,'Space',false);
+ for(const row of await dataRows.all())assert.equal(await row.isVisible(),false);
+ assert.equal(await details.evaluate(el=>el.open),false);
 }
 async function portfolio(page){
  const details=page.locator('section[aria-labelledby="portfolio-ideas"] > details.portfolio-digital-twin');
@@ -746,6 +783,46 @@ async function speakingPart3(page){
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  assert.equal(await page.evaluate(()=>localStorage.getItem('tayanch:ielts-speaking')),null);
 }
+async function listeningDrill(page){
+ const prompt='Limit: NO MORE THAN TWO WORDS AND/OR A NUMBER. Which answer loses the mark?';
+ const group=page.getByRole('group',{name:prompt,exact:true});
+ assert.equal(await group.count(),1,'one named answer-button group');
+ const buttons=group.getByRole('button');
+ assert.equal(await buttons.count(),3);
+ assert.equal(await group.getByRole('radio').count(),0,'answers are immediate actions, not radio selection');
+ assert.deepEqual(await buttons.allTextContents(),['train station','the train station','platform 2']);
+ const title=page.locator('#j-sarlavha'),result=page.locator('#javob'),retry=page.getByRole('button',{name:'Try again',exact:true});
+ const explanation=page.locator('#mini-explanation');
+ const focus=async el=>assert.equal(await el.evaluate(n=>n===document.activeElement),true,'logical keyboard focus');
+ const enabled=async()=>{
+  assert.equal(await result.isVisible(),false);
+  assert.deepEqual(await buttons.evaluateAll(nodes=>nodes.map(n=>[n.tagName,n.getAttribute('role'),n.getAttribute('aria-checked'),n.getAttribute('aria-disabled'),n.tabIndex])),Array.from({length:3},()=>['BUTTON',null,null,null,0]));
+ };
+ const feedback=async choice=>{
+  assert.equal(await result.isVisible(),true);
+  assert.equal(await title.getAttribute('tabindex'),'-1');
+  assert.equal(await title.getAttribute('aria-describedby'),'mini-explanation');
+  assert.equal(await explanation.isVisible(),true);
+  assert.match(await explanation.innerText(),/both fit the limit\./);
+  assert.equal(await title.innerText(),choice===1?'Correct: "the train station"':'Not this time. "the train station" loses the mark');
+  assert.deepEqual(await buttons.evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('aria-disabled'),n.classList.contains('togri'),n.classList.contains('xato'),n.classList.contains('sust')])),[0,1,2].map(i=>['true',i===1,i===choice&&choice!==1,i!==1&&i!==choice]));
+ };
+ await enabled();
+ await buttons.nth(0).focus();
+ await page.keyboard.press('Tab');await focus(buttons.nth(1));
+ await page.keyboard.press('Enter');await focus(title);await feedback(1);
+ await buttons.nth(0).focus();await page.keyboard.press('Space');await feedback(1);
+ await focus(buttons.nth(0));
+ await title.focus();await page.keyboard.press('Tab');await focus(retry);
+ await page.keyboard.press('Enter');await enabled();await focus(buttons.nth(0));
+ await page.keyboard.press('Space');await focus(title);await feedback(0);
+ await page.keyboard.press('Tab');await focus(retry);
+ await page.keyboard.press('Space');await enabled();await focus(buttons.nth(0));
+ await buttons.nth(2).click();await focus(title);await feedback(2);
+ await page.keyboard.press('Tab');await focus(retry);
+ await page.keyboard.press('Enter');await enabled();await focus(buttons.nth(0));
+ await noOverflow(page);
+}
 async function listeningCompletion(page,base){
  const before=await page.evaluate(()=>globalThis.__guidanceQA);
  assert.equal(before.microphoneCalls+before.mediaPlayCalls,0);
@@ -792,6 +869,7 @@ async function listeningCompletion(page,base){
  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
  await toggle(outer,summary,'Space',false);
  assert.equal(await label.isVisible(),false);
+ await listeningDrill(page);
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.listeningWrites),0);
 }
 async function visit(page,base,route){
