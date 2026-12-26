@@ -560,11 +560,41 @@ async function radicalCheck(page){
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  assert.equal(await page.locator('section[aria-labelledby="circle-coordinates-h"] > details.data-claims').evaluate(el=>el.open),false);
 }
+async function reversePercent(page){
+ const section=page.locator('section[aria-labelledby="percent-reversal-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Percentage change: find the original amount');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.match(await section.locator(':scope > p').nth(1).innerText(),/reduces its stock of paint by 20%\. It now has 96 litres\./);
+ const details=section.locator(':scope > details.percent-reversal');
+ const summary=await nativeSummary(details,'Show the original amount and reverse change');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'percentage summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const cb=section.locator(':scope > p.kichik > a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/problem-solving"]');
+ const khan=section.locator(':scope > p.kichik > a[href="https://www.khanacademy.org/test-prep/v2-sat-math/x0fcc98a58ba3bea7%3Aproblem-solving-and-data-analysis-medium/x0fcc98a58ba3bea7%3Apercentages-medium/a/v2-sat-lesson-percentages"]');
+ assert.equal(await cb.count(),1);assert.equal(await cb.isVisible(),true);
+ assert.equal(await cb.innerText(),'Official Problem-Solving and Data Analysis topics (College Board)');
+ assert.equal(await khan.count(),1);assert.equal(await khan.isVisible(),true);
+ assert.equal(await khan.innerText(),'Khan Academy percentages lesson');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await rows.nth(0).innerText(),'Original amount: after a 20% reduction, 80% remains. If the original stock was x, then 0.8x = 96, so x = 96 ÷ 0.8 = 120 litres.');
+ assert.equal(await rows.nth(1).innerText(),'Check: 20% of 120 is 24, and 120 − 24 = 96.');
+ assert.equal(await rows.nth(2).innerText(),'Reverse change: to get back to 120, add 24 litres to the current 96. The percentage increase is 24 ÷ 96 × 100 = 25%.');
+ assert.equal(await details.locator(':scope > p').innerText(),'Do not add 20% of the reduced amount to undo a 20% reduction. The original and current amounts are different reference values. A 20% increase on 96 would give 115.2, not 120.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ assert.equal(await page.locator('section[aria-labelledby="radical-check-h"] > details.radical-check').evaluate(el=>el.open),false);
+}
 async function probability(page){
  await marginError(page);
  await growthModels(page);
  await combinedStudy(page);
  await radicalCheck(page);
+ await reversePercent(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
