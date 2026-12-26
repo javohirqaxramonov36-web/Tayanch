@@ -17,6 +17,7 @@ import { LIBRARY_CHECKS_PER_ROUTE, LIBRARY_REGRESSION_ROUTES, libraryBrowserRegr
 import { PORTFOLIO_EXPECTED_CHECKS, portfolioBrowserRegression } from './portfolio-browser-regression.mjs';
 import { EYUF_EXPECTED_CHECKS, EYUF_REGRESSION_ROUTES, eyufBrowserRegression } from './eyuf-browser-regression.mjs';
 import { REDUCED_MOTION_ROUTE, REDUCED_MOTION_EXPECTED_CHECKS, reducedMotionBrowserRegression } from './reduced-motion-browser-regression.mjs';
+import { INTAKE_EXPECTED_CHECKS, INTAKE_REGRESSION_ROUTES, intakeBrowserRegression } from './intake-browser-regression.mjs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -105,6 +106,7 @@ let libraryDynamic = { expected: 0, passed: 0, reports: [] };
 let portfolioDynamic = { expected: 0, passed: 0, reports: [] };
 let eyufDynamic = { expected: 0, passed: 0, reports: [] };
 let reducedMotionDynamic = { expected: 0, passed: 0, reports: [] };
+let intakeDynamic = { expected: 0, passed: 0, reports: [] };
 let navCurrentSemantic = { expected: 0, passed: 0, routes: navCurrentRequired };
 const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
@@ -329,12 +331,32 @@ try {
       reducedMotionFailure(error instanceof Error ? error.message : String(error));
     }
   }
+  // Multi-intake detail regression, independent of static/navigation/dynamic gates.
+  const selectedIntakes=INTAKE_REGRESSION_ROUTES.filter(route=>
+    (hammasi&&route.startsWith(prefiks))||yollar.includes(route));
+  if(selectedIntakes.length){
+    intakeDynamic.expected=selectedIntakes.length*3;
+    const intakeFailure=(message,route=selectedIntakes[0],width=0)=>{
+      xatolar.push({yol:route,kenglik:width,mavzu:'yorug',id:'tayanch-intake-regression',impact:'serious',yordam:'Intake detail: '+message,joylar:[],soni:1});
+    };
+    try{
+      if(INTAKE_EXPECTED_CHECKS!==18||INTAKE_REGRESSION_ROUTES.length!==6)throw Error('Unexpected intake regression configuration');
+      for(const route of selectedIntakes)if(!yollar.includes(route))throw Error('Required intake route missing from dist audit: '+route);
+      const result=await intakeBrowserRegression(brauzer,ASOS,axeManba,TEGLAR,selectedIntakes);
+      if(result.expected!==intakeDynamic.expected||!Array.isArray(result.reports))throw Error('Unexpected intake report shape');
+      intakeDynamic=result;
+      const order=[320,390,1280].flatMap(width=>selectedIntakes.map(route=>[width,route]));
+      if(JSON.stringify(result.reports.map(r=>[r.width,r.route]))!==JSON.stringify(order))intakeFailure('Missing or unexpected intake reports');
+      for(const r of result.reports)if(r.passed!==true||r.fatal!==false||r.failed!==null||r.blockedMutation!==0||r.blockedWebSockets!==0||r.errors!==0)intakeFailure(r.failed||'Intake scenario failed or unsafe',r.route,r.width);
+      if(result.passed!==result.expected)intakeFailure('Unexpected intake check count');
+    }catch(error){intakeFailure(error instanceof Error?error.message:String(error));}
+  }
 } finally {
   await brauzer.close();
   server.close();
 }
 
-await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, xatolar }, null, 2));
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, xatolar }, null, 2));
 const guruh = new Map();
 for (const x of xatolar) {
   const k = `${x.id} (${x.impact})`;
@@ -347,6 +369,7 @@ if (portfolioDynamic.expected) console.log(`portfolio synthetic dynamic: ${portf
 if (eyufDynamic.expected) console.log(`EYUF synthetic dynamic: ${eyufDynamic.passed}/${eyufDynamic.expected} checks.`);
 if (reducedMotionDynamic.expected) console.log(`reduced motion synthetic dynamic: ${reducedMotionDynamic.passed}/${reducedMotionDynamic.expected} checks.`);
 if (navCurrentSemantic.expected) console.log(`current navigation semantic: ${navCurrentSemantic.passed}/${navCurrentSemantic.expected} checks.`);
+if (intakeDynamic.expected) console.log(`intake detail: ${intakeDynamic.passed}/${intakeDynamic.expected} checks.`);
 if (!xatolar.length) {
   console.log('a11y: xato yo\'q.');
 } else {
