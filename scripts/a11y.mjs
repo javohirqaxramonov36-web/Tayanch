@@ -15,6 +15,7 @@ import { auditVariants } from './a11y-variants.mjs';
 import { PUBLIC_SEARCH_EXPECTED_CHECKS, publicSearchBrowserRegression } from './public-search-browser-regression.mjs';
 import { LIBRARY_CHECKS_PER_ROUTE, LIBRARY_REGRESSION_ROUTES, libraryBrowserRegression } from './library-browser-regression.mjs';
 import { PORTFOLIO_EXPECTED_CHECKS, portfolioBrowserRegression } from './portfolio-browser-regression.mjs';
+import { EYUF_EXPECTED_CHECKS, EYUF_REGRESSION_ROUTES, eyufBrowserRegression } from './eyuf-browser-regression.mjs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -85,6 +86,7 @@ let tekshirildi = 0;
 let publicSearchDynamic = { expected: 0, passed: 0, reports: [] };
 let libraryDynamic = { expected: 0, passed: 0, reports: [] };
 let portfolioDynamic = { expected: 0, passed: 0, reports: [] };
+let eyufDynamic = { expected: 0, passed: 0, reports: [] };
 const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
   const reports = await auditVariants(variants, async ({ mavzu, kenglik }) => {
@@ -214,12 +216,44 @@ try {
       portfolioFailure(error instanceof Error ? error.message : String(error));
     }
   }
+
+  // Separately-counted EYUF controls, full run 3 routes × 2 widths.
+  // An explicit route prefix uses only its matching required routes, never a silent skip.
+  const selectedEyufRoutes = EYUF_REGRESSION_ROUTES.filter(route => route.startsWith(prefiks));
+  if (selectedEyufRoutes.length) {
+    eyufDynamic.expected = selectedEyufRoutes.length * 2;
+    const eyufFailure = (message, route = selectedEyufRoutes[0], width = 0) => {
+      xatolar.push({ yol: route, kenglik: width, mavzu: 'yorug',
+        id: 'tayanch-eyuf-regression', impact: 'serious', yordam: 'Synthetic EYUF: ' + message, joylar: [], soni: 1 });
+    };
+    try {
+      if (EYUF_EXPECTED_CHECKS !== 6 || EYUF_REGRESSION_ROUTES.length !== 3) throw Error('Unexpected EYUF fixture configuration');
+      for (const route of selectedEyufRoutes) {
+        if (!yollar.includes(route)) throw Error('Required EYUF route missing from dist audit: ' + route);
+      }
+      const result = await eyufBrowserRegression(brauzer, ASOS, axeManba, TEGLAR, selectedEyufRoutes);
+      if (result.expected !== eyufDynamic.expected) throw Error('Unexpected EYUF fixture expected count');
+      if (!Array.isArray(result.reports)) throw Error('Missing EYUF fixture reports');
+      eyufDynamic = result;
+      const expectedOrder = [390, 1280].flatMap(width => selectedEyufRoutes.map(route => [width, route]));
+      if (JSON.stringify(result.reports.map(report => [report.width, report.route])) !== JSON.stringify(expectedOrder)) eyufFailure('Missing or unexpected route/viewport reports');
+      for (const report of result.reports) {
+        if (report.passed !== true || report.fatal !== false || report.failed !== null || report.trainerUnavailable !== false) eyufFailure('Scenario failed or unavailable (no question content logged)', report.route, report.width);
+        if (report.blockedMutation !== 0 || report.blockedWebSockets !== 0 || report.blockedMedia !== 0 || report.microphoneCalls !== 0 || report.mediaPlayCalls !== 0 || report.deniedStorage !== 0 || report.errors !== 0) eyufFailure('Unexpected mutation, WebSocket, media, microphone, storage or runtime attempt', report.route, report.width);
+        const validWrites = report.route === '/uz/eyuf/iq/' ? Number.isInteger(report.permittedWrites) && report.permittedWrites > 0 : report.permittedWrites === 0;
+        if (!validWrites) eyufFailure('Unexpected count of synthetic unscored IQ writes', report.route, report.width);
+      }
+      if (result.passed !== result.expected) eyufFailure('Unexpected dynamic check count');
+    } catch (error) {
+      eyufFailure(error instanceof Error ? error.message : String(error));
+    }
+  }
 } finally {
   await brauzer.close();
   server.close();
 }
 
-await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, xatolar }, null, 2));
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, xatolar }, null, 2));
 const guruh = new Map();
 for (const x of xatolar) {
   const k = `${x.id} (${x.impact})`;
@@ -229,6 +263,7 @@ console.log(`a11y: ${yollar.length} sahifa × ${KENGLIKLAR.length} kenglik × ${
 if (publicSearchDynamic.expected) console.log(`public search synthetic dynamic: ${publicSearchDynamic.passed}/${publicSearchDynamic.expected} checks.`);
 if (libraryDynamic.expected) console.log(`library synthetic dynamic: ${libraryDynamic.passed}/${libraryDynamic.expected} checks.`);
 if (portfolioDynamic.expected) console.log(`portfolio synthetic dynamic: ${portfolioDynamic.passed}/${portfolioDynamic.expected} checks.`);
+if (eyufDynamic.expected) console.log(`EYUF synthetic dynamic: ${eyufDynamic.passed}/${eyufDynamic.expected} checks.`);
 if (!xatolar.length) {
   console.log('a11y: xato yo\'q.');
 } else {

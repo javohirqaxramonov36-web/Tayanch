@@ -67,14 +67,7 @@ export function daqiqaTogrimi(qiymat: number): boolean {
   return Number.isInteger(qiymat) && qiymat >= 1 && qiymat <= 180;
 }
 
-export function aralashtir<T>(royxat: readonly T[], tasodif = Math.random): T[] {
-  const nusxa = [...royxat];
-  for (let i = nusxa.length - 1; i > 0; i--) {
-    const j = Math.floor(tasodif() * (i + 1));
-    [nusxa[i], nusxa[j]] = [nusxa[j], nusxa[i]];
-  }
-  return nusxa;
-}
+export { aralashtir } from './aralashtir.ts';
 
 export function yangiSessiya(rejim: Rejim, savollar: readonly IqSavol[], daqiqa: number, hozir = Date.now()): Sessiya {
   if (!daqiqaTogrimi(daqiqa) || savollar.length === 0 || savollar.length > 20) {
