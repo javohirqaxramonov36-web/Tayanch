@@ -14,6 +14,7 @@ import { availableParallelism } from 'node:os';
 import { auditVariants } from './a11y-variants.mjs';
 import { PUBLIC_SEARCH_EXPECTED_CHECKS, publicSearchBrowserRegression } from './public-search-browser-regression.mjs';
 import { LIBRARY_CHECKS_PER_ROUTE, LIBRARY_REGRESSION_ROUTES, libraryBrowserRegression } from './library-browser-regression.mjs';
+import { PORTFOLIO_EXPECTED_CHECKS, portfolioBrowserRegression } from './portfolio-browser-regression.mjs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -83,6 +84,7 @@ let xatolar = [];
 let tekshirildi = 0;
 let publicSearchDynamic = { expected: 0, passed: 0, reports: [] };
 let libraryDynamic = { expected: 0, passed: 0, reports: [] };
+let portfolioDynamic = { expected: 0, passed: 0, reports: [] };
 const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
   const reports = await auditVariants(variants, async ({ mavzu, kenglik }) => {
@@ -182,12 +184,42 @@ try {
       libraryFailure(error instanceof Error ? error.message : String(error));
     }
   }
+
+  // Portfolio fixtures are separate from both static and existing dynamic counts.
+  const portfolioRoute = '/uz/loyiha-portfeli/';
+  if ((hammasi && portfolioRoute.startsWith(prefiks)) || yollar.includes(portfolioRoute)) {
+    portfolioDynamic.expected = PORTFOLIO_EXPECTED_CHECKS;
+    const portfolioFailure = (message, width = 0, step = 'setup') => {
+      xatolar.push({ yol: portfolioRoute, kenglik: width, mavzu: 'yorug',
+        id: 'tayanch-portfolio-regression', impact: 'serious', yordam: 'Synthetic portfolio: ' + step + ': ' + message, joylar: [], soni: 1 });
+    };
+    try {
+      if (!yollar.includes(portfolioRoute)) throw Error('Required portfolio route missing from dist audit');
+      const result = await portfolioBrowserRegression(brauzer, ASOS, axeManba, TEGLAR);
+      if (result.expected !== PORTFOLIO_EXPECTED_CHECKS || PORTFOLIO_EXPECTED_CHECKS !== 15) throw Error('Unexpected portfolio fixture expected count');
+      if (!Array.isArray(result.reports)) throw Error('Missing portfolio fixture reports');
+      portfolioDynamic = result;
+      const expectedWidths = [320, 390, 1280];
+      const expectedCases = ['native-validity', 'field-errors', 'valid-save-reload', 'quota-failure', 'observed-storage-conflict'];
+      if (JSON.stringify(result.reports.map(report => report.width)) !== JSON.stringify(expectedWidths)) portfolioFailure('Missing or unexpected dynamic viewport reports');
+      for (const report of result.reports) {
+        if (!Array.isArray(report.failures)) { portfolioFailure('Missing case failure reports', report.width); continue; }
+        for (const failure of report.failures) portfolioFailure(failure.message, report.width, failure.case);
+        if (report.fatal !== false) portfolioFailure('Uncertain setup or cleanup', report.width);
+        if (JSON.stringify(report.passed) !== JSON.stringify(expectedCases)) portfolioFailure('Unexpected dynamic case count or order', report.width);
+        if (report.blockedMutation !== 0 || report.blockedWebSockets !== 0 || report.microphoneCalls !== 0) portfolioFailure('Unexpected mutation, WebSocket or microphone attempt', report.width);
+      }
+      if (result.passed !== PORTFOLIO_EXPECTED_CHECKS) portfolioFailure('Unexpected dynamic check count');
+    } catch (error) {
+      portfolioFailure(error instanceof Error ? error.message : String(error));
+    }
+  }
 } finally {
   await brauzer.close();
   server.close();
 }
 
-await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, xatolar }, null, 2));
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, xatolar }, null, 2));
 const guruh = new Map();
 for (const x of xatolar) {
   const k = `${x.id} (${x.impact})`;
@@ -196,6 +228,7 @@ for (const x of xatolar) {
 console.log(`a11y: ${yollar.length} sahifa × ${KENGLIKLAR.length} kenglik × ${MAVZULAR.length} mavzu = ${tekshirildi} tekshiruv.`);
 if (publicSearchDynamic.expected) console.log(`public search synthetic dynamic: ${publicSearchDynamic.passed}/${publicSearchDynamic.expected} checks.`);
 if (libraryDynamic.expected) console.log(`library synthetic dynamic: ${libraryDynamic.passed}/${libraryDynamic.expected} checks.`);
+if (portfolioDynamic.expected) console.log(`portfolio synthetic dynamic: ${portfolioDynamic.passed}/${portfolioDynamic.expected} checks.`);
 if (!xatolar.length) {
   console.log('a11y: xato yo\'q.');
 } else {

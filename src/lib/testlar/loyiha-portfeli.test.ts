@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PORTFOLIO_KEY,safeEvidenceLink,draftProject,upsertPortfolio,readPortfolio,toggleTask,removeProject,serializePortfolio,persistPortfolio } from '../loyihaPortfeli.ts';
+import { PORTFOLIO_KEY,safeEvidenceLink,draftProject,validateDraft,upsertPortfolio,readPortfolio,toggleTask,removeProject,serializePortfolio,persistPortfolio } from '../loyihaPortfeli.ts';
 const draft={title:'  My learning project  ',area:'SAT',goal:'Learn',notes:'<script>text only</script>',link:'https://example.com/evidence',tasks:'Plan\nWork\nPlan'};
 test('create, check, edit preserving only unchanged completed tasks, delete, local export',()=>{
  const p=draftProject(draft,'p1')!;
@@ -53,7 +53,9 @@ test('synthetic UI wiring: create/check/edit/export/delete, then reload with no 
    all():Element[]{return [this,...this.children.flatMap(c=>c.all())];}
    append(...nodes:Element[]){this.children.push(...nodes);}
    replaceChildren(){this.children=[];}
-   setAttribute(_s:string,_v:string){}
+   attributes=new Map<string,string>();
+   setAttribute(s:string,v:string){this.attributes.set(s,v);}
+   removeAttribute(s:string){this.attributes.delete(s);}
    addEventListener(s:string,fn:(e:{preventDefault:()=>void})=>void){this.handlers.set(s,fn);}
    focus(){this.focused=true;}
    click(){this.onclick?.();}
@@ -63,7 +65,10 @@ test('synthetic UI wiring: create/check/edit/export/delete, then reload with no 
  function fixture(){
    const root=new Element(),form=new Element('form'),list=new Element(),controls=new Element(),status=new Element(),exportButton=new Element('button');
    root.selectors=new Map([['form',form],['[data-project-list]',list],['[data-portfolio-status]',status],['[data-portfolio-controls]',controls],['[data-portfolio-export]',exportButton]]);
-   for(const id of ['title','area','goal','notes','link','tasks'])form.selectors.set('#portfolio-'+id,new Element(id==='area'?'select':'input'));
+   for(const id of ['title','area','goal','notes','link','tasks']){
+     form.selectors.set('#portfolio-'+id,new Element(id==='area'?'select':'input'));
+     form.selectors.set('#portfolio-'+id+'-error',new Element('p'));
+   }
    form.selectors.set('[data-editor-heading]',new Element());form.selectors.set('[type=submit]',new Element('button'));form.selectors.set('[data-cancel-edit]',new Element('button'));
    return {root,form,list,controls,status,exportButton};
  }
@@ -80,7 +85,23 @@ test('synthetic UI wiring: create/check/edit/export/delete, then reload with no 
   URL.createObjectURL=((b:Blob)=>{exported=b;return 'blob:synthetic';}) as typeof URL.createObjectURL;
   URL.revokeObjectURL=()=>{};
   startPortfolio();const {form,list,status}=fixtureNow;
-  form.selectors.get('#portfolio-title')!.value='Synthetic skills project';
+  const titleField=form.selectors.get('#portfolio-title')!, taskField=form.selectors.get('#portfolio-tasks')!, linkField=form.selectors.get('#portfolio-link')!;
+  form.selectors.get('#portfolio-area')!.value='SAT';
+  for(const [field,id,bad,good,match] of [
+    [titleField,'title','   ','Synthetic skills project',/nomini/],
+    [taskField,'tasks',Array.from({length:13},(_,i)=>'Qadam'+i).join('\n'),'Plan',/12 ta/],
+    [taskField,'tasks','x'.repeat(101),'Plan',/100 belgi/],
+    [linkField,'link','http://example.com','https://example.com',/https:/],
+  ] as const){
+    field.focused=false;field.value=bad;const before=raw;form.trigger('submit');
+    assert.equal(raw,before);assert.equal(field.focused,true);
+    assert.equal(field.attributes.get('aria-invalid'),'true');
+    const error=form.selectors.get('#portfolio-'+id+'-error')!;
+    assert.equal(error.hidden,false);assert.match(error.textContent,match);
+    field.value=good;field.trigger('input');
+    assert.equal(error.hidden,true);assert.equal(field.attributes.has('aria-invalid'),false);assert.equal(raw,before);
+  }
+  titleField.value='Synthetic skills project';
   form.selectors.get('#portfolio-area')!.value='SAT';
   form.selectors.get('#portfolio-tasks')!.value='Plan\nReview';
   form.trigger('submit');assert.equal(readPortfolio(raw)!.projects.length,1);
@@ -100,4 +121,29 @@ test('synthetic UI wiring: create/check/edit/export/delete, then reload with no 
    URL.createObjectURL=oldCreate;URL.revokeObjectURL=oldRevoke;
    globals.forEach((key,i)=>{if(original[i])Object.defineProperty(globalThis,key,original[i]!);else Reflect.deleteProperty(globalThis,key);});
  }
+});
+
+test('field validation returns exact errors, preserving existing canonical draft rules',()=>{
+  const bad=[
+    [{title:'   '},'title',/nomini/],
+    [{title:'x'.repeat(101)},'title',/100 belgi/],
+    [{tasks:Array.from({length:13},(_,i)=>'Qadam'+i).join('\n')},'tasks',/12 ta/],
+    [{tasks:'x'.repeat(101)},'tasks',/100 belgi/],
+    [{link:'http://example.com'},'link',/https:/],
+    [{link:'https://user:pw@example.com/'},'link',/https:/],
+    [{area:'unknown'},'area',/yo‘nalish/],
+    [{goal:'x'.repeat(251)},'goal',/250 belgi/],
+    [{notes:'x'.repeat(1001)},'notes',/1000 belgi/],
+  ] as const;
+  for(const [changed,field,match] of bad){
+    const invalid={...draft,...changed}, result=validateDraft(invalid);
+    assert.equal(result.ok,false);if(!result.ok)assert.match(result.errors[field]!,match);
+    assert.equal(draftProject(invalid,'p1'),null);
+  }
+  const corrected={...draft,link:'',tasks:'Plan\nPlan'};
+  const checked=validateDraft(corrected);assert.equal(checked.ok,true);
+  assert.equal(draftProject(corrected,'p1')!.tasks.length,1);
+  const boundary={...draft,tasks:Array.from({length:12},(_,i)=>String(i)+'x'.repeat(98)).join('\n')};
+  assert.equal(validateDraft(boundary).ok,true);
+  assert.equal(draftProject(boundary,'p1')!.tasks.length,12);
 });

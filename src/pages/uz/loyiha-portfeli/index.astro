@@ -28,12 +28,18 @@ import { yol } from '../../../lib/yol';
     <div hidden data-portfolio-controls class="portfolio-controls">
       <form class="portfolio-panel portfolio-form" aria-labelledby="portfolio-editor">
         <h2 id="portfolio-editor" data-editor-heading>Yangi loyiha</h2>
-        <label for="portfolio-title">Loyiha nomi (majburiy)</label><input id="portfolio-title" required maxlength="100" autocomplete="off" />
-        <label for="portfolio-area">Yo‘nalish</label><select id="portfolio-area">{AREAS.map(a=><option>{a}</option>)}</select>
-        <label for="portfolio-goal">Maqsad (250 belgi)</label><textarea id="portfolio-goal" maxlength="250" rows="3"></textarea>
-        <label for="portfolio-tasks">Qadamlar (har qatorda bittadan, 12 tagacha)</label><textarea id="portfolio-tasks" rows="5" maxlength="1200" placeholder={'Mavzuni tanlash\nMateriallarni o‘rganish\nNatijani yaratish\nXulosani yozish'}></textarea>
-        <label for="portfolio-notes">Shaxsiy izoh (1000 belgi)</label><textarea id="portfolio-notes" maxlength="1000" rows="4"></textarea>
-        <label for="portfolio-link">Dalil havolasi (ixtiyoriy, HTTPS)</label><input id="portfolio-link" type="url" maxlength="500" autocomplete="off" placeholder="https://…" aria-describedby="portfolio-link-help" />
+        <label for="portfolio-title">Loyiha nomi (majburiy)</label><input id="portfolio-title" aria-describedby="portfolio-title-error" required maxlength="100" autocomplete="off" />
+        <p class="portfolio-error" id="portfolio-title-error" hidden></p>
+        <label for="portfolio-area">Yo‘nalish</label><select id="portfolio-area" aria-describedby="portfolio-area-error">{AREAS.map(a=><option>{a}</option>)}</select>
+        <p class="portfolio-error" id="portfolio-area-error" hidden></p>
+        <label for="portfolio-goal">Maqsad (250 belgi)</label><textarea id="portfolio-goal" aria-describedby="portfolio-goal-error" maxlength="250" rows="3"></textarea>
+        <p class="portfolio-error" id="portfolio-goal-error" hidden></p>
+        <label for="portfolio-tasks">Qadamlar (har qatorda bittadan, 12 tagacha, har biri 100 belgigacha)</label><textarea id="portfolio-tasks" aria-describedby="portfolio-tasks-error" rows="5" maxlength="1200" placeholder={'Mavzuni tanlash\nMateriallarni o‘rganish\nNatijani yaratish\nXulosani yozish'}></textarea>
+        <p class="portfolio-error" id="portfolio-tasks-error" hidden></p>
+        <label for="portfolio-notes">Shaxsiy izoh (1000 belgi)</label><textarea id="portfolio-notes" aria-describedby="portfolio-notes-error" maxlength="1000" rows="4"></textarea>
+        <p class="portfolio-error" id="portfolio-notes-error" hidden></p>
+        <label for="portfolio-link">Dalil havolasi (ixtiyoriy, HTTPS)</label><input id="portfolio-link" type="url" maxlength="500" autocomplete="off" placeholder="https://…" aria-describedby="portfolio-link-help portfolio-link-error" />
+        <p class="portfolio-error" id="portfolio-link-error" hidden></p>
         <small id="portfolio-link-help">Maxfiy yoki parolli havolani kiritmang. Havola avtomatik ochilmaydi.</small>
         <div class="portfolio-actions"><button type="submit">Loyihani saqlash</button><button type="button" data-cancel-edit hidden>Bekor qilish</button></div>
       </form>
@@ -57,6 +63,8 @@ import { yol } from '../../../lib/yol';
   .portfolio-form { display:grid; gap:var(--b-2); min-width:0; }
   .portfolio-form :is(input,textarea,select), .portfolio-sahifa :global(button) { box-sizing:border-box; min-width:0; max-width:100%; padding:var(--b-2); min-height:44px; font:inherit; color:var(--color-text-primary); background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-md); }
   .portfolio-form textarea { resize:vertical; }
+  .portfolio-error { margin:0; color:var(--color-text-primary); font-weight:600; }
+  .portfolio-error[hidden] { display:none; }
   .portfolio-sahifa :global(button) { cursor:pointer; }
   .portfolio-sahifa :global(:focus-visible) { outline:2px solid currentColor; outline-offset:3px; }
   .portfolio-sahifa :global(fieldset) { min-width:0; border:1px solid var(--color-border); border-radius:var(--radius-md); display:grid; gap:var(--b-2); padding:var(--b-3); }
