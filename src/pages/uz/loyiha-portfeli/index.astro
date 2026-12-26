@@ -22,6 +22,22 @@ import { yol } from '../../../lib/yol';
       </ul>
       <p>Bu faqat g‘oyalar. Bajarilgan deb avtomatik belgilanmaydi.</p>
       <p><a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/loyiha-portfeli/balka/')}>Muhandislik laboratoriyasi: balka tayanchlari</a></p>
+      <details class="portfolio-digital-twin">
+        <summary>CAD, BIM va Digital Twin: kichik o‘quv loyihasi</summary>
+        <p><strong>To‘qima vaziyat:</strong> kutubxonaning o‘quv zalidagi chiroqni L-07 deb belgilaymiz. Bu misolda haqiqiy bino yoki uskuna kuzatilmaydi.</p>
+        <ol>
+          <li><strong>CAD (Computer-Aided Design):</strong> chiroqning chizmadagi shakli va joylashuvi. Chizma o‘zi uning hozir qanday ishlayotganini bildirmaydi.</li>
+          <li><strong>BIM (Building Information Modeling):</strong> modeldagi elementga L-07 identifikatori, xona, uskuna turi va hujjat maʼlumoti bog‘lanadi. Endi element haqida tartibli maʼlumot mavjud.</li>
+          <li><strong>Digital Twin:</strong> fizik aktiv bilan bog‘langan model va foydalanish davrida yangilanadigan maʼlumotlar. Masalan, L-07 holati haqidagi vaqtli kuzatuvlar modeldagi aynan shu elementga bog‘lanishi mumkin.</li>
+        </ol>
+        <p><strong>Fikrlash mashqi:</strong> to‘qima kuzatuvlarda 12-dekabr soat 09:00 da L-07 yongan, 13-dekabr soat 09:00 da esa yonmagan. Ikkala yozuv qo‘lda kiritilgan. Bu hozirgi holatni yoki sababni tasdiqlaydimi? Haqiqiy foydalanish maʼlumotini kuzatish uchun yana nimalar kerak?</p>
+        <details>
+          <summary>Javobni tekshiring</summary>
+          <p>Yo‘q. Har bir yozuv faqat o‘sha paytdagi kuzatuvni ifodalaydi. Element identifikatori, vaqt (vaqt mintaqasi bilan), kuzatuv manbasi, yangilanish oralig‘i va maʼlumotni tekshirish qoidasi kerak. Maʼlumot eskirsa, holat nomaʼlum deb ko‘rsatilishi kerak. Haqiqiy fizik aktiv bilan maʼlumot aloqasi bo‘lmagani uchun bu mashq ishlaydigan Digital Twin emas.</p>
+        </details>
+        <p>Istasangiz, portfelingizda chizma, aktiv kartasi va ikkita to‘qima kuzatuv yozuvi qanday bog‘lanishini tushuntiring. Hech qanday dastur, hisob, sensor yoki haqiqiy bino maʼlumoti kerak emas. Bu ekspluatatsiya maʼlumoti tushunchasi, muhandislik tekshiruvi yoki xavfsizlik xulosasi emas.</p>
+        <p>Qo‘shimcha o‘qish: <a href="https://intandem.autodesk.com/resource/how-bim-data-fits-into-your-digital-twins/" rel="noopener">Autodesk Tandem: BIM maʼlumoti va Digital Twin</a>.</p>
+      </details>
     </section>
     <p data-portfolio-status role="status" aria-live="polite" aria-atomic="true" hidden></p>
     <noscript><p>Portfel yaratish uchun JavaScript kerak. <a href={yol('/uz/')}>Tayanch bosh sahifasiga</a> qaytib, taʼlim bo‘limlaridan foydalanishingiz mumkin.</p></noscript>
@@ -58,6 +74,8 @@ import { yol } from '../../../lib/yol';
   .portfolio-sahifa { padding-block:var(--b-14); display:grid; gap:var(--b-5); max-width:52rem; }
   .portfolio-return { display:flex; flex-wrap:wrap; gap:var(--b-3); align-items:center; }
   .portfolio-panel,.portfolio-sahifa :global(.portfolio-card) { padding:var(--b-4); background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); display:grid; gap:var(--b-3); min-width:0; overflow-wrap:anywhere; }
+  .portfolio-digital-twin summary { min-height:44px; cursor:pointer; font-weight:var(--font-weight-semibold); padding-block:var(--b-2); }
+  .portfolio-digital-twin ol { padding-inline-start:var(--b-5); }
   .portfolio-controls,.portfolio-list { display:grid; gap:var(--b-4); }
   .portfolio-list-title,.portfolio-sahifa :global(.portfolio-actions) { display:flex; align-items:center; flex-wrap:wrap; gap:var(--b-3); justify-content:space-between; margin-block:var(--b-3); }
   .portfolio-form { display:grid; gap:var(--b-2); min-width:0; }
