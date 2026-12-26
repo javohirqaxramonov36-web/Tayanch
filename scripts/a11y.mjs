@@ -16,6 +16,7 @@ import { PUBLIC_SEARCH_EXPECTED_CHECKS, publicSearchBrowserRegression } from './
 import { LIBRARY_CHECKS_PER_ROUTE, LIBRARY_REGRESSION_ROUTES, libraryBrowserRegression } from './library-browser-regression.mjs';
 import { PORTFOLIO_EXPECTED_CHECKS, portfolioBrowserRegression } from './portfolio-browser-regression.mjs';
 import { EYUF_EXPECTED_CHECKS, EYUF_REGRESSION_ROUTES, eyufBrowserRegression } from './eyuf-browser-regression.mjs';
+import { REDUCED_MOTION_ROUTE, REDUCED_MOTION_EXPECTED_CHECKS, reducedMotionBrowserRegression } from './reduced-motion-browser-regression.mjs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -87,6 +88,7 @@ let publicSearchDynamic = { expected: 0, passed: 0, reports: [] };
 let libraryDynamic = { expected: 0, passed: 0, reports: [] };
 let portfolioDynamic = { expected: 0, passed: 0, reports: [] };
 let eyufDynamic = { expected: 0, passed: 0, reports: [] };
+let reducedMotionDynamic = { expected: 0, passed: 0, reports: [] };
 const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
   const reports = await auditVariants(variants, async ({ mavzu, kenglik }) => {
@@ -248,12 +250,38 @@ try {
       eyufFailure(error instanceof Error ? error.message : String(error));
     }
   }
+
+  // Separately counted reduced-motion checks; preserve all previous audits.
+  if ((hammasi && REDUCED_MOTION_ROUTE.startsWith(prefiks)) || yollar.includes(REDUCED_MOTION_ROUTE)) {
+    reducedMotionDynamic.expected = REDUCED_MOTION_EXPECTED_CHECKS;
+    const reducedMotionFailure = (message, width = 0, step = 'setup') => {
+      xatolar.push({ yol: REDUCED_MOTION_ROUTE, kenglik: width, mavzu: 'yorug',
+        id: 'tayanch-reduced-motion-regression', impact: 'serious', yordam: 'Synthetic reduced motion: ' + step + ': ' + message, joylar: [], soni: 1 });
+    };
+    try {
+      if (REDUCED_MOTION_EXPECTED_CHECKS !== 9) throw Error('Unexpected reduced-motion fixture configuration');
+      if (!yollar.includes(REDUCED_MOTION_ROUTE)) throw Error('Required reduced-motion route missing from dist audit');
+      const result = await reducedMotionBrowserRegression(brauzer, ASOS);
+      if (result.expected !== REDUCED_MOTION_EXPECTED_CHECKS) throw Error('Unexpected reduced-motion fixture expected count');
+      if (!Array.isArray(result.reports)) throw Error('Missing reduced-motion fixture reports');
+      reducedMotionDynamic = result;
+      const expectedCases = ['reduced-initial-and-updated', 'normal-motion-and-filter', 'pending-observer-preference-switch'];
+      if (JSON.stringify(result.reports.map(report => report.width)) !== JSON.stringify([320, 390, 1280])) reducedMotionFailure('Missing or unexpected dynamic viewport reports');
+      for (const report of result.reports) {
+        if (report.failed) reducedMotionFailure(report.message, report.width, report.failed);
+        if (JSON.stringify(report.passed) !== JSON.stringify(expectedCases)) reducedMotionFailure('Unexpected dynamic case count or order', report.width);
+      }
+      if (result.passed !== REDUCED_MOTION_EXPECTED_CHECKS) reducedMotionFailure('Unexpected dynamic check count');
+    } catch (error) {
+      reducedMotionFailure(error instanceof Error ? error.message : String(error));
+    }
+  }
 } finally {
   await brauzer.close();
   server.close();
 }
 
-await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, xatolar }, null, 2));
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, xatolar }, null, 2));
 const guruh = new Map();
 for (const x of xatolar) {
   const k = `${x.id} (${x.impact})`;
@@ -264,6 +292,7 @@ if (publicSearchDynamic.expected) console.log(`public search synthetic dynamic: 
 if (libraryDynamic.expected) console.log(`library synthetic dynamic: ${libraryDynamic.passed}/${libraryDynamic.expected} checks.`);
 if (portfolioDynamic.expected) console.log(`portfolio synthetic dynamic: ${portfolioDynamic.passed}/${portfolioDynamic.expected} checks.`);
 if (eyufDynamic.expected) console.log(`EYUF synthetic dynamic: ${eyufDynamic.passed}/${eyufDynamic.expected} checks.`);
+if (reducedMotionDynamic.expected) console.log(`reduced motion synthetic dynamic: ${reducedMotionDynamic.passed}/${reducedMotionDynamic.expected} checks.`);
 if (!xatolar.length) {
   console.log('a11y: xato yo\'q.');
 } else {
