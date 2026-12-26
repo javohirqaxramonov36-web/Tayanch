@@ -34,6 +34,7 @@ export const qollanmalar: IeltsBand[] = [
 export const asos: IeltsBand = {
   nomi: 'General English',
   tavsif: 'From B1 to B2: grammar and vocabulary before IELTS.',
+  qism: 'qollanma/general-english/',
   ikonka: IKONKA.general,
 };
 
@@ -149,6 +150,7 @@ export const ieltsGuruhlar: { nomi: string; bandlar: IeltsBand[] }[] = [
   { nomi: 'Plan and review', bandlar: [
     ...vositalar,
     band('All practice', 'Practice for every skill in one place', IKONKA.namuna, 'mashq/'),
+    band('Kutubxona', 'Free official IELTS samples, open drills and Tayanch guides', IKONKA.reading, 'kutubxona/'),
     asos,
   ] },
 ];

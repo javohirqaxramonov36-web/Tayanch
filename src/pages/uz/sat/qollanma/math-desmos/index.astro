@@ -60,6 +60,92 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
 
     {MATH_DESMOS_BOLIMLAR.map((b) => <QollanmaBolim bolim={b} />)}
 
+    <section class="keyingi" aria-labelledby="data-claims-h">
+      <h2 id="data-claims-h" class="h3">Data claims: what can the study support?</h2>
+      <p class="kichik">Tayanch recommendation · Original illustrative scenarios, not official test questions.</p>
+      <details class="data-claims">
+        <summary>Try two study-design examples</summary>
+        <p>Before choosing a conclusion, ask:</p>
+        <ol>
+          <li><strong>Who?</strong> Who could be selected, and was selection random?</li>
+          <li><strong>What?</strong> Was a treatment assigned at random, or were existing choices observed?</li>
+          <li><strong>Which claim?</strong> Can the results inform the sampled population, support a causal effect, or show only an association?</li>
+        </ol>
+        <h3>Example A · Random selection</h3>
+        <p>A fictional library randomly selects 80 of its members. Of those surveyed, 48 report studying after 6 p.m.</p>
+        <p><strong>Think:</strong> What proportion does this estimate, and for whom?</p>
+        <details><summary>Show reasoning</summary>
+          <p>48 ÷ 80 = 60%. With a suitable sampling process, this estimates the proportion of the library's members who study after 6 p.m. It does not establish the proportion for the entire city, and it is not an exact census. The survey alone cannot show what causes the habit.</p>
+        </details>
+        <h3>Example B · Random assignment</h3>
+        <p>In a fictional study, 60 volunteers are randomly assigned to two document layouts (30 in each group). On the same task, 18 in the first group and 12 in the second group complete it accurately.</p>
+        <p><strong>Think:</strong> Which kind of claim is supported if layout is the only systematic difference?</p>
+        <details><summary>Show reasoning</summary>
+          <p>The rates are 60% and 40%, a difference of 20 percentage points. Random assignment in a well-designed experiment provides evidence about the effect of layout. This small volunteer study does not automatically represent all people or prove the effect with certainty. If volunteers had chosen the layout themselves instead, an observed association alone would not establish a causal effect.</p>
+        </details>
+      </details>
+    </section>
+
+    <section class="keyingi" aria-labelledby="margin-error-h">
+      <h2 id="margin-error-h" class="h3">Margin of error: interpret an estimated range</h2>
+      <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
+      <p>A fictional transit agency randomly surveys registered riders about extending evening bus service. It estimates that 62% of registered riders support the change, with a reported margin of error of 4 percentage points.</p>
+      <p><strong>Think:</strong> What range does the estimate give, and which value is within this range: 60% or 68%?</p>
+      <details class="data-claims margin-error">
+        <summary>Show the estimated interval</summary>
+        <ol>
+          <li><strong>Lower end:</strong> 62% − 4 percentage points = 58%.</li>
+          <li><strong>Upper end:</strong> 62% + 4 percentage points = 66%.</li>
+          <li><strong>Interpretation:</strong> 60% is inside 58% to 66%; 68% is outside the reported interval.</li>
+        </ol>
+        <p>The margin is measured in percentage points, not 4% of 62%. The interval expresses uncertainty about the proportion among registered riders; it does not guarantee the true value is inside, show the views of every resident, or correct bias in how a survey is run.</p>
+      </details>
+      <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/practice/student-question-bank/math">Official Math skills: inference and margin of error (College Board)</a>.</p>
+    </section>
+
+    <section class="keyingi" aria-labelledby="conditional-probability-h">
+      <h2 id="conditional-probability-h" class="h3">Conditional probability: choose the right denominator</h2>
+      <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
+      <p>In a fictional volunteer training event, each of 40 participants attends exactly one workshop in one time slot. Choose one attendance record at random, with all 40 records equally likely.</p>
+      <table class="probability-table">
+        <caption>Attendance by workshop and time slot</caption>
+        <thead><tr><th scope="col">Time</th><th scope="col">First aid</th><th scope="col">Teamwork</th><th scope="col">Total</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Morning</th><td>12</td><td>8</td><td>20</td></tr>
+          <tr><th scope="row">Afternoon</th><td>6</td><td>14</td><td>20</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Total</th><td>18</td><td>22</td><td>40</td></tr></tfoot>
+      </table>
+      <p><strong>Think:</strong> What is the probability of first aid overall, of first aid given morning, and of morning given first aid?</p>
+      <details class="data-claims conditional-probability">
+        <summary>Show the three denominators</summary>
+        <ol>
+          <li><strong>First aid overall:</strong> 18 ÷ 40 = 45%. All 40 records are possible.</li>
+          <li><strong>First aid given morning:</strong> 12 ÷ 20 = 60%. Only the 20 morning records are possible.</li>
+          <li><strong>Morning given first aid:</strong> 12 ÷ 18 = 2/3. Only the 18 first-aid records are possible.</li>
+        </ol>
+        <p>The shared count of 12 does not change, but the group you already know does. Do not reverse the condition or use the grand total for a conditional probability. The table describes attendance, not what caused someone's choice.</p>
+      </details>
+      <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/problem-solving">Official Problem-Solving and Data Analysis topics (College Board)</a>.</p>
+    </section>
+
+    <section class="keyingi" aria-labelledby="circle-coordinates-h">
+      <h2 id="circle-coordinates-h" class="h3">Circle equations: from diameter to center and radius</h2>
+      <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question.</p>
+      <p>Imagine two points, M(−7, 9) and N(5, −7), at opposite ends of a diameter. Find the center, radius, and equation of their circle before opening the reasoning.</p>
+      <details class="data-claims">
+        <summary>Show midpoint, radius and equation</summary>
+        <ol>
+          <li><strong>Center:</strong> Average each coordinate of the two endpoints: C = ((−7 + 5)/2, (9 − 7)/2) = (−1, 1).</li>
+          <li><strong>Radius:</strong> From C to M, the horizontal change is −6 and the vertical change is 8. The radius is √(36 + 64) = 10, so the diameter is 20.</li>
+          <li><strong>Equation:</strong> The standard form is (x − h)² + (y − k)² = r². With center (−1, 1) and radius 10, it becomes (x + 1)² + (y − 1)² = 100.</li>
+          <li><strong>Check:</strong> Try the point (9, 1). Its left-hand side is 10² + 0² = 100, so it lies on the circle.</li>
+        </ol>
+        <p>Watch the signs inside the parentheses and use the square of the radius, not the diameter or the radius alone. You can also graph the equation to check the center and your calculated point.</p>
+      </details>
+      <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/geometry-trigonometry">Official Geometry and Trigonometry topics (College Board)</a>.</p>
+    </section>
+
     <section class="keyingi" aria-labelledby="keyingi-h">
       <h2 id="keyingi-h" class="h3">Next: interactive Math labs &amp; practice</h2>
       <ul>
@@ -114,6 +200,15 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
   .keyingi { display: flex; flex-direction: column; gap: var(--space-3); }
   .keyingi ul { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); line-height: 1.6; }
   .keyingi a { display: inline-flex; align-items: center; min-height: 44px; }
+  .data-claims { line-height: 1.6; }
+  .data-claims summary { min-height: var(--size-touch-min); cursor: pointer; font-weight: var(--font-weight-bold); padding-block: var(--space-2); }
+  .data-claims h3 { margin-block: var(--space-4) var(--space-2); }
+  .data-claims ol { padding-left: var(--space-5); }
+
+  .probability-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--text-small-size); line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .probability-table caption { text-align: left; font-weight: var(--font-weight-bold); padding-block: var(--space-2); }
+  .probability-table th, .probability-table td { padding: var(--space-2) var(--space-1); text-align: left; vertical-align: top; overflow-wrap: anywhere; border-bottom: 1px solid var(--color-sat-line); }
+  .probability-table tfoot { font-weight: var(--font-weight-bold); }
 
   @media (max-width: 760px) {
     .jadval thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

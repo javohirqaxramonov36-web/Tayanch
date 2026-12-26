@@ -1,0 +1,127 @@
+---
+import BolimQobiq from '../../layouts/BolimQobiq.astro';
+import { yol } from '../../lib/yol';
+import { ieltsPro } from '../../data/ielts/pro';
+
+const obuna = yol(ieltsPro.obunaYoli);
+const kirish = yol('/uz/hisob/kirish/');
+---
+
+<BolimQobiq title="IELTS Pro" description="Access the Tayanch IELTS section." turi="bolim-kirishi" bolim="ielts" holat="chop-etilgan">
+  <section class="t-shisha t-shisha--zich ielts-darvoza" data-ielts-darvoza>
+    <h1>IELTS Pro</h1>
+    <p>Access IELTS lessons, practice, mock tests and tools.</p>
+    <p><strong>{ieltsPro.narx}</strong> for 30 days. One-time payment.</p>
+    <p role="status" data-holat></p>
+    <div class="amallar">
+      <a class="t-tugma" href={kirish} data-kirish>Sign in</a>
+      <a class="t-tugma t-tugma--ikkinchi" href={obuna} data-obuna>View IELTS Pro</a>
+      <button class="t-tugma" type="button" data-ochish hidden>Open IELTS</button>
+      <button class="t-tugma t-tugma--ikkinchi" type="button" data-qayta hidden>Try again</button>
+    </div>
+  </section>
+</BolimQobiq>
+
+<script>
+  import { PUBLIC_SUPABASE_ANON_KEY, PUBLIC_SUPABASE_URL } from 'astro:env/client';
+  import { hisobMijoz } from '../../lib/hisob';
+  import { ieltsProHolati } from '../../lib/ielts/proHisob';
+  import { yol } from '../../lib/yol';
+
+  const root = document.querySelector<HTMLElement>('[data-ielts-darvoza]')!;
+  const holat = root.querySelector<HTMLElement>('[data-holat]')!;
+  const kirish = root.querySelector<HTMLAnchorElement>('[data-kirish]')!;
+  const ochish = root.querySelector<HTMLButtonElement>('[data-ochish]')!;
+  const qayta = root.querySelector<HTMLButtonElement>('[data-qayta]')!;
+  const manzil = new URL(location.href);
+  const qaytgan = manzil.searchParams.has('__ielts_otish');
+  if (qaytgan) {
+    manzil.searchParams.delete('__ielts_otish');
+    history.replaceState(history.state, '', manzil);
+  }
+  const login = new URL(kirish.href);
+  login.searchParams.set('keyin', manzil.pathname + manzil.search + manzil.hash);
+  kirish.href = login.href;
+  const obunaHavolasi = root.querySelector<HTMLAnchorElement>('[data-obuna]')!;
+  const xarid = new URL(obunaHavolasi.href);
+  xarid.searchParams.set('keyin', manzil.pathname + manzil.search + manzil.hash);
+  obunaHavolasi.href = xarid.href;
+
+  async function kirishniTekshir(ochilsin: boolean) {
+    qayta.hidden = true;
+    ochish.hidden = true;
+    holat.textContent = 'Checking your subscription…';
+    const hisob = hisobMijoz();
+    try {
+      if (!hisob || !PUBLIC_SUPABASE_URL || !PUBLIC_SUPABASE_ANON_KEY) {
+        throw new Error('hisob_sozlanmagan');
+      }
+      const { data, error } = await hisob.auth.getSession();
+      if (error) throw error;
+      if (!data.session) {
+        kirish.hidden = false;
+        holat.textContent = 'Sign in to access IELTS.';
+        return;
+      }
+      kirish.hidden = true;
+      const obuna = await ieltsProHolati(hisob);
+      if (!obuna) throw new Error('obuna_tekshirilmadi');
+      if (!obuna.pro) {
+        holat.textContent = 'An active IELTS Pro subscription is required.';
+        return;
+      }
+
+      if (!ochilsin || manzil.pathname.endsWith('/kirish/')) {
+        holat.textContent = 'Your IELTS Pro subscription is active.';
+        ochish.hidden = false;
+        return;
+      }
+      if (!('serviceWorker' in navigator)) throw new Error('brauzer');
+      await navigator.serviceWorker.register(yol('/uz/ielts/worker.js'));
+      const { active } = await navigator.serviceWorker.ready;
+      if (!active) throw new Error('worker_faol_emas');
+      const id = await new Promise<string>((resolve, reject) => {
+        const aloqa = new MessageChannel();
+        const vaqt = setTimeout(() => {
+          aloqa.port1.close();
+          reject(new Error('worker_javobi'));
+        }, 4000);
+        aloqa.port1.onmessage = (e: MessageEvent<string>) => {
+          clearTimeout(vaqt);
+          aloqa.port1.close();
+          resolve(e.data);
+        };
+        active.postMessage({
+          tur: 'ielts-kirish',
+          yol: manzil.pathname,
+          token: data.session.access_token,
+          muddat: Math.min(
+            (data.session.expires_at ?? 0) * 1000,
+            obuna.ends_at ? new Date(obuna.ends_at).getTime() : Infinity,
+          ),
+          endpoint: new URL('/functions/v1/ielts-kontent', PUBLIC_SUPABASE_URL).href,
+          apikey: PUBLIC_SUPABASE_ANON_KEY,
+        }, [aloqa.port2]);
+      });
+      manzil.searchParams.set('__ielts_otish', id);
+      location.replace(manzil);
+    } catch {
+      holat.textContent = 'IELTS could not load. Try again.';
+      qayta.hidden = false;
+    }
+  }
+
+  ochish.addEventListener('click', () => {
+    if (manzil.pathname.endsWith('/kirish/')) location.assign(yol('/uz/ielts/'));
+    else void kirishniTekshir(true);
+  });
+  qayta.addEventListener('click', () => void kirishniTekshir(true));
+  void kirishniTekshir(!qaytgan);
+</script>
+
+<style>
+  .ielts-darvoza { display: grid; gap: var(--space-4); padding: var(--space-6); }
+  .ielts-darvoza :is(h1, p) { margin: 0; }
+  .amallar { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .amallar [hidden] { display: none; }
+</style>

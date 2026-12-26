@@ -1,7 +1,8 @@
 ---
 // inPAY kabinetidagi usullar muallif tomonidan 2026-11-21 da tasdiqlangan.
+const { til = 'en' } = Astro.props as { til?: 'uz' | 'en' };
 ---
-<p class="tolov-usullari">Pay with Click, Payme, Uzcard or Humo</p>
+<p class="tolov-usullari">{til === 'uz' ? 'Click, Payme, Uzcard yoki Humo orqali to‘lash' : 'Pay with Click, Payme, Uzcard or Humo'}</p>
 <style>
   .tolov-usullari {
     margin: 0;

@@ -2,23 +2,27 @@
 // Build paytida (sahifa) va brauzerda (sahifa skripti) bir xil ishlaydi; node --test bilan sinaladi.
 // Qoida: filtr, saralash va "muddat o'tgan" belgisi FAQAT "tasdiqlangan" faktlardan (faktKorinadimi).
 import { faktKorinadimi, type Fakt } from './fakt.ts';
-import { kunFarqi, sanaTogri } from '../muddat.ts';
+import { arizaTolovTuri, qabulHolati, TOLOV_TURLARI, QABUL_HOLATLARI, type TolovTuri, type QabulHolati, type ArizaXarajatlari, type QabulSikli } from './arizaHolati.ts';
+import { kunFarqi, sanaTogri, toshkentBugun } from '../muddat.ts';
 
-export type GrantTuri = 'davlat' | 'universitet';
-export type Daraja = 'bakalavr' | 'magistr' | 'ikkalasi';
+import { routeMatches, type GrantYonalish } from './grantYonalish.ts';
+export type GrantTuri = 'davlat' | 'universitet' | 'xalqaro';
+export type Daraja = 'bakalavr' | 'magistr' | 'ikkalasi' | 'phd';
 /** Filtrdagi daraja: "ikkalasi" grant ikkala filtrga ham mos keladi. */
-export type DarajaFiltr = 'bakalavr' | 'magistr';
+export type DarajaFiltr = 'bakalavr' | 'magistr' | 'phd';
 
 export const TURLAR: readonly { id: GrantTuri; nomi: string }[] = [
   { id: 'davlat', nomi: 'Davlat granti' },
   { id: 'universitet', nomi: 'Universitet granti' },
+  { id: 'xalqaro', nomi: 'Xalqaro dastur' },
 ];
 export const DARAJALAR: readonly { id: DarajaFiltr; nomi: string }[] = [
   { id: 'bakalavr', nomi: 'Bakalavr' },
   { id: 'magistr', nomi: 'Magistr' },
+  { id: 'phd', nomi: 'Doktorantura (PhD)' },
 ];
-export const DARAJA_MATNI: Record<Daraja, string> = { bakalavr: 'Bakalavr', magistr: 'Magistr', ikkalasi: 'Bakalavr va magistr' };
-export const TUR_MATNI: Record<GrantTuri, string> = { davlat: 'Davlat granti', universitet: 'Universitet granti' };
+export const DARAJA_MATNI: Record<Daraja, string> = { bakalavr: 'Bakalavr', magistr: 'Magistr', ikkalasi: 'Bakalavr va magistr', phd: 'Doktorantura (PhD)' };
+export const TUR_MATNI: Record<GrantTuri, string> = { davlat: 'Davlat granti', universitet: 'Universitet granti', xalqaro: 'Xalqaro dastur' };
 
 /**
  * Saytdagi ichki yo'nalish sahifalari (o'chirilmaydi, grant kartasidan havola beriladi).
@@ -35,7 +39,18 @@ export interface GrantKirish {
   turi: GrantTuri;
   davlat: string;
   daraja: Daraja;
+  yonalishlar?: GrantYonalish[];
+  homiy?: Fakt;
   nimani_qoplaydi: Fakt;
+  katalog_kuzatuv?: boolean;
+  ariza_tolovi?: Fakt;
+  ariza_toifasi?: Fakt;
+  ariza_xarajatlari?: ArizaXarajatlari;
+  qabul_holati?: QabulSikli;
+  universitet_qabuli?: QabulSikli;
+  oqish_tili?: Fakt;
+  qabul_muddati?: Fakt;
+  muddat_izohi?: Fakt;
   toliq_qoplaydi?: Fakt;
   deadline: Fakt;
   /** To'liq ehtiyojga asoslangan yordam: kartada oila hissasi izohi (universitetMoslik.ts EHTIYOJ_IZOHI). */
@@ -50,7 +65,7 @@ export type MuddatHolati = 'kelajak' | 'nomalum' | 'otgan';
  * Tasdiqlangan deadline o'tgan bo'lsa kartadagi belgi (grant va universitet; muallif qarori 2026-11-20).
  * Keyingi sana rasmiy e'lon qilinsa, kontent agenti deadline faktini yangi sana bilan yangilaydi va belgi o'zi yo'qoladi.
  */
-export const MUDDAT_OTGAN_MATNI = "Bu yilgi muddat o'tgan, keyingisi hali e'lon qilinmagan";
+export const MUDDAT_OTGAN_MATNI = "Ko'rsatilgan muddat o'tgan; keyingi sikl yoki bosqichni tekshiring";
 
 export interface GrantXulosa {
   slug: string;
@@ -58,7 +73,12 @@ export interface GrantXulosa {
   turi: GrantTuri;
   davlat: string;
   daraja: Daraja;
+  yonalishlar?: GrantYonalish[];
+  bugun?: string;
   toliq: boolean;
+  kuzatuv?: boolean;
+  tolov?: TolovTuri;
+  qabul?: QabulHolati;
   /** Tasdiqlangan deadline YYYY-MM-DD bo'lsa shu sana, aks holda null (matn yoki tekshirilmoqda). */
   sana: string | null;
 }
@@ -67,8 +87,8 @@ export interface GrantXulosa {
  * Grant katalogda ko'rinadimi: "nimani qoplaydi" VA "deadline" faktlari ikkalasi ham tasdiqlangan
  * (muallif qarori, 2026-11-20). Deadline matnli bo'lishi mumkin (masalan "yil davomida"), u ham tasdiqlangan bo'lsa yetarli.
  */
-export function grantKorinadimi(g: Pick<GrantKirish, 'nimani_qoplaydi' | 'deadline'> | undefined): boolean {
-  return !!g && faktKorinadimi(g.nimani_qoplaydi) && faktKorinadimi(g.deadline);
+export function grantKorinadimi(g: Pick<GrantKirish, 'nimani_qoplaydi' | 'deadline' | 'katalog_kuzatuv'> | undefined): boolean {
+  return !!g && faktKorinadimi(g.nimani_qoplaydi) && (faktKorinadimi(g.deadline) || g.katalog_kuzatuv === true);
 }
 
 /** "To'liq qoplaydi": faqat `toliq_qoplaydi` fakti tasdiqlangan va qiymati aynan true bo'lsa. */
@@ -83,8 +103,9 @@ export function deadlineSanasi(f: Fakt | undefined): string | null {
   return sanaTogri(f.qiymat) ? f.qiymat : null;
 }
 
-export function grantXulosasi(g: GrantKirish): GrantXulosa {
-  return { slug: g.slug, nom: g.nom, turi: g.turi, davlat: g.davlat, daraja: g.daraja, toliq: toliqQoplaydimi(g), sana: deadlineSanasi(g.deadline) };
+export function grantXulosasi(g: GrantKirish, bugun = toshkentBugun()): GrantXulosa {
+  if (g.yonalishlar?.length) return {slug:g.slug,nom:g.nom,turi:g.turi,davlat:'',daraja:g.daraja,yonalishlar:g.yonalishlar,bugun,toliq:false,kuzatuv:g.yonalishlar.some(r=>r.kuzatuv),sana:null,tolov:'nomalum',qabul:'tekshirilmoqda'};
+  return { slug: g.slug, nom: g.nom, turi: g.turi, davlat: g.davlat, daraja: g.daraja, toliq: toliqQoplaydimi(g), kuzatuv: g.katalog_kuzatuv === true || !faktKorinadimi(g.deadline), sana: deadlineSanasi(g.deadline), tolov: arizaTolovTuri(g.ariza_toifasi, bugun), qabul: qabulHolati(g.qabul_holati, bugun) };
 }
 
 /** Muddat bugunga nisbatan: bugun ham hali "kelajak" (o'tmagan). Sana yo'q bo'lsa "nomalum". */
@@ -93,7 +114,7 @@ export function muddatHolati(sana: string | null, bugun: string): MuddatHolati {
   return kunFarqi(bugun, sana) < 0 ? 'otgan' : 'kelajak';
 }
 
-const DARAJA_MOS: Record<Daraja, readonly DarajaFiltr[]> = { bakalavr: ['bakalavr'], magistr: ['magistr'], ikkalasi: ['bakalavr', 'magistr'] };
+const DARAJA_MOS: Record<Daraja, readonly DarajaFiltr[]> = { bakalavr: ['bakalavr'], magistr: ['magistr'], ikkalasi: ['bakalavr', 'magistr'], phd: ['phd'] };
 
 /** Grant qo'llanmasi sahifasining yo'li (E4): `src/pages/uz/top-admission/grantlar/[slug].astro`. */
 export const qollanmaYoli = (slug: string) => `/uz/top-admission/grantlar/${slug}/`;
@@ -119,20 +140,27 @@ export interface KatalogHolati {
   davlatlar: string[];
   darajalar: DarajaFiltr[];
   toliq: boolean;
+  kuzatuv?: boolean;
+  tolovlar?: TolovTuri[];
+  qabullar?: QabulHolati[];
 }
 
 export const BOSH_HOLAT: KatalogHolati = Object.freeze({ turlar: [], davlatlar: [], darajalar: [], toliq: false }) as KatalogHolati;
 
-export function filtrdanOtadimi(x: Pick<GrantXulosa, 'turi' | 'davlat' | 'daraja' | 'toliq'>, h: KatalogHolati): boolean {
+export function filtrdanOtadimi(x: Pick<GrantXulosa, 'turi' | 'davlat' | 'daraja' | 'toliq' | 'kuzatuv' | 'tolov' | 'qabul' | 'yonalishlar' | 'bugun'>, h: KatalogHolati): boolean {
   if (h.turlar.length && !h.turlar.includes(x.turi)) return false;
+  if (x.yonalishlar?.length) return x.yonalishlar.some(r=>routeMatches(r,h,x.bugun ?? toshkentBugun()));
   if (h.davlatlar.length && !h.davlatlar.includes(x.davlat)) return false;
   if (h.darajalar.length && !h.darajalar.some((d) => DARAJA_MOS[x.daraja].includes(d))) return false;
-  if (h.toliq && !x.toliq) return false;
+  if (h.toliq && (!x.toliq || x.kuzatuv)) return false;
+  if (h.kuzatuv && !x.kuzatuv) return false;
+  if (h.tolovlar?.length && !h.tolovlar.includes(x.tolov ?? 'nomalum')) return false;
+  if (h.qabullar?.length && !h.qabullar.includes(x.qabul ?? 'tekshirilmoqda')) return false;
   return true;
 }
 
 export function filtrBormi(h: KatalogHolati): boolean {
-  return h.turlar.length > 0 || h.davlatlar.length > 0 || h.darajalar.length > 0 || h.toliq;
+  return h.turlar.length > 0 || h.davlatlar.length > 0 || h.darajalar.length > 0 || h.toliq || !!h.kuzatuv || !!h.tolovlar?.length || !!h.qabullar?.length;
 }
 
 const nomTartib = (a: { nom: string }, b: { nom: string }) => a.nom.localeCompare(b.nom, 'uz');
@@ -161,11 +189,16 @@ export function holatniOqi(search: string, davlatSluglar: readonly string[]): Ka
   const tur = royxat(p.get('tur'));
   const d = royxat(p.get('d'));
   const dr = royxat(p.get('dr'));
+  const tolovlar = TOLOV_TURLARI.filter(x => royxat(p.get('tolov')).includes(x));
+  const qabullar = QABUL_HOLATLARI.filter(x => royxat(p.get('qabul')).includes(x));
   return {
     turlar: TURLAR.map((x) => x.id).filter((id) => tur.includes(id)),
     davlatlar: davlatSluglar.filter((s) => d.includes(s)),
     darajalar: DARAJALAR.map((x) => x.id).filter((id) => dr.includes(id)),
     toliq: p.get('toliq') === '1',
+    ...(p.get('kuzatuv') === '1' ? { kuzatuv: true, toliq: false } : {}),
+    ...(tolovlar.length ? { tolovlar } : {}),
+    ...(qabullar.length ? { qabullar } : {}),
   };
 }
 
@@ -177,6 +210,9 @@ export function holatniYoz(h: KatalogHolati, mavjud = ''): string {
   qoy('d', h.davlatlar.join(','));
   qoy('dr', DARAJALAR.map((x) => x.id).filter((id) => h.darajalar.includes(id)).join(','));
   qoy('toliq', h.toliq ? '1' : '');
+  qoy('kuzatuv', h.kuzatuv ? '1' : '');
+  qoy('tolov', TOLOV_TURLARI.filter(x => h.tolovlar?.includes(x)).join(','));
+  qoy('qabul', QABUL_HOLATLARI.filter(x => h.qabullar?.includes(x)).join(','));
   const q = p.toString().replace(/%2C/g, ',');
   return q ? `?${q}` : '';
 }
@@ -219,3 +255,20 @@ export const KORSATISH_QADAMI = 20;
 
 /** Saqlangan grantlar: [{ id: slug }], yangisi birinchi, 200 tagacha (universitet shortlisti bilan bir xil shakl). */
 export const GRANT_SAQLASH_KALIT = 'tayanch:admission-grantlar';
+
+/** Bakalavr (ikkala darajaga ochiq grantlar ham) birinchi, yuqori darajalar alohida. */
+export function katalogGuruh(x: Pick<GrantXulosa, 'daraja' | 'toliq' | 'kuzatuv'>): number {
+  const oliy = x.daraja === 'magistr' || x.daraja === 'phd';
+  return (oliy ? 3 : 0) + (x.kuzatuv ? 1 : x.toliq ? 0 : 2);
+}
+export const KATALOG_GURUH_NOMLARI = [
+  'Bakalavr — toʻliq qoplaydigan grantlar',
+  'Bakalavr — tekshirilmoqda',
+  'Bakalavr — boshqa mavjud grantlar',
+  'Magistratura va doktorantura — toʻliq qoplaydigan grantlar',
+  'Magistratura va doktorantura — tekshirilmoqda',
+  'Magistratura va doktorantura — boshqa mavjud grantlar',
+] as const;
+export function katalogSaralash<T extends Pick<GrantXulosa, 'nom' | 'sana' | 'daraja' | 'toliq' | 'kuzatuv'>>(xlar: readonly T[], bugun: string): T[] {
+  return saralash(xlar, bugun).sort((a,b) => katalogGuruh(a) - katalogGuruh(b));
+}

@@ -12,13 +12,14 @@ export async function track(hodisa: MijozHodisa, props: Record<string, string | 
   try {
     const c = hisobMijoz();
     if (!c) return false;
-    const kalit = metrikaKaliti(hodisa);
+    // SAT Pro taklifi uchun kunlik deduplikatsiya serverda, brauzerda yangi saqlash kaliti yo'q.
+    const kalit = hodisa === 'plan_viewed' ? metrikaKaliti(hodisa) : null;
     let oxirgi: string | null = null;
-    try { oxirgi = sessionStorage.getItem(kalit); } catch { /* xotira yopiq: server cheklovi yetarli */ }
+    try { if (kalit) oxirgi = sessionStorage.getItem(kalit); } catch { /* xotira yopiq: server cheklovi yetarli */ }
     if (!yuborishMumkin(oxirgi, Date.now())) return false;
     const { data: { session } } = await c.auth.getSession();
     if (!session) return false;
-    try { sessionStorage.setItem(kalit, String(Date.now())); } catch { /* xotira yopiq */ }
+    try { if (kalit) sessionStorage.setItem(kalit, String(Date.now())); } catch { /* xotira yopiq */ }
     const { data, error } = await c.rpc('track_event', { p_name: hodisa, p_props: props });
     return !error && data === true;
   } catch {

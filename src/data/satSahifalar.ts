@@ -102,6 +102,15 @@ export const satGuruhlar: SatGuruh[] = [
         tekshirilmagan: ['The review intervals are a Tayanch choice, not an official recommendation.'],
       },
       {
+        qism: 'vosita/offline/',
+        tayyor: true,
+        nomi: 'Offline study pack',
+        tavsif: 'Download three short lessons with original Tayanch practice questions and explanations as one lightweight HTML file. No account or internet needed after downloading.',
+        turi: 'vosita',
+        manbalar: [],
+        tekshirilmagan: ['Original Tayanch practice, not official SAT material. Questions not yet reviewed by the author are individually marked in the file.'],
+      },
+      {
         qism: 'vosita/reyting/',
         tayyor: true,
         nomi: 'Leaderboard',
@@ -123,6 +132,15 @@ export const satGuruhlar: SatGuruh[] = [
         ],
       },
       {
+        qism: 'vosita/duel/',
+        tayyor: true,
+        nomi: 'Live duel',
+        tavsif: 'Invite a study partner to solve three questions on the same clock.',
+        turi: 'vosita',
+        manbalar: [],
+        tekshirilmagan: [],
+      },
+      {
         qism: 'vosita/musobaqa/',
         tayyor: true,
         nomi: 'Contests',
@@ -136,6 +154,24 @@ export const satGuruhlar: SatGuruh[] = [
   {
     nomi: 'Math lessons',
     sahifalar: [
+      {
+        qism: 'vosita/laboratoriya/',
+        tayyor: true,
+        nomi: 'Math lab',
+        tavsif: 'Balance a linear equation and see why each step works.',
+        turi: 'vosita',
+        manbalar: [],
+        tekshirilmagan: [],
+      },
+      {
+        qism: 'vosita/parvoz/',
+        tayyor: true,
+        nomi: 'Flight Lab',
+        tavsif: 'Change a quadratic equation to fly a spacecraft through three rings. Compare your path with your last flight.',
+        turi: 'vosita',
+        manbalar: [],
+        tekshirilmagan: [],
+      },
       {
         qism: 'qollanma/math/hajm/',
         tayyor: true,
@@ -286,6 +322,15 @@ export const satGuruhlar: SatGuruh[] = [
         manbalar: ['CB31', 'CB32', 'CB33', 'CB34', 'CB35'],
         tekshirilmagan: ["The author's experience sections are not written yet.", 'The checklist is a Tayanch recommendation, not an official list.'],
       },
+      {
+        qism: 'kutubxona/',
+        tayyor: true,
+        nomi: 'Kutubxona',
+        tavsif: 'Free official SAT® resources, open-license textbooks and Tayanch materials.',
+        turi: 'qollanma',
+        manbalar: ['CB03', 'CB20', 'CB21', 'DS01'],
+        tekshirilmagan: ['Only free official links, open-license books and Tayanch guides are included.'],
+      },
     ],
   },
   {
@@ -371,16 +416,16 @@ const s = (qism: string) => {
 };
 
 export const satYonGuruhlar: SatYonGuruh[] = [
-  { nomi: 'Practice', qismlar: [{ sahifalar: ['mashq/bank/', 'mashq/mock/', 'mashq/test/', 'mashq/lugat/', 'mashq/kitoblar/'].map(s) }] },
+  { nomi: 'Practice', qismlar: [{ sahifalar: ['mashq/bank/', 'mashq/mock/', 'mashq/test/', 'mashq/lugat/', 'mashq/kitoblar/', 'vosita/offline/'].map(s) }] },
   {
     nomi: 'Learn',
     qismlar: [
-      { nomi: 'Guides', sahifalar: ['qollanma/qayerdan-boshlash/', 'qollanma/math-desmos/', 'qollanma/reading-writing/', 'qollanma/strategiya/', 'qollanma/vaqt/'].map(s) },
-      { nomi: 'Math lessons', sahifalar: ['hajm', 'grafik', 'birlik-aylana', 'statistika'].map((q) => s(`qollanma/math/${q}/`)) },
+      { nomi: 'Guides', sahifalar: ['qollanma/qayerdan-boshlash/', 'qollanma/math-desmos/', 'qollanma/reading-writing/', 'qollanma/strategiya/', 'qollanma/vaqt/', 'kutubxona/'].map(s) },
+      { nomi: 'Math lessons', sahifalar: ['vosita/parvoz/', 'vosita/laboratoriya/', 'qollanma/math/hajm/', 'qollanma/math/grafik/', 'qollanma/math/birlik-aylana/', 'qollanma/math/statistika/'].map(s) },
       { nomi: 'Reading & Writing lessons', sahifalar: ['xatoni-toping', 'dalil', 'otish-sozlari', 'lugat-kontekstda'].map((q) => s(`qollanma/reading-writing/${q}/`)) },
     ],
   },
-  { nomi: 'Progress', qismlar: [{ sahifalar: ['vosita/natijalar/', 'vosita/takrorlash/', 'vosita/rasmiy-testlar/', 'vosita/reyting/', 'vosita/musobaqa/'].map(s) }] },
+  { nomi: 'Progress', qismlar: [{ sahifalar: ['vosita/natijalar/', 'vosita/takrorlash/', 'vosita/rasmiy-testlar/', 'vosita/reyting/', 'vosita/musobaqa/', 'vosita/duel/'].map(s) }] },
   { nomi: 'Plan', qismlar: [{ sahifalar: ['vosita/reja/', 'hisob/maqsad/', 'vosita/ai-tutor/'].map(s) }] },
   { nomi: 'Account', qismlar: [{ sahifalar: ['hisob/profil/', 'hisob/obuna/', 'guruh/', 'hisob/fikr/'].map(s) }] },
 ];

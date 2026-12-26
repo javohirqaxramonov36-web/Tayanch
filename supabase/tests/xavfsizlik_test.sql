@@ -11,14 +11,14 @@ do $$
 declare
   v text;
 begin
-  -- X1. anon: jadval huquqi faqat ochiq katalogda (faol tariflar, tasdiqlangan so'zlar), faqat SELECT.
+  -- X1. anon: jadval huquqi faqat ochiq katalogda (faol tariflar, tasdiqlangan so'zlar, e'lon qilingan musobaqalar), faqat SELECT.
   select string_agg(format('%s:%s', c.relname, p.priv), ', ' order by c.relname, p.priv) into v
   from pg_class c
   join pg_namespace n on n.oid = c.relnamespace
   cross join unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) as p(priv)
   where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm')
     and has_table_privilege('anon', c.oid, p.priv)
-    and format('%s:%s', c.relname, p.priv) not in ('plans:SELECT', 'vocab_words:SELECT');
+    and format('%s:%s', c.relname, p.priv) not in ('plans:SELECT', 'vocab_words:SELECT', 'contests:SELECT');
   if v is not null then raise exception 'FAIL X1 anon kutilmagan jadval huquqi: %', v; end if;
 
   -- X1b. anon: ustun darajasidagi huquq ham yo'q (ruxsat ro'yxatidagi jadvallardan tashqari).
@@ -27,23 +27,25 @@ begin
   join pg_namespace n on n.oid = c.relnamespace
   join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
   where n.nspname = 'public' and c.relkind in ('r', 'p')
-    and c.relname not in ('plans', 'vocab_words')
-    and (has_column_privilege('anon', c.oid, a.attnum, 'SELECT')
+    and ((c.relname not in ('plans', 'vocab_words', 'contests') and has_column_privilege('anon', c.oid, a.attnum, 'SELECT'))
          or has_column_privilege('anon', c.oid, a.attnum, 'INSERT')
          or has_column_privilege('anon', c.oid, a.attnum, 'UPDATE'));
   if v is not null then raise exception 'FAIL X1b anon ustun huquqi: %', v; end if;
-  raise notice 'OK X1 anon: faqat plans va vocab_words SELECT, boshqa jadval/ustun huquqi yo''q';
+  raise notice 'OK X1 anon: faqat plans, vocab_words va contests SELECT, boshqa jadval/ustun huquqi yo''q';
 
-  -- X2. anon: public funksiyalardan faqat kun savoli (event_trigger funksiyalari RPC orqali chaqirilmaydi).
+  -- X2. anon: public funksiyalardan kun savoli va musobaqa jadvali (20261116124750, event_trigger funksiyalari RPC orqali chaqirilmaydi).
   select string_agg(p.proname, ', ' order by p.proname) into v
   from pg_proc p
   join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public'
     and p.prorettype <> 'pg_catalog.event_trigger'::regtype
     and has_function_privilege('anon', p.oid, 'EXECUTE')
-    and p.proname not in ('daily_question_public', 'check_daily_answer');
+    and p.oid not in ('public.daily_question_public()'::regprocedure,
+                      'public.check_daily_answer(uuid,text)'::regprocedure,
+                      'public.contest_list()'::regprocedure,
+                      'public.ielts_mock_start(text,text,uuid,uuid)'::regprocedure);
   if v is not null then raise exception 'FAIL X2 anon kutilmagan RPC: %', v; end if;
-  raise notice 'OK X2 anon RPC: faqat daily_question_public va check_daily_answer';
+  raise notice 'OK X2 anon RPC: faqat daily_question_public, check_daily_answer, contest_list, ielts_mock_start';
 
   -- X3. authenticated: admin va to'lov holatini yozuvchi funksiyalar faqat service_role uchun.
   select string_agg(p.proname, ', ' order by p.proname) into v
@@ -51,7 +53,7 @@ begin
   join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public'
     and (p.proname like 'admin\_%' or p.proname in
-         ('payment_create', 'payment_set_invoice', 'payment_apply_event', 'payment_pending_stale'))
+         ('payment_create', 'payment_set_invoice', 'payment_apply_event', 'payment_pending_stale', 'speaking_begin', 'speaking_finish'))
     and (has_function_privilege('authenticated', p.oid, 'EXECUTE') or has_function_privilege('anon', p.oid, 'EXECUTE'));
   if v is not null then raise exception 'FAIL X3 admin/to''lov funksiyasi ochiq: %', v; end if;
   raise notice 'OK X3 admin_* va payment_create/set_invoice/apply_event/pending_stale: anon va authenticated chaqira olmaydi';
@@ -59,7 +61,7 @@ begin
   -- X4. authenticated: server yozadigan jadvallarga to'g'ridan-to'g'ri yozuv yo'q.
   select string_agg(format('%s:%s', t.nom, p.priv), ', ') into v
   from unnest(array['questions', 'plans', 'payments', 'subscriptions', 'payment_events', 'usage_counters',
-                    'audit_log', 'daily_picks', 'practice_sessions', 'session_questions', 'vocab_words']) as t(nom)
+                    'audit_log', 'daily_picks', 'practice_sessions', 'session_questions', 'vocab_words', 'contests', 'contest_entries', 'contest_questions']) as t(nom)
   cross join unnest(array['INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) as p(priv)
   where to_regclass('public.' || t.nom) is not null
     and has_table_privilege('authenticated', ('public.' || t.nom)::regclass, p.priv);

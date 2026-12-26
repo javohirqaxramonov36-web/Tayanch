@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../lib/jsonSkript';
 // Lug'at (P15): Library, Flashcards, Quizzes, My Words. Dizayn: Tayanch-SAT-dizayn.md, "Lug'at" ekrani (karta saqlangan).
 // So'zlar: Supabase vocab_words (tasdiqlangan, muallif CSV dan yuklaydi: scripts/lugat-import.mjs). Baza bo'sh yoki
 // ulanmasa: satNamuna.ts dagi namuna kartalar ("Sample").
@@ -40,7 +41,7 @@ const ogohSvg = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 
   progressNomi="Today's cards"
   yol={['Reading']}
 >
-  <script type="application/json" id="namuna-data" set:html={JSON.stringify(namuna)} />
+  <script type="application/json" id="namuna-data" set:html={jsonSkript(namuna)} />
 
   <h1 class="ekranda-yoq">Vocabulary</h1>
   <div class="lugat-sahifa sat sat--fonsiz" id="lugat" data-holat="yuklanmoqda" data-tarif={yol('/uz/sat/hisob/obuna/')} data-sahifa={yol('/uz/sat/mashq/lugat/')}>

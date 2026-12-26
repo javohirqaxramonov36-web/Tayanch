@@ -15,8 +15,12 @@ pp.ATTEMPTS = 6
 buf = io.BytesIO()
 with zipfile.ZipFile(buf, 'w') as z:
     z.writestr('katalog.json', '[]')
-    z.writestr('tests/01-mock-01.json', json.dumps({'x': 'y' * 300000}))  # ~300 KB, compressible
-    z.writestr('media/' + 'a' * 24 + '.png', os.urandom(400000))          # incompressible
+    z.writestr('tests/01-mock-01.json', json.dumps({
+        'image': '/ielts-mock/media/' + 'a' * 24 + '.png',
+        'x': 'y' * 300000,
+    }))
+    z.writestr('media/' + 'a' * 24 + '.png', os.urandom(400000))
+    z.writestr('media/' + 'b' * 24 + '.m4a', b'unreferenced')
 DATA = buf.getvalue()
 SHA = hashlib.sha256(DATA).hexdigest()
 state = {'requests': 0, 'drop_first': True, 'ranges': []}
@@ -60,6 +64,8 @@ ok = lambda c, m: print(('PASS ' if c else 'FAIL ') + m) or (c or sys.exit(1))
 # 1. No cache, connection dropped once: resumes with Range, output staged.
 pp.load(None, root / 'out1')
 ok((root / 'out1/katalog.json').exists(), 'no cache: staged after dropped connection')
+ok((root / 'out1/media' / ('a' * 24 + '.png')).exists(), 'referenced media stays in the package')
+ok(not (root / 'out1/media' / ('b' * 24 + '.m4a')).exists(), 'unreferenced media is excluded')
 ok(state['requests'] == 2 and state['ranges'][1] is not None, f'resumed with Range ({state["ranges"]})')
 
 # 2. Cache: first run downloads (with a drop), stale tag files pruned.

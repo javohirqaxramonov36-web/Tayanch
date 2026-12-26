@@ -69,8 +69,8 @@ export function obunaHolati(yozuvlar: readonly ObunaYozuv[], hozir: Date, planKo
   return { tur: 'hech', planKod: null, tugash: null, qolganKun: null };
 }
 
-export const sanaYozuv = (d: Date) =>
-  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TOSHKENT });
+export const sanaYozuv = (d: Date, til: 'en' | 'uz' = 'en') =>
+  d.toLocaleDateString(til === 'uz' ? 'uz-UZ' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TOSHKENT });
 
 export interface Eslatma {
   sarlavha: string;
@@ -78,9 +78,16 @@ export interface Eslatma {
 }
 
 /** Sahifa tepasidagi eslatma. faol (> eslatmaKun) va hech: eslatma yo'q. */
-export function eslatma(h: ObunaHolat, planNomi: string): Eslatma | null {
+export function eslatma(h: ObunaHolat, planNomi: string, til: 'en' | 'uz' = 'en'): Eslatma | null {
   if (h.tur === 'tugayapti' && h.tugash && h.qolganKun !== null) {
-    const sana = sanaYozuv(h.tugash);
+    const sana = sanaYozuv(h.tugash, til);
+    if (til === 'uz') {
+      const qoldi = h.qolganKun === 0 ? 'bugun tugaydi' : `${h.qolganKun} kundan keyin tugaydi`;
+      return {
+        sarlavha: `${planNomi} obunangiz ${qoldi}`,
+        matn: `Obuna ${sana} gacha faol. Hozir uzaytirsangiz, yangi davr amaldagi davr tugagach boshlanadi.`,
+      };
+    }
     const qachon = h.qolganKun === 0 ? 'today' : h.qolganKun === 1 ? 'tomorrow' : `in ${h.qolganKun} days`;
     return {
       sarlavha: `Your ${planNomi} plan ends ${qachon}`,
@@ -88,6 +95,10 @@ export function eslatma(h: ObunaHolat, planNomi: string): Eslatma | null {
     };
   }
   if (h.tur === 'tugagan' && h.tugash) {
+    if (til === 'uz') return {
+      sarlavha: `${planNomi} obunangiz ${sanaYozuv(h.tugash, til)} kuni tugadi`,
+      matn: 'Hisobingiz bepul tarifga qaytdi. Javoblaringiz, xatolar daftari, rejangiz va natijalar tarixi saqlandi.',
+    };
     return {
       sarlavha: `Your ${planNomi} plan ended on ${sanaYozuv(h.tugash)}`,
       matn: 'You are on Free now. Your answers, mistake log, study plan and history are kept. You can extend at any time.',
@@ -114,19 +125,21 @@ export function freeCheklovlari(
   bayroqNomi: Record<string, string>,
   kvotaNomi: Record<string, string>,
   bayroqmi: (s: string) => boolean,
+  til: 'en' | 'uz' = 'en',
 ): string[] {
   const royxat: string[] = [];
   const freeB = new Set(Array.isArray(free?.features) ? free.features.filter((f): f is string => typeof f === 'string') : []);
   if (Array.isArray(pullik?.features)) {
     for (const f of pullik.features) {
-      if (typeof f === 'string' && bayroqmi(f) && !freeB.has(f) && bayroqNomi[f]) royxat.push(`${bayroqNomi[f]}: not included`);
+      if (typeof f === 'string' && bayroqmi(f) && !freeB.has(f) && bayroqNomi[f]) royxat.push(`${bayroqNomi[f]}${til === 'uz' ? ' — tarifga kirmaydi' : ': not included'}`);
     }
   }
   if (obyekt(free?.limits)) {
     for (const [kalit, q] of Object.entries(free.limits)) {
       if (!obyekt(q) || typeof q.max !== 'number') continue;
       const nomi = kvotaNomi[kalit] ?? kalit;
-      royxat.push(`${nomi}: up to ${q.max} per ${q.per === 'month' ? 'month' : 'day'}`);
+      if (til === 'uz') royxat.push(`${nomi} — ${q.per === 'month' ? 'oyiga' : 'kuniga'} ${q.max} tagacha`);
+      else royxat.push(`${nomi}: up to ${q.max} per ${q.per === 'month' ? 'month' : 'day'}`);
     }
   }
   return royxat;

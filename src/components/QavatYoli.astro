@@ -3,7 +3,7 @@
 // Qavat kirish sahifasida chiqmaydi: u yerda yo'l faqat sahifaning o'zini takrorlardi (2026-11-19).
 import { joriyQavat, qavatI } from '../data/qavatlar';
 import { yol } from '../lib/yol';
-import { matn, qavatHolatMatni, yolTili } from '../data/umumiyMatn';
+import { matn, qavatHolatMatni, satSavdoYolimi, yolTili } from '../data/umumiyMatn';
 import { faylManzili } from '../lib/navigator/yolXaritasi';
 import { satYonGuruhlar } from '../data/satSahifalar';
 
@@ -31,13 +31,13 @@ const satBandlar = (() => {
   }
   return undefined;
 })();
-const bandlar = satBandlar ?? berilgan;
+const bandlar = satSavdoYolimi(pathname) ? berilgan : satBandlar ?? berilgan;
 const q = qavatI(n);
 const qavatManzili = yol(q.manzil);
 const qavatKirishi = pathname === qavatManzili;
 const til = yolTili(pathname);
 const M = matn[til];
-const qavatNomi = q.nomi;
+const qavatNomi = satSavdoYolimi(pathname) ? 'SAT' : q.nomi;
 const iz = bandlar.filter(Boolean).join(' › ');
 const qoralama = q.holat === 'qoralama' ? qavatHolatMatni(q.holat, til) : undefined;
 const otaManzil = ota ?? Object.keys(import.meta.glob('/src/pages/uz/**/index.astro', { query: '?raw', import: 'default' }))

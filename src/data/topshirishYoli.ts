@@ -130,11 +130,13 @@ export const YOLLAR: Record<string, Yol> = {
   hungary: {
     id: 'hungary', nomi: 'Stipendium Hungaricum', kod: 'UZ → HU', ikonka: 'yulduz',
     tavsif: 'Vengriya hukumatining hamkor davlatlar uchun stipendiyasi.',
-    qadamlar: ["Rasmiy e'lonni kuting", 'Dasturni tanlang', 'Onlayn ariza', 'Yuboruvchi tashkilot (sending partner) jarayoni'],
+    qadamlar: ["2027/28 rasmiy e’lon va mahalliy muddatni tekshiring", 'Dasturni tanlang', 'Onlayn ariza', 'Yuboruvchi tashkilot (sending partner) jarayoni'],
     faktlar: [
       { matn: "O'zbekiston hamkor davlatlar ro'yxatida bor.", manbaId: 'SH01' },
+      { matn: '2027/28 umumiy DreamApply ariza muddati 1-fevral 2027 gacha uzaytirildi.', manbaId: 'SH02' },
+      { matn: 'O‘zbekistonning dastlabki e’lonida 15-yanvar 2027 soat 18:00 (Toshkent); mahalliy uzaytirish tasdiqlanmagan. Bu sanani xavfsiz chegara deb oling.', manbaId: 'SH03' },
     ],
-    tekshirilmagan: ["2027/28 e'loni va muddati (hali chiqmagan)", "O'zbekiston uchun ochiq darajalar", 'Sending partner talablari'],
+    tekshirilmagan: ["O‘zbekiston uchun mahalliy uzaytirish", "O‘zbekiston uchun aniq dasturlar va Sending Partner talablari"],
   },
   eyuf: {
     id: 'eyuf', nomi: 'El-yurt umidi', kod: 'UZ', ikonka: 'qalpoq',

@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../lib/jsonSkript';
 // 30 kunlik IELTS rejasi. Dizayn: Tayanch-IELTS-dizayn.md, "Reja", "RejaTelefon", "RejaHolatlar".
 // Uch savol bittadan; eng qiyin bo'limga 30 kundan 12 tasi, har hafta oxiri takrorlash, 29–30: rasmiy namuna va tahlil.
 // Holat faqat shu brauzerda: tayanch:ielts-reja. Ball ham, band ham yo'q.
@@ -19,7 +20,7 @@ const ikonkalar = {
   bolim="ielts"
   holat="chop-etilgan"
 >
-  <script type="application/json" id="reja-sozlama" set:html={JSON.stringify({ kalit: KALIT_IELTS_REJA, ikonkalar })} />
+  <script type="application/json" id="reja-sozlama" set:html={jsonSkript({ kalit: KALIT_IELTS_REJA, ikonkalar })} />
   <div class="ichki reja">
     <header class="bosh">
       <p class="ustki-kok">Tool</p>
@@ -139,7 +140,17 @@ const ikonkalar = {
       b.setAttribute('aria-checked', String(tanlov === m));
       b.tabIndex = tanlov === m || (!tanlov && m === q.v[0]) ? 0 : -1;
       b.textContent = m;
-      b.addEventListener('click', () => { javob = { ...javob, [q.key]: m }; savolChiz(); (v.querySelector('[aria-checked="true"]') as HTMLElement).focus(); });
+      b.addEventListener('click', () => {
+        javob = { ...javob, [q.key]: m };
+        // Joriy savol o'zgarmadi: radio tugmalarni qayta yaratmasdan holatini yangilaymiz.
+        v.querySelectorAll<HTMLButtonElement>('button').forEach((x) => {
+          const tanlandi = x === b;
+          x.setAttribute('aria-checked', String(tanlandi));
+          x.tabIndex = tanlandi ? 0 : -1;
+        });
+        keyingi.disabled = false;
+        b.focus();
+      });
       v.append(b);
     });
     const keyingi = $<HTMLButtonElement>('keyingi');

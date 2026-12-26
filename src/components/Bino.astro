@@ -12,7 +12,7 @@ interface Props {
 const { aktiv = 1, class: klass } = Astro.props;
 
 // DS FLOORS kalitlari (gradient ranglari --color-floor-<key>-500)
-const KALIT = ['navigator', 'admission', 'sat', 'ielts', 'eyuf', 'ai'] as const;
+const KALIT = ['navigator', 'admission', 'sat', 'ielts', 'eyuf', 'ai', 'nutq'] as const;
 
 const cxm = 130, a = 100, b = 50, h = 36, pitch = 44, base = 330;
 const P = (pts: number[][]) => pts.map((p) => p.join(',')).join(' ');

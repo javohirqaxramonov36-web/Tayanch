@@ -1,0 +1,28 @@
+---
+import HisobKarta from '../../../../../../components/hisob/HisobKarta.astro';
+import { ieltsPro } from '../../../../../../data/ielts/pro';
+import { yol } from '../../../../../../lib/yol';
+---
+<HisobKarta sahifa={{ nomi: 'IELTS Pro to‘lovi', tavsif: 'IELTS Pro to‘lovining inPAY holati.' }}>
+  <div class="hisob-karta t-shisha t-shisha--zich natija" data-ielts-tolov>
+    <p role="status" data-holat>To‘lov tekshirilmoqda…</p>
+    <div class="amallar">
+      <a class="t-tugma" href={yol('/uz/hisob/kirish/')} data-kirish hidden>Hisobga kirish</a>
+      <a class="t-tugma" href={yol(ieltsPro.tahlilYoli)} data-tahlil hidden>Tahlilga o‘tish</a>
+      <button type="button" class="t-tugma" data-qayta hidden>Qayta tekshirish</button>
+      <a class="t-tugma t-tugma--ikkinchi" href={yol(ieltsPro.obunaYoli)}>Obunaga qaytish</a>
+    </div>
+  </div>
+</HisobKarta>
+<script>
+  import { ieltsTolovniTekshir } from '../../../../../../lib/ielts/proTolovNatija';
+  const root = document.querySelector<HTMLElement>('[data-ielts-tolov]');
+  if (root) ieltsTolovniTekshir(root);
+</script>
+
+<style>
+  .natija { display: grid; gap: var(--space-4); }
+  .natija p { margin: 0; }
+  .natija [hidden] { display: none; }
+  .amallar { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+</style>

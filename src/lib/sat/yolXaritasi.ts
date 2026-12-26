@@ -71,7 +71,7 @@ export function bosqichMatnlari(j: Javoblar, bugun: string): Record<string, stri
   } else if (j.daraja === 'haqiqiy') {
     diagnostika.push('Your real SAT® score report is your starting point. For question-by-question detail, also take a Bluebook practice test: after it, My Practice shows every question.');
   } else {
-    diagnostika.push('In the Bluebook app, open Practice and Prepare and take a full-length practice test. Do not study for it first: the score is only your starting point.');
+    diagnostika.push('In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.');
   }
   if (j.soat === 'kam') {
     diagnostika.push('Short on time? Bluebook lets you pause a practice test and come back later, but College Board recommends taking at least one in one sitting, like test day.');

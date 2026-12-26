@@ -9,8 +9,11 @@ export type Til = 'uz' | 'en';
 /** Bo'lim tili: SAT va IELTS inglizcha, qolganlari o'zbekcha */
 export const bolimTili = (bolim: BolimSlug | 'umumiy'): Til => (bolim === 'sat' || bolim === 'ielts' ? 'en' : 'uz');
 
+export const satSavdoYolimi = (pathname: string): boolean =>
+  /\/uz\/sat\/hisob\/(obuna|tolov-natija)\/?$/.test(pathname);
+
 /** Sahifa manzilidan til (base bilan ham ishlaydi): /uz/sat/..., /uz/ielts/... -> en */
-export const yolTili = (pathname: string): Til => (/\/uz\/(sat|ielts)(\/|$)/.test(pathname) ? 'en' : 'uz');
+export const yolTili = (pathname: string): Til => (!satSavdoYolimi(pathname) && /\/uz\/(sat|ielts)(\/|$)/.test(pathname) ? 'en' : 'uz');
 
 const uz = {
   otish: "Asosiy matnga oʻtish",

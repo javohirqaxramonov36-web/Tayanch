@@ -2,7 +2,7 @@
 // Asosiy cheklov serverda (private.track: soatiga 60, plan_viewed 10 daqiqada 1); bu faqat ortiqcha so'rovni kamaytiradi.
 
 /** Brauzer track_event orqali yubora oladigan hodisalar. Qolganlari serverda trigger bilan yoziladi. */
-export type MijozHodisa = 'plan_viewed';
+export type MijozHodisa = 'plan_viewed' | 'sat_pro_offer_viewed';
 
 /** Bir hodisa bir oynada (sessionStorage) shuncha vaqtda ko'pi bilan bir marta yuboriladi. */
 export const METRIKA_OYNA_MS = 10 * 60 * 1000;

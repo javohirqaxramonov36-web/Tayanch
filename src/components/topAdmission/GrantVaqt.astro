@@ -1,0 +1,10 @@
+---
+import { detailVaqt, detailVaqtPayload, type DetailVaqt } from '../../lib/topAdmission/grantDetailVaqt';
+interface Props { value: DetailVaqt; today: string; class?: string }
+const { value, today, class: sinf } = Astro.props;
+const state = detailVaqt(value, today);
+const payload = Buffer.from(JSON.stringify(detailVaqtPayload(value)), 'utf8').toString('base64');
+---
+<span class={sinf} data-grant-vaqt={payload} hidden={state.hidden}>{state.text}</span>
+
+<style>span[hidden] { display: none !important; }</style>

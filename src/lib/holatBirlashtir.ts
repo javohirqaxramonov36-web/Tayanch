@@ -16,6 +16,7 @@ export const SINXRON_KALITLAR = [
   'tayanch:admission-shortlist',
   // Top Admission saqlangan grantlar (audit 2026-11-24): [{ id: slug }], src/lib/topAdmission/grantKatalog.ts
   'tayanch:admission-grantlar',
+  'tayanch:admission-tracker:v1',
   // IELTS paneli: mock natijalari [{ k, d, ... }], src/lib/ielts/mock/panel.ts (pleyer.js yozadi)
   'tayanch:ielts-natijalar',
   // AI Academy progressi: { versiya, darslar, kunlar }, src/lib/ai-academy/progress.ts (ADR 007)
@@ -136,6 +137,7 @@ const SHAKLLAR: Record<SinxronKalit, Shakl> = {
   'tayanch:admission-shortlist': royxat(200),
   // tayanch:admission-grantlar: [{ id: slug }], yangisi birinchi, 200 tagacha (shortlist bilan bir xil shakl)
   'tayanch:admission-grantlar': royxat(200),
+  'tayanch:admission-tracker:v1': royxat(51),
   // tayanch:ielts-natijalar: MockNatija[] (panel.ts), yozuv id = k (urinish kaliti), 100 tagacha (NATIJA_CHEGARA)
   'tayanch:ielts-natijalar': natijalarShakl(100),
   // tayanch:sat-reja: bitta obyekt yoki yo'q → bitta yozuv "reja"

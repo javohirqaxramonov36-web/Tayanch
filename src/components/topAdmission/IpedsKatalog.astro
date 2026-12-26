@@ -1,0 +1,96 @@
+---
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { yol } from '../../lib/yol';
+const mavjud = existsSync(resolve('public/data/ipeds-directory.json'));
+const manba = 'https://nces.ed.gov/ipeds/datacenter/DataFiles.aspx?gotoReportId=7&year=2024';
+---
+<section class="ipeds" data-ipeds data-url={yol('/data/ipeds-directory.json')} aria-labelledby="ipeds-sarlavha">
+  <h2 id="ipeds-sarlavha">AQSH ochiq universitet katalogi</h2>
+  <p>NCES IPEDS 2024 katalogi: ta’lim muassasalari va o‘sha davrda berilgan sayt hamda ariza havolalari.</p>
+  <p class="sust">Bu tarixiy katalog. Hozirgi ariza talablari, to‘lovlari yoki grant holatini tasdiqlamaydi. Havolalar o‘zgargan bo‘lishi mumkin. <a href={manba}>Rasmiy manba</a>.</p>
+  {mavjud ? (
+    <details data-ipeds-details>
+      <summary>Katalogdan qidirish</summary>
+      <div class="ipeds-filtr" hidden data-ipeds-filter>
+        <label>Muassasa nomi, shahar yoki shtat<input type="search" data-ipeds-query placeholder="Universitet nomi..." /></label>
+        <p class="sust" role="status" data-ipeds-status></p>
+        <ul class="ipeds-list" data-ipeds-list></ul>
+        <div class="ipeds-buttons"><button type="button" data-ipeds-prev disabled>Oldingi</button><button type="button" data-ipeds-next disabled>Keyingi</button></div>
+      </div>
+      <p role="status" data-ipeds-load>Ma’lumotlar ochilganda yuklanadi.</p>
+      <noscript>Qidirish uchun JavaScript kerak. Rasmiy manba orqali katalogni oching.</noscript>
+    </details>
+  ) : <p class="sust">IPEDS ma’lumotlari hali Tayanchga yuklanmagan. Hozircha rasmiy manbadan foydalaning.</p>}
+</section>
+<script>
+  type Item = {id:string;nom:string;shahar:string;shtat:string;sayt:string|null;ariza:string|null};
+  const root = document.querySelector<HTMLElement>('[data-ipeds]');
+  const details = root?.querySelector<HTMLDetailsElement>('[data-ipeds-details]');
+  if (root && details) {
+    const filter = root.querySelector<HTMLElement>('[data-ipeds-filter]')!;
+    const load = root.querySelector<HTMLElement>('[data-ipeds-load]')!;
+    const query = root.querySelector<HTMLInputElement>('[data-ipeds-query]')!;
+    const status = root.querySelector<HTMLElement>('[data-ipeds-status]')!;
+    const list = root.querySelector<HTMLUListElement>('[data-ipeds-list]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-ipeds-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-ipeds-next]')!;
+    let items: Item[] = [], loading = false, loaded = false, page = 0, date = '';
+    const size = 20;
+    const addr = (url: string | null) => {
+      try { const u = new URL(url ?? ''); return ['https:', 'http:'].includes(u.protocol) && !u.username && !u.password ? u.href : null; } catch { return null; }
+    };
+    function render() {
+      const q = query.value.trim().toLocaleLowerCase();
+      const matches = items.filter(x => [x.nom,x.shahar,x.shtat].join(' ').toLocaleLowerCase().includes(q));
+      const pages = Math.max(1,Math.ceil(matches.length/size));
+      page = Math.max(0,Math.min(page,pages-1));
+      status.textContent = matches.length + ' ta muassasa · Sahifa ' + (page+1) + '/' + pages + ' · Yuklangan: ' + date;
+      list.replaceChildren();
+      for (const item of matches.slice(page*size,(page+1)*size)) {
+        const li = document.createElement('li');
+        const name = document.createElement('strong'); name.textContent = item.nom; li.append(name);
+        const location = document.createElement('span'); location.textContent = [item.shahar,item.shtat].filter(Boolean).join(', '); li.append(location);
+        const links = document.createElement('div');
+        for (const [url,label] of [[item.sayt,'Muassasa sayti'],[item.ariza,'Ariza havolasi']] as const) {
+          const href = addr(url); if (!href) continue;
+          const a = document.createElement('a'); a.href=href; a.textContent=label; a.rel='noopener'; links.append(a);
+        }
+        li.append(links); list.append(li);
+      }
+      if (!matches.length) { const li=document.createElement('li'); li.textContent='Muassasa topilmadi.'; list.append(li); }
+      prev.disabled = page===0; next.disabled = page>=pages-1;
+    }
+    details.addEventListener('toggle', async () => {
+      if (!details.open || loading || loaded) return;
+      loading=true; load.textContent='Katalog yuklanmoqda…';
+      try {
+        const response=await fetch(root.dataset.url!);
+        if (!response.ok) throw Error('fetch');
+        const data=await response.json();
+        if (data.yil!==2024 || !Array.isArray(data.universitetlar) || data.universitetlar.length<1000) throw Error('schema');
+        items=data.universitetlar; date=data.yuklangan_sana; loaded=true; filter.hidden=false; load.hidden=true; render();
+      } catch { load.textContent='Katalog yuklanmadi. Qayta oching yoki rasmiy manbadan foydalaning.'; }
+      finally {loading=false;}
+    });
+    query.addEventListener('input',()=>{page=0;render();});
+    prev.addEventListener('click',()=>{page--;render();});
+    next.addEventListener('click',()=>{page++;render();});
+  }
+</script>
+<style>
+  .ipeds { display:grid; gap:var(--space-3); padding:var(--space-4); border:var(--border-width-1) solid var(--color-adm-line); border-radius:var(--radius-lg); background:var(--color-adm-surface); }
+  h2 { margin:0; font-size:var(--text-adm-h2-size); line-height:var(--text-adm-h2-lh); }
+  .sust { font-size:var(--text-small-size); color:var(--color-adm-text-muted); }
+  summary { cursor:pointer; min-height:var(--control-height-md); font-weight:var(--font-weight-semibold); }
+  .ipeds-filtr {display:grid;gap:var(--space-3);}
+  .ipeds [hidden] {display:none!important;}
+  label {display:grid;gap:var(--space-1);}
+  input,button {font:inherit;color:var(--color-adm-text);background:var(--color-adm-surface);min-height:var(--control-height-md);border:var(--border-width-1) solid var(--color-adm-line-strong);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);}
+  input {width:100%;min-width:0;}
+  .ipeds-list {list-style:none;padding:0;margin:0;display:grid;gap:var(--space-2);}
+  .ipeds-list :global(li) {display:grid;gap:var(--space-1);padding:var(--space-3);border:var(--border-width-1) solid var(--color-adm-line);border-radius:var(--radius-md);overflow-wrap:anywhere;}
+  .ipeds-list :global(li div),.ipeds-buttons {display:flex;gap:var(--space-3);flex-wrap:wrap;}
+  .ipeds-list :global(a) {min-height:var(--control-height-md);display:inline-flex;align-items:center;}
+  button:disabled {opacity:0.6;cursor:default;}
+</style>

@@ -9,6 +9,7 @@ import { kursTavsiyaYollari } from '../../../../../../lib/sat/kursKatalog';
 import SatFokus from '../../../../../../layouts/SatFokus.astro';
 import SatSavol from '../../../../../../components/sat/SatSavol.astro';
 import MockUslub from '../../../../../../components/sat/MockUslub.astro';
+import MockProTahlil from '../../../../../../components/sat/MockProTahlil.astro';
 import ManbaBlok from '../../../../../../components/ManbaBlok.astro';
 import DesmosHavola from '../../../../../../components/sat/DesmosHavola.astro';
 import { ichkiSahifa } from '../../../../../../data/satSahifalar';
@@ -156,6 +157,7 @@ const IK = {
     </section>
 
     <section class="mk-natija" id="natija" hidden aria-labelledby="natija-h"></section>
+    <MockProTahlil />
 
     <div class="mk-manbalar">
       <ManbaBlok
@@ -279,6 +281,7 @@ const IK = {
 <script>
   import { kursBogliqlar, tavsiyaKursYoli, type KursTavsiyaMavzu } from '../../../../../../lib/sat/kursTavsiya';
   import { hisobMijoz } from '../../../../../../lib/hisob';
+  import { mockProPanelniUla } from '../../../../../../lib/sat/mockProPanel';
   import { belgiQosh, izohQoy, belgiOchir, belgiParchasi, tanlovOraligi, belgilarniChiz, IZOH_MAKS } from '../../../../../../lib/sat/mockBelgi';
   import { yol } from '../../../../../../lib/yol';
   import { keyingiQadam, konikmaBankRef, vaqtMatni as ortachaMatni, type KeyingiQadam } from '../../../../../../lib/sat/keyingiQadam';
@@ -860,6 +863,9 @@ const IK = {
     const kq = keyingiQadam(N.questions);
     quti.append(keyingiQadamBolimi(kq, otilgan));
 
+    const proPanel = $<HTMLTemplateElement>('mk-pro-qolip').content.firstElementChild!.cloneNode(true) as HTMLElement;
+    quti.append(proPanel);
+
     // P31: adaptive-style 2-modul izohi (faqat oson / qiyin tarmoqda; imtihon davomida ko'rsatilmaydi).
     const izohlar = (['rw', 'math'] as const).map((b) => tarmoqIzohi(b, N.adaptive?.[b])).filter((x): x is string => !!x);
     if (izohlar.length) {
@@ -963,6 +969,7 @@ const IK = {
 
     korsat('natija');
     h1.focus();
+    mockProPanelniUla(proPanel, () => api!.proTahlil(N.attempt_id), !qidiruv);
   }
 
   /** "Your next step": eng zaif 1–3 ko'nikma (qoida src/lib/sat/keyingiQadam.ts), bank va reja havolalari. */
@@ -1454,6 +1461,7 @@ const IK = {
       topshir: (a, modul) => rpc('mock_submit_module', { p_attempt: a, p_module: modul }),
       toxtat: (a) => rpc('mock_abandon', { p_attempt: a }),
       natija: (a) => rpc('get_mock_result', { p_attempt: a }),
+      proTahlil: (a) => rpc('get_mock_pro_analysis', { p_attempt: a }),
       navbatgaQosh: async (qid) => { await rpc('add_to_review', { p_question: qid }); },
       sabab: async (qid, tag) => {
         const { error } = await c.from('review_queue').update({ reason_tag: tag }).eq('question_id', qid);

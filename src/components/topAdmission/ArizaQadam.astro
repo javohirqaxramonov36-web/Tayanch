@@ -1,0 +1,105 @@
+---
+import Fakt from './Fakt.astro';
+import GrantVaqt from './GrantVaqt.astro';
+import { safeOfficialUrl, officialAdmissionLinks, officialLinkLabel } from '../../lib/topAdmission/admissionOfficialLinks';
+import { tasdiqFaktlar } from '../../lib/topAdmission/arizaQadam';
+import { type QabulSikli } from '../../lib/topAdmission/arizaHolati';
+import { sanaMatni, type Fakt as FaktT } from '../../lib/topAdmission/fakt';
+import { type GrantYonalish } from '../../lib/topAdmission/grantYonalish';
+import { DARAJA_MATNI, type Daraja } from '../../lib/topAdmission/grantKatalog';
+import { yol } from '../../lib/yol';
+
+interface Props {
+  slug: string;
+  daraja: Daraja;
+  today: string;
+  deadline?: FaktT;
+  universityDeadline?: FaktT;
+  fee?: FaktT;
+  grant?: QabulSikli;
+  university?: QabulSikli;
+  watch?: boolean;
+  requirements: FaktT[];
+  documents: FaktT[];
+  routes: GrantYonalish[];
+  source: string;
+  links: {nom:string;url:string}[];
+}
+const p = Astro.props;
+const grantMulti = !!p.grant?.keyingi?.length;
+const universityMulti = !!p.university?.keyingi?.length;
+const requirements = tasdiqFaktlar(p.requirements,p.today);
+const documents = tasdiqFaktlar(p.documents,p.today);
+const dates = tasdiqFaktlar([p.deadline],p.today);
+const universityDate = tasdiqFaktlar([p.universityDeadline ?? p.university?.yakuni],p.today)[0];
+const links = officialAdmissionLinks(p.slug,p.source,p.links);
+const format = (v: FaktT['qiymat']) => typeof v === 'string' ? sanaMatni(v) : String(v ?? '');
+---
+<section id="ariza-qadam" class="adm-karta aq" aria-labelledby="aq-h">
+  <div class="aq-bosh">
+    <p class="adm-eyebrow">Amaliy yoʻl</p>
+    <h2 id="aq-h" class="adm-h2">Arizani nimadan boshlayman?</h2>
+    <p>Bu shaxsiy moslik bahosi emas. Rasmiy talablarni oʻzingiz bilan solishtiring; qabul yoki grant kafolatlanmaydi.</p>
+  </div>
+  {p.routes.length ? <>
+    <p>Avval aniq yoʻnalishni tanlang. Bir yoʻnalishning talabi yoki sanasi boshqasiga tegishli emas.</p>
+    <div class="aq-yonalishlar">
+      {p.routes.map(r => <article class="aq-blok">
+        <h3>{r.nom}</h3>
+        <p>{DARAJA_MATNI[r.daraja]} · <GrantVaqt value={{kind:"routeFee",route:r}} today={p.today}/></p>
+        <dl class="aq-route-dates">
+          {([{label:'Grant qabuli',cycle:r.grant_qabuli},{label:'Universitet qabuli',cycle:r.universitet_qabuli},{label:'Nominatsiya',cycle:r.nominatsiya}]).map(({label,cycle}) => <div><dt>{label}</dt>
+            <dd><strong><GrantVaqt value={{kind:"intake",cycle}} today={p.today}/></strong>{tasdiqFaktlar([cycle?.yakuni],p.today).length > 0 && <><span> · Koʻrsatilgan yakuni: </span><Fakt fakt={cycle?.yakuni} format={format}/> <GrantVaqt value={{kind:"dateReview",fact:cycle?.yakuni}} today={p.today}/></>}</dd>
+          </div>)}
+        </dl>
+        <p><GrantVaqt value={{kind:"guidance",input:{grant:r.grant_qabuli,university:r.universitet_qabuli,nomination:r.nominatsiya,watch:r.kuzatuv}}} today={p.today}/></p>
+        <div class="aq-tugmalar">
+          <a href={`#yonalish-${r.slug}`}>Yoʻnalish talablari va muddatlari</a>
+          {r.ariza_havola && safeOfficialUrl(r.ariza_havola) && <a href={safeOfficialUrl(r.ariza_havola)} rel="noopener">Rasmiy ariza yoʻli</a>}
+        </div>
+      </article>)}
+    </div>
+    <p>Hujjatlarning yoʻnalishga xos toʻliq roʻyxatini tegishli rasmiy dastur sahifasida tekshiring.</p>
+  </> : <>
+    <ol class="aq-qadamlar">
+      <li class="aq-blok"><h3>1. Kimga mos?</h3><p>Daraja: <strong>{DARAJA_MATNI[p.daraja]}</strong></p>
+        {requirements.length ? <><Fakt fakt={requirements[0]}/>{requirements.length > 1 && <a href="#kim">Qolgan tasdiqlangan talablar ({requirements.length - 1})</a>}</> : <p>Rasmiy moslik talablari hali tasdiqlanmagan.</p>}
+        <p class="aq-izoh">Fuqarolik, fanlar, baholar va boshqa individual talablarni rasmiy manbada tekshiring.</p>
+      </li>
+      <li class="aq-blok"><h3>2. Qachon?</h3>
+        <p>{grantMulti ? 'Grant qabuli (umumiy holat):' : 'Grant qabuli:'} <strong><GrantVaqt value={{kind:"intake",cycle:p.grant}} today={p.today}/></strong></p>
+        {dates.length > 0 ? <><p>{grantMulti ? 'Katalogdagi grant muddati (barcha oynalar emas):' : 'Koʻrsatilgan grant muddati:'}</p><Fakt fakt={dates[0]} format={format}/> <GrantVaqt value={{kind:"dateReview",fact:dates[0]}} today={p.today}/></> : <p>Aniq tasdiqlangan grant muddati yoʻq.</p>}
+        {p.university && <p>{universityMulti ? 'Universitet qabuli (umumiy holat):' : 'Universitet qabuli:'} <strong><GrantVaqt value={{kind:"intake",cycle:p.university}} today={p.today}/></strong></p>}
+        {universityDate && <><p>{universityMulti ? 'Katalogdagi universitet qabuli muddati (barcha oynalar emas):' : 'Koʻrsatilgan universitet qabuli muddati:'}</p><Fakt fakt={universityDate} format={format}/> <GrantVaqt value={{kind:"dateReview",fact:universityDate}} today={p.today}/></>}
+        {(grantMulti || universityMulti) && <a href="#qabul-oynalari">Alohida qabul oynalarini ko‘rish</a>}
+        <a href="#bosqichlar">Barcha tasdiqlangan bosqichlar</a>
+      </li>
+      <li class="aq-blok"><h3>3. Qaysi hujjatlar?</h3>
+        {documents.length ? <><Fakt fakt={documents[0]}/><a href="#hujjatlar">Tasdiqlangan hujjatlar ({documents.length})</a></> : <p>Hujjatlarning rasmiy roʻyxati hali tasdiqlanmagan. Taxminiy roʻyxat berilmaydi.</p>}
+      </li>
+      <li class="aq-blok"><h3>4. Keyingi qadam</h3><p><strong><GrantVaqt value={{kind:"fee",fee:p.fee}} today={p.today}/></strong> (nomaʼlum toʻlov bepul degani emas).</p><p><GrantVaqt value={{kind:"guidance",input:{grant:p.grant,university:p.university,watch:p.watch}}} today={p.today}/></p><a href="#ariza">Ariza tartibini koʻrish</a></li>
+    </ol>
+  </>}
+  <div class="aq-tugmalar">
+    {!p.routes.length && links.filter(x=>x.kind==='application').map(l => <a class="t-tugma adm-tugma--urgu" href={l.url} rel="noopener">{officialLinkLabel(l)}</a>)}
+    {safeOfficialUrl(p.source) && <a class="t-tugma t-tugma--ikkinchi" href={safeOfficialUrl(p.source)} rel="noopener">Rasmiy maʼlumot</a>}
+    <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/top-admission/admission-tracker/')}>Admission Tracker</a>
+  </div>
+  <p class="aq-izoh">Rasmiy havola ariza ochiqligini anglatmaydi. Tracker rejalashtirish uchun; Tayanch sizning nomingizdan ariza yubormaydi.{p.routes.length ? ' Tracker hozircha grant darajasida, yoʻnalish alohida import qilinmaydi.' : ''}</p>
+</section>
+<style>
+  .aq { display:grid; gap:var(--space-4); padding:var(--space-5); min-width:0; }
+  .aq-bosh,.aq-blok { display:grid; gap:var(--space-2); min-width:0; overflow-wrap:anywhere; }
+  .aq h2,.aq h3,.aq p,.aq-route-dates,.aq-route-dates dd { margin:0; }
+  .aq-route-dates { display:grid; gap:var(--space-2); }
+  .aq-route-dates dt { color:var(--color-text-secondary); font-size:var(--text-small-size); }
+  .aq h3 { font-size:var(--text-body-size); }
+  .aq-qadamlar,.aq-yonalishlar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-3); }
+  .aq-qadamlar { margin:0; padding:0; list-style:none; }
+  .aq-blok { border:var(--border-width-1) solid var(--color-border); border-radius:var(--card-radius); padding:var(--space-3); align-content:start; }
+  .aq-tugmalar { display:flex; flex-wrap:wrap; gap:var(--space-2); align-items:center; }
+  .aq-tugmalar a { min-height:var(--size-touch-min); white-space:normal; }
+  .aq a:not(.t-tugma) { color:var(--color-link); text-decoration:underline; }
+  .aq-izoh { color:var(--color-text-secondary); font-size:var(--text-small-size); }
+  @media(max-width:720px){ .aq-qadamlar,.aq-yonalishlar { grid-template-columns:minmax(0,1fr); } }
+</style>

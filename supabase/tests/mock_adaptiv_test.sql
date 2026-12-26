@@ -168,7 +168,11 @@ begin
 end
 $$;
 
--- MA02: retake (o'sha forma): 16/27 → oson (59,3%); keyin yana retake 17/27 → qiyin (63,0%)
+-- MA02: Pro hisobida ikki retake: 16/27 → oson (59,3%), 17/27 → qiyin (63,0%).
+reset role;
+insert into public.subscriptions (user_id, bolim, plan_code, status, starts_at, ends_at, source)
+values ('00000000-0000-4000-8000-0000000000e1', 'sat', 'pro', 'active', now(), now() + interval '30 days', 'admin');
+set local role authenticated;
 do $$
 declare
   p  jsonb;

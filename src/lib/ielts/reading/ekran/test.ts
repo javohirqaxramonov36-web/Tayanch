@@ -7,6 +7,7 @@ import { RM } from '../../../../data/ielts/readingMatn.ts';
 import { ornatKeyingiQadam } from '../../../navigator/keyingiQadam.ts';
 import { brauzerOmbori } from '../../../navigator/ombor.ts';
 import { yol } from '../../../yol.ts';
+import { ieltsMockRuxsati, ieltsMockXabari, ieltsMockYakunla } from '../../mockLimit.ts';
 import { urinishOmbori } from '../ombor.ts';
 import { QULF_KALIT, QULF_YURAK_MS, qulfBoshat, qulfEgasi, qulfOl } from '../qulf.ts';
 import { savolKaliti, savolRaqamlari, type Guruh, type ReadingTest, type Savol } from '../sxema.ts';
@@ -104,6 +105,25 @@ export function ishgaTushirTest(): void {
     holatEl.hidden = false;
     ish.hidden = true;
     holatEl.querySelector('[data-qayta]')?.addEventListener('click', () => location.reload());
+  }
+
+  function ruxsatXabari(r: Parameters<typeof ieltsMockXabari>[2]): void {
+    ieltsMockXabari(holatEl, 'reading', r, 't-tugma ielts-tugma--urgu');
+    const katalog = document.createElement('a');
+    katalog.className = 't-tugma t-tugma--ikkinchi';
+    katalog.href = yol(READING_YOL.boshlash);
+    katalog.textContent = IM.boshlashSahifasi;
+    holatEl.append(katalog);
+    if (r.status === 'error') {
+      const qayta = document.createElement('button');
+      qayta.type = 'button';
+      qayta.className = 't-tugma t-tugma--ikkinchi';
+      qayta.lang = 'uz';
+      qayta.textContent = 'Qayta urinish';
+      qayta.addEventListener('click', () => location.reload());
+      holatEl.append(qayta);
+    }
+    ish.hidden = true;
   }
 
   /** Screen-reader announcement. Cleared first so the same text can be announced twice. */
@@ -486,6 +506,7 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
     const { urinish, baho } = yakunla(faol, test, hozir);
     const saqlandi = repo.qoshUrinish(urinish);
     repo.tozalaFaol();
+    void ieltsMockYakunla(urinish.serverAttemptId);
     qulfBoshat(ombor, tabId, hozir);
 
     // Update the Navigator recommendation once a result can be scored.
@@ -645,6 +666,7 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
 
     let f = repo.faol();
     let t: ReadingTest | null = null;
+    let yangiFaol: FaolUrinish | null = null;
     if (!f) {
       if (!boshlashSoralgan) return holatXabar(IM.faolYoq, 'boshlash');
       if (idlar.length === 0) return holatXabar(IM.testYoq, 'boshlash');
@@ -658,9 +680,22 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
       // Another tab may have started an attempt while this one was loading.
       f = repo.faol();
       if (!f) {
-        // The clock starts now, when the test is on screen.
-        f = yangiUrinish(t, Date.now());
-        saqlanadi = repo.saqlaFaol(f);
+        const toliq = t.passages.flatMap((p) => p.groups.flatMap((g) => g.questions.flatMap(savolRaqamlari))).length === 40;
+        if (toliq) {
+          const avvalgi = repo.urinishlar().filter((u) => u.testId === tanlangan && u.serverAttemptId).at(-1);
+          const r = await ieltsMockRuxsati('reading', `reading:${t.testId}`, { replace: avvalgi?.serverAttemptId });
+          if (r.status !== 'authorized' && r.status !== 'open') return ruxsatXabari(r);
+          f = repo.faol();
+          if (!f) {
+            f = yangiUrinish(t, r.status === 'authorized' ? r.startedAt : Date.now());
+            if (r.status === 'authorized') f.serverAttemptId = r.id;
+            yangiFaol = f;
+            saqlanadi = repo.saqlaFaol(f);
+          }
+        } else {
+          f = yangiUrinish(t, Date.now());
+          saqlanadi = repo.saqlaFaol(f);
+        }
       }
     }
     if (!t || t.testId !== f.testId) {
@@ -671,6 +706,14 @@ ${savolTuri(g.type).render({ savol: s, guruh: g, javob: faol.answers[kalit], mat
         return holatXabar(IM.faolTestYoq, 'boshlash');
       }
       t = yuklangan;
+    }
+    if (f.serverAttemptId && saqlanadi && repo.topUrinish(f.id)) {
+      repo.tozalaFaol();
+      return holatXabar(IM.faolYoq, 'boshlash');
+    }
+    if (f.serverAttemptId && f !== yangiFaol) {
+      const r = await ieltsMockRuxsati('reading', `reading:${f.testId}`, { resume: f.serverAttemptId });
+      if (r.status !== 'authorized') return ruxsatXabari(r.status === 'open' ? { status: 'unavailable' } : r);
     }
     // Drop "?boshla=1" so a reload or the back button cannot be read as "start again".
     history.replaceState(null, '', location.pathname);

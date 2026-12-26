@@ -1,0 +1,56 @@
+---
+import { satProXaridYoli } from '../../data/savdoTariflari';
+import { yol } from '../../lib/yol';
+
+const bolimlar = [{ kod: 'rw', nomi: 'O‘qish va yozish' }, { kod: 'math', nomi: 'Matematika' }];
+---
+<template id="mk-pro-qolip">
+  <section class="mk-bolim pro-tahlil" aria-labelledby="mk-pro-h" lang="uz">
+    <h2 id="mk-pro-h" tabindex="-1">SAT Pro tahlili</h2>
+    <p class="mk-bolim-izoh" role="status" data-pro-holat></p>
+    <button type="button" class="t-tugma t-tugma--ikkinchi pro-amal" data-pro-qayta hidden>Qayta urinish</button>
+
+    <div class="pro-qism" data-pro-taklif hidden>
+      <p class="mk-bolim-izoh">O‘z testingizda har bir qiyinlik darajasi bo‘yicha to‘g‘ri javoblar va o‘rtacha vaqtni ko‘ring.</p>
+      <table class="mk-jadval pro-jadval">
+        <caption>Namuna · Matematika</caption>
+        <thead><tr><th scope="col">Qiyinlik</th><th scope="col">To‘g‘ri</th><th scope="col">O‘rtacha vaqt</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">O‘rtacha</th><td>6 tadan 5 ta</td><td>48 soniya</td></tr>
+          <tr><th scope="row">Qiyin</th><td>5 tadan 3 ta</td><td>1 daq 12 soniya</td></tr>
+        </tbody>
+      </table>
+      <a class="t-tugma sat-tugma--kok pro-amal" href={yol(satProXaridYoli)}>SAT Pro sotib olish</a>
+    </div>
+
+    <div class="pro-qism" data-pro-tahlil hidden>
+      <p class="mk-bolim-izoh">Jami songa javobsiz savollar ham kiradi. O‘rtacha vaqt faqat vaqti qayd etilgan javoblardan hisoblanadi.</p>
+      {bolimlar.map((bolim) => (
+        <table class="mk-jadval pro-jadval" data-pro-bolim={bolim.kod} hidden>
+          <caption>{bolim.nomi}</caption>
+          <thead><tr><th scope="col">Qiyinlik</th><th scope="col">To‘g‘ri</th><th scope="col">O‘rtacha vaqt</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      ))}
+    </div>
+  </section>
+</template>
+
+<style>
+  .pro-tahlil {
+    min-width: 0;
+    padding: var(--space-4);
+    border: var(--border-width-1) solid var(--color-sat-line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--color-sat-surface);
+  }
+  .pro-qism { display: grid; gap: var(--space-4); }
+  .pro-tahlil [role='status']:empty { display: none; }
+  .pro-amal { justify-self: start; align-self: flex-start; }
+  .pro-jadval { font-variant-numeric: tabular-nums; }
+  .pro-jadval :global(:is(th, td)) { padding-inline: var(--space-2); overflow-wrap: anywhere; }
+  @media (min-width: 768px) {
+    .pro-tahlil { padding: var(--space-6); }
+    .pro-jadval :global(:is(th, td)) { padding-inline: var(--space-4); }
+  }
+</style>

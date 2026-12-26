@@ -1,6 +1,7 @@
 import { RN } from '../../../../data/ielts/readingNatijaMatn.ts';
 import { yol } from '../../../yol.ts';
 import { readingBahosi } from '../ball.ts';
+import { ieltsMockYakunla } from '../../mockLimit.ts';
 import { urinishOmbori } from '../ombor.ts';
 import { qoch } from '../turlar/tur.ts';
 import { chizNatija, natijaYozuvi } from './natija.ts';
@@ -27,6 +28,7 @@ export async function ishgaTushirNatija(tahlil = false): Promise<void> {
     xabar(eski ? `${RN.eski}. ${RN.takrorlabBolmaydi}` : id ? RN.topilmadi : RN.tarixBosh);
     return;
   }
+  void ieltsMockYakunla(urinish.serverAttemptId);
   const test = await yuklaTest(urinish.testId);
   if (typeof test === 'string') {
     xabar(test === 'xato' ? RN.testXato : RN.testTopilmadi);

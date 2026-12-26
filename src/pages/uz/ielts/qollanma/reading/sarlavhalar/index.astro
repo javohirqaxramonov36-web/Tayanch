@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../../lib/jsonSkript';
 // IELTS Reading: "Matching headings" (IE02). Sahna: 3 paragrafli namuna matn va 4 sarlavha (bittasi ortiqcha).
 // Misol qadamida faqat A paragraf (namuna, IE02 dagi kabi oldindan moslangan): asosiy fikr gapi va mos sarlavha ko'rsatiladi.
 // Sinab ko'r qadamida A namuna bo'lib qoladi; foydalanuvchi B va C ni tanlaydi, keyin sarlavhani bosadi (bitta sarlavha bitta paragrafga); "Tekshirish" natijani beradi (saqlanmaydi).
@@ -111,7 +112,7 @@ const RIM = ['i', 'ii', 'iii', 'iv'];
       </div>
     </div>
     <p class="sahna-izoh" id="ir-holat" aria-live="polite"></p>
-    <script type="application/json" id="ir-data" set:html={JSON.stringify({ paragraflar, sarlavhalar, RIM })} />
+    <script type="application/json" id="ir-data" set:html={jsonSkript({ paragraflar, sarlavhalar, RIM })} />
   </div>
 
   <div slot="animatsiya">

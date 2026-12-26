@@ -5,24 +5,27 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "postbuild": "python3 scripts/pagefind-build.py",
+    "search:sinov": "python3 scripts/pagefind-build-test.py",
     "check:live-paths": "node scripts/check-live-paths.mjs",
     "preview": "astro preview",
     "savollar:tekshir": "node scripts/savollarni-tekshir.ts",
     "savollar:jadval": "node scripts/savollarni-tekshir.ts --jadval",
     "repo:tekshir": "node scripts/repo-tekshir.mjs",
+    "kutubxona:tekshir": "node scripts/kutubxona-tekshir.mjs",
     "ai-dars:import": "node scripts/ai-dars-import.mjs",
     "ai-dars:sinov": "node --test scripts/ai-dars/ai-dars.test.mjs",
     "ai-academy:sinov": "node --test 'src/lib/ai-academy/testlar/*.test.ts'",
     "navigator:sinov": "node --test 'src/lib/navigator/testlar/*.test.ts'",
     "savol-banki:sinov": "node --test 'src/lib/testlar/*.test.ts'",
     "db:tekshir": "bash scripts/rls-tekshir.sh",
-    "funksiyalar:tekshir": "deno test --no-lock --node-modules-dir=none supabase/functions/tests/ && deno check --no-lock --node-modules-dir=none supabase/functions/tolov-yaratish/index.ts supabase/functions/inpay-webhook/index.ts supabase/functions/inpay-holat/index.ts supabase/functions/inpay-muvofiqlash/index.ts supabase/functions/hisob-malumot/index.ts supabase/functions/ai-tutor/index.ts supabase/functions/ielts-writing-baho/index.ts supabase/functions/suhbatdosh/index.ts",
+    "funksiyalar:tekshir": "deno test --no-lock --node-modules-dir=none supabase/functions/tests/ && deno check --no-lock --node-modules-dir=none supabase/functions/tolov-yaratish/index.ts supabase/functions/inpay-webhook/index.ts supabase/functions/inpay-holat/index.ts supabase/functions/inpay-muvofiqlash/index.ts supabase/functions/hisob-malumot/index.ts supabase/functions/ai-tutor/index.ts supabase/functions/ielts-writing-baho/index.ts supabase/functions/ielts-speaking/index.ts supabase/functions/suhbatdosh/index.ts",
     "inpay:webhook-sinov": "node scripts/inpay-webhook-sinov.mjs",
     "lugat:import": "node scripts/lugat-import.mjs",
     "lugat:sinov": "node --test scripts/lugat/*.test.mjs",
     "check": "astro check",
     "ielts:korsatma": "node scripts/ielts-import/korsatma-tekshir.mjs",
-    "test": "node --test 'src/lib/navigator/testlar/*.test.ts' 'src/lib/ielts/reading/testlar/*.test.ts' 'src/lib/ielts/writing/testlar/*.test.ts' 'src/lib/testlar/*.test.ts' 'src/lib/topAdmission/testlar/*.test.ts' 'src/lib/ielts/kalkulyator/testlar/*.test.ts' 'src/lib/ielts/mock/testlar/*.test.ts' 'src/lib/ai-academy/testlar/*.test.ts'",
+    "test": "node --test 'src/lib/navigator/testlar/*.test.ts' 'src/lib/ielts/reading/testlar/*.test.ts' 'src/lib/ielts/writing/testlar/*.test.ts' 'src/lib/testlar/*.test.ts' 'src/lib/topAdmission/testlar/*.test.ts' 'src/lib/ielts/kalkulyator/testlar/*.test.ts' 'src/lib/ielts/mock/testlar/*.test.ts' 'src/lib/ai-academy/testlar/*.test.ts' src/lib/community/domain.test.ts",
     "validate:tests": "node scripts/ielts-testlarni-tekshir.ts",
     "savol:tekshir": "node scripts/savol-tekshir.mjs",
     "savol:korib-chiq": "node scripts/savol-korib-chiq.mjs",
@@ -40,7 +43,10 @@
     "malumot:tekshir": "node scripts/malumot/tekshir.ts",
     "malumot:tasdiq": "node scripts/malumot/tasdiq.ts",
     "malumot:tadqiqot": "node scripts/malumot/tadqiqot-import.ts",
-    "a11y": "node scripts/a11y.mjs"
+    "malumot:grant-qa": "python3 scripts/malumot/grant-qa.py",
+    "malumot:grant-qa-sinov": "python3 scripts/malumot/grant-qa-sinov.py",
+    "a11y": "node scripts/a11y.mjs",
+    "community:sinov": "node --test src/lib/community/domain.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.1",
@@ -60,7 +66,11 @@
     "@types/three": "0.186.0",
     "axe-core": "^4.14.1",
     "katex": "^0.19.1",
+    "pagefind": "1.4.0",
     "playwright": "^1.63.0",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "vite": "8.3.7"
   }
 }

@@ -1,33 +1,38 @@
 ---
 // 2-qavat · Top Admission · grant qo'llanmasi: umumiy shablon (Admission E-seriya, E4).
-// Sahifa faqat `qollanma` bo'limi bor grantlar uchun yaratiladi (qollanmaSahifasiBormi). Türkiye Bursları
-// o'z sahifasida qoladi (src/pages/uz/top-admission/turkiye-burslari/, tegilmaydi).
+// Katalogdagi barcha ko'rinadigan grantlarga amaliy ariza qadamlari. Eski batafsil qo'llanmalar ham saqlanadi.
+// Türkiye Bursları maxsus qo'llanmasi saqlanadi, yangi amaliy sahifada unga havola bor.
 // 2-qavat mini-DS (ADR 005, PR 7): sarlavha AdmHero, matn zich kartada (adm.css); v1 viza kartasi va MRZ olib tashlandi.
 // Namuna: Türkiye Bursları sahifasi (mundarija, bo'limlar). Farqi: hamma fakt Fakt.astro orqali
 // (manba va sana bilan); tasdiqlanmagan fakt o'rniga "Ma'lumot tekshirilmoqda". Muhr yo'q: manba har faktda.
 // Bosqichlar: vertikal vaqt chizig'i; 760px dan kengda sana chap ustunda, telefonda nom ustida.
-// Mantiq: src/lib/topAdmission/qollanma.ts. JS yo'q.
+// Mantiq: qollanma.ts; vaqt yorliqlari brauzerda Toshkent sanasi bilan qayta hisoblanadi.
 import { getCollection, getEntry } from 'astro:content';
 import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
 import Fakt from '../../../../components/topAdmission/Fakt.astro';
 import { faktKorinadimi, sanaMatni, type Fakt as FaktT } from '../../../../lib/topAdmission/fakt';
 import {
-  DARAJA_MATNI, MUDDAT_OTGAN_MATNI, deadlineSanasi, muddatHolati, toliqQoplaydimi, type Daraja,
+  DARAJA_MATNI, toliqQoplaydimi, grantKorinadimi, type GrantKirish, type Daraja,
 } from '../../../../lib/topAdmission/grantKatalog';
 import {
   QOLLANMA_OGOH, bosqichSanaMatni, bosqichlarRoyxati, faktRoyxati, faqRoyxati, mundarija, qolganMatni, qollanmaSahifasiBormi,
   type Qollanma,
 } from '../../../../lib/topAdmission/qollanma';
+import { type QabulSikli, type QabulOyna } from '../../../../lib/topAdmission/arizaHolati';
 import { EHTIYOJ_IZOHI } from '../../../../lib/topAdmission/universitetMoslik';
 import { toshkentBugun } from '../../../../lib/muddat';
 import { yol } from '../../../../lib/yol';
+import GrantYonalishlar from '../../../../components/topAdmission/GrantYonalishlar.astro';
+import { routeNormalize } from '../../../../lib/topAdmission/grantYonalish';
+import GrantVaqt from '../../../../components/topAdmission/GrantVaqt.astro';
+import ArizaQadam from '../../../../components/topAdmission/ArizaQadam.astro';
 import AdmHero from '../../../../components/topAdmission/AdmHero.astro';
 import '../../../../styles/adm.css';
 
 export async function getStaticPaths() {
   const grantlar = await getCollection('grantlar');
   return grantlar
-    .filter((e) => qollanmaSahifasiBormi(e.data))
+    .filter((e) => qollanmaSahifasiBormi(e.data) || grantKorinadimi(e.data as unknown as GrantKirish))
     .map((e) => ({ params: { slug: e.data.slug }, props: { id: e.id } }));
 }
 
@@ -35,28 +40,57 @@ const { id } = Astro.props as { id: string };
 const kirish = await getEntry('grantlar', id);
 if (!kirish) throw new Error(`grantlar: '${id}' topilmadi`);
 const g = kirish.data;
-const q = g.qollanma as unknown as Qollanma;
+const q = (g.qollanma ?? { kim_topshira_oladi: [], nimani_qoplaydi_batafsil: [], hujjatlar: [], bosqichlar: [], ariza_yoli: {turi:'muddatli',holat:'topilmadi'}, rasmiy_havolalar: [] }) as unknown as Qollanma;
+const requirements = q.kim_topshira_oladi.length ? q.kim_topshira_oladi : g.tadqiqot?.talablar?.holat === 'tasdiqlangan' ? [g.tadqiqot.talablar as FaktT] : [];
 const davlatId = typeof g.davlat === 'object' && g.davlat && 'id' in g.davlat ? String(g.davlat.id) : String(g.davlat);
-const davlat = await getEntry('davlatlar', davlatId);
-const davlatNom = davlat?.data.nom_uz ?? davlatId;
+const routes=routeNormalize(g.yonalishlar);
+const names=new Map((await getCollection('davlatlar')).map(e=>[e.id,e.data.nom_uz]));
+const davlat = g.davlat ? await getEntry('davlatlar', davlatId) : undefined;
+const davlatNom = routes.length ? 'Yoʻnalishlarda ko‘rsatilgan host mamlakatlar' : davlat?.data.nom_uz ?? davlatId;
+
+// Detail-only projection: the aggregate classifier still receives the original cycle.
+const individualWindows = (cycle: QabulSikli | undefined): QabulOyna[] =>
+  cycle?.keyingi?.length ? [cycle, ...cycle.keyingi].map(({sikl,holat,boshlanishi,yakuni}) => ({sikl,holat,boshlanishi,yakuni})) : [];
+const grantWindows = routes.length ? [] : individualWindows(g.qabul_holati as QabulSikli | undefined);
+const universityWindows = routes.length ? [] : individualWindows(g.universitet_qabuli as QabulSikli | undefined);
+const windowGroups = [
+  { label: 'Grant qabuli', windows: grantWindows },
+  { label: 'Universitet qabuli', windows: universityWindows },
+].filter(group => group.windows.length);
 
 const bugun = toshkentBugun();
 const nimaniQoplaydi = g.nimani_qoplaydi as FaktT;
 const deadline = g.deadline as FaktT;
-const toliq = toliqQoplaydimi({ toliq_qoplaydi: g.toliq_qoplaydi as FaktT | undefined });
-const otgan = muddatHolati(deadlineSanasi(deadline), bugun) === 'otgan';
+const kuzatuv = g.katalog_kuzatuv === true;
+const toliq = !kuzatuv && toliqQoplaydimi({ toliq_qoplaydi: g.toliq_qoplaydi as FaktT | undefined });
 const hostNomi = (url: string) => { try { return new URL(url).host.replace(/^www\./, ''); } catch { return url; } };
 
-const kim = faktRoyxati(q.kim_topshira_oladi);
+const kim = faktRoyxati(requirements);
 const qoplash = faktRoyxati(q.nimani_qoplaydi_batafsil);
+// Remove exactly identical coverage statements, only when their official source and date also match.
+qoplash.korinadi = qoplash.korinadi.filter(f => !(f.qiymat === nimaniQoplaydi.qiymat && f.source_url === nimaniQoplaydi.source_url && f.tekshirilgan_sana === nimaniQoplaydi.tekshirilgan_sana));
 const hujjatlar = faktRoyxati(q.hujjatlar);
 const bosqichlar = bosqichlarRoyxati(q.bosqichlar);
 const faq = faqRoyxati(q.rasmiy_faq);
-const bolimlar = mundarija(q);
+const shTekshiruv = g.slug === 'stipendium-hungaricum';
+const shArizaQollanma = 'https://stipendiumhungaricum.hu/wp-content/uploads/2026/12/Application_Guide_for_the_Stipendium_Hungaricum_Programme_2027_28.pdf';
+const shArizaElon = 'https://stipendiumhungaricum.hu/wp-content/uploads/2026/12/BA_MA_OTM_Call_for_Applications_2027_28.pdf';
+const shUzaytirish = 'https://stipendiumhungaricum.hu/news/application-deadline-extended-to-1-february-2027-important-updates-for-applicants/';
+const bolimlar = mundarija(q).flatMap((b) =>
+  shTekshiruv && b.id === 'hujjatlar' ? [b, { id: 'ariza-tekshiruv', nomi: 'Ariza oldidan tekshiruv' }] : [b],
+);
+// Long visible facts need reading width, not the compact summary tiles.
+const kengFakt = (f: FaktT | null | undefined) =>
+  faktKorinadimi(f) && typeof f?.qiymat === 'string' && f.qiymat.trim().length > 72;
+
 const deadlineFormat = (v: FaktT['qiymat']) => (typeof v === 'string' ? sanaMatni(v) : String(v ?? ''));
 
 const katalog = yol('/uz/top-admission/grantlar/');
 const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
+// The tracker can import ordinary public catalog records, not route-specific selections.
+// This is navigation only: no program is added or personal data exchanged by opening it.
+const trackerBor = g.turi !== 'xalqaro' && routes.length === 0 && grantKorinadimi(g as unknown as GrantKirish);
+const tracker = yol('/uz/top-admission/admission-tracker/');
 ---
 <BolimQobiq
   title={`${g.nom} · Top Admission`}
@@ -66,13 +100,28 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
   holat="chop-etilgan"
   yol={['Grantlar katalogi']}
 >
-  <div class="ichki gq-sahifa">
+  <div class="ichki gq-sahifa" data-grant-guide>
 
     <AdmHero id="gq-sarlavha" yorliq="Grant qo'llanmasi" sarlavha={g.nom} katta={false}>
       <dl class="adm-qatorlar gq-maydon">
-        <div><dt>Turi</dt><dd>{g.turi === 'davlat' ? 'Davlat granti' : 'Universitet granti'}</dd></div>
+        <div><dt>Turi</dt><dd>{g.turi === 'xalqaro' ? 'Xalqaro dastur' : g.turi === 'davlat' ? 'Davlat granti' : 'Universitet granti'}</dd></div>
         <div><dt>Daraja</dt><dd>{DARAJA_MATNI[g.daraja as Daraja]}</dd></div>
         <div><dt>Davlat</dt><dd>{davlatNom}</dd></div>
+        <div><dt>Ariza toʻlov turi</dt><dd><GrantVaqt value={routes.length ? {kind:"routeFeeSummary",routes} : {kind:"fee",fee:g.ariza_toifasi as FaktT | undefined}} today={bugun}/></dd></div>
+        {routes.length>0 && <div class:list={{ "gq-maydon-keng": kengFakt(g.homiy as FaktT | undefined) }}><dt>Homiy</dt><dd><Fakt fakt={g.homiy as FaktT}/></dd></div>}
+        {g.ariza_xarajatlari && <>
+          <div class:list={{ "gq-maydon-keng": kengFakt(g.ariza_xarajatlari.universitet as FaktT | undefined) }}><dt>Universitet arizasi</dt><dd><Fakt fakt={g.ariza_xarajatlari.universitet as FaktT | undefined}/></dd></div>
+          <div class:list={{ "gq-maydon-keng": kengFakt(g.ariza_xarajatlari.grant as FaktT | undefined) }}><dt>Grant arizasi</dt><dd><Fakt fakt={g.ariza_xarajatlari.grant as FaktT | undefined}/></dd></div>
+          <div class:list={{ "gq-maydon-keng": kengFakt(g.ariza_xarajatlari.oldindan as FaktT | undefined) }}><dt>Oldindan xarajatlar</dt><dd><Fakt fakt={g.ariza_xarajatlari.oldindan as FaktT | undefined}/></dd></div>
+        </>}
+        <div><dt>{grantWindows.length ? 'Grant qabuli (umumiy holat)' : 'Grant qabuli'}</dt><dd><GrantVaqt value={routes.length ? {kind:"routeIntakeSummary",routes} : {kind:"intake",cycle:g.qabul_holati as QabulSikli | undefined}} today={bugun}/> {g.qabul_holati && !grantWindows.length && <Fakt fakt={g.qabul_holati.sikl as FaktT}/>}</dd></div>
+        {g.qabul_holati?.boshlanishi && <div><dt>{grantWindows.length ? 'Katalogdagi grant oynasi ochilishi' : 'Grant arizasi ochilishi'}</dt><dd><Fakt fakt={g.qabul_holati.boshlanishi as FaktT} format={deadlineFormat}/> <GrantVaqt value={{kind:"dateReview",fact:g.qabul_holati.boshlanishi as FaktT}} today={bugun}/></dd></div>}
+        {g.universitet_qabuli && <div><dt>{universityWindows.length ? 'Universitet qabuli (umumiy holat)' : 'Universitet qabuli'}</dt><dd><GrantVaqt value={{kind:"intake",cycle:g.universitet_qabuli as QabulSikli}} today={bugun}/> {!universityWindows.length && <Fakt fakt={g.universitet_qabuli.sikl as FaktT}/>}</dd></div>}
+        {g.ariza_tolovi && <div class:list={{ "gq-maydon-keng": kengFakt(g.ariza_tolovi as FaktT) }}><dt>Ariza toʻlovi</dt><dd><Fakt fakt={g.ariza_tolovi as FaktT} /></dd></div>}
+        {g.oqish_tili && <div class:list={{ "gq-maydon-keng": kengFakt(g.oqish_tili as FaktT) }}><dt>Oʻqish tili</dt><dd><Fakt fakt={g.oqish_tili as FaktT} /></dd></div>}
+        {g.muddat_izohi && <div class:list={{ "gq-maydon-keng": kengFakt(g.muddat_izohi as FaktT) }}><dt>Muddat izohi</dt><dd><Fakt fakt={g.muddat_izohi as FaktT} /></dd></div>}
+        {g.qabul_muddati && <div><dt>{universityWindows.length ? 'Katalogdagi universitetga qabul muddati' : 'Universitetga qabul muddati'}</dt><dd><Fakt fakt={g.qabul_muddati as FaktT} format={deadlineFormat} /> <GrantVaqt value={{kind:"dateReview",fact:g.qabul_muddati as FaktT}} today={bugun}/></dd></div>}
+        {kuzatuv && <div class="gq-maydon-keng"><dt>Holati</dt><dd>Tekshirilmoqda: yangi qabul sikli, qoplash yoki boshqa shartlar hali aniqlashtiriladi.</dd></div>}
         <div><dt>Rasmiy sahifa</dt><dd><a href={g.rasmiy_havola} rel="noopener">{hostNomi(g.rasmiy_havola)}</a></dd></div>
       </dl>
     </AdmHero>
@@ -84,6 +133,37 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
       <span>{QOLLANMA_OGOH}</span>
     </p>
     <p class="gq-matn gq-sust">Har bir fakt yonida rasmiy manba va tekshirilgan sana. Hali tekshirilmagan joylarda "Maʼlumot tekshirilmoqda" yoziladi.</p>
+
+    <p class="gq-matn gq-sust">Qabul va toʻlov holatlari <time data-grant-vaqt-sana datetime={bugun}>{sanaMatni(bugun)}</time> (Toshkent) sanasiga ko‘ra hisoblangan. Rasmiy eʼlon va vaqtni tekshiring.</p>
+    <noscript><p class="gq-matn gq-sust">JavaScript oʻchiq: yuqoridagi sana sayt qurilgan vaqt, holatlar avtomatik yangilanmaydi.</p></noscript>
+
+    {windowGroups.length > 0 && <section id="qabul-oynalari" class="gq-bolim" aria-labelledby="qabul-oynalari-h">
+      <h2 id="qabul-oynalari-h">Alohida qabul oynalari</h2>
+      <p class="gq-izoh">Umumiy holat barcha ko‘rsatilgan oynalarni hisobga oladi. Tartib ustuvorlik yoki moslikni anglatmaydi. Sanalar tegishli dastur yoki qabul bosqichiga xos; tanlagan dasturingizga tegishli oynani va rasmiy vaqtni tekshiring. Universitet qabuli va grant qabuli bir xil emas.</p>
+      {windowGroups.map(group => (
+        <div class="gq-oyna-guruh">
+          <h3>{group.label}</h3>
+          <ol class="gq-royxat">
+            {group.windows.map((window, index) => <li>
+              <dl class="gq-maydonlar">
+                <div><dt>{`${index + 1}-oyna`}</dt><dd><Fakt fakt={window.sikl}/></dd></div>
+                <div><dt>Joriy holat</dt><dd><GrantVaqt value={{kind:"intake",cycle:window}} today={bugun}/>
+                  {faktKorinadimi(window.holat) && <Fakt fakt={window.holat} format={() => 'Rasmiy eʼlon'}/>}</dd></div>
+                {window.boshlanishi || window.yakuni ? <>
+                  <div><dt>Ochilishi</dt><dd><Fakt fakt={window.boshlanishi} format={deadlineFormat}/> <GrantVaqt value={{kind:"dateReview",fact:window.boshlanishi}} today={bugun}/></dd></div>
+                  <div><dt>Yakuni</dt><dd><Fakt fakt={window.yakuni} format={deadlineFormat}/> <GrantVaqt value={{kind:"dateReview",fact:window.yakuni}} today={bugun}/></dd></div>
+                </> : <div><dt>Muddat</dt><dd><Fakt fakt={null}/></dd></div>}
+              </dl>
+            </li>)}
+          </ol>
+        </div>
+      ))}
+    </section>}
+
+    <ArizaQadam slug={g.slug} daraja={g.daraja as Daraja} today={bugun}
+      deadline={deadline} universityDeadline={g.qabul_muddati as FaktT | undefined} fee={g.ariza_toifasi as FaktT | undefined} grant={g.qabul_holati as QabulSikli | undefined} university={g.universitet_qabuli as QabulSikli | undefined}
+      watch={kuzatuv} requirements={requirements} documents={q.hujjatlar} routes={routes} source={g.rasmiy_havola} links={q.rasmiy_havolalar}/>
+    {g.slug === 'turkiye-burslari' && <p><a class="gq-havola" href={yol('/uz/top-admission/turkiye-burslari/')}>Türkiye Bursları batafsil qoʻllanmasi</a></p>}
 
     <details class="gq-mund-telefon">
       <summary>
@@ -97,6 +177,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
 
     <div class="gq-ikki-ustun">
       <div class="gq-asosiy adm-karta">
+        {routes.length>0 && <GrantYonalishlar routes={routes} names={names} today={bugun}/>}
 
         <section id="kim" class="gq-bolim gq-bolim-birinchi" aria-labelledby="kim-h">
           <h2 id="kim-h">Kim topshira oladi</h2>
@@ -129,6 +210,23 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
           {qolganMatni(hujjatlar.tekshirilmoqda, hujjatlar.korinadi.length) && <p class="gq-izoh">{qolganMatni(hujjatlar.tekshirilmoqda, hujjatlar.korinadi.length)}</p>}
         </section>
 
+        {shTekshiruv && (
+          <section id="ariza-tekshiruv" class="gq-bolim" aria-labelledby="ariza-tekshiruv-h">
+            <h2 id="ariza-tekshiruv-h">Ariza oldidan amaliy tekshiruv</h2>
+            <p class="gq-matn">Hujjat yig‘ish va ariza to‘ldirishda tez-tez e’tibordan chetda qoladigan bandlarni birma-bir tekshiring. Quyidagi tavsiyalar qo‘shimcha majburiy hujjatlar ro‘yxati emas; tanlagan dasturingiz va yuboruvchi hamkor talablariga qarang.</p>
+            <ul class="gq-royxat">
+              <li><strong>Ism, familiya va sana.</strong> Ariza profilidagi ism, familiya va tug‘ilgan sanani pasport bilan solishtiring. Tafovut topsangiz, xato yozuvni tuzatish uchun mas’ul tashkilotga murojaat qiling. <a class="gq-havola" href={shArizaQollanma + '#page=10'} rel="noopener">Profil bo‘yicha ko‘rsatma</a>.</li>
+              <li><strong>Akademik tarix.</strong> O‘qigan har bir dasturni alohida, so‘nggisidan boshlab kiriting; tugallanmagan ta’limni tugallangan deb belgilamang. Bir semestr o‘qigan bo‘lsangiz ham, uni kiriting. Maqom va sanalarni hujjatlar bilan moslang. <a class="gq-havola" href={shArizaQollanma + '#page=13'} rel="noopener">Education bo‘limi</a>.</li>
+              <li><strong>Transcript of Records.</strong> O‘qigan eng yuqori ta’lim bosqichingizdagi tugallangan barcha semestr yoki o‘quv yillari uchun rasmiy baholar varaqasini oling. Unda fanlar, baholar va kreditlar qanday ko‘rsatilganini tekshiring. Zarur bo‘lsa rasmiy notarial tarjima qiling. Bu hujjatni muddatdan keyin yuklab bo‘lmaydi. <a class="gq-havola" href={shArizaQollanma + '#page=25'} rel="noopener">Transcript talabi</a>.</li>
+              <li><strong>O‘qishni tark etganlik hujjati (amaliy tavsiya).</strong> Agar avval o‘qishni tugatmasdan tark etgan bo‘lsangiz, o‘sha universitetdan maqomingizni tasdiqlovchi hujjat so‘rash foydali. Certificate of Withdrawal barcha arizachilar uchun majburiy deb tasdiqlanmagan va transcript o‘rnini bosmaydi; aynan sizga kerakligini qabul bo‘limidan tekshiring. Hujjat nomi universitetga qarab farq qilishi mumkin.</li>
+              <li><strong>Hujjatlarni masofadan so‘rash (amaliy tavsiya).</strong> Avvalgi universitetning rasmiy akademik bo‘limidan ingliz tilidagi rasmiy PDF nusxa, imzo, shaxsni tasdiqlash, tarjima va to‘lov tartibini so‘rang. Qabul bo‘limidan elektron nusxa yoki boshqa format qabul qilinishini aniqlang. Avvalgi universitet portaliga kira olmasangiz, parolni tiklash uchun uning yordam xizmatiga murojaat qiling.</li>
+              <li><strong>Yuborishdan avval.</strong> Har bir fayl o‘qilishini, asl hujjat va kerakli tarjima yuklanganini, Tasks holatlarini va 4 MB hajm chegarasini tekshiring. Statement for Application tizimda qabul qilinadi; Save bilan cheklanmay, Submit bosqichini tugating. <a class="gq-havola" href={shArizaElon + '#page=13'} rel="noopener">Hujjatlar va fayl talablari</a>; <a class="gq-havola" href={shArizaElon + '#page=16'} rel="noopener">Arizani yuborish</a>.</li>
+            </ul>
+            <p class="gq-matn"><strong>Muddatlarni aralashtirmang.</strong> 2027/28 qo‘llanmasida transcript va ruxsat etilgan kechikuvchi hujjatlar deklaratsiyasi uchun 15-yanvar ko‘rsatilgan. <a class="gq-havola" href={shUzaytirish} rel="noopener">Umumiy ariza muddati 1-fevralgacha uzaytirilgan</a>, lekin yuboruvchi hamkor va alohida hujjat muddatlari ham uzayganini tasdiqlovchi yangilanishni tekshiring. O‘zbekiston uchun 15-yanvar 2027, 18:00 (Toshkent) ni xavfsiz chegara deb oling. Faqat chaqiriqda ruxsat etilgan yetishmagan hujjatlar 1-avgust 2027 gacha to‘ldirilishi mumkin; transcript istisnoga kirmaydi.</p>
+            <p class="gq-izoh">Rasmiy 2027/28 manbalari 25.12.2026 holatida tekshirildi. <a class="gq-havola" href="https://apply.stipendiumhungaricum.hu/" rel="noopener">Onlayn ariza tizimi</a>dagi amaldagi shartlarni tekshiring. To‘liq hujjatlar nominatsiya, qabul yoki grantni kafolatlamaydi.</p>
+          </section>
+        )}
+
         <section id="bosqichlar" class="gq-bolim" aria-labelledby="bosqichlar-h">
           <h2 id="bosqichlar-h">Bosqichlar</h2>
           {bosqichlar.korinadi.length ? (
@@ -153,10 +251,10 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
           <dl class="gq-maydonlar">
             <div><dt>Ariza yoʻli</dt><dd><Fakt fakt={q.ariza_yoli} /></dd></div>
             <div>
-              <dt>Deadline</dt>
+              <dt>{grantWindows.length ? 'Katalogdagi grant muddati' : 'Deadline'}</dt>
               <dd>
-                <Fakt fakt={deadline} format={deadlineFormat} />
-                {otgan && <span class="gq-belgi gq-belgi-otgan">{MUDDAT_OTGAN_MATNI}</span>}
+                <Fakt fakt={deadline} format={deadlineFormat} /> <GrantVaqt value={{kind:"dateReview",fact:deadline}} today={bugun}/>
+                <GrantVaqt class="gq-belgi gq-belgi-otgan" value={{kind:"expired",deadline}} today={bugun}/>
               </dd>
             </div>
           </dl>
@@ -198,6 +296,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
             <p class="gq-ustki">Keyingi qadam</p>
             <p id="keyingi-h" class="gq-keyingi-sarlavha">Boshqa grantlarni ham solishtiring.</p>
             <a class="gq-havola gq-havola-katta" href={vosita}>Topshirish yoʻli</a>
+            {trackerBor && <p class="gq-izoh"><a class="gq-havola gq-havola-katta" href={tracker}>Admission Tracker’ni ochish</a><br />Grantni u yerda o‘zingiz tanlang. Bu havola ariza yaratmaydi yoki yubormaydi.</p>}
           </div>
           <a class="t-tugma adm-tugma--urgu gq-katta-tugma" href={katalog}>Grantlar katalogi</a>
         </section>
@@ -215,7 +314,46 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
   </div>
 </BolimQobiq>
 
+<script>
+  import { detailVaqt, type DetailVaqt } from '../../../../lib/topAdmission/grantDetailVaqt';
+  import { toshkentBugun } from '../../../../lib/muddat';
+  import { sanaMatni } from '../../../../lib/topAdmission/fakt';
+
+  const guide = document.querySelector<HTMLElement>('[data-grant-guide]');
+  if (guide) {
+    const labels = [...guide.querySelectorAll<HTMLElement>('[data-grant-vaqt]')].flatMap(el => {
+      try {
+        const bytes = Uint8Array.from(atob(el.dataset.grantVaqt ?? ''), c => c.charCodeAt(0));
+        const value = JSON.parse(new TextDecoder().decode(bytes)) as DetailVaqt;
+        return [{ el, value }];
+      }
+      catch { return []; }
+    });
+    const stamp = guide.querySelector<HTMLTimeElement>('[data-grant-vaqt-sana]');
+    let last = '';
+    const refresh = () => {
+      const day = toshkentBugun();
+      if (day === last) return;
+      last = day;
+      for (const {el,value} of labels) {
+        const state = detailVaqt(value, day);
+        el.textContent = state.text;
+        el.hidden = state.hidden;
+      }
+      if (stamp) { stamp.dateTime = day; stamp.textContent = sanaMatni(day); }
+    };
+    refresh();
+    // A long-open tab also updates after Toshkent midnight; no external calls.
+    const interval = window.setInterval(refresh, 60_000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', refresh);
+    window.addEventListener('pagehide', event => { if (!event.persisted) window.clearInterval(interval); });
+  }
+</script>
+
 <style>
+  .gq-sahifa [hidden] { display: none !important; }
   .gq-sahifa { display: grid; gap: var(--space-6); padding-bottom: var(--space-6); }
   h1 { margin: 0; font-size: var(--text-h1-size); line-height: var(--text-h1-lh); overflow-wrap: anywhere; }
   h2 { margin: 0; font-size: var(--text-h3-size); line-height: var(--text-h3-lh); }
@@ -232,6 +370,17 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
   .gq-havola { color: var(--color-adm-accent-text); font-weight: var(--font-weight-bold); text-decoration: underline; text-decoration-thickness: var(--border-width-1); }
   .gq-havola-katta { min-height: var(--size-touch-min); display: inline-flex; align-items: center; }
 
+  /* The shared AdmHero already establishes an inline-size container. Keep
+     compact facts readable, even beside a desktop sidebar; narrative spans
+     the entire row without reordering or hiding any source/date. */
+  .gq-maydon { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @container (min-width: 30rem) {
+    .gq-maydon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (min-width: 45rem) {
+    .gq-maydon { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .gq-maydon > .gq-maydon-keng { grid-column: 1 / -1; }
   .gq-maydon dd a { color: var(--color-adm-accent-text); }
 
   .gq-ogoh {
@@ -260,6 +409,8 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
   .gq-bolim-birinchi { border-top: 0; padding-top: 0; }
   .gq-bolim-bosh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); }
   .gq-royxat { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-3); max-width: 62ch; }
+  .gq-oyna-guruh { display: grid; gap: var(--space-3); min-width: 0; }
+  .gq-oyna-guruh .gq-royxat > li { min-width: 0; }
   .gq-xulosa { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface-sunken); }
 
   .gq-belgi {
@@ -301,7 +452,8 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
   .gq-faq details[open] summary svg { transform: rotate(180deg); }
   .gq-faq-javob { padding: 0 var(--space-4) var(--space-4); }
 
-  .gq-havolalar { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-1); }
+  .gq-havolalar { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-1); min-width: 0; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+  .gq-havolalar > li { min-width: 0; }
   .gq-havolalar .gq-havola { min-height: var(--size-touch-min); display: inline-flex; align-items: center; }
 
   .gq-keyingi {

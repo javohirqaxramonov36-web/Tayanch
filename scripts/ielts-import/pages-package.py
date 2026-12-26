@@ -20,6 +20,8 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 
+from release import asset_names
+
 ROOT = Path(__file__).resolve().parents[2]
 PIN = ROOT / 'scripts/ielts-import/pages-package.json'
 ASSET_NAME = 'ielts-mock.zip'
@@ -145,6 +147,24 @@ def unpack(pin, archive, temporary, stage, *, supplement=False, cache=None):
     return f'{tag}: {len(names)} files verified'
 
 
+def prune_unused_media(stage):
+    """Keep only media referenced by the final catalogue and tests."""
+    documents = [stage / 'katalog.json', *sorted((stage / 'tests').glob('*.json'))]
+    referenced = set()
+    for document in documents:
+        referenced.update(asset_names(json.loads(document.read_text(encoding='utf-8'))))
+    media = stage / 'media'
+    available = {file.name: file for file in media.glob('*') if file.is_file()}
+    missing = referenced - available.keys()
+    if missing:
+        raise ValueError(f'Missing IELTS media referenced by the release: {", ".join(sorted(missing))}')
+    unused = available.keys() - referenced
+    removed_bytes = sum(available[name].stat().st_size for name in unused)
+    for name in unused:
+        available[name].unlink()
+    return len(unused), removed_bytes
+
+
 def load(archive, out, supplement_archives=(), cache=None):
     if out.exists():
         raise ValueError('A local mock export already exists. Use a clean checkout for Pages.')
@@ -161,12 +181,14 @@ def load(archive, out, supplement_archives=(), cache=None):
         for index, supplement in enumerate(supplements):
             local = supplement_archives[index] if index < len(supplement_archives) else None
             verified.append(unpack(supplement, local, dest, stage, supplement=True, cache=cache))
+        removed_count, removed_bytes = prune_unused_media(stage)
         if out.exists():
             raise ValueError('A local mock export appeared during staging')
         stage.rename(out)
         if cache:
             prune_cache(cache, {f'{p["tag"]}-{ASSET_NAME}' for p in [pinned, *supplements]})
     print(f'IELTS Pages content ({"; ".join(verified)}).')
+    print(f'IELTS Pages: excluded {removed_count} unreferenced media files ({removed_bytes} bytes).')
 
 
 def main():

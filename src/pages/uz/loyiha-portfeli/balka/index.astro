@@ -1,0 +1,63 @@
+---
+import Asosiy from '../../../../layouts/Asosiy.astro';
+import { yol } from '../../../../lib/yol';
+---
+<Asosiy title="Balka tayanch kuchlari" description="Ideal balkada yuk va tayanch reaksiyalarini taxmin qiling, kuch va moment muvozanatini tekshiring." turi="vosita" bolim="umumiy" holat="chop-etilgan" sahifaOxiri={false} yol={['Loyiha portfeli']}>
+  <div class="ichki beam-lab" data-beam-lab>
+    <p><a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/loyiha-portfeli/')}>← Loyiha portfeli</a></p>
+    <noscript><p>Interaktiv mashqni bajarish uchun JavaScript kerak. Ushbu model faqat o‘rganish uchun.</p></noscript>
+
+<span class="badge">Tayanch · Civil Engineering · boshlang‘ich o‘quv laboratoriyasi</span><h1>Balka: tayanch kuchlarini toping</h1><p class="muted">Beam reactions • Force balance • Moment balance</p>
+<p class="notice">O‘quv modeli: ideal, gorizontal balka; chap sharnir (pin), o‘ng rolik (roller), bitta vertikal nuqtaviy yuk. Balka og‘irligi, deformatsiya, material, mustahkamlik va xavfsizlik koeffitsientlari hisoblanmaydi. Real konstruksiyani loyihalash yoki tekshirish uchun emas.</p>
+<div class="grid">
+<section class="card" aria-labelledby="beam-model-title"><h2 id="beam-model-title">1. Konstruksiya tasviri</h2><div class="scene"><svg viewBox="0 0 360 180" role="img" aria-labelledby="beam-model-svg-title beam-model-svg-desc"><title id="beam-model-svg-title">Balka va ikki tayanch</title><desc id="beam-model-svg-desc">Chap sharnir va o‘ng rolik orasida pastga yo‘nalgan nuqtaviy yuk.</desc><path class="bar" d="M45 98H315"/><g class="support"><path d="M45 102L32 123H58Z M25 125H65 M315 102L302 120H328Z"/><circle cx="307" cy="125" r="4"/><circle cx="323" cy="125" r="4"/><path d="M295 131H335"/></g><text x="45" y="149" text-anchor="middle">A · sharnir</text><text x="315" y="149" text-anchor="middle">B · rolik</text><g id="beam-model-load" class="load-stroke"><line x1="135" y1="32" x2="135" y2="84" stroke-width="3"/><path d="M129 77L135 88 141 77Z"/></g><text id="beam-model-label" x="135" y="20" text-anchor="middle" class="lbl load-text">P</text><text id="beam-model-span" x="180" y="168" text-anchor="middle">L</text><text id="beam-model-position" x="180" y="67" text-anchor="middle">x</text></svg></div>
+<p id="beam-model-summary">Yuk holatini sozlang.</p><p class="muted">Yuk A dan B tomon siljiganda, tayanchlar uni qanday bo‘lishadi?</p>
+</section>
+<section class="card" aria-labelledby="beam-control-title"><h2 id="beam-control-title">2. Parametr va taxmin</h2>
+<div class="controls">
+<div class="control"><label for="beam-span">Balka uzunligi L (m)</label><input type="range" id="beam-span" min="2" max="12" step="1" value="6"><input type="number" aria-label="Balka uzunligi, metr" id="beam-span-number" min="2" max="12" step="1" value="6"><output for="beam-span beam-span-number" id="beam-span-output">6 m</output></div>
+<div class="control"><label for="beam-load">Nuqtaviy yuk P (kN)</label><input type="range" id="beam-load" min="0" max="30" step="1" value="12"><input type="number" aria-label="Nuqtaviy yuk, kilonyuton" id="beam-load-number" min="0" max="30" step="1" value="12"><output for="beam-load beam-load-number" id="beam-load-output">12 kN</output></div>
+<div class="control"><label for="beam-position">Yukning A dan masofasi (% L)</label><input type="range" id="beam-position" min="0" max="100" step="5" value="35"><input type="number" aria-label="Yukning A dan masofasi, foiz" id="beam-position-number" min="0" max="100" step="5" value="35"><output for="beam-position beam-position-number" id="beam-position-output">35%</output></div>
+</div><p class="feedback warn" id="beam-input-error" role="status" hidden></p>
+<fieldset id="beam-prediction"><legend>Taxmin: qaysi tayanch ko‘proq yuk ko‘taradi?</legend><div class="choices"><label><input type="radio" name="beam-guess" value="A"> A (chap)</label><label><input type="radio" name="beam-guess" value="B"> B (o‘ng)</label><label><input type="radio" name="beam-guess" value="equal"> Ikkalasi teng</label></div></fieldset>
+<div class="actions"><button class="primary" id="beam-check" type="button" disabled>Taxminni tekshirish</button><button id="beam-reset" type="button">Qayta boshlash</button></div><p id="beam-feedback" class="feedback" role="status" aria-atomic="true">Avval taxmin qiling, keyin natijani tekshiring.</p>
+</section>
+</div>
+<section class="card fbd" id="beam-result" aria-labelledby="beam-result-title" hidden><h2 id="beam-result-title">3. Erkin jism diagrammasi (FBD)</h2><p>Balka izolatsiya qilindi: tayanchlar o‘rniga A va B reaksiya kuchlari ko‘rsatiladi, sharnirning gorizontal reaksiyasi nol.</p><div class="scene"><svg viewBox="0 0 360 190" role="img" aria-labelledby="beam-fbd-title beam-fbd-desc"><title id="beam-fbd-title">Yuk va tayanch reaksiyalari</title><desc id="beam-fbd-desc">Balka ustidagi kuchlar va masofalar.</desc><path class="bar" d="M45 98H315"/><g id="beam-fbd-load" class="load-stroke"><line x1="135" y1="20" x2="135" y2="85" stroke-width="3"/><path d="M129 78L135 90 141 78Z"/></g><text id="beam-fbd-P" class="load-text lbl" x="135" y="13" text-anchor="middle">P</text>
+<g id="beam-arrow-A" class="reaction-stroke"><line id="beam-line-A" x1="45" y1="158" x2="45" y2="111" stroke-width="3"/><path d="M39 118L45 106 51 118Z"/></g><g id="beam-arrow-B" class="reaction-stroke"><line id="beam-line-B" x1="315" y1="158" x2="315" y2="111" stroke-width="3"/><path d="M309 118L315 106 321 118Z"/></g><text id="beam-fbd-A" class="react-text lbl" x="45" y="177" text-anchor="middle">R_A</text><text id="beam-fbd-B" class="react-text lbl" x="315" y="177" text-anchor="middle">R_B</text><text id="beam-fbd-span" x="180" y="115" text-anchor="middle">L</text></svg></div>
+<div class="result-grid"><div class="measure"><span>Chap reaksiya R_A</span><strong id="beam-ra"></strong></div><div class="measure"><span>O‘ng reaksiya R_B</span><strong id="beam-rb"></strong></div><div class="measure"><span>Gorizontal reaksiya</span><strong>0 kN</strong></div></div>
+<h2>4. Nega aynan shunday?</h2><p>Musbat vertikal yo‘nalish yuqoriga, musbat moment soat strelkasiga teskari.</p><p class="math" id="beam-moment-eq"></p><p class="math" id="beam-force-eq"></p><p class="math" id="beam-residual"></p><p id="beam-explanation"></p><p class="muted">Reaksiya yo‘nalishlari diagrammada, aniq qiymatlar matnda. O‘qlar uzunligi faqat nisbiy ko‘rgazma. Fuqaro muhandisligi bo‘yicha navbatdagi bosqich: kesuvchi kuch va eguvchi moment; bu demo ularni hisoblamaydi.</p></section>
+
+<section class="card" aria-labelledby="beam-hand-title">
+  <h2 id="beam-hand-title">Qog‘ozda tekshiring: kuch va moment</h2>
+  <p>Faqat ideal o‘quv modeli uchun yangi mashq: L = 4 m, P = 8 kN, yuk A dan 25% masofada. Diagrammani qog‘ozda chizing va javobni ochmasdan oldin x, R_A va R_B ni taxmin qiling.</p>
+  <ol>
+    <li>Foizni masofaga aylantiring: x = 25% × L. Masofa birligi metr (m).</li>
+    <li>Yuk va reaksiyalarni alohida belgilang. Kuch birligi kN; 1 kN = 1000 N. Kilogramm (kg) esa massa birligi.</li>
+    <li>A nuqtaga nisbatan momentlarni solishtiring. Kuch × masofa birligi kN·m; kN bilan kN·m ni bir-biriga qo‘shib bo‘lmaydi.</li>
+  </ol>
+  <details>
+    <summary>Javob va muvozanat tekshiruvini ochish</summary>
+    <p>x = 1 m. A ga yaqin yuk uchun A reaksiyasi kattaroq. R_A = 6 kN, R_B = 2 kN.</p>
+    <ul>
+      <li>Kuch tekshiruvi: 6 kN + 2 kN − 8 kN = 0 kN.</li>
+      <li>Moment tekshiruvi: 2 kN × 4 m − 8 kN × 1 m = 0 kN·m.</li>
+    </ul>
+    <p>Bu ikki tekshiruv faqat soddalashtirilgan model muvozanatini ko‘rsatadi. Ular materialning mustahkamligi yoki haqiqiy konstruksiyaning xavfsizligini tasdiqlamaydi.</p>
+  </details>
+  <p class="muted">O‘qish uchun: <a href="https://engineeringstatics.org/Chapter_05-free-body-diagrams.html" rel="noopener">Erkin jism diagrammasi (Engineering Statics)</a> · <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes" rel="noopener">SI birliklari va prefikslar (NIST)</a>.</p>
+</section>
+
+  </div>
+</Asosiy>
+<script>
+  import '../../../../lib/engineering/beamLab.js';
+</script>
+<style>
+
+.beam-lab{color-scheme:light;--surface:#f3f7fb;--bg:#fff;--ink:#10253a;--muted:#455a70;--line:#bdcbd9;--accent:#075ca8;--accent-ink:#fff;--load:#b43c22;--reaction:#087366;--ok:#126b42;--focus:#ad4b00}
+
+:global(:root[data-mavzu="qorongi"]) .beam-lab{color-scheme:dark;--surface:#17293d;--bg:#0e1d2e;--ink:#eff7ff;--muted:#c4d4e4;--line:#60778c;--accent:#a8d9ff;--accent-ink:#10253a;--load:#ff9e86;--reaction:#7be1bc;--ok:#8de5ac;--focus:#ffd080}
+*{box-sizing:border-box} .beam-lab{color:var(--ink);background:var(--bg);font:1rem/1.55 system-ui,sans-serif;max-width:1000px;margin:auto;padding:1rem clamp(.8rem,3vw,2rem) 2rem}h1{font-size:clamp(1.65rem,4vw,2.6rem);line-height:1.2;margin:.25rem 0 .7rem}h2{font-size:1.25rem}p{margin:.6rem 0}small,.muted{color:var(--muted)}.badge{display:inline-block;border-radius:.45rem;background:var(--surface);border:1px solid var(--line);padding:.2rem .6rem;font-size:.86rem}.notice{border-left:4px solid var(--accent);background:var(--surface);padding:.9rem;border-radius:.3rem}.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1rem;align-items:start}.card{min-width:0;border:1px solid var(--line);border-radius:1rem;padding:clamp(.8rem,2vw,1.3rem);background:var(--surface)}.card h2{margin:.2rem 0 .8rem}svg{display:block;width:100%;height:auto;max-height:300px;color:var(--ink);overflow:visible}.scene{background:var(--bg);border-radius:.7rem;padding:.3rem}.bar{stroke:currentColor;stroke-width:5;stroke-linecap:round}.support{fill:none;stroke:currentColor;stroke-width:2}.load-stroke{stroke:var(--load);fill:var(--load)}.reaction-stroke{stroke:var(--reaction);fill:var(--reaction)}svg text{fill:currentColor;font:12px system-ui,sans-serif}.lbl{font-weight:650}.load-text{fill:var(--load)}.react-text{fill:var(--reaction)}.controls{display:grid;gap:.85rem}.control{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem;gap:.25rem .7rem;align-items:center}.control>label{grid-column:1/-1;font-weight:650}.control input[type=range]{width:100%;min-width:0;min-height:30px;accent-color:var(--accent)}.control input[type=number]{min-width:0;width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--muted);border-radius:.4rem;padding:.5rem}.control output{grid-column:1/-1;color:var(--muted);font-size:.9rem}fieldset{border:1px solid var(--line);border-radius:.65rem;margin:1rem 0;padding:.75rem;min-width:0}.choices label{display:flex;gap:.5rem;align-items:center;min-height:36px}input,button,a{touch-action:manipulation}button{font:inherit;font-weight:650;padding:.65rem .9rem;border-radius:.55rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}button:disabled{opacity:1;color:var(--muted);background:var(--surface);border-color:var(--muted);cursor:not-allowed}button{transition:none}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.actions{display:flex;gap:.6rem;flex-wrap:wrap}.feedback{min-height:2rem;font-weight:650}.ok{color:var(--ok)}.warn{color:var(--load)}.fbd{margin-top:1rem}.result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}.measure{background:var(--bg);padding:.65rem;border:1px solid var(--line);border-radius:.65rem}.measure strong{display:block;font-size:clamp(1rem,3vw,1.35rem);font-variant-numeric:tabular-nums}.math{background:var(--bg);border-radius:.55rem;padding:.65rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}@media(max-width:700px){.grid{grid-template-columns:1fr}.result-grid{grid-template-columns:1fr}.control{grid-template-columns:minmax(0,1fr) 5.5rem}}
+
+</style>

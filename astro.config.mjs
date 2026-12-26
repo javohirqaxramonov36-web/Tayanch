@@ -15,7 +15,22 @@ export default defineConfig({
   base,
   trailingSlash: 'always',
   output: 'static',
-  integrations: [sitemap()],
+  build: { assets: process.env.TAYANCH_IELTS_XUSUSIY_ASSETLAR === '1' ? '_ielts-pro' : '_astro' },
+  integrations: [
+    sitemap(),
+    {
+      name: 'tayanch-community-dev-preview',
+      hooks: {
+        'astro:config:setup': ({ command, injectRoute }) => {
+          // Never include this route in a production build, sitemap or navigation.
+          if (command === 'dev') injectRoute({
+            pattern: '/uz/community/demo/',
+            entrypoint: './src/community-preview/CommunityPreview.astro',
+          });
+        },
+      },
+    },
+  ],
   // Hisob (Supabase Auth). Faqat ochiq qiymatlar: loyiha URL'i va ochiq (publishable/anon) kalit.
   // Build paytida sahifaga yoziladi. Qiymat bo'lmasa sayt baribir quriladi, hisob sahifalari
   // "hali ishlamaydi" deydi. Qayerdan beriladi: docs/lokal-ish-tartibi.md ("Supabase o'zgaruvchilari").

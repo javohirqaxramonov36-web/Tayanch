@@ -3,6 +3,8 @@ import { BAND_JADVALI, LISTENING_JADVALI } from '../../../data/ielts/bandJadvali
 import { tozalaKorsatma, kalitlarniBelgila } from './korsatma';
 import { belgilashlarniOqi, belgilashQosh, belgilashOlib, kesishadimi, kesishganniOlib } from './belgilash';
 import { holatYoz } from '../../holat';
+import { ieltsPro } from '../../../data/ielts/pro';
+import { ieltsMockRuxsati, ieltsMockXabari, ieltsMockYakunla } from '../mockLimit';
 
 export function pleyerniBoshla(app, D, katalog, base) {
   const partial = (sec) => D.partialSections.includes(sec);
@@ -16,7 +18,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
   function rich(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*/g, '$1<i>$2</i>'); }
   var store = {
     get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
-    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* xotira yo'q */ } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
     del: function (k) { try { localStorage.removeItem(k); } catch (e) { /* */ } }
   };
   function key(sec) {
@@ -105,6 +107,18 @@ export function pleyerniBoshla(app, D, katalog, base) {
   var S = null; // { sec, answers:{}, flags:{}, part, cur, startedAt, deadline, submittedAt, practice, words, pauseMs, pausedAt, rate, notes:[{id,p,s,e,q,t}] }
   var timerId = null;
   function load(sec) { return store.get(key(sec)); }
+  function vaqtKaliti(sec, stamp) { return key(sec) + ':' + stamp; }
+  function loadResult(sec, stamp) {
+    var st = load(sec);
+    if (!stamp || st && String(st.startedAt) === stamp) return st;
+    return /^\d{10,14}$/.test(stamp) ? store.get(vaqtKaliti(sec, stamp)) : null;
+  }
+  function natijaSuffiksi(stamp) { return /^\d{10,14}$/.test(stamp || '') ? '/' + stamp : ''; }
+  function toliq(sec) {
+    return sec !== 'writing' && !partial(sec) && !review(sec) && !D.passagePractice && allNums(sec).length === 40;
+  }
+  function testKey(sec) { return 'mock:' + (D[sec]?.attemptId || D.id); }
+  var yangiRuxsat = null;
   function save() { if (S && !S._check) store.set(key(S.sec), S); }
   function now() { return Date.now(); }
 
@@ -116,11 +130,11 @@ export function pleyerniBoshla(app, D, katalog, base) {
     var h = location.hash.replace('#', '') || 'start';
     var m = h.split('/');
     if (m[0] === 'start' || !ORDER.includes(m[1])) return renderStart();
-    if (m[0] === 'begin' && D[m[1]]) return renderBegin(m[1]);
-    if (m[0] === 'test' && D[m[1]]) return openSection(m[1]);
-    if (m[0] === 'review' && D[m[1]]) return renderReview(m[1]);
-    if (m[0] === 'result' && D[m[1]]) return renderResult(m[1]);
-    if (m[0] === 'check' && D[m[1]] && m[1] !== 'writing') return renderCheck(m[1]);
+    if (m[0] === 'begin' && D[m[1]]) return renderBegin(m[1], m[2] === 'again');
+    if (m[0] === 'test' && D[m[1]]) return void openSection(m[1]);
+    if (m[0] === 'review' && D[m[1]]) return void openSection(m[1], true);
+    if (m[0] === 'result' && D[m[1]]) return renderResult(m[1], m[2]);
+    if (m[0] === 'check' && D[m[1]] && m[1] !== 'writing') return renderCheck(m[1], m[2]);
     renderStart();
   }
 
@@ -231,17 +245,20 @@ export function pleyerniBoshla(app, D, katalog, base) {
     app.querySelectorAll('[data-retake]').forEach(function (b) {
       b.onclick = function () {
         var sec = b.dataset.retake;
-        var d = dialog('<h2>Start ' + SEC[sec].name + ' again?</h2><p>Your saved answers' + (load(sec) && load(sec).submittedAt ? ' and result' : '') + ' for this section will be deleted.</p><div class="dfoot"><button class="btn" type="button" data-n>Cancel</button><button class="btn pri" type="button" data-y>Delete and start</button></div>');
+        var st = load(sec);
+        var d = dialog('<h2>Start ' + SEC[sec].name + ' again?</h2><p>' +
+          (st?.submittedAt ? 'Your previous result will stay in your history.' : 'A new attempt replaces your unfinished answers.') +
+          '</p><div class="dfoot"><button class="btn" type="button" data-n>Cancel</button><button class="btn pri" type="button" data-y>Continue</button></div>');
         d.querySelector('[data-n]').onclick = function () { d.close(); };
-        d.querySelector('[data-y]').onclick = function () { store.del(key(sec)); store.del(key('flow')); d.close(); go('begin/' + sec); };
+        d.querySelector('[data-y]').onclick = function () { store.del(key('flow')); d.close(); go('begin/' + sec + '/again'); };
       };
     });
   }
 
   // ---------- bo'lim oldi (ko'rsatmalar) ----------
-  function renderBegin(sec) {
+  function renderBegin(sec, again) {
     var st = load(sec);
-    if (st && st.startedAt && !st.submittedAt) return go('test/' + sec);
+    if (!again && st && st.startedAt && !st.submittedAt) return go('test/' + sec);
     var instr, info;
     if (sec === 'listening') {
       instr = ['Answer <b>all</b> the questions.', 'You can change your answers at any time during the test.', 'The recording plays <b>once</b>. You cannot pause or replay it.'];
@@ -263,7 +280,8 @@ export function pleyerniBoshla(app, D, katalog, base) {
     app.innerHTML = header(sec, D.title) + '<main class="page"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h1 class="pt">IELTS ' + SEC[sec].name + '</h1><span class="note">Time: ' + mins + ' · ' + (sec === 'writing' ? '2 tasks' : allNums(sec).length + ' questions') + '</span></div>' +
       '<div class="box"><h2>Instructions to candidates</h2><ul>' + instr.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
       '<div class="info"><h2>Information for candidates</h2><ul>' + info.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' + sound + mode +
-      '<div class="startfoot"><a href="#start">Back to the mock</a><button class="btn pri" type="button" data-go>Start test</button></div></div></main>';
+      '<div class="startfoot"><a href="#start">Back to the mock</a><button class="btn pri" type="button" data-go>Start test</button></div>' +
+      '<div class="info" data-limit role="status" tabindex="-1" hidden></div></div></main>';
     bindHeader();
     var smp = app.querySelector('[data-sample]');
     if (smp) {
@@ -277,15 +295,47 @@ export function pleyerniBoshla(app, D, katalog, base) {
       };
       app.querySelector('[data-act="vol"]').oninput = function (e) { profil.vol = +e.target.value; store.set(PROFIL, profil); if (a) a.volume = profil.vol; };
     }
-    app.querySelector('[data-go]').onclick = function () {
+    var tugma = app.querySelector('[data-go]'), holat = app.querySelector('[data-limit]');
+    tugma.onclick = async function () {
       var m = app.querySelector('input[name="mode"]:checked'), practice = !!(m && m.value === 'practice');
       if (smp && smp.textContent === 'Stop sample') smp.click();
-      startSection(sec, practice);
+      tugma.disabled = true;
+      holat.hidden = true;
+      var old = load(sec);
+      // Arxivga yozish muvaffaqiyatsiz bo'lsa, avvalgi javoblarni almashtirmaymiz.
+      if (old?.submittedAt && !store.get(vaqtKaliti(sec, old.startedAt)) && !store.set(vaqtKaliti(sec, old.startedAt), old)) {
+        return xotiraXabari();
+      }
+      var auth = null;
+      if (toliq(sec)) {
+        auth = await ieltsMockRuxsati(sec, testKey(sec), { replace: old?.serverAttemptId });
+        if (!tugma.isConnected) return;
+        if (auth.status !== 'authorized' && auth.status !== 'open') {
+          ieltsMockXabari(holat, sec, auth, 'btn pri');
+          holat.focus();
+          tugma.disabled = false;
+          return;
+        }
+      }
+      startSection(sec, practice, auth?.status === 'authorized' ? auth : null, function (st) {
+        if (!tugma.isConnected) return;
+        if (!store.set(key(sec), st)) return xotiraXabari();
+        yangiRuxsat = st.serverAttemptId ?? null;
+        go('test/' + sec);
+      });
     };
+    function xotiraXabari() {
+      holat.lang = 'uz';
+      holat.textContent = 'Brauzerda joy yetarli emas. Urinishni saqlab bo‘lmadi.';
+      holat.hidden = false;
+      holat.focus();
+      tugma.disabled = false;
+    }
   }
 
-  function startSection(sec, practice) {
-    var st = { sec: sec, answers: {}, flags: {}, part: 0, cur: null, startedAt: now(), practice: !!practice, words: {}, pauseMs: 0, pausedAt: null, title: D.title, u: location.pathname };
+  function startSection(sec, practice, auth, show) {
+    var st = { sec: sec, answers: {}, flags: {}, part: 0, cur: null, startedAt: auth?.startedAt ?? now(), practice: !!practice, words: {}, pauseMs: 0, pausedAt: null, title: D.title, u: location.pathname };
+    if (auth) st.serverAttemptId = auth.id;
     if (sec === 'listening') {
       // davomiylik audio metama'lumotidan aniqlanadi; topilmasa 40 daqiqa
       var a = new Audio(); a.preload = 'metadata'; a.src = media(D.listening.audio);
@@ -294,7 +344,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
         if (done) return; done = true;
         st.audioDur = dur || 0;
         st.deadline = st.startedAt + ((dur || 38 * 60) + 120) * 1000;
-        store.set(key(sec), st); go('test/' + sec);
+        show(st);
       };
       a.onloadedmetadata = function () { fin(isFinite(a.duration) ? a.duration : 0); };
       a.onerror = function () { fin(0); };
@@ -303,7 +353,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
     }
     var mins = sec === 'reading' ? (D.reading.minutes || 60) : (D.writing.minutes || 60);
     st.deadline = st.startedAt + mins * 60000;
-    store.set(key(sec), st); go('test/' + sec);
+    show(st);
   }
 
   // ---------- taymer ----------
@@ -469,11 +519,31 @@ export function pleyerniBoshla(app, D, katalog, base) {
   function hideNotice() { var n = app.querySelector('.notice'); if (n) n.remove(); }
 
   // ---------- bo'limni ochish ----------
-  function openSection(sec) {
+  async function openSection(sec, forReview) {
     var st = load(sec);
     if (!st || !st.startedAt) return go('begin/' + sec);
     if (st.submittedAt) return go('result/' + sec);
+    if (st.serverAttemptId && st.serverAttemptId !== yangiRuxsat && (S?._check || st.serverAttemptId !== S?.serverAttemptId)) {
+      S = null;
+      app.innerHTML = header(sec, D.title) + '<main class="page"><div class="wrap"><h1 class="pt">' + SEC[sec].name +
+        '</h1><div class="info" data-limit role="status" tabindex="-1" lang="uz">Urinish tekshirilmoqda…</div>' +
+        '<div class="startfoot"><a href="#start">Back to the mock</a><button class="btn" type="button" lang="uz" data-retry hidden>Qayta urinish</button></div></div></main>';
+      bindHeader();
+      var holat = app.querySelector('[data-limit]');
+      var r = await ieltsMockRuxsati(sec, testKey(sec), { resume: st.serverAttemptId });
+      if (!holat.isConnected) return;
+      if (r.status !== 'authorized') {
+        ieltsMockXabari(holat, sec, r.status === 'open' ? { status: 'unavailable' } : r, 'btn pri');
+        var retry = app.querySelector('[data-retry]');
+        retry.hidden = r.status !== 'error';
+        retry.onclick = function () { void openSection(sec, forReview); };
+        holat.focus();
+        return;
+      }
+    }
+    yangiRuxsat = null;
     S = st;
+    if (forReview) return renderReview(sec);
     if (sec === 'writing') return renderWriting();
     renderQA();
   }
@@ -981,10 +1051,6 @@ export function pleyerniBoshla(app, D, katalog, base) {
 
   // ---------- Review va topshirish ----------
   function renderReview(sec) {
-    var st = load(sec);
-    if (!st || !st.startedAt) return go('begin/' + sec);
-    if (st.submittedAt) return go('result/' + sec);
-    S = st;
     var body;
     if (sec === 'writing') {
       var rows = D.writing.tasks.map(function (t, i) { var w = words(S.answers['w' + (i + 1)]); return '<div class="rhead"><span><b>Part ' + (i + 1) + '</b> · Task ' + (i + 1) + '</span><span>' + w + ' words' + (t.min && w < t.min ? ' · fewer than ' + t.min : '') + '</span></div>'; }).join('');
@@ -1016,6 +1082,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
     if (!S || S.submittedAt) return;
     if (S.pausedAt) { S.pauseMs = (S.pauseMs || 0) + (now() - S.pausedAt); S.pausedAt = null; }
     S.submittedAt = now(); save(); stopTimer(); stopAudio(); natijaYoz(S.sec, S);
+    void ieltsMockYakunla(S.serverAttemptId);
     var flow = store.get(key('flow')), sec = S.sec;
     var next = flow && flow.full ? ORDER[ORDER.indexOf(sec) + 1] : null;
     if (next && !(load(next) && load(next).submittedAt)) {
@@ -1103,9 +1170,9 @@ export function pleyerniBoshla(app, D, katalog, base) {
     });
     return topildi;
   }
-  function renderCheck(sec) {
-    var st = load(sec);
-    if (!st || !st.submittedAt) return go('result/' + sec);
+  function renderCheck(sec, stamp) {
+    var st = loadResult(sec, stamp);
+    if (!st || !st.submittedAt) return go('result/' + sec + natijaSuffiksi(stamp));
     var sc = score(sec, st), ps = parts(sec);
     var pi = Math.min(Math.max(0, +(ckQism[sec] || 0)), ps.length - 1);
     S = { sec: sec, answers: st.answers || {}, flags: {}, part: pi, cur: null, _check: true, notes: st.notes || [], hl: st.hl || [] };
@@ -1113,7 +1180,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
     var p = ps[pi], f = app.dataset.ckFilter || 'all';
     var holat = function (n) { var r = sc.res[n]; return r.ok ? 'ok' : r.user ? 'wrong' : 'empty'; };
     var top = '<header class="hdr" style="grid-template-columns:1fr auto"><div class="hdr-l"><span class="brand">Tayanch</span><span class="vbar"></span><div class="who"><b>' + esc(SEC[sec].name + ' · ' + D.title + ' · Review') + '</b></div></div>' +
-      '<div class="hdr-r" style="display:flex;gap:8px"><a class="btn" href="#result/' + sec + '">Back to results</a></div></header>';
+      '<div class="hdr-r" style="display:flex;gap:8px"><a class="btn" href="#result/' + sec + natijaSuffiksi(stamp) + '">Back to results</a></div></header>';
     var filt = '<div class="ckbar"><div class="filt" role="group" aria-label="Show questions">' + [['all', 'All'], ['wrong', 'Wrong'], ['empty', 'Not answered']].map(function (x) {
       return '<button type="button" data-ckf="' + x[0] + '" class="' + (f === x[0] ? 'on' : '') + '" aria-pressed="' + (f === x[0]) + '">' + x[1] + '</button>';
     }).join('') + '</div><p class="cklegend"><span class="lg-ok">Correct</span> <span class="lg-wrong">Wrong</span> <span class="lg-empty">Not answered</span></p></div>';
@@ -1199,7 +1266,7 @@ export function pleyerniBoshla(app, D, katalog, base) {
     app.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
   }
   var ckQism = {};
-  function renderCheckAt(sec, pi) { ckQism[sec] = pi; renderCheck(sec); }
+  function renderCheckAt(sec, pi) { ckQism[sec] = pi; renderCheck(sec, location.hash.split('/')[2]); }
   // IELTS paneli uchun qisqa natija (tayanch:ielts-natijalar, eng ko'pi 100 ta; holat.ts orqali)
   function natijaYoz(sec, st) {
     try {
@@ -1211,6 +1278,17 @@ export function pleyerniBoshla(app, D, katalog, base) {
       var yozuv = { k: k, mid: D.id, title: D.title || st.title || D.id, u: location.pathname, sec: sec, c: sc ? sc.correct : null, t: sc ? sc.total : null,
         b: bm == null ? null : (bm.charAt(0) === '<' ? 0 : parseFloat(bm)), bm: bm, pr: !!st.practice, d: st.submittedAt, m: Math.max(1, Math.round(faol / 60000)) };
       if (yozuv.b !== null && !isFinite(yozuv.b)) { yozuv.b = null; yozuv.bm = null; }
+      if (sc) {
+        yozuv.vaqtMs = faol;
+        yozuv.turlar = {};
+        index(sec).list.forEach(function (savol) {
+          var t = yozuv.turlar[savol.g.type] ||= { togri: 0, jami: 0 };
+          savol.nums.forEach(function (n) {
+            t.jami++;
+            if (sc.res[n]?.ok) t.togri++;
+          });
+        });
+      }
       var ro = store.get('tayanch:ielts-natijalar'); if (!Array.isArray(ro)) ro = [];
       ro = ro.filter(function (x) { return x && x.k !== k; }); ro.push(yozuv);
       ro.sort(function (a, b) { return a.d - b.d; });
@@ -1218,10 +1296,11 @@ export function pleyerniBoshla(app, D, katalog, base) {
       holatYoz('tayanch:ielts-natijalar', ro.slice(-100));
     } catch (e) { /* panel ixtiyoriy */ }
   }
-  function renderResult(sec) {
-    var st = load(sec);
-    if (!st || !st.submittedAt) return go(st && st.startedAt ? 'test/' + sec : 'begin/' + sec);
+  function renderResult(sec, stamp) {
+    var st = loadResult(sec, stamp);
+    if (!st || !st.submittedAt) return go(stamp ? 'start' : st && st.startedAt ? 'test/' + sec : 'begin/' + sec);
     S = null;
+    void ieltsMockYakunla(st.serverAttemptId);
     natijaYoz(sec, st);
     var faolMs = faolVaqt(st, st.submittedAt), used = Math.max(1, Math.round(faolMs / 60000));
     var limMs = st.deadline ? st.deadline - st.startedAt : 0, ortiq = st.practice && limMs ? Math.round((faolMs - limMs) / 60000) : 0;
@@ -1250,7 +1329,10 @@ export function pleyerniBoshla(app, D, katalog, base) {
     var weak = types.slice().sort(function (a, b) { return a.r - b.r; })[0];
     var left = rejim + '<div class="big"><div><small>Correct</small><strong>' + sc.correct + '<span>/' + total + '</span></strong></div>' + (showBand ? '<div><small>Estimated band</small><strong>' + bandMatn(sec, sc.correct) + '</strong></div>' : '') + '</div>' +
       (showBand && keyingiBand(sec, sc.correct) ? '<p class="maqsad">Next band ' + keyingiBand(sec, sc.correct).band + ': ' + keyingiBand(sec, sc.correct).kerak + ' more correct ' + (keyingiBand(sec, sc.correct).kerak === 1 ? 'answer' : 'answers') + '.</p>' : '') +
-      '<a class="btn pri ckbtn" href="#check/' + sec + '">' + (sec === 'reading' ? 'Review in passage' : 'Review question by question') + '</a>' +
+      '<a class="btn pri ckbtn" href="#check/' + sec + natijaSuffiksi(stamp) + '">' + (sec === 'reading' ? 'Review in passage' : 'Review question by question') + '</a>' +
+      '<div lang="uz"><p class="note">' + esc(ieltsPro.namuna) + '</p>' +
+      '<a class="btn" href="' + esc(media(ieltsPro.obunaYoli)) + '">IELTS Pro tarifi</a> ' +
+      '<a class="btn" href="' + esc(media(ieltsPro.tahlilYoli)) + '">IELTS Pro tahlili</a></div>' +
       '<p class="note">' + (showBand ? 'Estimated practice band. ' : review(sec) ? 'This answer key is under review. The result is provisional. ' : (partial(sec) ? 'Partial practice set. ' : D.passagePractice ? 'Single passage practice. ' : 'Nonstandard test length. ')) + 'Time used: ' + used + ' min' + (st.deadline ? ' of ' + Math.round((st.deadline - st.startedAt) / 60000) : '') + '.' + ortiqMatn + pauzaMatn + '</p>' +
       '<b style="font-size:14px">By question type</b><div style="margin-top:8px">' + types.map(function (t) { return '<div class="tbar"><div class="tl"><span>' + esc(t.k) + '</span><span>' + t.c + ' / ' + t.t + '</span></div><div class="tr"><i style="width:' + Math.round(t.r * 100) + '%"></i></div></div>'; }).join('') + '</div>' +
       (weak && weak.r < 1 ? '<div class="nextbox"><b>Next step</b><br>' + esc(weak.k) + ' is your weakest type in this test. Practise it before the next mock.</div>' : '');

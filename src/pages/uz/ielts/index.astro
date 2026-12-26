@@ -1,6 +1,7 @@
 ---
 // IELTS bosh sahifasi. Xatti-harakat spetsifikatsiyasi 2026-11-22 da tasdiqlangan.
 import BolimQobiq from '../../../layouts/BolimQobiq.astro';
+import { KUTUBXONALAR } from '../../../data/kutubxona';
 import ManbaBlok from '../../../components/ManbaBlok.astro';
 import QavatFoto from '../../../components/QavatFoto.astro';
 import { konikmalar, konikmaQism, mockBandmi } from '../../../data/ieltsSahifalar';
@@ -9,8 +10,9 @@ import { hammaSavollar } from '../../../data/ieltsDarslar';
 import { manbalar } from '../../../data/manbalar';
 import { saytListeningTestlari } from '../../../lib/ielts/listening/saytTestlari';
 import { saytTestlari } from '../../../lib/ielts/reading/saytTestlari';
-import { savolRaqamlari } from '../../../lib/ielts/reading/sxema';
+import { savolRaqamlari, savolKaliti } from '../../../lib/ielts/reading/sxema';
 import { yol } from '../../../lib/yol';
+import { ieltsPro } from '../../../data/ielts/pro';
 import { mockKatalogYoli } from '../../../lib/ielts/mock/katalog';
 
 const manba = (id: string) => manbalar.find((m) => m.id === id)!;
@@ -18,6 +20,7 @@ const testlar = (await saytTestlari()).map((test) => ({
   id: test.testId,
   nomi: test.title,
   jami: test.passages.flatMap((p) => p.groups.flatMap((g) => g.questions.flatMap(savolRaqamlari))).length,
+  kalitlar: test.passages.flatMap((p) => p.groups.flatMap((g) => g.questions.map(savolKaliti))),
 }));
 const reading = yol('/uz/ielts/mashq/reading/');
 const listening = await saytListeningTestlari();
@@ -53,7 +56,7 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
 >
   <div class="ichki ielts" data-ielts-bosh={JSON.stringify(malumot)}>
     <QavatFoto bolim="ielts" />
-    <section class="hero" aria-labelledby="ielts-h">
+    <section class="hero ielts-glass" aria-labelledby="ielts-h">
       <div class="hero-matn">
         <p class="ustki">IELTS section · independent prep</p>
         <h1 id="ielts-h">Prepare for IELTS on your own, with a plan.</h1>
@@ -70,6 +73,7 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
           {testlar.length > 0 && <a class="t-tugma ielts-tugma--urgu" href={reading} data-yangi-test>Free Reading test</a>}
           {listening.length > 0 && <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/ielts/mashq/listening/')}>Listening mocks · {listening.length}</a>}
           <a class="t-tugma t-tugma--ikkinchi" href={mashq}>Practice catalogue</a>
+          <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/ielts/kutubxona/')}>Kutubxona · {KUTUBXONALAR.ielts.elementlar.length}</a>
         </div>
       </div>
       <aside class="format" aria-labelledby="format-h">
@@ -92,7 +96,8 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
 
     <section class="panel karta" aria-labelledby="panel-h" data-mock-panel hidden>
       <div class="panel-top">
-        <h2 id="panel-h">Your mock tests</h2>
+        <h2 id="panel-h" tabindex="-1">Your mock tests</h2>
+        <a href={yol(ieltsPro.tahlilYoli)} lang="uz">IELTS Pro tahlili</a>
         <p class="kichik">The band is an estimate and is shown only for a full 40-question test.</p>
         <div class="panel-sinxron">
           <p class="kichik" data-panel-sinxron-matn role="status">Results are saved in this browser.</p>
@@ -156,6 +161,8 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
   import { darsKalitlari } from '../../../data/darsTurlar';
   import { urinishOmbori, FAOL_KALIT, ESKI_URINISHLAR_KALIT, URINISHLAR_KALIT } from '../../../lib/ielts/reading/ombor';
   import { qolganMs, vaqtMatn } from '../../../lib/ielts/reading/taymer';
+  import { saqlanganTakror, keyingiVazifa } from '../../../lib/ielts/keyingiVazifa';
+  import { toshkentBugun } from '../../../lib/muddat';
   import { bandMatn } from '../../../lib/ielts/reading/band';
   import { READING_YOL } from '../../../lib/ielts/reading/ekran/yollar';
   import { yol } from '../../../lib/yol';
@@ -164,7 +171,7 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
   import { NATIJALAR_KALIT, natijalarniOqi, bolimXulosa, davomEtadiganlar, daqiqaMatn, type MockNatija, type MockBolimId } from '../../../lib/ielts/mock/panel';
 
   const ildiz = document.querySelector<HTMLElement>('[data-ielts-bosh]')!;
-  const M = JSON.parse(ildiz.dataset.ieltsBosh!) as { testlar: { id: string; nomi: string; jami: number }[]; darsIdlar: string[] };
+  const M = JSON.parse(ildiz.dataset.ieltsBosh!) as { testlar: { id: string; nomi: string; jami: number; kalitlar: string[] }[]; darsIdlar: string[] };
   const top = <T extends HTMLElement = HTMLElement>(belgi: string) => ildiz.querySelector<T>(`[data-${belgi}]`)!;
   const oqi = (kalit: string): string | null => {
     try { return localStorage.getItem(kalit); } catch { return null; }
@@ -175,6 +182,7 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
   const obyekt = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
   // Eski va buzilgan yozuvlarni tekshiruvchi mavjud ombor ishlatiladi. Bu ekran faqat o'qiydi.
   const ombor = urinishOmbori({ oqi, yoz: () => false, ochir: () => {}, doimiy: false });
+  const takrorIdlar = new Set([...M.darsIdlar, ...M.testlar.flatMap(t => t.kalitlar.map(k => `${t.id}#${k}`))]);
   let faol = ombor.faol();
   let taymer: number | undefined;
   let yangilanish = 0;
@@ -203,12 +211,7 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
       top('davom').querySelector('h2')!.textContent = test?.nomi ?? 'Saqlangan Reading urinishi';
     }
 
-    const reja = json(KALIT_IELTS_REJA);
-    const rejaBor = obyekt(reja) && obyekt(reja.javob) && typeof reja.javob.qiyin === 'string' && reja.javob.qiyin.length > 0;
-    top('reja-havola').textContent = rejaBor ? "Open today's tasks" : 'Build my plan';
-    top('reja-izoh').textContent = rejaBor
-      ? "Open your saved 30-day plan and continue today's practice."
-      : 'Choose how long you have until the test, how many hours a day you are free and which section is hardest. Your 30-day plan is built from these.';
+    keyingiYangila();
 
     const statistika = top('statistika');
     statistika.replaceChildren();
@@ -241,11 +244,9 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
       }
     }
     if (togri.size) qator('Lessons', `${togri.size}/${M.darsIdlar.length} drills correct`);
-    const takror = json('tayanch:ielts-takrorlash');
-    if (obyekt(takror) && takror.versiya === 1 && obyekt(takror.savollar)) {
-      const kutmoqda = Object.values(takror.savollar).filter((x) => obyekt(x) && typeof x.quti === 'number' && Number.isInteger(x.quti) && x.quti >= 1 && x.quti < 5).length;
-      if (kutmoqda) qator('Saved for review', String(kutmoqda));
-    }
+    const takror = saqlanganTakror(json('tayanch:ielts-takrorlash'), takrorIdlar, toshkentBugun());
+    if (takror.jami) qator('Saved for review', String(takror.jami));
+    if (takror.bugungi) qator('Saved review due', String(takror.bugungi), yol('/uz/ielts/vosita/takrorlash/'));
     top('holat').hidden = statistika.children.length === 0;
 
     // Savol matnlari bosh sahifaga joylanmaydi. Faqat faol test kerak bo'lsa yuklanadi.
@@ -278,7 +279,10 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
   const el = <K extends keyof HTMLElementTagNameMap>(teg: K, sinf?: string, matn?: string) => {
     const x = document.createElement(teg); if (sinf) x.className = sinf; if (matn !== undefined) x.textContent = matn; return x;
   };
-  const natijaHavola = (n: MockNatija) => `${n.u}#result/${n.sec}`;
+  const natijaHavola = (n: MockNatija) => {
+    const stamp = /:(\d{10,14})$/.exec(n.k)?.[1];
+    return `${n.u}#result/${n.sec}${stamp ? `/${stamp}` : ''}`;
+  };
   const natijaMatn = (n: MockNatija) => n.c === null ? 'Answers saved' : `${n.c}/${n.t}` + (n.bm ? ` · band ${n.bm}` : '');
   function chizGrafik(qator: { sec: MockBolimId; n: MockNatija[] }[]) {
     const W = 320, H = 150, chap = 26, past = 18, tepa = 8;
@@ -304,12 +308,33 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
     }
     return svg;
   }
+  function mockDavom() {
+    let kalitlar: string[] = [];
+    try { kalitlar = Object.keys(localStorage); } catch { kalitlar = []; }
+    return davomEtadiganlar(kalitlar, json, Date.now());
+  }
+  function keyingiYangila() {
+    const reja = json(KALIT_IELTS_REJA);
+    const rejaBor = obyekt(reja) && obyekt(reja.javob) && typeof reja.javob.qiyin === 'string' && reja.javob.qiyin.length > 0;
+    const takror = saqlanganTakror(json('tayanch:ielts-takrorlash'), takrorIdlar, toshkentBugun());
+    const vazifa = keyingiVazifa(!!ombor.faol(), mockDavom().length > 0, takror.bugungi, rejaBor);
+    const havola = top<HTMLAnchorElement>('reja-havola');
+    const izoh = top('reja-izoh');
+    const options = {
+      reading: ['Open saved attempt', 'You have a saved Reading attempt. Open it before starting a new task.', yol('/uz/ielts/mashq/reading/test/')],
+      mock: ['Continue a mock', 'You have a mock in progress. Return to it before starting a new task.', '#panel-h'],
+      review: ['Review saved mistakes', `${takror.bugungi} saved ${takror.bugungi === 1 ? 'question is' : 'questions are'} due for review today or earlier.`, yol('/uz/ielts/vosita/takrorlash/')],
+      plan: ["Open today's tasks", "Open your saved 30-day plan and continue today's practice.", yol('/uz/ielts/vosita/reja/')],
+      'new-plan': ['Build my plan', 'Choose how long you have until the test, how many hours a day you are free and which section is hardest. Your 30-day plan is built from these.', yol('/uz/ielts/vosita/reja/')],
+    };
+    const [matn, tavsif, href] = options[vazifa];
+    havola.textContent = matn; havola.setAttribute('href', href); izoh.textContent = tavsif;
+  }
   function panelniYangila() {
     const panel = top('mock-panel');
     const natijalar = natijalarniOqi(json(NATIJALAR_KALIT));
-    let kalitlar: string[] = [];
-    try { kalitlar = Object.keys(localStorage); } catch { kalitlar = []; }
-    const davom = davomEtadiganlar(kalitlar, json, Date.now());
+    const davom = mockDavom();
+    keyingiYangila();
     // Yangi mehmonga bo'sh panel ko'rsatilmaydi: hero'dagi "Free Reading test" asosiy harakat (2026-12-06)
     panel.hidden = natijalar.length === 0 && davom.length === 0;
     top('panel-bosh').hidden = natijalar.length > 0 || davom.length > 0;
@@ -408,7 +433,7 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
 <style>
   .ielts { display: grid; gap: var(--space-10); padding-top: var(--space-4); }
   .ielts [hidden] { display: none !important; }
-  .hero { display: grid; gap: var(--space-8); padding: var(--space-6); border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-xl); background: var(--qavat-fon-shisha); box-shadow: var(--shadow-2); }
+  .hero { display: grid; gap: var(--space-8); padding: var(--space-6); }
   .hero-matn, .format, .bolim, .karta, .davom { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); min-width: 0; }
   .hero h1 { font-size: var(--text-h1-size); line-height: var(--text-h1-lh); letter-spacing: var(--text-h1-ls); }
   .ustki { font-size: var(--text-caption-size); line-height: var(--text-caption-lh); font-weight: var(--text-caption-weight); color: var(--color-text-secondary); }
@@ -485,6 +510,4 @@ const malumot = { testlar, darsIdlar: hammaSavollar.map((s) => s.id) };
     .amallar, .amallar .t-tugma, .davom .t-tugma { width: 100%; }
     .strelka { display: none; }
   }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .hero { background: var(--color-surface); } }
-  @media (prefers-reduced-transparency: reduce) { .hero { background: var(--color-surface); } }
 </style>

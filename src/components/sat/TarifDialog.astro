@@ -3,27 +3,32 @@
 // Faqat server quota_exceeded qaytarganda ochiladi (oldindan emas, sozlab bo'lgach "tuzoq" emas: tugma oldindan o'chiq turadi).
 // Boshqaruv: src/lib/sat/tarifDialog.ts (tarifDialogOch). Ro'yxat bazadan (plans) keladi, bu yerda raqam yo'q.
 // Bosim yo'q: taymer, "oxirgi imkoniyat", qizil rang yo'q. Matn inglizcha (SAT bo'limi).
+import { satProXaridYoli } from '../../data/savdoTariflari';
 import { yol } from '../../lib/yol';
 import TolovUsullari from './TolovUsullari.astro';
+
+const { til = 'en' } = Astro.props as { til?: 'uz' | 'en' };
+const uz = til === 'uz';
+const xaridYoli = uz ? satProXaridYoli : '/uz/sat/hisob/obuna/';
 ---
-<dialog class="td" id="tarif-dialog" aria-labelledby="td-h" aria-describedby="td-matn" lang="en">
+<dialog class="td" id="tarif-dialog" aria-labelledby="td-h" aria-describedby="td-matn" lang={til}>
   <div class="td-ichi">
     <div class="td-bosh">
-      <h2 id="td-h" tabindex="-1" data-td-sarlavha>You've reached today's limit</h2>
-      <button type="button" class="td-yop" data-td-yop aria-label="Close">
+      <h2 id="td-h" tabindex="-1" data-td-sarlavha>{uz ? 'Tarif limiti tugadi' : "You've reached today's limit"}</h2>
+      <button type="button" class="td-yop" data-td-yop aria-label={uz ? 'Yopish' : 'Close'}>
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
     </div>
     <p id="td-matn" data-td-matn></p>
     <section class="td-tarif" data-td-tarif hidden aria-labelledby="td-tarif-h">
-      <h3 id="td-tarif-h" class="td-tarif-h" data-td-tarif-sarlavha>What Pro includes</h3>
+      <h3 id="td-tarif-h" class="td-tarif-h" data-td-tarif-sarlavha>{uz ? 'Pro imkoniyatlari' : 'What Pro includes'}</h3>
       <ul class="td-royxat" data-td-royxat></ul>
     </section>
     <div class="td-amal">
-      <button type="button" class="t-tugma t-tugma--ikkinchi" data-td-yop>Maybe later</button>
-      <a class="t-tugma sat-tugma--kok" href={yol('/uz/sat/hisob/obuna/')} data-td-rejalar>See plans</a>
+      <button type="button" class="t-tugma t-tugma--ikkinchi" data-td-yop>{uz ? 'Keyinroq' : 'Maybe later'}</button>
+      <a class="t-tugma sat-tugma--kok" href={yol(xaridYoli)} data-td-rejalar>{uz ? 'SAT Pro sotib olish' : 'See plans'}</a>
     </div>
-    <TolovUsullari />
+    <TolovUsullari til={til} />
   </div>
 </dialog>
 

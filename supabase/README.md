@@ -508,3 +508,11 @@ Suhbatdosh Tayanch sahifalarida ishlaydi. Brauzer Supabase sessiyasi orqali ovoz
 4. Egasi va boshqa hisob bilan kirishni tekshiring. Telefon brauzerida mikrofon bilan yangi o‘zbekcha savol yozib yuboring va qaytgan ovozni tinglang. `SUHBATDOSH_EGA_ID` olib tashlansa, funksiya hamma hisobga yopiladi.
 
 Rasmiy manbalar, 2026-11-15 — [Google o‘zbekcha ovoz sintezi](https://aistudio.google.com/docs/speech-generation#supported-languages), [Gemini API narxlari va bepul tarifdagi ma’lumot ishlatilishi](https://ai.google.dev/gemini-api/docs/pricing).
+
+### IELTS Pro va to‘liq mock limiti
+
+IELTS Pro (`ielts_pro`) IELTS bo‘limini 59 000 so‘m evaziga 30 kunga ochadi. Reading va Listening uchun Toshkent kalendar oyi bo‘yicha alohida hisob yuritiladi. Bepul tarifda har biridan 1 ta, faol IELTS Pro’da har biridan 4 ta urinish. Ochiq darslar, qisman mashqlar va saqlangan javob izohlari avvalgi yo‘llaridan ochiladi. Limit saytning yangi to‘liq urinishlariga qo‘llanadi. Eski natija va izohlarda ishlatiladigan statik fayllar avvalgi manzillarida qoladi.
+
+1. `20261212150000_ielts_pro.sql` va `20261212151000_ielts_mock_limit.sql` migratsiyalarini oldin sinov muhitida qo‘llang. `tolov-yaratish` funksiyasini yangilang. Har ikki bayroq ilk o‘tishda o‘chiq.
+2. Sinov muhitida IELTS to‘lovini yakunlab, 30 kunlik IELTS huquqi, SAT huquqi va tahlil holatini tekshiring. Oferta va qaytarish sahifalari tasdiqlangach, jonli muhitda `ielts_pro` sotuvini oching. Qaytish ekrani `/uz/hisob/obunalar/ielts/tolov-natija/`.
+3. Tahlil va xarid yo‘li ishlashi tasdiqlangach, saytning yangi Reading va Listening urinishlari uchun `private.ielts_mock_rollout.enabled` bayrog‘ini yoqing. Mahalliy tekshiruvlar `ielts_pro_test.sql` va `ielts_mock_limit_test.sql` fayllarida.

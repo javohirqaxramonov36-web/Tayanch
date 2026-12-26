@@ -35,6 +35,7 @@
   --color-floor-eyuf-100:#E5FEF1; --color-floor-eyuf-200:#BDF2D9; --color-floor-eyuf-300:#92E6C0; --color-floor-eyuf-400:#5ED9A8; --color-floor-eyuf-500:#10895F; --color-floor-eyuf-600:#0D7E57; --color-floor-eyuf-700:#0A7350; --color-floor-eyuf-800:#045036; --color-floor-eyuf-900:#022F1E;
   /* 6-qavat AI Academy (2026-11-19): binafsha urg'u. 500 = #7C3AED, oq fonda 5.70:1, #F5F3FF da 5.20:1 */
   --color-floor-ai-100:#F5F3FF; --color-floor-ai-200:#DDD6FE; --color-floor-ai-300:#C4B5FD; --color-floor-ai-400:#A78BFA; --color-floor-ai-500:#7C3AED; --color-floor-ai-600:#6D28D9; --color-floor-ai-700:#5B21B6; --color-floor-ai-800:#4C1D95; --color-floor-ai-900:#2E1065;
+  --color-floor-nutq-100:#FDF2F8; --color-floor-nutq-400:#F472B6; --color-floor-nutq-500:#BE185D; --color-floor-nutq-900:#500724;
   --color-success-100:#EEFAF3; --color-success-200:#BDE6CD; --color-success-300:#8BD0A8; --color-success-400:#57B784; --color-success-500:#02985F; --color-success-600:#047C4D; --color-success-700:#01613B; --color-success-800:#00482A; --color-success-900:#00301A;
   --color-warning-100:#FFF5EC; --color-warning-200:#FFDDC1; --color-warning-300:#FEC491; --color-warning-400:#FEA855; --color-warning-500:#EF8C0F; --color-warning-600:#C56E01; --color-warning-700:#9A5201; --color-warning-800:#713901; --color-warning-900:#4A2100;
   --color-error-100:#FEF4F4; --color-error-200:#FFC6CA; --color-error-300:#FF929D; --color-error-400:#ED5F75; --color-error-500:#CD1E4C; --color-error-600:#AF013B; --color-error-700:#8E002E; --color-error-800:#6D0021; --color-error-900:#4E0016;
@@ -150,6 +151,7 @@
   --color-floor-ielts-fill:var(--color-floor-ielts-500);         --color-floor-ielts-text:var(--color-floor-ielts-700);         --color-floor-ielts-ui:var(--color-floor-ielts-600);         --color-floor-ielts-subtle:var(--color-floor-ielts-100);
   --color-floor-eyuf-fill:var(--color-floor-eyuf-500);           --color-floor-eyuf-text:var(--color-floor-eyuf-700);           --color-floor-eyuf-ui:var(--color-floor-eyuf-700);           --color-floor-eyuf-subtle:var(--color-floor-eyuf-100);
   --color-floor-ai-fill:var(--color-floor-ai-500);             --color-floor-ai-text:var(--color-floor-ai-500);             --color-floor-ai-ui:var(--color-floor-ai-500);             --color-floor-ai-subtle:var(--color-floor-ai-100);
+  --color-floor-nutq-fill:var(--color-floor-nutq-500);             --color-floor-nutq-text:var(--color-floor-nutq-500);             --color-floor-nutq-ui:var(--color-floor-nutq-500);             --color-floor-nutq-subtle:var(--color-floor-nutq-100);
 
   --color-indicator-off:var(--color-neutral-400);
   --color-indicator-glass-top:color-mix(in srgb, var(--color-neutral-0) 82%, transparent);
@@ -197,6 +199,7 @@
   --color-floor-ielts-fill:var(--color-floor-ielts-500);         --color-floor-ielts-text:var(--color-floor-ielts-400);         --color-floor-ielts-ui:var(--color-floor-ielts-400);         --color-floor-ielts-subtle:color-mix(in srgb, var(--color-floor-ielts-900) 60%, var(--color-neutral-900));
   --color-floor-eyuf-fill:var(--color-floor-eyuf-500);           --color-floor-eyuf-text:var(--color-floor-eyuf-400);           --color-floor-eyuf-ui:var(--color-floor-eyuf-400);           --color-floor-eyuf-subtle:color-mix(in srgb, var(--color-floor-eyuf-900) 60%, var(--color-neutral-900));
   --color-floor-ai-fill:var(--color-floor-ai-500);             --color-floor-ai-text:var(--color-floor-ai-400);             --color-floor-ai-ui:var(--color-floor-ai-400);             --color-floor-ai-subtle:color-mix(in srgb, var(--color-floor-ai-900) 60%, var(--color-neutral-900));
+  --color-floor-nutq-fill:var(--color-floor-nutq-500);             --color-floor-nutq-text:var(--color-floor-nutq-400);             --color-floor-nutq-ui:var(--color-floor-nutq-400);             --color-floor-nutq-subtle:color-mix(in srgb, var(--color-floor-nutq-900) 60%, var(--color-neutral-900));
 
   --color-indicator-off:var(--color-neutral-700);
   --color-indicator-glass-top:color-mix(in srgb, var(--color-neutral-0) 12%, transparent);
@@ -245,6 +248,7 @@
 [data-floor="4"]{ --floor-fill:var(--color-floor-ielts-fill);     --floor-text:var(--color-floor-ielts-text);     --floor-ui:var(--color-floor-ielts-ui);     --floor-subtle:var(--color-floor-ielts-subtle); --floor-on-fill:var(--color-on-floor-inverse); }
 [data-floor="5"]{ --floor-fill:var(--color-floor-eyuf-fill);      --floor-text:var(--color-floor-eyuf-text);      --floor-ui:var(--color-floor-eyuf-ui);      --floor-subtle:var(--color-floor-eyuf-subtle); --floor-on-fill:var(--color-on-floor-inverse); }
 [data-floor="6"]{ --floor-fill:var(--color-floor-ai-fill);        --floor-text:var(--color-floor-ai-text);        --floor-ui:var(--color-floor-ai-ui);        --floor-subtle:var(--color-floor-ai-subtle); --floor-on-fill:var(--color-on-floor-inverse); }
+[data-floor="7"]{ --floor-fill:var(--color-floor-nutq-fill);        --floor-text:var(--color-floor-nutq-text);        --floor-ui:var(--color-floor-nutq-ui);        --floor-subtle:var(--color-floor-nutq-subtle); --floor-on-fill:var(--color-on-floor-inverse); }
 [data-floor="0"]{ --floor-fill:var(--color-indicator-off); --floor-on-fill:var(--color-on-floor); --floor-text:var(--color-text-secondary); --floor-ui:var(--color-border-strong); --floor-subtle:var(--color-surface-sunken); }
 
 /* desktop type roles (sayt: container query o'rniga media query) */
@@ -391,6 +395,7 @@
   --color-floor-sat-glow:color-mix(in srgb, var(--color-floor-sat-500) 60%, transparent);
   --color-floor-ielts-glow:color-mix(in srgb, var(--color-floor-ielts-500) 60%, transparent);
   --color-floor-eyuf-glow:color-mix(in srgb, var(--color-floor-eyuf-500) 60%, transparent);
+  --color-floor-nutq-glow:color-mix(in srgb, var(--color-floor-nutq-500) 55%, transparent);
   --color-floor-ai-glow:color-mix(in srgb, var(--color-floor-ai-500) 55%, transparent); /* bosh sahifa AI Academy kartasi */
 
   /* SEMANTIC · shisha (yorug') */

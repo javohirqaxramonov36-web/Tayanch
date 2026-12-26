@@ -96,6 +96,16 @@ export interface MockNatija extends Omit<MockHolat, 'questions'> {
   adaptive?: { rw: MockTarmoq | null; math: MockTarmoq | null } | null;
 }
 
+/** Tugagan bitta mock uchun qiyinlik darajasi (1 oson, 2 o'rtacha, 3 qiyin). */
+export interface MockProQator {
+  section: SavolBolimi;
+  band: 1 | 2 | 3;
+  total: number;
+  correct: number;
+  avg_ms: number | null;
+  timed: number;
+}
+
 export interface MockKredit { max: number | null; per: string; used: number; resets_at: string }
 
 export interface MockTarixBand {
@@ -129,6 +139,7 @@ export interface MockApi {
   topshir(id: string, modul: number): Promise<MockHolat>;
   toxtat(id: string): Promise<MockHolat>;
   natija(id: string): Promise<MockNatija>;
+  proTahlil(id: string): Promise<MockProQator[] | null>;
   navbatgaQosh(qid: string): Promise<void>;
   sabab(qid: string, tag: string | null): Promise<void>;
   rasm(path: string): Promise<string | null>;

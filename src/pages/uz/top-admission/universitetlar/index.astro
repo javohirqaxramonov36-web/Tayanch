@@ -9,6 +9,7 @@
 // Shortlist: `tayanch:admission-shortlist` (holat.ts orqali; hisob bilan va rozilikdan keyin user_state ga ham).
 import { getCollection } from 'astro:content';
 import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
+import IpedsKatalog from '../../../../components/topAdmission/IpedsKatalog.astro';
 import UniKarta from '../../../../components/topAdmission/UniKarta.astro';
 import kurslarJson from '../../../../data/topAdmission/kurslar.json';
 import { kurslarSxema } from '../../../../lib/topAdmission/sxema';
@@ -153,6 +154,7 @@ const OGOH = "Bu roʻyxat rasmiy talablar boʻyicha saralash, qabul ehtimoli ema
         <section class="um-natija" aria-labelledby="um-natija-sarlavha">
           <div class="um-natija-bosh">
             <h2 id="um-natija-sarlavha" class="um-h2">Universitetlar</h2>
+            <p class="um-kichik" data-nav-xulosa></p>
             <p class="um-kichik" aria-live="polite" data-soni></p>
           </div>
           <ul class="um-kartalar" data-royxat-asosiy aria-label="Universitetlar">
@@ -175,6 +177,7 @@ const OGOH = "Bu roʻyxat rasmiy talablar boʻyicha saralash, qabul ehtimoli ema
       </>
     )}
 
+    <IpedsKatalog />
     <p class="um-matn">Qaysi davlat sizga mosligini bilmasangiz, <a class="um-havola" href={davlatlarSahifa}>Davlatlarni taqqoslash</a> sahifasida 5 mezon boʻyicha solishtiring. Grantlar <a class="um-havola" href={grantlarSahifa}>Grantlar katalogi</a>da.</p>
   </div>
 </BolimQobiq>
@@ -250,6 +253,19 @@ const OGOH = "Bu roʻyxat rasmiy talablar boʻyicha saralash, qabul ehtimoli ema
       const tekshir: typeof xlar = [];
       for (const k of xlar) {
         const m = moslik(k.x, h);
+        const qadam = k.el.querySelector<HTMLElement>('[data-nav-qadam]')!;
+        const gaplar: string[] = [];
+        if (m.guruh === 'tekshirilmoqda') gaplar.push('Rasmiy sahifada yetishmayotgan talab yoki xarajatni tekshiring.');
+        else {
+          if (m.ieltsPast) gaplar.push(`IELTS balingiz minimumga yetishi uchun yana ${(k.x.ielts! - h.ielts!).toFixed(1)} ball kerak. Til boʻyicha muqobil talablarni ham tekshiring.`);
+          if (m.qimmat) gaplar.push(`Yillik byudjetga ${k.kamida ? 'kamida ' : ''}${sonMatni(k.x.xarajatUsd! - h.byudjet!)} USD qoʻshish yoki shu miqdorga yordam topish kerak.`);
+          if (!gaplar.length && h.ielts !== null && h.byudjet !== null) gaplar.push(k.kamida ?
+            'Eng past xarajat byudjetga sigʻadi. Tanlangan yoʻnalish narxini aniqlang.' :
+            'Kiritilgan mezonlar mos. Yoʻnalish talablarini tekshirib, ariza hujjatlarini tayyorlang.');
+        }
+        if (k.el.querySelector('[data-otgan]:not([hidden])')) gaplar.unshift('Keyingi qabul muddatini tekshiring.');
+        qadam.textContent = gaplar.join(' ');
+        qadam.hidden = !gaplar.length;
         k.yetmaydi.hidden = m.guruh !== 'yetmaydi';
         const taqqos = m.guruh === 'mos' || m.guruh === 'yetmaydi';
         // IELTS: "Talab: 6.5 · Sizda: 6.0"
@@ -274,6 +290,9 @@ const OGOH = "Bu roʻyxat rasmiy talablar boʻyicha saralash, qabul ehtimoli ema
       asosiyRoyxat.replaceChildren(...[...mos, ...yetmaydi].map((k) => k.el));
       tekshirRoyxat.replaceChildren(...tekshir.map((k) => k.el));
       const n = mos.length + yetmaydi.length;
+      $<HTMLElement>('[data-nav-xulosa]').textContent = h.ielts===null || h.byudjet===null ?
+        'Shaxsiy tavsiya uchun IELTS balingiz va yillik byudjetingizni kiriting.' :
+        `Sizning mezonlaringizga ${mos.length} ta universitet mos. Har birida keyingi qadam koʻrsatilgan. Moslik qabulni kafolatlamaydi.`;
       soni.textContent = yetmaydi.length ? `${n} ta universitet, ${mos.length} tasi talabga mos` : `${n} ta universitet`;
       asosiyRoyxat.hidden = n === 0;
       boshFiltr.hidden = n !== 0;

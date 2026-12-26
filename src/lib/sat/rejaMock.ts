@@ -31,7 +31,7 @@ export function mockApi(tur: MockTur, bugun: string): RejaApi | null {
     r.topshiriqlar.slice(0, 3).forEach((t) => (t.bajarildi = `${t.kun}T12:00:00.000Z`));
     faol = yarat(serverArgumentlari(r));
   }
-  const stat: SkillStat[] = tur === 'taklif'
+  const stat: SkillStat[] = tur === 'taklif' || tur === 'reja'
     ? [
         { section: 'rw', skill: 'Transitions', answered: 12, correct: 5 },
         { section: 'math', skill: 'Circles', answered: 6, correct: 2 },

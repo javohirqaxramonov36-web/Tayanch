@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../lib/jsonSkript';
 // 2-qavat mini-DS (ADR 005, PR 7): adm.css tokenlari (.adm doira), muhr o'rnida .adm-tekshirildi.
 import '../styles/adm.css';
 import { yol } from '../lib/yol';
@@ -12,7 +13,7 @@ const malumot = { SAVOLLAR, YOLLAR, NAMUNA, KALIT, IKONKA, MANBALAR: ishlatilgan
 const kalitlar = Object.keys(SAVOLLAR) as (keyof typeof SAVOLLAR)[];
 ---
 <div class="ty" data-topshirish-yoli>
-  <script type="application/json" id="ty-malumot" set:html={JSON.stringify(malumot)} />
+  <script type="application/json" id="ty-malumot" set:html={jsonSkript(malumot)} />
 
   <header class="ty-bosh">
     <div class="ty-bosh-matn">

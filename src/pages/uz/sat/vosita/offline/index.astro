@@ -1,0 +1,37 @@
+---
+import { offlinePackBytes, offlinePackFilename, offlinePackPath, offlineQuestionCount } from '../../../../../lib/sat/offlinePack';
+import { yol } from '../../../../../lib/yol';
+const bytes = offlinePackBytes();
+const kib = (bytes / 1024).toFixed(1);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Offline study pack · Tayanch SAT</title>
+    <meta name="description" content="Download three short original Tayanch lessons and practice questions as one lightweight HTML file. Study without internet." />
+    <link rel="icon" href="data:," />
+    <style is:inline>
+      :root{color-scheme:light dark;font:100%/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:#f5f7fc;--surface:#fff;--text:#182239;--muted:#46536b;--accent:#1349a1;--button:#fff;--border:#a9b7ca}
+      @media(prefers-color-scheme:dark){:root{--bg:#111827;--surface:#1e293b;--text:#f1f5f9;--muted:#c1ccdb;--accent:#a9ccff;--button:#17243a;--border:#8191a8}}
+      *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}main{max-width:43rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1,h2{line-height:1.25}h1{font-size:clamp(1.8rem,7vw,2.8rem);margin:.45rem 0}h2{font-size:1.25rem}.muted{color:var(--muted)}.card{border:1px solid var(--border);border-radius:.8rem;background:var(--surface);padding:clamp(1rem,4vw,1.6rem);margin:1.5rem 0}a{color:var(--accent);text-underline-offset:.2em}a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.download{display:inline-flex;align-items:center;min-height:48px;background:var(--accent);color:var(--button);padding:.65rem 1rem;border-radius:.5rem;font-weight:700;text-decoration:none}.secondary{display:inline-block;padding:.6rem 0;min-height:44px}.stats{display:flex;flex-wrap:wrap;gap:.5rem 1rem;list-style:none;padding:0;margin:1rem 0}.stats li{border-left:3px solid var(--border);padding-left:.65rem}footer{color:var(--muted);font-size:.9rem}
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <nav aria-label="SAT section"><a class="secondary" href={yol('/uz/sat/')}>← Back to SAT</a></nav>
+      <header><p class="muted">Tayanch · Offline learning</p><h1>Study without internet</h1><p>Download one small HTML file and open it in your browser whenever you want to practice. No app or account required.</p></header>
+      <section class="card" aria-labelledby="pack-title">
+        <h2 id="pack-title">SAT mini study pack</h2>
+        <ul class="stats"><li><strong>3</strong> short lessons</li><li><strong>{offlineQuestionCount}</strong> questions</li><li><strong>{kib} KiB</strong> ({bytes.toLocaleString('en-US')} bytes)</li></ul>
+        <ul><li>Vocabulary in context</li><li>Transition words</li><li>Statistics</li></ul>
+        <p>Choose an answer and reveal its explanation. Original Tayanch practice, not official SAT questions. Unreviewed practice is individually labelled.</p>
+        <a class="download" href={yol(offlinePackPath)} download={offlinePackFilename}>Download HTML ({kib} KiB)</a>
+        <p><a class="secondary" href={yol(offlinePackPath)}>Open the study file now</a></p>
+      </section>
+      <section aria-labelledby="how"><h2 id="how">How to use it offline</h2><ol><li>Download the file while you are connected.</li><li>Find it in Downloads or Files and open it in a browser.</li><li>Turn off the internet and study. Answers are available directly in the file.</li></ol><p class="muted">Nothing is uploaded to Tayanch. The file does not store progress, sync accounts or install a service worker. You can download a fresh copy whenever you want to start again.</p></section>
+      <footer>© Tayanch · Javohir Qaxramonov</footer>
+    </main>
+  </body>
+</html>

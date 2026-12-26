@@ -1,0 +1,34 @@
+name: IPEDS ochiq katalog sinovi
+on:
+  pull_request:
+    paths:
+      - 'scripts/ipeds-katalog*.py'
+      - 'src/components/topAdmission/IpedsKatalog.astro'
+      - 'src/pages/uz/top-admission/universitetlar/index.astro'
+      - '.github/workflows/ipeds-tekshir.yml'
+      - '.github/workflows/deploy.yml'
+      - 'scripts/ipeds-brauzer-test.mjs'
+permissions:
+  contents: read
+jobs:
+  ipeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 scripts/ipeds-katalog-test.py
+      - name: Rasmiy NCES arxivini tekshirish
+        run: python3 scripts/ipeds-katalog.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipeds-directory
+          path: public/data/ipeds-directory.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: node scripts/ipeds-brauzer-test.mjs

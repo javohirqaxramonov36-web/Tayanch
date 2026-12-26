@@ -1,4 +1,6 @@
 ---
+import { jsonSkript } from '../../../../../lib/jsonSkript';
+import Bilim from '../../../../../components/sat/Bilim.astro';
 import { kursTavsiyaYollari } from '../../../../../lib/sat/kursKatalog';
 // Mening natijalarim. Dizayn: Tayanch-SAT-dizayn.md, "Natijalar" ekrani.
 // 1) Analitika paneli (P14): hisob bilan kirganda public.analytics_summary() RPC javobi (yig'indi serverda hisoblanadi).
@@ -22,21 +24,22 @@ const holatIzohi = [
 ---
 <BolimQobiq
   title="My results · SAT"
-  description="Your practice results by skill, difficulty and day: accuracy, pacing, study time and activity. No score is calculated."
+  description="Your practice results by skill, difficulty and day: accuracy, pacing, study time and activity. See a score estimate based on completed mocks."
   turi="vosita"
   yol={['Practice']}
   bolim="sat"
   holat="chop-etilgan"
   sahifaSinfi="sat t-fon"
 >
-  <script type="application/json" id="namuna-data" set:html={JSON.stringify(namunaJavoblar)} />
+  <script type="application/json" id="namuna-data" set:html={jsonSkript(namunaJavoblar)} />
   <div class="ichki natija" data-kurs={JSON.stringify(kursTavsiyaYollari())}>
     <section class="bosh" aria-labelledby="nat-h">
       <p class="pill-qator"><span class="pill">Tool</span><span class="pill pill-chiziq" id="mock-pill" hidden>Sample data</span></p>
       <h1 id="nat-h" class="sat-sarlavha">My results</h1>
-      <p class="lead">See where you are strong and what to practice next: accuracy by skill, pacing, study time and activity. No score is calculated: this is not an SAT score.</p>
+      <p class="lead">See where you are strong and what to practice next: accuracy by skill, pacing, study time and activity.</p>
     </section>
 
+    <Bilim />
     <section
       class="panel"
       id="panel"
