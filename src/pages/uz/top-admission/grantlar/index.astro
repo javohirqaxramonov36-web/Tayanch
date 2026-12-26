@@ -388,7 +388,7 @@ const vosita = yol('/uz/top-admission/vosita/topshirish-yoli/');
     const qoshimchaSon = asboblar.querySelector<HTMLElement>('[data-qoshimcha-soni]')!;
     const ixcham = window.matchMedia('(max-width: 760px)');
     const qoshimchaOch = () => {
-      qoshimcha.open = !ixcham.matches || h.turlar.length + h.davlatlar.length > 0;
+      qoshimcha.open = !ixcham.matches || h.turlar.length + h.davlatlar.length > 0 || (qoshimcha.open && qoshimcha.contains(document.activeElement));
     };
     qoshimchaOch();
     ixcham.addEventListener('change', qoshimchaOch);
