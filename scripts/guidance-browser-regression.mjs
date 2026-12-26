@@ -8,7 +8,8 @@ const IELTS='/uz/ielts/qollanma/writing-task-2/';
 const BLUEBOOK='/uz/sat/qollanma/qayerdan-boshlash/';
 const TASK1='/uz/ielts/writing/';
 const TASK1_OTHER=Object.freeze(['/uz/ielts/listening/','/uz/ielts/reading/','/uz/ielts/speaking/']);
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER]);
+const PORTFOLIO='/uz/loyiha-portfeli/';
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -131,6 +132,42 @@ async function task1(page,positive){
  await toggle(details,summary,'Space',false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
 }
+async function portfolio(page){
+ const details=page.locator('section[aria-labelledby="portfolio-ideas"] > details.portfolio-digital-twin');
+ const summary=await nativeSummary(details,'CAD, BIM va Digital Twin: kichik o‘quv loyihasi');
+ const stages=details.locator(':scope > ol > li');
+ const reasoning=details.locator(':scope > details');
+ assert.equal(await stages.count(),3);
+ assert.equal(await reasoning.count(),1);
+ assert.equal(await reasoning.evaluate(el=>el.open),false);
+ assert.equal(await reasoning.isVisible(),false);
+ for(const stage of await stages.all())assert.equal(await stage.isVisible(),false);
+ await toggle(details,summary,'Enter',true);
+ for(const stage of await stages.all())assert.equal(await stage.isVisible(),true);
+ assert.match(await details.innerText(),/To‘qima vaziyat:/);
+ assert.match(await details.innerText(),/L-07/);
+ assert.deepEqual(await stages.locator(':scope > strong').allTextContents(),['CAD (Computer-Aided Design):','BIM (Building Information Modeling):','Digital Twin:']);
+ assert.match(await details.innerText(),/12-dekabr soat 09:00 da L-07 yongan, 13-dekabr soat 09:00 da esa yonmagan/);
+ const inner=await nativeSummary(reasoning,'Javobni tekshiring');
+ const explanation=reasoning.locator(':scope > p');
+ assert.equal(await explanation.count(),1);
+ assert.equal(await explanation.isVisible(),false);
+ await toggle(reasoning,inner,'Space',true);
+ assert.equal(await explanation.isVisible(),true);
+ assert.match(await explanation.innerText(),/Maʼlumot eskirsa, holat nomaʼlum deb ko‘rsatilishi kerak\./);
+ assert.match(await explanation.innerText(),/Haqiqiy fizik aktiv bilan maʼlumot aloqasi bo‘lmagani uchun bu mashq ishlaydigan Digital Twin emas\./);
+ assert.match(await details.innerText(),/Hech qanday dastur, hisob, sensor yoki haqiqiy bino maʼlumoti kerak emas\. Bu ekspluatatsiya maʼlumoti tushunchasi, muhandislik tekshiruvi yoki xavfsizlik xulosasi emas\./);
+ const source=details.locator('a[href="https://intandem.autodesk.com/resource/how-bim-data-fits-into-your-digital-twins/"]');
+ assert.equal(await source.count(),1);
+ assert.equal(await source.isVisible(),true);
+ assert.equal(await source.innerText(),'Autodesk Tandem: BIM maʼlumoti va Digital Twin');
+ await noOverflow(page);
+ await toggle(reasoning,inner,'Enter',false);
+ assert.equal(await explanation.isVisible(),false);
+ await toggle(details,summary,'Space',false);
+ assert.equal(await reasoning.isVisible(),false);
+ for(const stage of await stages.all())assert.equal(await stage.isVisible(),false);
+}
 async function bluebook(page){
  const text=page.locator('[data-matn="diagnostika"] > p:first-child');
  assert.equal(await text.count(),1);
@@ -154,6 +191,7 @@ async function visit(page,base,route){
  else if(route===BLUEBOOK)await bluebook(page);
  else if(route===TASK1)await task1(page,true);
  else if(TASK1_OTHER.includes(route))await task1(page,false);
+ else if(route===PORTFOLIO)await portfolio(page);
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
  const counts=await page.evaluate(()=>globalThis.__guidanceQA);

@@ -393,7 +393,7 @@ try {
       xatolar.push({yol:route,kenglik:width,mavzu:'yorug',id:'tayanch-guidance-regression',impact:'serious',yordam:'Guidance: '+message,joylar:[],soni:1});
     };
     try{
-      if(GUIDANCE_EXPECTED_CHECKS!==16||GUIDANCE_REGRESSION_ROUTES.length!==8)throw Error('Unexpected guidance regression configuration');
+      if(GUIDANCE_EXPECTED_CHECKS!==18||GUIDANCE_REGRESSION_ROUTES.length!==9)throw Error('Unexpected guidance regression configuration');
       for(const route of selectedGuidance)if(!yollar.includes(route))throw Error('Required guidance route missing from dist audit: '+route);
       const result=await guidanceBrowserRegression(brauzer,ASOS,selectedGuidance);
       if(result.expected!==guidanceDynamic.expected||!Array.isArray(result.reports))throw Error('Unexpected guidance report shape');
