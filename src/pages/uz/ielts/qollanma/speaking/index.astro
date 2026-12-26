@@ -88,6 +88,18 @@ const tuzoqlar = [
               </li>
             ))}
           </ol>
+          <div class="kul">
+            <p class="ustki-yorliq">Original Tayanch Part 3 practice · not scored</p>
+            <h3>Develop an idea beyond a personal story</h3>
+            <p lang="en">Why might public parks become more important as cities grow?</p>
+            <p class="ikkinchi-m">Try giving your own reason and explaining a possible effect. A personal example can support a wider point, but it need not be the whole answer.</p>
+            <details class="part3-namuna">
+              <summary>Reveal one possible discussion</summary>
+              <p lang="en">Parks may become more important in areas where homes have little outdoor space. A shared park could give people somewhere to exercise and meet neighbours. However, if it is difficult to reach, not everyone will benefit.</p>
+              <p class="ikkinchi-m">This answer connects a wider reason to a possible effect and considers a condition. Words like <i>may</i> and <i>could</i> suit uncertain predictions. Develop the ideas that fit the actual question; there is no required answer formula, and you should not memorise this example.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://takeielts.britishcouncil.org/prepare/speaking/tips-fluency-coherence" rel="noopener">British Council guidance on developing Speaking answers</a>.</p>
+          </div>
         </section>
 
         <section id="mezonlar" aria-labelledby="mezonlar-h">
@@ -204,6 +216,8 @@ const tuzoqlar = [
 
   .juft { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
   .kul { background: var(--color-ielts-tile); border-radius: var(--radius-lg); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
+  .part3-namuna > summary { min-height: 44px; cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); padding-block: var(--space-3); }
+  .part3-namuna > p + p { margin-block-start: var(--space-2); }
 
   .tuzoqlar { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
   .tuzoqlar li { display: flex; gap: var(--space-4); align-items: flex-start; }
