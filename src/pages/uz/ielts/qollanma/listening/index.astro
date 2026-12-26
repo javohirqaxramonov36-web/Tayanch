@@ -35,7 +35,7 @@ const turlar = [
   ['Multiple choice', 'You choose one correct answer, or sometimes several from a longer list.', 'Mark the differences between the options in advance. Several options may be mentioned in the recording: listen for what the speaker confirms in the end.'],
   ['Matching', 'You match items in the recording to a list of options.', 'Read the list of options first. In the recording they are often said in other words.'],
   ['Plan, map, diagram labelling', 'You complete labels on a plan, map or diagram; answers are chosen from a list.', 'Find the starting point first. Listen for place words like "opposite", "next to" and "on your left".'],
-  ['Form, note, table, flow chart completion', 'You fill the gaps in an outline of part or all of the recording.', 'Look around each gap and predict what kind of word is needed: a number, a name, a date or the name of a thing.'],
+  ['Form, note, table, flow chart completion', 'You fill the gaps in an outline of part or all of the recording, choosing from a supplied list or using words you hear, depending on the instructions.', 'Look around each gap and predict what kind of word is needed: a number, a name, a date or the name of a thing.'],
   ['Sentence completion', 'You fill the gap in each sentence with information from the recording.', 'Check that your completed sentence reads correctly: singular or plural, articles.'],
   ['Short-answer questions', 'You read a question and write a short answer using information from the recording.', 'Look at the question word (who, when, how much): it tells you the type of answer. Keep to the word limit.'],
 ];
@@ -110,6 +110,22 @@ const strategiyalar = [
               </li>
             ))}
           </ul>
+          <details class="completion-example">
+            <summary>Try two completion instructions</summary>
+            <p class="izoh-m">Tayanch practice · Original text-only exercise, not a recording, official question or scored test.</p>
+            <p>Imagine that a workshop notice says: "Please bring a pencil case to the drawing session."</p>
+            <p><strong>Task A:</strong> Choose an option from this list: A pencil case; B notebook. Equipment to bring: __.</p>
+            <p><strong>Task B:</strong> Write no more than two words from the notice. Equipment to bring: __.</p>
+            <details>
+              <summary>Show the answers</summary>
+              <ul>
+                <li>Task A: A, the option matching the equipment.</li>
+                <li>Task B: pencil case, the two words in the notice. Do not add "a".</li>
+              </ul>
+              <p>Read the actual task instructions first. A list-based task may ask for an option, while a words-based task requires the words you heard within its stated limit.</p>
+            </details>
+            <p class="izoh-m">Read more: <a href="https://ielts.org/organisations/ielts-for-organisations/test-types/ielts-academic-test">Official Academic Listening question types (IELTS)</a>.</p>
+          </details>
         </section>
 
         <section id="cheklov" aria-labelledby="cheklov-h">
@@ -265,6 +281,7 @@ const strategiyalar = [
   .izoh { font-size: var(--text-small-size); font-weight: var(--font-weight-medium); color: var(--color-ielts-text-muted); }
   .izoh-m, .ikkinchi-m { line-height: 1.6; color: var(--color-ielts-text-muted); }
   .izoh-m a, .q-chap a { color: var(--color-link); }
+  .completion-example summary { min-height: 44px; padding-block: var(--space-3); cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); }
   h2 { font-size: var(--text-h1-size); font-weight: var(--font-weight-extrabold); line-height: 1.2; }
   .pill-ochiq { padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); background: var(--color-ielts-tile); color: var(--color-link); font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); }
 
