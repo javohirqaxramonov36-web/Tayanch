@@ -102,7 +102,7 @@ const PANELLAR: Record<string, Panel> = {
       const shu = q.slug === 'navigator' ? aktiv === yol('/uz/') : aktiv.startsWith(bosh);
       const p = PANELLAR[q.slug];
       return <li class="qm-juft" data-qm-juft>
-        <a class:list={['qm-tab', { faol: shu, 'qm-tab--juft': q.slug !== 'navigator' }]} data-qm-qavat={q.raqam} href={bosh} aria-current={aktiv === bosh ? 'page' : undefined}>{ism}</a>
+        <a class:list={['qm-tab', { faol: shu, 'qm-tab--juft': q.slug !== 'navigator' }]} data-qm-qavat={q.raqam} href={bosh} aria-current={aktiv === bosh ? 'page' : shu ? 'location' : undefined}>{ism}</a>
         {q.slug !== 'navigator' && <>
           <button type="button" class:list={['qm-och', { faol: shu }]} aria-expanded="false" aria-controls={`${prefiks}-${q.slug}`} aria-label={EN ? `${ism}: main pages` : `${ism}: asosiy sahifalar`} data-qm-tab>
             <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" /></svg>

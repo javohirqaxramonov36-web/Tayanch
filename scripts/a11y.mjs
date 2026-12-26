@@ -81,6 +81,22 @@ if (!yollar.length) {
   process.exit(2);
 }
 
+
+// Check current section semantics on representative actual built pages during
+// the existing static browser visits (no new contexts, navigation or workflow).
+const NAV_CURRENT_PROBES = new Map([
+  ['/uz/', { href: '/uz/', value: 'page' }],
+  ['/uz/sat/', { href: '/uz/sat/', value: 'page' }],
+  ['/uz/sat/vosita/natijalar/', { href: '/uz/sat/', value: 'location' }],
+  ['/uz/ielts/mashq/reading/', { href: '/uz/ielts/', value: 'location' }],
+  ['/uz/top-admission/grantlar/', { href: '/uz/top-admission/', value: 'location' }],
+  ['/uz/eyuf/iq/', { href: '/uz/eyuf/', value: 'location' }],
+  ['/uz/tariflar/', { href: '/uz/tariflar/', value: 'page' }],
+  ['/uz/deadline/', { href: null, value: null }],
+]);
+const navCurrentRequired = [...NAV_CURRENT_PROBES.keys()].filter(route =>
+  (hammasi && route.startsWith(prefiks)) || yollar.includes(route));
+
 const brauzer = await chromium.launch();
 let xatolar = [];
 let tekshirildi = 0;
@@ -89,11 +105,13 @@ let libraryDynamic = { expected: 0, passed: 0, reports: [] };
 let portfolioDynamic = { expected: 0, passed: 0, reports: [] };
 let eyufDynamic = { expected: 0, passed: 0, reports: [] };
 let reducedMotionDynamic = { expected: 0, passed: 0, reports: [] };
+let navCurrentSemantic = { expected: 0, passed: 0, routes: navCurrentRequired };
 const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
   const reports = await auditVariants(variants, async ({ mavzu, kenglik }) => {
       const xatolar = [];
       let tekshirildi = 0;
+      let navCurrentPassed = 0;
       const ctx = await brauzer.newContext({
         viewport: { width: kenglik, height: 900 },
         colorScheme: mavzu === 'qorongi' ? 'dark' : 'light',
@@ -128,10 +146,35 @@ try {
             joylar: k.xatolar.slice(0, 5).map((x) => `${x.teg} "${x.matn}" ${x.nisbat}:1`), soni: k.xatolar.length,
           });
         }
+        const expectedNav = NAV_CURRENT_PROBES.get(yol);
+        if (expectedNav) {
+          const failures = await sahifa.evaluate(({ expectedNav, mobile }) => {
+            const fail = [];
+            const wantCurrent = expectedNav.href === null ? [] : [[expectedNav.href, expectedNav.value]];
+            const wantActive = expectedNav.href === null ? [] : [expectedNav.href];
+            for (const [navSelector, linkSelector, visible] of [
+              ['nav[data-bc]', 'a.bc-chip', mobile],
+              ['nav[data-qm]', 'a.qm-tab', !mobile],
+            ]) {
+              const groups = document.querySelectorAll(navSelector);
+              if (groups.length !== 1) { fail.push(navSelector + ': expected exactly one nav'); continue; }
+              const nav = groups[0];
+              if (Boolean(nav.getClientRects().length) !== visible) fail.push(navSelector + ': unexpected visible state');
+              const active = [...nav.querySelectorAll(linkSelector + '.faol')].map(a => new URL(a.href).pathname);
+              const current = [...nav.querySelectorAll(linkSelector + '[aria-current]')].map(a => [new URL(a.href).pathname, a.getAttribute('aria-current')]);
+              if (JSON.stringify(active) !== JSON.stringify(wantActive)) fail.push(navSelector + ': visual active link mismatch');
+              if (JSON.stringify(current) !== JSON.stringify(wantCurrent)) fail.push(navSelector + ': semantic current link mismatch');
+            }
+            return fail;
+          }, { expectedNav, mobile: kenglik < 768 });
+          if (failures.length) r.push({ id: 'tayanch-nav-current', impact: 'serious',
+            yordam: 'Current section semantics: ' + failures.join('; '), joylar: [], soni: failures.length });
+          else navCurrentPassed++;
+        }
         tekshirildi++;
         for (const v of r) xatolar.push({ yol, kenglik, mavzu, ...v });
       }
-      return { tekshirildi, xatolar };
+      return { tekshirildi, xatolar, navCurrentPassed };
       } finally {
         await ctx.close();
       }
@@ -139,6 +182,16 @@ try {
   // Same theme, width, route and rule ordering as the serial audit.
   tekshirildi = reports.reduce((n, r) => n + r.tekshirildi, 0);
   xatolar = reports.flatMap(r => r.xatolar);
+  navCurrentSemantic.expected = navCurrentRequired.length * variants.length;
+  navCurrentSemantic.passed = reports.reduce((n, report) => n + report.navCurrentPassed, 0);
+  for (const route of navCurrentRequired) {
+    if (!yollar.includes(route)) xatolar.push({ yol: route, kenglik: 0, mavzu: 'yorug', id: 'tayanch-nav-current', impact: 'serious',
+      yordam: 'Required current-navigation probe route missing from dist audit', joylar: [], soni: 1 });
+  }
+  if (navCurrentSemantic.passed !== navCurrentSemantic.expected && !xatolar.some(v => v.id === 'tayanch-nav-current')) {
+    xatolar.push({ yol: navCurrentRequired[0], kenglik: 0, mavzu: 'yorug', id: 'tayanch-nav-current', impact: 'serious',
+      yordam: 'Unexpected current-navigation probe count', joylar: [], soni: 1 });
+  }
 
   // Keep the full existing static axe/contrast audit and its counts unchanged.
   // The full --hammasi run and explicit search route audits also require the dynamic fixture.
@@ -281,7 +334,7 @@ try {
   server.close();
 }
 
-await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, xatolar }, null, 2));
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, xatolar }, null, 2));
 const guruh = new Map();
 for (const x of xatolar) {
   const k = `${x.id} (${x.impact})`;
@@ -293,6 +346,7 @@ if (libraryDynamic.expected) console.log(`library synthetic dynamic: ${libraryDy
 if (portfolioDynamic.expected) console.log(`portfolio synthetic dynamic: ${portfolioDynamic.passed}/${portfolioDynamic.expected} checks.`);
 if (eyufDynamic.expected) console.log(`EYUF synthetic dynamic: ${eyufDynamic.passed}/${eyufDynamic.expected} checks.`);
 if (reducedMotionDynamic.expected) console.log(`reduced motion synthetic dynamic: ${reducedMotionDynamic.passed}/${reducedMotionDynamic.expected} checks.`);
+if (navCurrentSemantic.expected) console.log(`current navigation semantic: ${navCurrentSemantic.passed}/${navCurrentSemantic.expected} checks.`);
 if (!xatolar.length) {
   console.log('a11y: xato yo\'q.');
 } else {
