@@ -273,6 +273,40 @@ async function time(page,day){
  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
  await page.waitForFunction(day=>document.querySelector('[data-grant-vaqt-sana]')?.dateTime===day,day,{timeout:TIMEOUT});
 }
+async function overflowSnapshot(page){
+ return page.evaluate(()=>{
+  const viewport=innerWidth,root=document.documentElement,body=document.body,sx=scrollX,documentWidth=root.scrollWidth;
+  const round=n=>Math.round(n*10)/10;
+  const sizing=['main','.ichki','#qabul-oynalari'].flatMap(selector=>{
+   const el=document.querySelector(selector);if(!el)return [];
+   const r=el.getBoundingClientRect();
+   return [{selector,left:round(r.left+sx),right:round(r.right+sx),client:el.clientWidth,scroll:el.scrollWidth}];
+  });
+  const metrics={viewport,documentWidth,rootClient:root.clientWidth,bodyClient:body.clientWidth,bodyScroll:body.scrollWidth,scrollX:sx,bodyLeft:round(body.getBoundingClientRect().left+sx),bodyRight:round(body.getBoundingClientRect().right+sx),sizing};
+  if(documentWidth<=viewport+1)return {...metrics,contributors:[]};
+  const cls=el=>typeof el.className==='string'?el.className.slice(0,100):'';
+  const rows=[...document.querySelectorAll('*')].flatMap(el=>{
+   if(el===root||el===body)return [];
+   const r=el.getBoundingClientRect(),client=el.clientWidth,scroll=el.scrollWidth,style=getComputedStyle(el);
+   if(r.width<=0||r.height<=0||style.visibility==='hidden'||style.position==='fixed')return [];
+   let left=r.left+sx,right=r.right+sx;
+   const rawRight=style.overflowX==='visible'?Math.max(right,left+el.clientLeft+scroll):right;
+   if(rawRight<=viewport+1)return [];
+   let effectiveRight=rawRight,effectiveLeft=left,clipped=false;
+   for(let a=el.parentElement;a&&a!==body&&a!==root;a=a.parentElement){
+    const as=getComputedStyle(a);
+    if(as.position==='fixed'||as.visibility==='hidden')return [];
+    if(['hidden','clip','auto','scroll'].includes(as.overflowX)){
+     const ar=a.getBoundingClientRect(),al=ar.left+sx+a.clientLeft,ap=Math.max(0,a.clientWidth);
+     effectiveLeft=Math.max(effectiveLeft,al);effectiveRight=Math.min(effectiveRight,al+ap);clipped=true;
+    }
+   }
+   if(effectiveRight<=viewport+1||effectiveRight<=effectiveLeft)return [];
+   return [{tag:el.tagName.toLowerCase(),className:cls(el),parentClass:el.parentElement?cls(el.parentElement):'',left:round(left),right:round(right),rawRight:round(rawRight),effectiveRight:round(effectiveRight),width:round(r.width),client,scroll,clipped}];
+  });
+  return {...metrics,contributors:rows.sort((a,b)=>b.effectiveRight-a.effectiveRight||(b.scroll-b.client)-(a.scroll-a.client)).slice(0,12)};
+ });
+}
 async function visit(page,base,route,axeSource,tags){
  page.setDefaultTimeout(TIMEOUT);page.setDefaultNavigationTimeout(TIMEOUT);
  await page.clock.setFixedTime(fixedDate(DATE));
@@ -281,6 +315,7 @@ async function visit(page,base,route,axeSource,tags){
  await time(page,DATE);
  const slug=route.slice(PREFIX.length,-1), fixtures=FIXTURES[slug];
  const section=page.locator('#qabul-oynalari'), jump=page.locator('#ariza-qadam a[href="#qabul-oynalari"]');
+ let preJump=null,postJump=null;
  assert.equal(await page.locator('[data-grant-guide]').count(),1);
  if(fixtures.length===0){assert.equal(await section.count(),0);assert.equal(await jump.count(),0);}
  else{
@@ -315,25 +350,16 @@ async function visit(page,base,route,axeSource,tags){
    verifyGroups(await readGroup(page),changed);
    await time(page,DATE);
   }
+  preJump=await overflowSnapshot(page);
   assert.equal(await jump.count(),1);await jump.focus();await jump.press('Enter');
   assert.equal(page.url(),base+route+'#qabul-oynalari');assert.equal(await section.isVisible(),true);
+  postJump=await overflowSnapshot(page);
   await page.addScriptTag({content:axeSource});
   const rules=await page.evaluate(async tags=>(await axe.run(document.querySelector('#qabul-oynalari'),{runOnly:{type:'tag',values:tags}})).violations.map(v=>v.id),tags);
   assert.deepEqual(rules,[],'scoped axe rules');
  }
- const overflow=await page.evaluate(()=>{
-  const viewport=innerWidth,documentWidth=document.documentElement.scrollWidth;
-  if(documentWidth<=viewport+1)return null;
-  const rows=[...document.querySelectorAll('*')].flatMap(el=>{
-   const r=el.getBoundingClientRect(),client=el.clientWidth,scroll=el.scrollWidth;
-   if(r.width<=0||r.height<=0)return [];
-   const outside=Math.max(0,r.right-viewport,-r.left),inside=Math.max(0,scroll-client);
-   if(outside<=1&&inside<=1)return [];
-   return [{tag:el.tagName.toLowerCase(),className:typeof el.className==='string'?el.className.slice(0,100):'',left:Math.round(r.left*10)/10,right:Math.round(r.right*10)/10,width:Math.round(r.width*10)/10,client,scroll,outside,inside}];
-  });
-  return {viewport,documentWidth,outer:rows.filter(r=>r.outside>1).sort((a,b)=>b.outside-a.outside).slice(0,8),inner:rows.filter(r=>r.inside>1).sort((a,b)=>b.inside-a.inside).slice(0,8)};
- });
- if(overflow){const e=Error('horizontal overflow');e.overflow=overflow;throw e;}
+ const final=await overflowSnapshot(page);
+ if([preJump,postJump,final].some(s=>s&&s.documentWidth>s.viewport+1)){const e=Error('horizontal overflow');e.overflow={preJump,postJump,final};throw e;}
 }
 export async function intakeBrowserRegression(browser,base,axeSource,tags,selected=INTAKE_REGRESSION_ROUTES){
  base=origin(base);assert(typeof axeSource==='string'&&axeSource.length&&Array.isArray(tags)&&tags.length);
