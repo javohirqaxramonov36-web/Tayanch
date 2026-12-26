@@ -9,8 +9,9 @@ const BLUEBOOK='/uz/sat/qollanma/qayerdan-boshlash/';
 const TASK1='/uz/ielts/writing/';
 const TASK1_OTHER=Object.freeze(['/uz/ielts/listening/','/uz/ielts/reading/','/uz/ielts/speaking/']);
 const PORTFOLIO='/uz/loyiha-portfeli/';
+const PLANNER='/uz/ielts/vosita/reja/';
 const READING='/uz/ielts/qollanma/reading/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING]);
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -241,6 +242,59 @@ async function bluebook(page){
  assert.equal(await steps.count(),7);assert.equal(await page.locator('[data-belgi]:checked').count(),0);
  assert.equal(await page.locator('#bajarildi').innerText(),'0');
 }
+async function planner(page){
+ const key='tayanch:ielts-reja';
+ const start=page.locator('#boshla'),heading=page.locator('#savol-h');
+ const radios=page.locator('#variantlar > button[role="radio"]');
+ const next=page.locator('#keyingi'),back=page.locator('#orqaga');
+ const steps=[
+  ['How many weeks until your test?',['1–2 weeks','3–4 weeks','5–8 weeks','More than 8 weeks']],
+  ['How many hours a day can you spend?',['Up to 1 hour','1–2 hours','2–3 hours','More than 3 hours']],
+  ['Which section is hardest for you?',['Listening','Reading','Writing','Speaking']],
+ ];
+ async function verify(step,selected,focus){
+  assert.equal(await heading.innerText(),steps[step][0]);
+  assert.equal(await page.locator('#variantlar').getAttribute('role'),'radiogroup');
+  assert.equal(await page.locator('#variantlar').getAttribute('aria-labelledby'),'savol-h');
+  assert.deepEqual(await radios.allTextContents(),steps[step][1]);
+  assert.equal(await page.locator('#progress').getAttribute('aria-valuenow'),String(step+1));
+  assert.equal(await page.locator('#progress-matn').innerText(),`${step+1} / 3`);
+  assert.equal(await next.innerText(),step===2?'See my plan':'Next');
+  assert.equal(await next.isDisabled(),selected<0);
+  const actual=await radios.evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('aria-checked'),n.tabIndex,n===document.activeElement]));
+  assert.deepEqual(actual,steps[step][1].map((_,i)=>[String(i===selected),i===(selected<0?0:selected)?0:-1,i===focus]));
+  if(focus<0)assert.equal(await heading.evaluate(n=>n===document.activeElement),true,'question heading focus');
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null,'wizard must not persist before finalization');
+ }
+ async function remember(){
+  await radios.evaluateAll(nodes=>{globalThis.__guidanceQA.plannerNodes=nodes.slice();});
+ }
+ async function identity(same){
+  assert.equal(await radios.evaluateAll(nodes=>{
+   const prior=globalThis.__guidanceQA.plannerNodes;
+   return prior.length===4&&nodes.length===4&&nodes.every((n,i)=>n===prior[i]&&n.isConnected);
+  }),same,'same-question radio identity / question redraw');
+  if(!same)assert.equal(await radios.evaluateAll(nodes=>globalThis.__guidanceQA.plannerNodes.every(n=>!n.isConnected&&!nodes.includes(n))),true,'old question radio nodes genuinely removed');
+ }
+ assert.equal(await start.isVisible(),true);assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);
+ await start.click();await verify(0,-1,-1);await remember();
+ await radios.nth(1).click();await verify(0,1,1);await identity(true);
+ await page.keyboard.press('ArrowRight');await verify(0,2,2);await identity(true);
+ await page.keyboard.press('ArrowLeft');await verify(0,1,1);await identity(true);
+ await next.click();await verify(1,-1,-1);await identity(false);await remember();
+ await radios.nth(0).click();await verify(1,0,0);await identity(true);
+ await page.keyboard.press('ArrowUp');await verify(1,3,3);await identity(true);
+ await page.keyboard.press('ArrowDown');await verify(1,0,0);await identity(true);
+ await next.click();await verify(2,-1,-1);await identity(false);await remember();
+ await radios.nth(2).click();await verify(2,2,2);await identity(true);
+ await back.click();await verify(1,0,-1);await identity(false);await remember();
+ await back.click();await verify(0,1,-1);await identity(false);await remember();
+ await next.click();await verify(1,0,-1);await identity(false);await remember();
+ await next.click();await verify(2,2,-1);await identity(false);
+ assert.equal(await page.locator('#ekran-natija').isVisible(),false,'no synthetic plan finalized');
+ assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);
+ await page.evaluate(()=>{delete globalThis.__guidanceQA.plannerNodes;});
+}
 async function visit(page,base,route){
  page.setDefaultTimeout(TIMEOUT);page.setDefaultNavigationTimeout(TIMEOUT);
  const response=await page.goto(base+route,{waitUntil:'load'});
@@ -255,10 +309,13 @@ async function visit(page,base,route){
  else if(TASK1_OTHER.includes(route))await task1(page,false);
  else if(route===PORTFOLIO)await portfolio(page);
  else if(route===READING)await reading(page);
+ else if(route===PLANNER)await planner(page);
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
  const counts=await page.evaluate(()=>globalThis.__guidanceQA);
  assert.equal(counts.microphoneCalls+counts.mediaPlayCalls,0,'unexpected microphone or playback attempt');
+ if(route===PLANNER)assert.equal(counts.plannerWrites,0,'unexpected planner storage write attempt');
+ return counts;
 }
 export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_REGRESSION_ROUTES){
  base=origin(base);
@@ -267,6 +324,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
  for(const width of WIDTHS)for(const route of selected){
   let context,aborted=false;
   const report={width,route,passed:false,fatal:false,failed:null,blockedMutation:0,blockedWebSockets:0,blockedMedia:0,errors:0};
+  if(route===PLANNER)Object.assign(report,{blockedExternal:0,plannerWrites:0});
   try{
    await bounded((async()=>{
     const c=await browser.newContext({viewport:{width,height:900},permissions:[],serviceWorkers:'block'});
@@ -274,7 +332,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     await c.route('**/*',async r=>{
      const req=r.request();if(!['GET','HEAD'].includes(req.method())){report.blockedMutation++;return r.abort();}
      if(req.resourceType()==='media'){report.blockedMedia++;return r.abort();}
-     if(new URL(req.url()).origin!==base)return r.abort();
+     if(new URL(req.url()).origin!==base){if(route===PLANNER)report.blockedExternal++;return r.abort();}
      return r.continue();
     });
     assert.equal(typeof c.routeWebSocket,'function');
@@ -283,12 +341,23 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
      if(location.origin!==base||location.pathname!==route)return;
      const q={microphoneCalls:0,mediaPlayCalls:0};
      Object.defineProperty(globalThis,'__guidanceQA',{value:q});
+     if(route==='/uz/ielts/vosita/reja/'){
+      q.plannerWrites=0;
+      for(const method of ['setItem','removeItem','clear']){
+       const native=Storage.prototype[method];
+       Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(...args){
+        if(this===localStorage&&(method==='clear'||String(args[0])==='tayanch:ielts-reja')){q.plannerWrites++;throw new DOMException('QA planner storage write blocked','NotAllowedError');}
+        return native.apply(this,args);
+       }});
+      }
+     }
      const media=navigator.mediaDevices;
      if(typeof media?.getUserMedia==='function')Object.defineProperty(media,'getUserMedia',{configurable:true,value:async()=>{q.microphoneCalls++;throw new DOMException('QA microphone blocked','NotAllowedError');}});
      Object.defineProperty(HTMLMediaElement.prototype,'play',{configurable:true,writable:true,value:function(){q.mediaPlayCalls++;return Promise.reject(new DOMException('QA media playback blocked','NotAllowedError'));}});
     },{base,route});
     const p=await c.newPage();p.on('pageerror',()=>report.errors++);
-    await visit(p,base,route);
+    const counts=await visit(p,base,route);
+    if(route===PLANNER){report.plannerWrites=counts.plannerWrites;assert.equal(report.blockedExternal+report.plannerWrites,0,'unexpected planner external or storage attempt');}
     assert.equal(report.blockedMutation+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
    })(),LIMIT);
    report.passed=true;
