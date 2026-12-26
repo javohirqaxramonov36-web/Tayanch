@@ -169,6 +169,23 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
       <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/problem-solving">Official Problem-Solving and Data Analysis topics (College Board)</a>.</p>
     </section>
 
+    <section class="keyingi" aria-labelledby="radical-check-h">
+      <h2 id="radical-check-h" class="h3">Radical equations: check the original equation</h2>
+      <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
+      <p>Solve √(2x + 11) = x − 2 over the real numbers. Squaring both sides may produce an extra candidate that does not solve the original equation.</p>
+      <details class="data-claims radical-check">
+        <summary>Show the algebra and graph check</summary>
+        <ol>
+          <li><strong>Before squaring:</strong> the square root is nonnegative, so x − 2 must be nonnegative. This requires x ≥ 2.</li>
+          <li><strong>Square:</strong> 2x + 11 = (x − 2)², giving x² − 6x − 7 = 0, or (x − 7)(x + 1) = 0. The candidates are 7 and −1.</li>
+          <li><strong>Check:</strong> for x = 7, √25 = 5 and 7 − 2 = 5. For x = −1, √9 = 3 but −1 − 2 = −3. Only x = 7 solves the original equation.</li>
+          <li><strong>Desmos check:</strong> enter the two original graphs y = sqrt(2x + 11) and y = x − 2 on separate lines. They intersect at (7, 5). The graph of the squared equation alone would not distinguish the invalid candidate.</li>
+        </ol>
+        <p>Squaring can lose information about signs. Use the original equation to verify a graph or algebra result, and enter the value the question actually asks for.</p>
+      </details>
+      <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced">Official SAT Advanced Math topics (College Board)</a> and <a href="https://www.khanacademy.org/v/extraneous-solutions-to-radical-equations">Khan Academy lesson on extraneous solutions</a>.</p>
+    </section>
+
     <section class="keyingi" aria-labelledby="circle-coordinates-h">
       <h2 id="circle-coordinates-h" class="h3">Circle equations: from diameter to center and radius</h2>
       <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question.</p>
