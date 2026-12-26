@@ -116,6 +116,24 @@ const tuzoqlar = [
           <div class="juft">
             {part2Reja.map(([n, t]) => <div class="kul"><h3>{n}</h3><p class="ikkinchi-m">{t}</p></div>)}
           </div>
+          <div class="kul" id="part2-notes-example">
+            <p class="ustki-yorliq">Original Tayanch Part 2 example · not scored</p>
+            <h3>Turn a task card into short notes</h3>
+            <p lang="en">Imagine a time you repaired something useful at home. Consider what it was, how you repaired it, what difficulty you faced, and why the repair mattered to you.</p>
+            <p class="ikkinchi-m">Compare a full sentence with a few memorable notes. Choose a familiar example and follow the card's order rather than trying to write a speech.</p>
+            <details class="part2-notes">
+              <summary>Reveal a fictional note plan</summary>
+              <p class="ikkinchi-m">A full sentence takes time to write: “My desk lamp stopped working just before my evening study session.” These shorter notes can prompt the same idea and leave room for the other points:</p>
+              <ul>
+                <li><b>What:</b> desk lamp · evening study</li>
+                <li><b>How:</b> loose bulb · tightened</li>
+                <li><b>Difficulty:</b> dark desk · borrowed torch</li>
+                <li><b>Why:</b> study again · less waste</li>
+              </ul>
+              <p class="ikkinchi-m">The notes are a memory aid, not an answer to memorise. Use your own details, adapt the order and length to the topic, and develop the points naturally. There is no mandatory sentence pattern or equal time per point.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://ielts.org/news-and-insights/how-to-use-the-preparation-time-in-ielts-speaking-part-2" rel="noopener">IELTS advice on Part 2 preparation</a>.</p>
+          </div>
         </section>
 
         <section id="tuzoq" aria-labelledby="tuzoq-h">
@@ -216,6 +234,8 @@ const tuzoqlar = [
 
   .juft { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
   .kul { background: var(--color-ielts-tile); border-radius: var(--radius-lg); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
+  .part2-notes > ul { margin-block: var(--space-3); padding-inline-start: var(--space-6); overflow-wrap: anywhere; }
+  .part2-notes > summary,
   .part3-namuna > summary { min-height: 44px; cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); padding-block: var(--space-3); }
   .part3-namuna > p + p { margin-block-start: var(--space-2); }
 
