@@ -654,6 +654,54 @@ async function speakingPart3(page){
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  assert.equal(await page.evaluate(()=>localStorage.getItem('tayanch:ielts-speaking')),null);
 }
+async function listeningCompletion(page,base){
+ const before=await page.evaluate(()=>globalThis.__guidanceQA);
+ assert.equal(before.microphoneCalls+before.mediaPlayCalls,0);
+ const path='/uz/ielts/qollanma/listening/';
+ assert(await page.locator('a[href="'+path+'"]').count()>0,'Listening guide is linked');
+ const response=await page.goto(base+path,{waitUntil:'load'});
+ assert.equal(response?.status(),200);assert.equal(page.url(),base+path);
+ assert(await page.evaluate(()=>Boolean(globalThis.__guidanceQA)),'Listening guide guard installed');
+ await page.evaluate(()=>{
+  const q=globalThis.__guidanceQA;
+  q.listeningWrites=0;
+  for(const method of ['setItem','removeItem','clear']){
+   Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){
+    q.listeningWrites++;throw new DOMException('QA Listening storage write blocked','NotAllowedError');
+   }});
+  }
+ });
+ const section=page.locator('#turlar');
+ const row=section.locator('ul.turlar > li').filter({hasText:'Form, note, table, flow chart completion'});
+ assert.equal(await row.count(),1);
+ assert.match(await row.innerText(),/choosing from a supplied list or using words you hear, depending on the instructions\./);
+ const outer=section.locator(':scope > details.completion-example'),summary=await nativeSummary(outer,'Try two completion instructions');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'outer summary touch target');
+ const label=outer.locator(':scope > p.izoh-m').first(),nested=outer.locator(':scope > details');
+ const answers=nested.locator(':scope > ul > li');
+ assert.equal(await nested.count(),1);assert.equal(await answers.count(),2);
+ assert.equal(await label.isVisible(),false);
+ await toggle(outer,summary,'Enter',true);
+ assert.equal(await label.innerText(),'Tayanch practice · Original text-only exercise, not a recording, official question or scored test.');
+ assert.match(await outer.locator(':scope > p').nth(2).innerText(),/Choose an option from this list: A pencil case; B notebook\./);
+ assert.match(await outer.locator(':scope > p').nth(3).innerText(),/Write no more than two words from the notice\./);
+ const nestedSummary=await nativeSummary(nested,'Show the answers');
+ assert(await nestedSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'inner summary touch target');
+ for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+ await toggle(nested,nestedSummary,'Enter',true);
+ assert.equal(await answers.nth(0).innerText(),'Task A: A, the option matching the equipment.');
+ assert.equal(await answers.nth(1).innerText(),'Task B: pencil case, the two words in the notice. Do not add "a".');
+ for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+ const source=outer.locator(':scope > p.izoh-m > a[href="https://ielts.org/organisations/ielts-for-organisations/test-types/ielts-academic-test"]');
+ assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);
+ assert.equal(await source.innerText(),'Official Academic Listening question types (IELTS)');
+ await noOverflow(page);
+ await toggle(nested,nestedSummary,'Space',false);
+ for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+ await toggle(outer,summary,'Space',false);
+ assert.equal(await label.isVisible(),false);
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.listeningWrites),0);
+}
 async function visit(page,base,route){
  page.setDefaultTimeout(TIMEOUT);page.setDefaultNavigationTimeout(TIMEOUT);
  const response=await page.goto(base+route,{waitUntil:'load'});
@@ -665,7 +713,7 @@ async function visit(page,base,route){
  else if(route===IELTS)await ielts(page);
  else if(route===BLUEBOOK)await bluebook(page);
  else if(route===TASK1)await task1(page,true);
- else if(TASK1_OTHER.includes(route))await task1(page,false);
+ else if(TASK1_OTHER.includes(route)){await task1(page,false);if(route==='/uz/ielts/listening/')await listeningCompletion(page,base);}
  else if(route===PORTFOLIO)await portfolio(page);
  else if(route===READING)await reading(page);
  else if(route===PLANNER)await planner(page);
@@ -729,7 +777,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
      const media=navigator.mediaDevices;
      if(typeof media?.getUserMedia==='function')Object.defineProperty(media,'getUserMedia',{configurable:true,value:async()=>{q.microphoneCalls++;throw new DOMException('QA microphone blocked','NotAllowedError');}});
      Object.defineProperty(HTMLMediaElement.prototype,'play',{configurable:true,writable:true,value:function(){q.mediaPlayCalls++;return Promise.reject(new DOMException('QA media playback blocked','NotAllowedError'));}});
-    },{base,route,extraPath:route===AU_CATALOG?AU_DETAIL:null});
+    },{base,route,extraPath:route===AU_CATALOG?AU_DETAIL:route==='/uz/ielts/listening/'?'/uz/ielts/qollanma/listening/':null});
     const p=await c.newPage();p.on('pageerror',()=>report.errors++);
     const counts=await visit(p,base,route);
     if(route===PLANNER){report.plannerWrites=counts.plannerWrites;assert.equal(report.blockedExternal+report.plannerWrites,0,'unexpected planner external or storage attempt');}
