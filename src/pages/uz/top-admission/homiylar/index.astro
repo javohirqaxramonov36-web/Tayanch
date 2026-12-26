@@ -1,0 +1,95 @@
+---
+import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
+import { rasmiyManbalar } from '../../../../data/manbalar';
+import { talimAloqalari } from '../../../../data/topAdmission/talimAloqalari';
+import '../../../../styles/adm.css';
+
+const homiylar = [
+  {
+    nomi: 'Timur Tillyayev va Lola Tillyayeva',
+    daraja: 'Magistratura · Yevropa',
+    tavsif: 'Oʻzbekistonlik talabalarning magistratura kontrakti va yashash xarajatlarini qoplashgan. Yangi ariza qabuli tasdiqlanmagan.',
+    aloqalar: [
+      { nomi: 'Timur Tillyayev · LinkedIn', href: 'https://ch.linkedin.com/in/timur-tillyaev' },
+      { nomi: 'Lola Tillyayeva · LinkedIn', href: 'https://www.linkedin.com/in/lola-tillyaeva-till/' },
+      { nomi: 'Lola Tillyayeva · Instagram', href: 'https://www.instagram.com/lola_tillyaeva/' },
+      { nomi: 'You Are Not Alone jamgʻarmasi · umumiy aloqa', href: 'https://youarenotalone.ngo/contact/' },
+    ],
+    manbalar: ['TH01', 'TH02', 'TH08', 'TH09'],
+  },
+  {
+    nomi: 'Stephen Schwarzman',
+    daraja: 'Magistratura · Xitoy',
+    tavsif: 'Pekindagi Tsinghua universitetining bir yillik magistratura dasturini moliyalashtirishga hissa qoʻshgan. Stipendiya kontrakt, turar joy va borib-kelish xarajatlarini qoplaydi.',
+    aloqalar: [
+      { nomi: 'Schwarzman Scholars qabul boʻlimiga yozish', href: 'mailto:admissions@schwarzmanscholars.org' },
+    ],
+    manbalar: ['TH05', 'TH06', 'TH07'],
+  },
+  ...talimAloqalari,
+];
+---
+
+<BolimQobiq
+  title="Taʼlim homiylari · Top Admission"
+  description="Oʻqish xarajatlari uchun homiylar, stipendiyalar va moliyaviy yordam boʻlimlarining ochiq aloqalari."
+  turi="qollanma"
+  bolim="top-admission"
+  holat="chop-etilgan"
+  tekshirilgan="2026-12-12"
+  yol={["Qoʻllanmalar"]}
+>
+  <div class="ichki homiy-sahifa">
+    <header>
+      <h1 class="adm-h1">Taʼlim homiylari</h1>
+      <p>Taʼlim homiylari, stipendiyalar va moliyaviy yordam boʻlimlari. Har bir bandda yordam turi, murojaat yoʻli va rasmiy manba bor.</p>
+    </header>
+
+    <ul class="homiylar" role="list">
+      {homiylar.map((homiy) => (
+        <li class="adm-karta homiy">
+          <div>
+            <p class="daraja">{homiy.daraja}</p>
+            <h2>{homiy.nomi}</h2>
+            <p>{homiy.tavsif}</p>
+          </div>
+          <ul class="havolalar" role="list" aria-label="Murojaat yoʻllari">
+            {homiy.aloqalar.map(({ nomi, href }) => <li><a href={href}>{nomi}</a></li>)}
+          </ul>
+          <ul class="havolalar manbalar" role="list" aria-label="Rasmiy manbalar">
+            {rasmiyManbalar(homiy.manbalar).map((manba) => (
+              <li><a href={manba.havola}>{manba.nomi}</a></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+
+    <section class="adm-karta homiy" aria-labelledby="murojaat">
+      <h2 id="murojaat">Murojaatda nimalarni yozish kerak?</h2>
+      <p>Universitet yoki dasturni, qabul holatingizni va qaysi xarajat uchun yordam kerakligini yozing. Qancha mablagʻ yetishmayotganini va toʻlov muddatini koʻrsating. Birinchi xatda pasport yoki bank maʼlumotlarini yubormang.</p>
+    </section>
+  </div>
+</BolimQobiq>
+
+<style>
+  .homiy-sahifa { display: grid; gap: var(--space-6); padding-bottom: var(--space-6); }
+  header { display: grid; gap: var(--space-3); max-width: 64ch; }
+  p, h2 { margin: 0; }
+  .homiylar, .havolalar { margin: 0; padding: 0; list-style: none; }
+  .homiylar { display: grid; gap: var(--space-4); }
+  .homiy { display: grid; gap: var(--space-3); padding: var(--space-5); }
+  .homiy > div { display: grid; gap: var(--space-2); }
+  .daraja { color: var(--color-adm-text-muted); }
+  .havolalar { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
+  .havolalar li { min-width: 0; }
+  .havolalar a {
+    color: var(--color-adm-accent-text);
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--space-11);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+  .manbalar { border-top: var(--border-width-1) solid var(--color-adm-line); }
+</style>
