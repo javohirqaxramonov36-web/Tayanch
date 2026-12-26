@@ -16,6 +16,10 @@ assert.equal((sh.match(/href="#ariza-tekshiruv"/g) || []).length, 2, 'both deskt
 for (const page of ['page=10','page=13','page=25','page=16']) assert.ok(body.includes(page), 'official source '+page);
 assert.match(body, /Certificate of Withdrawal barcha arizachilar uchun majburiy deb tasdiqlanmagan/);
 assert.match(body, /transcript o‘rnini bosmaydi/);
+assert.match(body, /xato yozuvni tuzatish uchun mas’ul tashkilotga murojaat qiling/);
+assert.match(body, /Bir semestr o‘qigan bo‘lsangiz ham, uni kiriting/);
+assert.match(body, /ingliz tilidagi rasmiy PDF nusxa, imzo, shaxsni tasdiqlash/);
+assert.match(body, /Avvalgi universitet portaliga kira olmasangiz, parolni tiklash/);
 assert.match(body, /15-yanvar 2027, 18:00/);
 assert.match(body, /1-fevralgacha uzaytirilgan/);
 assert.match(body, /1-avgust 2027/);
