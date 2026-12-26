@@ -18,6 +18,7 @@ import { PORTFOLIO_EXPECTED_CHECKS, portfolioBrowserRegression } from './portfol
 import { EYUF_EXPECTED_CHECKS, EYUF_REGRESSION_ROUTES, eyufBrowserRegression } from './eyuf-browser-regression.mjs';
 import { REDUCED_MOTION_ROUTE, REDUCED_MOTION_EXPECTED_CHECKS, reducedMotionBrowserRegression } from './reduced-motion-browser-regression.mjs';
 import { INTAKE_EXPECTED_CHECKS, INTAKE_REGRESSION_ROUTES, intakeBrowserRegression } from './intake-browser-regression.mjs';
+import { SAT_SAMPLE_SAVE_ROUTE, SAT_SAMPLE_SAVE_EXPECTED_CHECKS, satSampleSaveBrowserRegression } from './sat-sample-save-browser-regression.mjs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -107,6 +108,7 @@ let portfolioDynamic = { expected: 0, passed: 0, reports: [] };
 let eyufDynamic = { expected: 0, passed: 0, reports: [] };
 let reducedMotionDynamic = { expected: 0, passed: 0, reports: [] };
 let intakeDynamic = { expected: 0, passed: 0, reports: [] };
+let satSampleSaveDynamic = { expected: 0, passed: 0, reports: [] };
 let navCurrentSemantic = { expected: 0, passed: 0, routes: navCurrentRequired };
 const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
@@ -351,12 +353,39 @@ try {
       if(result.passed!==result.expected)intakeFailure('Unexpected intake check count');
     }catch(error){intakeFailure(error instanceof Error?error.message:String(error));}
   }
+  // Separately counted SAT sample save feedback, without changing earlier audit gates.
+  if ((hammasi && SAT_SAMPLE_SAVE_ROUTE.startsWith(prefiks)) || yollar.includes(SAT_SAMPLE_SAVE_ROUTE)) {
+    satSampleSaveDynamic.expected = SAT_SAMPLE_SAVE_EXPECTED_CHECKS;
+    const satSaveFailure = (message, width = 0, step = 'setup') => {
+      xatolar.push({ yol: SAT_SAMPLE_SAVE_ROUTE, kenglik: width, mavzu: 'yorug',
+        id: 'tayanch-sat-sample-save-regression', impact: 'serious', yordam: 'Synthetic SAT sample save: ' + step + ': ' + message, joylar: [], soni: 1 });
+    };
+    try {
+      if (SAT_SAMPLE_SAVE_EXPECTED_CHECKS !== 18) throw Error('Unexpected SAT sample fixture configuration');
+      if (!yollar.includes(SAT_SAMPLE_SAVE_ROUTE)) throw Error('Required SAT sample route missing from dist audit');
+      const result = await satSampleSaveBrowserRegression(brauzer, ASOS + '/', axeManba, TEGLAR);
+      if (result.expected !== SAT_SAMPLE_SAVE_EXPECTED_CHECKS || !Array.isArray(result.reports)) throw Error('Unexpected SAT sample report shape');
+      satSampleSaveDynamic = result;
+      const expectedCases = ['normal-and-skip', 'quota', 'read-denied', 'empty-corrupt', 'malformed-corrupt', 'mixed-and-reset'];
+      if (JSON.stringify(result.reports.map(report => report.width)) !== JSON.stringify([320, 390, 1280])) satSaveFailure('Missing or unexpected dynamic viewport reports');
+      for (const report of result.reports) {
+        if (!Array.isArray(report.failures)) { satSaveFailure('Missing case failure reports', report.width); continue; }
+        for (const failure of report.failures) satSaveFailure(failure.message, report.width, failure.case);
+        if (report.fatal !== false) satSaveFailure('Uncertain fixture setup or cleanup', report.width);
+        if (JSON.stringify(report.passed) !== JSON.stringify(expectedCases)) satSaveFailure('Unexpected dynamic case count or order', report.width);
+        if (report.blockedMutation !== 0 || report.blockedWebSockets !== 0 || report.blockedMedia !== 0 || report.pageErrors !== 0) satSaveFailure('Unexpected mutation, WebSocket, media or uncaught page error', report.width);
+      }
+      if (result.passed !== SAT_SAMPLE_SAVE_EXPECTED_CHECKS) satSaveFailure('Unexpected dynamic check count');
+    } catch (error) {
+      satSaveFailure(error instanceof Error ? error.message : String(error));
+    }
+  }
 } finally {
   await brauzer.close();
   server.close();
 }
 
-await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, xatolar }, null, 2));
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, satSampleSaveDynamic, xatolar }, null, 2));
 const guruh = new Map();
 for (const x of xatolar) {
   const k = `${x.id} (${x.impact})`;
@@ -370,6 +399,7 @@ if (eyufDynamic.expected) console.log(`EYUF synthetic dynamic: ${eyufDynamic.pas
 if (reducedMotionDynamic.expected) console.log(`reduced motion synthetic dynamic: ${reducedMotionDynamic.passed}/${reducedMotionDynamic.expected} checks.`);
 if (navCurrentSemantic.expected) console.log(`current navigation semantic: ${navCurrentSemantic.passed}/${navCurrentSemantic.expected} checks.`);
 if (intakeDynamic.expected) console.log(`intake detail: ${intakeDynamic.passed}/${intakeDynamic.expected} checks.`);
+if (satSampleSaveDynamic.expected) console.log(`SAT sample save synthetic dynamic: ${satSampleSaveDynamic.passed}/${satSampleSaveDynamic.expected} checks.`);
 if (!xatolar.length) {
   console.log('a11y: xato yo\'q.');
 } else {
