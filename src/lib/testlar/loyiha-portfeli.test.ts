@@ -93,7 +93,7 @@ test('synthetic UI wiring: create/check/edit/export/delete, then reload with no 
     [taskField,'tasks','x'.repeat(101),'Plan',/100 belgi/],
     [linkField,'link','http://example.com','https://example.com',/https:/],
   ] as const){
-    field.focused=false;field.value=bad;const before=raw;form.trigger('submit');
+    field.focused=false;field.value=bad;const before: string|null=raw;form.trigger('submit');
     assert.equal(raw,before);assert.equal(field.focused,true);
     assert.equal(field.attributes.get('aria-invalid'),'true');
     const error=form.selectors.get('#portfolio-'+id+'-error')!;
