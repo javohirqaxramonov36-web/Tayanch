@@ -155,10 +155,19 @@ export function ravonNutqniUla() {
   let recorder: MediaRecorder|undefined, stream: MediaStream|undefined, limit:ReturnType<typeof setTimeout>|undefined, latestUrl:string|undefined;
   let archiveUrls:string[]=[];
   const list=q('[data-recordings]');
+  const archiveFocusIndex=()=>Array.from(list.children).findIndex(li=>li.contains(document.activeElement));
+  const restoreArchiveFocus=(index:number)=>{
+    if(index<0)return;
+    const link=list.children[Math.min(index,list.children.length-1)]?.querySelector<HTMLAnchorElement>('a');
+    if(link)link.focus();
+    else{list.tabIndex=-1;list.focus();}
+  };
   const extension=(b:Blob)=>b.type.includes('mp4')?'m4a':b.type.includes('ogg')?'ogg':'webm';
   async function showRecordings(){
+    let focusIndex=-1;
     try{
       const entries=(await recordings()).sort((a,b)=>b.date.localeCompare(a.date));
+      focusIndex=archiveFocusIndex();
       archiveUrls.forEach(URL.revokeObjectURL);archiveUrls=[];list.replaceChildren();
       for(const r of entries){
         const li=document.createElement('li'), text=document.createElement('p');text.textContent=r.date.slice(0,16).replace('T',' ')+' — '+r.title;li.append(text);
@@ -168,7 +177,12 @@ export function ravonNutqniUla() {
         li.append(audio,a,document.createTextNode(' '),remove);list.append(li);
       }
       if(!entries.length){const li=document.createElement('li');li.textContent='Hali ovozli yozuv yoʻq.';list.append(li);}
-    }catch{const li=document.createElement('li');li.textContent='Ovozli yozuvlar xotirasi mavjud emas.';list.replaceChildren(li);}
+      restoreArchiveFocus(focusIndex);
+    }catch{
+      if(focusIndex<0)focusIndex=archiveFocusIndex();
+      const li=document.createElement('li');li.textContent='Ovozli yozuvlar xotirasi mavjud emas.';list.replaceChildren(li);
+      restoreArchiveFocus(focusIndex);
+    }
   }
   const stopRecord=()=>{if(recorder?.state==='recording')recorder.stop();if(limit)clearTimeout(limit);stream?.getTracks().forEach(t=>t.stop());end.disabled=true;};
   rec.addEventListener('click',async()=>{
