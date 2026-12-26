@@ -23,6 +23,7 @@ import { GUIDANCE_EXPECTED_CHECKS, GUIDANCE_REGRESSION_ROUTES, guidanceBrowserRe
 import { OFFICIAL_TEST_ROUTE, OFFICIAL_TEST_EXPECTED_CHECKS, officialTestBrowserRegression } from './official-test-browser-regression.mjs';
 import { ADMISSION_FOCUS_ROUTE, ADMISSION_FOCUS_EXPECTED_CHECKS, admissionFocusBrowserRegression } from './admission-focus-browser-regression.mjs';
 import { PLANNER_STORAGE_ROUTE, PLANNER_STORAGE_EXPECTED_CHECKS, plannerStorageBrowserRegression } from './planner-storage-browser-regression.mjs';
+import { SAT_RESET_ROUTE, SAT_RESET_EXPECTED_CHECKS, satResetBrowserRegression } from './sat-reset-browser-regression.mjs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -117,6 +118,7 @@ let guidanceDynamic = { expected: 0, passed: 0, reports: [] };
 let officialTestDynamic = { expected: 0, passed: 0, reports: [] };
 let admissionFocusDynamic = { expected: 0, passed: 0, reports: [] };
 let plannerStorageDynamic = { expected: 0, passed: 0, reports: [] };
+let satResetDynamic = { expected: 0, passed: 0, reports: [] };
 let navCurrentSemantic = { expected: 0, passed: 0, routes: navCurrentRequired };
 const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
@@ -408,6 +410,25 @@ try {
       if(result.passed!==result.expected)guidanceFailure('Unexpected guidance check count');
     }catch(error){guidanceFailure(error instanceof Error?error.message:String(error));}
   }
+  // SAT review reset: three fictional local storage cases at each width.
+  const satResetRoute='/uz/sat/vosita/takrorlash/';
+  if ((hammasi && satResetRoute.startsWith(prefiks)) || yollar.includes(satResetRoute)) {
+    satResetDynamic.expected=2;
+    const satResetFailure=(message,width=0)=>{
+      xatolar.push({yol:satResetRoute,kenglik:width,mavzu:'yorug',id:'tayanch-sat-reset-regression',impact:'serious',yordam:'Synthetic SAT reset status: '+message,joylar:[],soni:1});
+    };
+    try {
+      if(SAT_RESET_ROUTE!==satResetRoute||SAT_RESET_EXPECTED_CHECKS!==2)throw Error('Unexpected SAT reset configuration');
+      if(!yollar.includes(satResetRoute))throw Error('Required SAT review route missing from dist audit');
+      const result=await satResetBrowserRegression(brauzer,ASOS);
+      if(result.expected!==2||!Array.isArray(result.reports))throw Error('Unexpected SAT reset report shape');
+      satResetDynamic=result;
+      const order=[390,1280].map(width=>[width,satResetRoute]);
+      if(JSON.stringify(result.reports.map(r=>[r.width,r.route]))!==JSON.stringify(order))satResetFailure('Missing or unexpected SAT reset reports');
+      for(const r of result.reports)if(r.passed!==true||r.fatal!==false||r.failed!==null||r.blockedMutation!==0||r.blockedExternal!==0||r.blockedWebSockets!==0||r.blockedMedia!==0||r.errors!==0||r.cases!==3||r.writes!==2||r.removes!==2||r.metadata!==4||r.failRemoves!==1||r.failReads!==1||r.denied!==0||r.mic!==0||r.media!==0)satResetFailure(r.failed||'SAT reset scenario failed or unsafe',r.width);
+      if(result.passed!==2) satResetFailure('Unexpected SAT reset check count');
+    }catch(error){satResetFailure(error instanceof Error?error.message:String(error));}
+  }
   // Planner storage lifecycle; the prefinalization guidance test still forbids all planner writes.
   const plannerStorageRoute='/uz/ielts/vosita/reja/';
   if ((hammasi && plannerStorageRoute.startsWith(prefiks)) || yollar.includes(plannerStorageRoute)) {
@@ -475,7 +496,7 @@ try {
   server.close();
 }
 
-await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, satSampleSaveDynamic, guidanceDynamic, officialTestDynamic, admissionFocusDynamic, plannerStorageDynamic, xatolar }, null, 2));
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, satSampleSaveDynamic, guidanceDynamic, officialTestDynamic, admissionFocusDynamic, plannerStorageDynamic, satResetDynamic, xatolar }, null, 2));
 const guruh = new Map();
 for (const x of xatolar) {
   const k = `${x.id} (${x.impact})`;
@@ -494,6 +515,7 @@ if (guidanceDynamic.expected) console.log(`guidance native/onboarding: ${guidanc
 if (officialTestDynamic.expected) console.log(`official-test tracker synthetic dynamic: ${officialTestDynamic.passed}/${officialTestDynamic.expected} checks.`);
 if (admissionFocusDynamic.expected) console.log(`admission checklist focus synthetic dynamic: ${admissionFocusDynamic.passed}/${admissionFocusDynamic.expected} checks.`);
 if (plannerStorageDynamic.expected) console.log(`planner storage synthetic dynamic: ${plannerStorageDynamic.passed}/${plannerStorageDynamic.expected} checks.`);
+if (satResetDynamic.expected) console.log(`SAT reset synthetic dynamic: ${satResetDynamic.passed}/${satResetDynamic.expected} checks.`);
 if (!xatolar.length) {
   console.log('a11y: xato yo\'q.');
 } else {
