@@ -26,6 +26,8 @@ interface Props {
   links: {nom:string;url:string}[];
 }
 const p = Astro.props;
+const grantMulti = !!p.grant?.keyingi?.length;
+const universityMulti = !!p.university?.keyingi?.length;
 const requirements = tasdiqFaktlar(p.requirements,p.today);
 const documents = tasdiqFaktlar(p.documents,p.today);
 const dates = tasdiqFaktlar([p.deadline],p.today);
@@ -65,10 +67,11 @@ const format = (v: FaktT['qiymat']) => typeof v === 'string' ? sanaMatni(v) : St
         <p class="aq-izoh">Fuqarolik, fanlar, baholar va boshqa individual talablarni rasmiy manbada tekshiring.</p>
       </li>
       <li class="aq-blok"><h3>2. Qachon?</h3>
-        <p>Grant qabuli: <strong><GrantVaqt value={{kind:"intake",cycle:p.grant}} today={p.today}/></strong></p>
-        {dates.length > 0 ? <><p>Koʻrsatilgan grant muddati:</p><Fakt fakt={dates[0]} format={format}/> <GrantVaqt value={{kind:"dateReview",fact:dates[0]}} today={p.today}/></> : <p>Aniq tasdiqlangan grant muddati yoʻq.</p>}
-        {p.university && <p>Universitet qabuli: <strong><GrantVaqt value={{kind:"intake",cycle:p.university}} today={p.today}/></strong></p>}
-        {universityDate && <><p>Koʻrsatilgan universitet qabuli muddati:</p><Fakt fakt={universityDate} format={format}/> <GrantVaqt value={{kind:"dateReview",fact:universityDate}} today={p.today}/></>}
+        <p>{grantMulti ? 'Grant qabuli (umumiy holat):' : 'Grant qabuli:'} <strong><GrantVaqt value={{kind:"intake",cycle:p.grant}} today={p.today}/></strong></p>
+        {dates.length > 0 ? <><p>{grantMulti ? 'Katalogdagi grant muddati (barcha oynalar emas):' : 'Koʻrsatilgan grant muddati:'}</p><Fakt fakt={dates[0]} format={format}/> <GrantVaqt value={{kind:"dateReview",fact:dates[0]}} today={p.today}/></> : <p>Aniq tasdiqlangan grant muddati yoʻq.</p>}
+        {p.university && <p>{universityMulti ? 'Universitet qabuli (umumiy holat):' : 'Universitet qabuli:'} <strong><GrantVaqt value={{kind:"intake",cycle:p.university}} today={p.today}/></strong></p>}
+        {universityDate && <><p>{universityMulti ? 'Katalogdagi universitet qabuli muddati (barcha oynalar emas):' : 'Koʻrsatilgan universitet qabuli muddati:'}</p><Fakt fakt={universityDate} format={format}/> <GrantVaqt value={{kind:"dateReview",fact:universityDate}} today={p.today}/></>}
+        {(grantMulti || universityMulti) && <a href="#qabul-oynalari">Alohida qabul oynalarini ko‘rish</a>}
         <a href="#bosqichlar">Barcha tasdiqlangan bosqichlar</a>
       </li>
       <li class="aq-blok"><h3>3. Qaysi hujjatlar?</h3>

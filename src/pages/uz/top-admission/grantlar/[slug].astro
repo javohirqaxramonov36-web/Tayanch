@@ -18,7 +18,7 @@ import {
   QOLLANMA_OGOH, bosqichSanaMatni, bosqichlarRoyxati, faktRoyxati, faqRoyxati, mundarija, qolganMatni, qollanmaSahifasiBormi,
   type Qollanma,
 } from '../../../../lib/topAdmission/qollanma';
-import { type QabulSikli } from '../../../../lib/topAdmission/arizaHolati';
+import { type QabulSikli, type QabulOyna } from '../../../../lib/topAdmission/arizaHolati';
 import { EHTIYOJ_IZOHI } from '../../../../lib/topAdmission/universitetMoslik';
 import { toshkentBugun } from '../../../../lib/muddat';
 import { yol } from '../../../../lib/yol';
@@ -47,6 +47,16 @@ const routes=routeNormalize(g.yonalishlar);
 const names=new Map((await getCollection('davlatlar')).map(e=>[e.id,e.data.nom_uz]));
 const davlat = g.davlat ? await getEntry('davlatlar', davlatId) : undefined;
 const davlatNom = routes.length ? 'Yoʻnalishlarda ko‘rsatilgan host mamlakatlar' : davlat?.data.nom_uz ?? davlatId;
+
+// Detail-only projection: the aggregate classifier still receives the original cycle.
+const individualWindows = (cycle: QabulSikli | undefined): QabulOyna[] =>
+  cycle?.keyingi?.length ? [cycle, ...cycle.keyingi].map(({sikl,holat,boshlanishi,yakuni}) => ({sikl,holat,boshlanishi,yakuni})) : [];
+const grantWindows = routes.length ? [] : individualWindows(g.qabul_holati as QabulSikli | undefined);
+const universityWindows = routes.length ? [] : individualWindows(g.universitet_qabuli as QabulSikli | undefined);
+const windowGroups = [
+  { label: 'Grant qabuli', windows: grantWindows },
+  { label: 'Universitet qabuli', windows: universityWindows },
+].filter(group => group.windows.length);
 
 const bugun = toshkentBugun();
 const nimaniQoplaydi = g.nimani_qoplaydi as FaktT;
@@ -104,13 +114,13 @@ const tracker = yol('/uz/top-admission/admission-tracker/');
           <div class:list={{ "gq-maydon-keng": kengFakt(g.ariza_xarajatlari.grant as FaktT | undefined) }}><dt>Grant arizasi</dt><dd><Fakt fakt={g.ariza_xarajatlari.grant as FaktT | undefined}/></dd></div>
           <div class:list={{ "gq-maydon-keng": kengFakt(g.ariza_xarajatlari.oldindan as FaktT | undefined) }}><dt>Oldindan xarajatlar</dt><dd><Fakt fakt={g.ariza_xarajatlari.oldindan as FaktT | undefined}/></dd></div>
         </>}
-        <div><dt>Grant qabuli</dt><dd><GrantVaqt value={routes.length ? {kind:"routeIntakeSummary",routes} : {kind:"intake",cycle:g.qabul_holati as QabulSikli | undefined}} today={bugun}/> {g.qabul_holati && <Fakt fakt={g.qabul_holati.sikl as FaktT}/>}</dd></div>
-        {g.qabul_holati?.boshlanishi && <div><dt>Grant arizasi ochilishi</dt><dd><Fakt fakt={g.qabul_holati.boshlanishi as FaktT} format={deadlineFormat}/> <GrantVaqt value={{kind:"dateReview",fact:g.qabul_holati.boshlanishi as FaktT}} today={bugun}/></dd></div>}
-        {g.universitet_qabuli && <div><dt>Universitet qabuli</dt><dd><GrantVaqt value={{kind:"intake",cycle:g.universitet_qabuli as QabulSikli}} today={bugun}/> <Fakt fakt={g.universitet_qabuli.sikl as FaktT}/></dd></div>}
+        <div><dt>{grantWindows.length ? 'Grant qabuli (umumiy holat)' : 'Grant qabuli'}</dt><dd><GrantVaqt value={routes.length ? {kind:"routeIntakeSummary",routes} : {kind:"intake",cycle:g.qabul_holati as QabulSikli | undefined}} today={bugun}/> {g.qabul_holati && !grantWindows.length && <Fakt fakt={g.qabul_holati.sikl as FaktT}/>}</dd></div>
+        {g.qabul_holati?.boshlanishi && <div><dt>{grantWindows.length ? 'Katalogdagi grant oynasi ochilishi' : 'Grant arizasi ochilishi'}</dt><dd><Fakt fakt={g.qabul_holati.boshlanishi as FaktT} format={deadlineFormat}/> <GrantVaqt value={{kind:"dateReview",fact:g.qabul_holati.boshlanishi as FaktT}} today={bugun}/></dd></div>}
+        {g.universitet_qabuli && <div><dt>{universityWindows.length ? 'Universitet qabuli (umumiy holat)' : 'Universitet qabuli'}</dt><dd><GrantVaqt value={{kind:"intake",cycle:g.universitet_qabuli as QabulSikli}} today={bugun}/> {!universityWindows.length && <Fakt fakt={g.universitet_qabuli.sikl as FaktT}/>}</dd></div>}
         {g.ariza_tolovi && <div class:list={{ "gq-maydon-keng": kengFakt(g.ariza_tolovi as FaktT) }}><dt>Ariza toʻlovi</dt><dd><Fakt fakt={g.ariza_tolovi as FaktT} /></dd></div>}
         {g.oqish_tili && <div class:list={{ "gq-maydon-keng": kengFakt(g.oqish_tili as FaktT) }}><dt>Oʻqish tili</dt><dd><Fakt fakt={g.oqish_tili as FaktT} /></dd></div>}
         {g.muddat_izohi && <div class:list={{ "gq-maydon-keng": kengFakt(g.muddat_izohi as FaktT) }}><dt>Muddat izohi</dt><dd><Fakt fakt={g.muddat_izohi as FaktT} /></dd></div>}
-        {g.qabul_muddati && <div><dt>Universitetga qabul muddati</dt><dd><Fakt fakt={g.qabul_muddati as FaktT} format={deadlineFormat} /> <GrantVaqt value={{kind:"dateReview",fact:g.qabul_muddati as FaktT}} today={bugun}/></dd></div>}
+        {g.qabul_muddati && <div><dt>{universityWindows.length ? 'Katalogdagi universitetga qabul muddati' : 'Universitetga qabul muddati'}</dt><dd><Fakt fakt={g.qabul_muddati as FaktT} format={deadlineFormat} /> <GrantVaqt value={{kind:"dateReview",fact:g.qabul_muddati as FaktT}} today={bugun}/></dd></div>}
         {kuzatuv && <div class="gq-maydon-keng"><dt>Holati</dt><dd>Tekshirilmoqda: yangi qabul sikli, qoplash yoki boshqa shartlar hali aniqlashtiriladi.</dd></div>}
         <div><dt>Rasmiy sahifa</dt><dd><a href={g.rasmiy_havola} rel="noopener">{hostNomi(g.rasmiy_havola)}</a></dd></div>
       </dl>
@@ -126,6 +136,29 @@ const tracker = yol('/uz/top-admission/admission-tracker/');
 
     <p class="gq-matn gq-sust">Qabul va toʻlov holatlari <time data-grant-vaqt-sana datetime={bugun}>{sanaMatni(bugun)}</time> (Toshkent) sanasiga ko‘ra hisoblangan. Rasmiy eʼlon va vaqtni tekshiring.</p>
     <noscript><p class="gq-matn gq-sust">JavaScript oʻchiq: yuqoridagi sana sayt qurilgan vaqt, holatlar avtomatik yangilanmaydi.</p></noscript>
+
+    {windowGroups.length > 0 && <section id="qabul-oynalari" class="gq-bolim" aria-labelledby="qabul-oynalari-h">
+      <h2 id="qabul-oynalari-h">Alohida qabul oynalari</h2>
+      <p class="gq-izoh">Umumiy holat barcha ko‘rsatilgan oynalarni hisobga oladi. Tartib ustuvorlik yoki moslikni anglatmaydi. Sanalar tegishli dastur yoki qabul bosqichiga xos; tanlagan dasturingizga tegishli oynani va rasmiy vaqtni tekshiring. Universitet qabuli va grant qabuli bir xil emas.</p>
+      {windowGroups.map(group => (
+        <div class="gq-oyna-guruh">
+          <h3>{group.label}</h3>
+          <ol class="gq-royxat">
+            {group.windows.map((window, index) => <li>
+              <dl class="gq-maydonlar">
+                <div><dt>{`${index + 1}-oyna`}</dt><dd><Fakt fakt={window.sikl}/></dd></div>
+                <div><dt>Joriy holat</dt><dd><GrantVaqt value={{kind:"intake",cycle:window}} today={bugun}/>
+                  {faktKorinadimi(window.holat) && <Fakt fakt={window.holat} format={() => 'Rasmiy eʼlon'}/>}</dd></div>
+                {window.boshlanishi || window.yakuni ? <>
+                  <div><dt>Ochilishi</dt><dd><Fakt fakt={window.boshlanishi} format={deadlineFormat}/> <GrantVaqt value={{kind:"dateReview",fact:window.boshlanishi}} today={bugun}/></dd></div>
+                  <div><dt>Yakuni</dt><dd><Fakt fakt={window.yakuni} format={deadlineFormat}/> <GrantVaqt value={{kind:"dateReview",fact:window.yakuni}} today={bugun}/></dd></div>
+                </> : <div><dt>Muddat</dt><dd><Fakt fakt={null}/></dd></div>}
+              </dl>
+            </li>)}
+          </ol>
+        </div>
+      ))}
+    </section>}
 
     <ArizaQadam slug={g.slug} daraja={g.daraja as Daraja} today={bugun}
       deadline={deadline} universityDeadline={g.qabul_muddati as FaktT | undefined} fee={g.ariza_toifasi as FaktT | undefined} grant={g.qabul_holati as QabulSikli | undefined} university={g.universitet_qabuli as QabulSikli | undefined}
@@ -218,7 +251,7 @@ const tracker = yol('/uz/top-admission/admission-tracker/');
           <dl class="gq-maydonlar">
             <div><dt>Ariza yoʻli</dt><dd><Fakt fakt={q.ariza_yoli} /></dd></div>
             <div>
-              <dt>Deadline</dt>
+              <dt>{grantWindows.length ? 'Katalogdagi grant muddati' : 'Deadline'}</dt>
               <dd>
                 <Fakt fakt={deadline} format={deadlineFormat} /> <GrantVaqt value={{kind:"dateReview",fact:deadline}} today={bugun}/>
                 <GrantVaqt class="gq-belgi gq-belgi-otgan" value={{kind:"expired",deadline}} today={bugun}/>
@@ -376,6 +409,8 @@ const tracker = yol('/uz/top-admission/admission-tracker/');
   .gq-bolim-birinchi { border-top: 0; padding-top: 0; }
   .gq-bolim-bosh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); }
   .gq-royxat { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-3); max-width: 62ch; }
+  .gq-oyna-guruh { display: grid; gap: var(--space-3); min-width: 0; }
+  .gq-oyna-guruh .gq-royxat > li { min-width: 0; }
   .gq-xulosa { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface-sunken); }
 
   .gq-belgi {
