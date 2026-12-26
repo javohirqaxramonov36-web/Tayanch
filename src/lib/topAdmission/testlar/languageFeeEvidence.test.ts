@@ -28,7 +28,7 @@ test('English qualification waiver or optional test never implies free admission
   const n = grant('notre-dame-need-based-aid'), h = grant('harvard-moliyaviy-yordam');
   verified(n.oqish_tili); verified(h.oqish_tili);
   assert.match(n.oqish_tili.qiymat, /IELTS 7\.5 tavsiya.*SAT Reading & Writing 650\+/);
-  assert.match(n.ariza_xarajatlari.grant.qiymat, /CSS Profile kerak.*ozodlik tasdiqlanmagan/);
+  assert.match(n.ariza_xarajatlari.grant.qiymat, /CSS Profile kerak.*College Board istisnosi.*qabul arizasi waiver‘i alohida/);
   assert.match(h.oqish_tili.qiymat, /TOEFL\/IELTS\/DET majburiy emas.*SAT\/ACT/);
   for (const g of [n, h]) assert.equal(arizaTolovTuri(g.ariza_toifasi, today), 'imtiyoz');
 });
@@ -39,7 +39,7 @@ test('Dartmouth and Bowdoin aid application processes are distinct', () => {
   assert.match(d.oqish_tili.qiymat, /kamida ikki yil/);
   assert.match(d.ariza_xarajatlari.grant.qiymat, /CSS Profile uchun fee waiver bermaydi.*ISFAA/);
   assert.match(b.oqish_tili.qiymat, /ixtiyoriy.*minimal EPT balli belgilanmagan/);
-  assert.match(b.ariza_xarajatlari.grant.qiymat, /qabuldan keyin.*7 kun.*waiver kafolatlanmaydi.*ISFAA\/IACAC.*Xalqaro transferlarga ichki moliyaviy yordam berilmaydi/);
+  assert.match(b.ariza_xarajatlari.grant.qiymat, /qabuldan keyin.*7 kun.*Student Aid Office.*ISFAA\/IACAC.*Xalqaro transferlarga ichki moliyaviy yordam berilmaydi.*College Board istisnosi/);
   for (const g of [d, b]) assert.equal(arizaTolovTuri(g.ariza_toifasi, today), 'imtiyoz');
 });
 

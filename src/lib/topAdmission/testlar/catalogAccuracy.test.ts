@@ -54,7 +54,7 @@ test('Chevening and Azerbaijan do not conflate central no-fee applications with 
 test('MIT admission waiver is separate from CSS Profile, Bristol deadline has an official time', () => {
   const m = grant('mit-moliyaviy-yordam'), b = grant('bristol-think-big');
   assert.equal(arizaTolovTuri(m.ariza_toifasi, today), 'imtiyoz');
-  assert.match(m.ariza_xarajatlari.grant.qiymat, /fee waiver yoʻq/);
+  assert.match(m.ariza_xarajatlari.grant.qiymat, /Odatiy tartibda MIT xalqaro CSS Profile uchun fee waiver bermaydi.*College Board istisnosi/);
   assert.equal(m.ariza_xarajatlari.grant.source_url, 'https://sfs.mit.edu/help/faq/how-do-i-get-my-fee-waived-for-the-css-profile/');
   assert.equal(b.deadline.holat, 'tasdiqlangan');
   assert.equal(b.deadline.qiymat, b.qabul_holati.yakuni.qiymat);

@@ -5,14 +5,20 @@ import assert from 'node:assert/strict';
 const guide = readFileSync(new URL('../../pages/uz/sat/qollanma/reading-writing/index.astro', import.meta.url), 'utf8');
 const block = guide.match(/<section class="bolak rw-examples"[\s\S]*?<\/section>/)?.[0] ?? '';
 
-test('the two original examples use closed native disclosures with separate reasoning', () => {
+test('original examples use closed native disclosures with one reasoning disclosure each', () => {
   assert.match(block, /aria-labelledby="rw-examples-h"/);
   assert.match(block, /id="rw-examples-h"/);
-  assert.equal((block.match(/<details class="rw-example">/g) ?? []).length, 2);
-  assert.equal((block.match(/<details class="rw-reasoning">/g) ?? []).length, 2);
-  assert.equal((block.match(/<summary>Show reasoning<\/summary>/g) ?? []).length, 2);
+  const examples = block.split('<details class="rw-example">').slice(1);
+  assert.ok(examples.length >= 2);
+  for (const example of examples) {
+    assert.equal((example.match(/<details class="rw-reasoning">/g) ?? []).length, 1);
+    assert.equal((example.match(/<summary>Show reasoning<\/summary>/g) ?? []).length, 1);
+  }
   assert.doesNotMatch(block, /<details[^>]*\bopen\b/);
-  assert.doesNotMatch(block, /<script|<form|<button|<input|<audio|<a\s|localStorage|\bonclick\s*=|\baria-expanded\s*=/);
+  assert.doesNotMatch(block, /<script|<form|<button|<input|<audio|localStorage|\bonclick\s*=|\baria-expanded\s*=/);
+  for (const link of block.match(/<a\s[^>]*>/g) ?? []) {
+    assert.equal(link, '<a href="https://satsuite.collegeboard.org/k12-educators/about/alignment/reading" rel="noopener">');
+  }
 });
 
 test('cross-text example demonstrates agreement plus a qualification, not opposition', () => {
