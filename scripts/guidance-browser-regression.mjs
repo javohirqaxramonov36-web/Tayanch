@@ -11,7 +11,8 @@ const TASK1_OTHER=Object.freeze(['/uz/ielts/listening/','/uz/ielts/reading/','/u
 const PORTFOLIO='/uz/loyiha-portfeli/';
 const PLANNER='/uz/ielts/vosita/reja/';
 const READING='/uz/ielts/qollanma/reading/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER]);
+const MATH_DESMOS='/uz/sat/qollanma/math-desmos/';
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -114,7 +115,40 @@ async function sat(page){
  await toggle(fourth,fourthSummary,'Space',false);
  assert.equal(await fourthReasoning.isVisible(),false);
 }
+async function cohesion(page){
+ const wrapper=page.locator('#mezonlar > div.kul:has(details.boglanish-namuna)');
+ assert.equal(await wrapper.count(),1);
+ const label=wrapper.locator(':scope > p.ustki-yorliq');
+ assert.equal(await label.count(),1);
+ assert.equal(await label.isVisible(),true);
+ assert.equal(await label.textContent(),'Original Tayanch cohesion example · not scored');
+ assert.equal(await label.innerText(),'ORIGINAL TAYANCH COHESION EXAMPLE · NOT SCORED');
+ assert.equal(await wrapper.locator(':scope > h3').innerText(),'Make the reference clear');
+ const prompt=wrapper.locator(':scope > p[lang="en"]');
+ assert.equal(await prompt.count(),1);
+ assert.equal(await prompt.isVisible(),true);
+ assert.equal(await prompt.innerText(),'A library could install book-return lockers and ask volunteers to help visitors. They could reduce queues.');
+ assert.equal(await wrapper.locator(':scope > p.ikkinchi-m').innerText(),'If you mean the lockers, not the volunteers, what would make the connection clearer?');
+ const details=wrapper.locator(':scope > details.boglanish-namuna');
+ const summary=await nativeSummary(details,'Reveal a clearer connection');
+ const rows=details.locator(':scope > p');
+ assert.equal(await rows.count(),2);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const source=wrapper.locator(':scope > p.izoh-m > a[href="https://ielts.org/take-a-test/preparation-resources/writing-test-resources/"]');
+ assert.equal(await source.count(),1);
+ assert.equal(await source.isVisible(),true);
+ assert.equal(await source.innerText(),'IELTS guidance on coherence and cohesion');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await rows.nth(0).innerText(),'The lockers could reduce queues because readers could return books without waiting for a volunteer.');
+ assert.equal(await rows.nth(1).innerText(),'A pronoun can avoid repetition only when its reference is clear. Here, repeating the precise noun removes ambiguity, and because links the possible result to its reason. Choose linking words for the relationship you mean, not simply to add more of them.');
+ assert.equal(await rows.nth(1).locator(':scope > i').innerText(),'because');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+}
 async function ielts(page){
+ await cohesion(page);
  const details=page.locator('#turlar details.reja-namuna');
  const summary=await nativeSummary(details,'Reveal one possible plan');
  const label=page.locator('#turlar > .kul > p.ustki-yorliq');
@@ -231,6 +265,53 @@ async function reading(page){
  await toggle(details,summary,'Space',false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
 }
+async function probability(page){
+ const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.match(await section.locator(':scope > p').nth(1).innerText(),/each of 40 participants attends exactly one workshop in one time slot/);
+ assert.match(await section.locator(':scope > p').nth(1).innerText(),/all 40 records equally likely/);
+ const table=section.locator(':scope > table.probability-table');
+ assert.equal(await table.count(),1);
+ assert.equal(await table.isVisible(),true);
+ assert.equal(await table.locator(':scope > caption').innerText(),'Attendance by workshop and time slot');
+ assert.deepEqual(await table.locator(':scope > thead > tr > th[scope="col"]').allTextContents(),['Time','First aid','Teamwork','Total']);
+ assert.deepEqual(await table.locator('th[scope="row"]').allTextContents(),['Morning','Afternoon','Total']);
+ assert.equal(await table.locator('th').count(),7);
+ const body=table.locator(':scope > tbody > tr');
+ assert.equal(await body.count(),2);
+ assert.deepEqual(await body.nth(0).locator(':scope > td').allTextContents(),['12','8','20']);
+ assert.deepEqual(await body.nth(1).locator(':scope > td').allTextContents(),['6','14','20']);
+ assert.deepEqual(await table.locator(':scope > tfoot > tr > td').allTextContents(),['18','22','40']);
+ const tree=await table.ariaSnapshot();
+ assert(tree.includes('table "Attendance by workshop and time slot"'),'accessible table caption');
+ assert(tree.includes('columnheader "First aid"')&&tree.includes('rowheader "Morning"'),'accessible row and column headers');
+ const study=page.locator('section[aria-labelledby="data-claims-h"] > details.data-claims');
+ const circle=page.locator('section[aria-labelledby="circle-coordinates-h"] > details.data-claims');
+ await nativeSummary(study,'Try two study-design examples');
+ await nativeSummary(circle,'Show midpoint, radius and equation');
+ const details=section.locator(':scope > details.conditional-probability');
+ const summary=await nativeSummary(details,'Show the three denominators');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const source=section.locator(':scope > p.kichik > a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/problem-solving"]');
+ assert.equal(await source.count(),1);
+ assert.equal(await source.isVisible(),true);
+ assert.equal(await source.innerText(),'Official Problem-Solving and Data Analysis topics (College Board)');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await rows.nth(0).innerText(),'First aid overall: 18 ÷ 40 = 45%. All 40 records are possible.');
+ assert.equal(await rows.nth(1).innerText(),'First aid given morning: 12 ÷ 20 = 60%. Only the 20 morning records are possible.');
+ assert.equal(await rows.nth(2).innerText(),'Morning given first aid: 12 ÷ 18 = 2/3. Only the 18 first-aid records are possible.');
+ assert.match(await details.locator(':scope > p').innerText(),/Do not reverse the condition or use the grand total for a conditional probability\. The table describes attendance, not what caused someone's choice\./);
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ assert.equal(await study.evaluate(el=>el.open),false);
+ assert.equal(await circle.evaluate(el=>el.open),false);
+}
 async function bluebook(page){
  const text=page.locator('[data-matn="diagnostika"] > p:first-child');
  assert.equal(await text.count(),1);
@@ -310,6 +391,7 @@ async function visit(page,base,route){
  else if(route===PORTFOLIO)await portfolio(page);
  else if(route===READING)await reading(page);
  else if(route===PLANNER)await planner(page);
+ else if(route===MATH_DESMOS)await probability(page);
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
  const counts=await page.evaluate(()=>globalThis.__guidanceQA);

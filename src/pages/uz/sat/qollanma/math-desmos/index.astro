@@ -86,6 +86,32 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
       </details>
     </section>
 
+    <section class="keyingi" aria-labelledby="conditional-probability-h">
+      <h2 id="conditional-probability-h" class="h3">Conditional probability: choose the right denominator</h2>
+      <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
+      <p>In a fictional volunteer training event, each of 40 participants attends exactly one workshop in one time slot. Choose one attendance record at random, with all 40 records equally likely.</p>
+      <table class="probability-table">
+        <caption>Attendance by workshop and time slot</caption>
+        <thead><tr><th scope="col">Time</th><th scope="col">First aid</th><th scope="col">Teamwork</th><th scope="col">Total</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Morning</th><td>12</td><td>8</td><td>20</td></tr>
+          <tr><th scope="row">Afternoon</th><td>6</td><td>14</td><td>20</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Total</th><td>18</td><td>22</td><td>40</td></tr></tfoot>
+      </table>
+      <p><strong>Think:</strong> What is the probability of first aid overall, of first aid given morning, and of morning given first aid?</p>
+      <details class="data-claims conditional-probability">
+        <summary>Show the three denominators</summary>
+        <ol>
+          <li><strong>First aid overall:</strong> 18 ÷ 40 = 45%. All 40 records are possible.</li>
+          <li><strong>First aid given morning:</strong> 12 ÷ 20 = 60%. Only the 20 morning records are possible.</li>
+          <li><strong>Morning given first aid:</strong> 12 ÷ 18 = 2/3. Only the 18 first-aid records are possible.</li>
+        </ol>
+        <p>The shared count of 12 does not change, but the group you already know does. Do not reverse the condition or use the grand total for a conditional probability. The table describes attendance, not what caused someone's choice.</p>
+      </details>
+      <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/problem-solving">Official Problem-Solving and Data Analysis topics (College Board)</a>.</p>
+    </section>
+
     <section class="keyingi" aria-labelledby="circle-coordinates-h">
       <h2 id="circle-coordinates-h" class="h3">Circle equations: from diameter to center and radius</h2>
       <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question.</p>
@@ -161,6 +187,11 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
   .data-claims summary { min-height: var(--size-touch-min); cursor: pointer; font-weight: var(--font-weight-bold); padding-block: var(--space-2); }
   .data-claims h3 { margin-block: var(--space-4) var(--space-2); }
   .data-claims ol { padding-left: var(--space-5); }
+
+  .probability-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--text-small-size); line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .probability-table caption { text-align: left; font-weight: var(--font-weight-bold); padding-block: var(--space-2); }
+  .probability-table th, .probability-table td { padding: var(--space-2) var(--space-1); text-align: left; vertical-align: top; overflow-wrap: anywhere; border-bottom: 1px solid var(--color-sat-line); }
+  .probability-table tfoot { font-weight: var(--font-weight-bold); }
 
   @media (max-width: 760px) {
     .jadval thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
