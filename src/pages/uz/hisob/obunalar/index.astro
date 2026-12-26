@@ -24,8 +24,14 @@ import { yol } from '../../../../lib/yol';
         </section>
         <section class="obuna-tariflar" aria-labelledby="tariflar-sarlavha">
           <h2 id="tariflar-sarlavha">Tariflar</h2>
-          <p>SAT narxi va toʻlov shartlari SAT tarif sahifasida.</p>
-          <TarifTanlov id="obuna-tarif" sarlavhaDarajasi={3} />
+          {import.meta.env.PUBLIC_IELTS_PULLI === '1' ? (
+            <p><a href={yol('/uz/tariflar/')}>Barcha tariflar va to‘lov shartlari</a></p>
+          ) : (
+            <>
+              <p>SAT narxi va toʻlov shartlari SAT tarif sahifasida.</p>
+              <TarifTanlov id="obuna-tarif" sarlavhaDarajasi={3} />
+            </>
+          )}
         </section>
         <section aria-labelledby="tarix-sarlavha">
           <h2 id="tarix-sarlavha">To‘lov tarixi</h2>
@@ -80,7 +86,7 @@ import { yol } from '../../../../lib/yol';
         const active = subs.filter(s => s.status === 'active' && Date.parse(s.starts_at) <= now && (!s.ends_at || Date.parse(s.ends_at) > now)).sort((a,b) => b.sort - a.sort)[0];
         const paidPlan = n.plans.some(p => p.bolim === slug && p.sort > 0);
         const old = subs.sort((a,b) => Date.parse(b.starts_at) - Date.parse(a.starts_at))[0];
-        li.querySelector('[data-obuna-tarif]')!.textContent = active ? `${active.name} · Faol` : paidPlan ? `Free · ${old ? ((old.status === 'active' ? 'Muddati tugagan' : statuslar[old.status]) ?? 'Muddati tugagan') : 'Faol'}` : 'Hozircha bepul';
+        li.querySelector('[data-obuna-tarif]')!.textContent = active ? `${active.name} · Faol` : slug === 'ielts' && import.meta.env.PUBLIC_IELTS_PULLI === '1' ? 'IELTS Pro kerak' : paidPlan ? `Free · ${old ? ((old.status === 'active' ? 'Muddati tugagan' : statuslar[old.status]) ?? 'Muddati tugagan') : 'Faol'}` : 'Hozircha bepul';
         li.querySelector<HTMLElement>('[data-obuna-muddat]')!.hidden = !active;
         li.querySelector('[data-obuna-muddat]')!.textContent = active ? (active.ends_at ? `Tugaydi ${sana(active.ends_at)} (Toshkent)` : 'Muddatsiz') : '';
       }

@@ -15,6 +15,7 @@ export default defineConfig({
   base,
   trailingSlash: 'always',
   output: 'static',
+  build: { assets: process.env.TAYANCH_IELTS_XUSUSIY_ASSETLAR === '1' ? '_ielts-pro' : '_astro' },
   integrations: [
     sitemap(),
     {
