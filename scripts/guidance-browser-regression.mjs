@@ -12,7 +12,10 @@ const PORTFOLIO='/uz/loyiha-portfeli/';
 const PLANNER='/uz/ielts/vosita/reja/';
 const READING='/uz/ielts/qollanma/reading/';
 const MATH_DESMOS='/uz/sat/qollanma/math-desmos/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS]);
+const AU_CATALOG='/uz/top-admission/grantlar/';
+const AU_SLUG='american-university-emerging-global-leader-scholarship';
+const AU_DETAIL=AU_CATALOG+AU_SLUG+'/';
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -312,6 +315,88 @@ async function probability(page){
  assert.equal(await study.evaluate(el=>el.open),false);
  assert.equal(await circle.evaluate(el=>el.open),false);
 }
+async function auGrant(page,base){
+ const catalog=page.locator('[data-grant-katalog]');
+ assert.equal(await catalog.count(),1);
+ const controls=catalog.locator('[data-asboblar]');
+ await controls.waitFor({state:'visible'});
+ const cards=catalog.locator('ul[data-royxat] > li[data-slug]');
+ const visible=catalog.locator('ul[data-royxat] > li[data-slug]:not([hidden])');
+ const more=catalog.locator('button[data-yana]');
+ assert.equal(await more.count(),1);
+ const total=await cards.count();
+ assert(total>0&&total<=500,'bounded catalog fixture');
+ async function revealAll(){
+  let prior=await visible.count();
+  const maxSteps=Math.ceil(total/20);
+  for(let i=0;i<maxSteps&&await more.isVisible();i++){
+   await more.click();
+   const now=await visible.count();
+   assert(now>prior&&now<=total,'pagination must make progress');prior=now;
+  }
+  assert.equal(await more.isVisible(),false,'pagination exhausted');
+  const count=await catalog.locator('[data-soni]').innerText();
+  const m=count.match(/^(?:(\d+) tadan )?(\d+) ta grant$/);
+  assert(m,'catalog count format');
+  if(m[1])assert.equal(Number(m[1]),total);
+  assert.equal(await visible.count(),Number(m[2]),'all matching cards revealed');
+  return Number(m[2]);
+ }
+ const card=catalog.locator(`li.gk-karta[data-slug="${AU_SLUG}"]`);
+ assert.equal(await card.count(),1);
+ assert.equal(await card.getAttribute('data-toliq'),'');
+ assert.equal(await card.getAttribute('data-kuzatuv'),'');
+ assert.equal(await card.getAttribute('data-daraja'),'bakalavr');
+ assert.equal(await card.locator('.gk-karta-nom').innerText(),'American University — Emerging Global Leader Scholarship');
+ assert.equal(await card.locator('.gk-belgi-toliq').count(),0);
+ assert.equal(await revealAll(),total,'unfiltered catalog complete');
+ assert.equal(await card.isVisible(),true);
+ assert.equal(await card.evaluate(el=>{
+  let prior=el.previousElementSibling;
+  while(prior&&!prior.matches('[data-guruh]'))prior=prior.previousElementSibling;
+  return prior?.getAttribute('data-guruh')??null;
+ }),'2','AU is in other available bachelor grants');
+ assert.equal(await catalog.locator('[data-guruh="2"]').innerText(),'Bakalavr — boshqa mavjud grantlar');
+ const full=controls.locator('button[data-toliq]');
+ assert.equal(await full.count(),1);
+ assert.equal(await full.getAttribute('aria-pressed'),'false');
+ await full.click();
+ assert.equal(await full.getAttribute('aria-pressed'),'true');
+ assert.equal(new URL(page.url()).searchParams.get('toliq'),'1');
+ assert((await revealAll())<total,'full-only excludes partial records');
+ assert.equal(await card.isVisible(),false);
+ await noOverflow(page);
+ const before=await page.evaluate(()=>globalThis.__guidanceQA);
+ assert.equal(before.microphoneCalls+before.mediaPlayCalls,0);
+ const response=await page.goto(base+AU_DETAIL,{waitUntil:'load'});
+ assert.equal(response?.status(),200);
+ assert.equal(page.url(),base+AU_DETAIL);
+ assert(await page.evaluate(()=>Boolean(globalThis.__guidanceQA)),'detail context guard installed');
+ const hero=page.locator('section[aria-labelledby="gq-sarlavha"]');
+ assert.equal(await hero.count(),1);
+ const heading=hero.locator('h1#gq-sarlavha');
+ assert.equal(await heading.count(),1);
+ assert.equal(await heading.isVisible(),true);
+ assert.equal(await heading.textContent(),'American University — Emerging Global Leader Scholarship');
+ const info=await hero.innerText();
+ assert.match(info,/Universitet arizasi 75 USD; xalqaro first-year EGLS nomzodlari uchun toʻlovdan ozodlik individual asosda mumkin, avtomatik yoki kafolatli emas\./);
+ assert.match(info,/bank xati va imzolangan AU Declaration of Finances Form \(har ikkisida kamida 4 000 USD mablagʻ tasdiqlanishi\) talab etiladi/);
+ assert.match(info,/Bu ariza toʻlovi emas\./);
+ assert.match(info,/Common App qabul arizasi va barcha qoʻllab-quvvatlovchi hujjatlar 15-yanvar 2027 dan oldin; EGLS portal arizasi va insholar 15-yanvar 2027 gacha\./);
+ assert.match(info,/Alohida grant ochilish kuni va joriy portal holati mustaqil tasdiqlanmagan/);
+ const coverage=page.locator('#qoplash');
+ assert.equal(await coverage.locator('#qoplash-h').innerText(),'Nimani qoplaydi');
+ assert.equal(await coverage.locator('.gq-belgi-toliq').count(),0);
+ assert.match(await coverage.innerText(),/Majburiy tibbiy sugʻurta, kitob, aviachipta, soliq va boshqa universitet hisobidan tashqari xarajatlar qoplanmaydi: taxminan 4 000 USD\/yil\./);
+ assert.match(await coverage.innerText(),/Qoʻshimcha qisman awardlar 40 000 USD\/yilgacha; ular toʻliq award emas\./);
+ const eligibility=page.locator('#kim');
+ assert.equal(await eligibility.locator('#kim-h').innerText(),'Kim topshira oladi');
+ assert.match(await eligibility.innerText(),/Boshqa mamlakatda oldingi universitet taʼlimi boʻlsa first-year maqomini aniqlashtirish zarur\./);
+ assert(!/Civil Engineering/i.test((await eligibility.innerText())+info),'no Civil Engineering program claim');
+ assert.equal(await page.locator('#hujjatlar-h').innerText(),'Hujjatlar');
+ assert.equal(await page.locator('#bosqichlar-h').innerText(),'Bosqichlar');
+ await noOverflow(page);
+}
 async function bluebook(page){
  const text=page.locator('[data-matn="diagnostika"] > p:first-child');
  assert.equal(await text.count(),1);
@@ -392,6 +477,7 @@ async function visit(page,base,route){
  else if(route===READING)await reading(page);
  else if(route===PLANNER)await planner(page);
  else if(route===MATH_DESMOS)await probability(page);
+ else if(route===AU_CATALOG)await auGrant(page,base);
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
  const counts=await page.evaluate(()=>globalThis.__guidanceQA);
@@ -419,8 +505,8 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     });
     assert.equal(typeof c.routeWebSocket,'function');
     await c.routeWebSocket('**/*',async ws=>{report.blockedWebSockets++;await ws.close({code:1008,reason:'Guidance QA forbids WebSockets'});});
-    await c.addInitScript(({base,route})=>{
-     if(location.origin!==base||location.pathname!==route)return;
+    await c.addInitScript(({base,route,extraPath})=>{
+     if(location.origin!==base||(location.pathname!==route&&location.pathname!==extraPath))return;
      const q={microphoneCalls:0,mediaPlayCalls:0};
      Object.defineProperty(globalThis,'__guidanceQA',{value:q});
      if(route==='/uz/ielts/vosita/reja/'){
@@ -436,7 +522,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
      const media=navigator.mediaDevices;
      if(typeof media?.getUserMedia==='function')Object.defineProperty(media,'getUserMedia',{configurable:true,value:async()=>{q.microphoneCalls++;throw new DOMException('QA microphone blocked','NotAllowedError');}});
      Object.defineProperty(HTMLMediaElement.prototype,'play',{configurable:true,writable:true,value:function(){q.mediaPlayCalls++;return Promise.reject(new DOMException('QA media playback blocked','NotAllowedError'));}});
-    },{base,route});
+    },{base,route,extraPath:route===AU_CATALOG?AU_DETAIL:null});
     const p=await c.newPage();p.on('pageerror',()=>report.errors++);
     const counts=await visit(p,base,route);
     if(route===PLANNER){report.plannerWrites=counts.plannerWrites;assert.equal(report.blockedExternal+report.plannerWrites,0,'unexpected planner external or storage attempt');}

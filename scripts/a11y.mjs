@@ -21,6 +21,7 @@ import { INTAKE_EXPECTED_CHECKS, INTAKE_REGRESSION_ROUTES, intakeBrowserRegressi
 import { SAT_SAMPLE_SAVE_ROUTE, SAT_SAMPLE_SAVE_EXPECTED_CHECKS, satSampleSaveBrowserRegression } from './sat-sample-save-browser-regression.mjs';
 import { GUIDANCE_EXPECTED_CHECKS, GUIDANCE_REGRESSION_ROUTES, guidanceBrowserRegression } from './guidance-browser-regression.mjs';
 import { OFFICIAL_TEST_ROUTE, OFFICIAL_TEST_EXPECTED_CHECKS, officialTestBrowserRegression } from './official-test-browser-regression.mjs';
+import { ADMISSION_FOCUS_ROUTE, ADMISSION_FOCUS_EXPECTED_CHECKS, admissionFocusBrowserRegression } from './admission-focus-browser-regression.mjs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -113,6 +114,7 @@ let intakeDynamic = { expected: 0, passed: 0, reports: [] };
 let satSampleSaveDynamic = { expected: 0, passed: 0, reports: [] };
 let guidanceDynamic = { expected: 0, passed: 0, reports: [] };
 let officialTestDynamic = { expected: 0, passed: 0, reports: [] };
+let admissionFocusDynamic = { expected: 0, passed: 0, reports: [] };
 let navCurrentSemantic = { expected: 0, passed: 0, routes: navCurrentRequired };
 const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
@@ -393,7 +395,7 @@ try {
       xatolar.push({yol:route,kenglik:width,mavzu:'yorug',id:'tayanch-guidance-regression',impact:'serious',yordam:'Guidance: '+message,joylar:[],soni:1});
     };
     try{
-      if(GUIDANCE_EXPECTED_CHECKS!==24||GUIDANCE_REGRESSION_ROUTES.length!==12)throw Error('Unexpected guidance regression configuration');
+      if(GUIDANCE_EXPECTED_CHECKS!==26||GUIDANCE_REGRESSION_ROUTES.length!==13)throw Error('Unexpected guidance regression configuration');
       for(const route of selectedGuidance)if(!yollar.includes(route))throw Error('Required guidance route missing from dist audit: '+route);
       const result=await guidanceBrowserRegression(brauzer,ASOS,selectedGuidance);
       if(result.expected!==guidanceDynamic.expected||!Array.isArray(result.reports))throw Error('Unexpected guidance report shape');
@@ -403,6 +405,25 @@ try {
       for(const r of result.reports)if(r.passed!==true||r.fatal!==false||r.failed!==null||r.blockedMutation!==0||r.blockedWebSockets!==0||r.blockedMedia!==0||r.errors!==0||(r.route==='/uz/ielts/vosita/reja/'&&(r.blockedExternal!==0||r.plannerWrites!==0)))guidanceFailure(r.failed||'Guidance scenario failed or unsafe',r.route,r.width);
       if(result.passed!==result.expected)guidanceFailure('Unexpected guidance check count');
     }catch(error){guidanceFailure(error instanceof Error?error.message:String(error));}
+  }
+  // Admission checklist focus: only isolated fictional records, never actual applicant data.
+  const admissionFocusRoute='/uz/top-admission/admission-tracker/';
+  if ((hammasi && admissionFocusRoute.startsWith(prefiks)) || yollar.includes(admissionFocusRoute)) {
+    admissionFocusDynamic.expected=2;
+    const admissionFocusFailure=(message,width=0)=>{
+      xatolar.push({yol:admissionFocusRoute,kenglik:width,mavzu:'yorug',id:'tayanch-admission-focus-regression',impact:'serious',yordam:'Synthetic admission checklist: '+message,joylar:[],soni:1});
+    };
+    try {
+      if(ADMISSION_FOCUS_ROUTE!==admissionFocusRoute||ADMISSION_FOCUS_EXPECTED_CHECKS!==2)throw Error('Unexpected admission focus configuration');
+      if(!yollar.includes(admissionFocusRoute))throw Error('Required admission tracker route missing from dist audit');
+      const result=await admissionFocusBrowserRegression(brauzer,ASOS);
+      if(result.expected!==2||!Array.isArray(result.reports))throw Error('Unexpected admission focus report shape');
+      admissionFocusDynamic=result;
+      const order=[390,1280].map(width=>[width,admissionFocusRoute]);
+      if(JSON.stringify(result.reports.map(r=>[r.width,r.route]))!==JSON.stringify(order))admissionFocusFailure('Missing or unexpected admission focus reports');
+      for(const r of result.reports)if(r.passed!==true||r.fatal!==false||r.failed!==null||r.blockedMutation!==0||r.blockedExternal!==0||r.blockedWebSockets!==0||r.blockedMedia!==0||r.errors!==0||r.writes!==4||r.metadata!==4||r.injectedFailures!==1||r.denied!==0||r.mic!==0||r.media!==0||r.reloadWrites!==0)admissionFocusFailure(r.failed||'Admission focus scenario failed or unsafe',r.width);
+      if(result.passed!==2)admissionFocusFailure('Unexpected admission focus check count');
+    }catch(error){admissionFocusFailure(error instanceof Error?error.message:String(error));}
   }
   // Separate synthetic official-test tracker counts; never access real student records.
   const officialTrackerRoute = '/uz/sat/vosita/rasmiy-testlar/';
@@ -433,7 +454,7 @@ try {
   server.close();
 }
 
-await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, satSampleSaveDynamic, guidanceDynamic, officialTestDynamic, xatolar }, null, 2));
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, satSampleSaveDynamic, guidanceDynamic, officialTestDynamic, admissionFocusDynamic, xatolar }, null, 2));
 const guruh = new Map();
 for (const x of xatolar) {
   const k = `${x.id} (${x.impact})`;
@@ -450,6 +471,7 @@ if (intakeDynamic.expected) console.log(`intake detail: ${intakeDynamic.passed}/
 if (satSampleSaveDynamic.expected) console.log(`SAT sample save synthetic dynamic: ${satSampleSaveDynamic.passed}/${satSampleSaveDynamic.expected} checks.`);
 if (guidanceDynamic.expected) console.log(`guidance native/onboarding: ${guidanceDynamic.passed}/${guidanceDynamic.expected} checks.`);
 if (officialTestDynamic.expected) console.log(`official-test tracker synthetic dynamic: ${officialTestDynamic.passed}/${officialTestDynamic.expected} checks.`);
+if (admissionFocusDynamic.expected) console.log(`admission checklist focus synthetic dynamic: ${admissionFocusDynamic.passed}/${admissionFocusDynamic.expected} checks.`);
 if (!xatolar.length) {
   console.log('a11y: xato yo\'q.');
 } else {
