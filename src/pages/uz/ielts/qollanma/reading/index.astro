@@ -18,7 +18,8 @@ const mundarija = [
 const turlar = [
   ['True / False / Not Given', "Does a fact agree with the text, contradict it, or not appear at all?"],
   ['Yes / No / Not Given', "The same, but about the writer's views"],
-  ['Matching headings', "The main idea of each paragraph"],
+  ['Matching information', 'Find which paragraph or section contains a particular detail, example or explanation'],
+  ['Matching headings', "The main idea of a paragraph or section"],
   ['Multiple choice', 'Confirm one option with evidence and rule out the rest'],
   ['Completion', "A gap in a sentence, table or summary: read the word limit"],
 ];
@@ -42,7 +43,7 @@ const tuzoqlar = [
     <header class="bosh">
       <p class="pill-qator"><span class="ustki-kok">Guide</span><span class="pill-ochiq">open</span></p>
       <h1>Reading: look for <span class="kok">the evidence</span>, not the answer</h1>
-      <p class="lead">Behind every correct answer is one sentence in the text. This guide teaches you to find that sentence fast: question types, skimming and scanning, True/False/Not Given, and timing.</p>
+      <p class="lead">Different questions ask you to find different kinds of evidence. A specific detail may be in one sentence, while a heading must summarise the main idea of a paragraph or section. This guide teaches question types, skimming and scanning, True/False/Not Given, and timing.</p>
     </header>
 
     <section class="format" aria-label="Format card">
@@ -85,6 +86,19 @@ const tuzoqlar = [
               <p><b>What for:</b> a specific name, number or date.</p>
               <p class="ikkinchi-m">Take the key word from the question and look for it, or a synonym, in the text.</p>
             </div>
+          </div>
+          <div class="kul">
+            <p class="ustki-yorliq">Original Tayanch reading example · not scored</p>
+            <h3>Specific information or main idea?</h3>
+            <p lang="en"><b>Paragraph A.</b> In July, volunteers measured temperatures on two parts of a walking route, one shaded by trees and one in full sun. They used their observations to suggest shaded waiting areas near the school.</p>
+            <p lang="en"><b>Paragraph B.</b> Residents planted flowers near the bus stops to make the area more welcoming. The new flowerbeds needed regular watering.</p>
+            <p class="ikkinchi-m">Which paragraph mentions the month when temperatures were measured? What heading would describe paragraph A as a whole?</p>
+            <details class="skim-namuna">
+              <summary>Reveal the detail and the heading</summary>
+              <p><b>Matching information:</b> A. The words “In July” identify the particular detail.</p>
+              <p><b>Matching headings:</b> Studying shade to improve a walking route. This covers both the measurements and their purpose; “July” alone would be too narrow.</p>
+            </details>
+            <p class="izoh-m">See <a href={ie02.havola} rel="noopener">the official IELTS explanation of question types</a>.</p>
           </div>
         </section>
 
@@ -269,6 +283,8 @@ const tuzoqlar = [
   .kul > svg { color: var(--color-link); }
   .kul h3 { font-size: var(--text-h3-size); font-weight: var(--font-weight-extrabold); }
   .kul p { line-height: 1.6; }
+  .skim-namuna > summary { min-height: var(--size-touch-min); padding-block: var(--space-3); cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); }
+  .skim-namuna > p { margin-block: var(--space-2); }
 
   .tfng { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
   .tfng div { display: flex; gap: var(--space-3); }
