@@ -76,7 +76,7 @@ const strategiyalar = [
         Contents
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
       </summary>
-      <ul>{mundarija.map((m) => <li><a href={`#${m.id}`}>{m.nomi}</a></li>)}</ul>
+      <ul>{mundarija.map((m, i) => <li><a href={`#${m.id}`} aria-current={i === 0 ? 'location' : undefined}>{m.nomi}</a></li>)}</ul>
     </details>
 
     <div class="ikki">
@@ -212,7 +212,7 @@ const strategiyalar = [
 
       <nav class="mundarija" aria-label="Page contents">
         <p class="ustki-yorliq">Contents</p>
-        {mundarija.map((m, i) => <a href={`#${m.id}`} aria-current={i === 0 ? 'true' : undefined}>{m.nomi}</a>)}
+        {mundarija.map((m, i) => <a href={`#${m.id}`} aria-current={i === 0 ? 'location' : undefined}>{m.nomi}</a>)}
       </nav>
     </div>
 
@@ -258,12 +258,16 @@ const strategiyalar = [
   });
 
   // Mundarija: joriy bo'limni belgilash
-  const havolalar = [...document.querySelectorAll<HTMLAnchorElement>('.mundarija a')];
-  const bolimlar = havolalar.map((a) => document.querySelector<HTMLElement>(a.getAttribute('href')!)!);
+  const havolalar = [...document.querySelectorAll<HTMLAnchorElement>('.mundarija a, .mundarija-tel a')];
+  const bolimlar = [...new Set(havolalar.map((a) => a.hash))].map((hash) => document.getElementById(hash.slice(1))!);
   const yangila = () => {
     let joriy = 0;
     bolimlar.forEach((s, i) => { if (s.getBoundingClientRect().top < 160) joriy = i; });
-    havolalar.forEach((a, i) => { if (i === joriy) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    havolalar.forEach((a) => {
+      if (a.hash === '#' + bolimlar[joriy].id) {
+        if (a.getAttribute('aria-current') !== 'location') a.setAttribute('aria-current', 'location');
+      } else if (a.hasAttribute('aria-current')) a.removeAttribute('aria-current');
+    });
   };
   addEventListener('scroll', yangila, { passive: true });
   yangila();
@@ -370,7 +374,7 @@ const strategiyalar = [
   .mundarija .ustki-yorliq { margin: var(--space-2) var(--space-3); }
   .mundarija a { display: flex; align-items: center; min-height: 48px; padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--color-ielts-text); text-decoration: none; font-weight: var(--font-weight-bold); }
   .mundarija a:hover { background: var(--color-ielts-tile); }
-  .mundarija a[aria-current='true'] { background: var(--color-ielts-tile); color: var(--color-link); }
+  .mundarija a[aria-current='location'] { background: var(--color-ielts-tile); color: var(--color-link); }
 
   /* Telefon: QollanmaTelefon ekrani */
   @media (max-width: 1180px) {
@@ -386,6 +390,7 @@ const strategiyalar = [
     .mundarija-tel ul { list-style: none; margin: 0; padding: 0 var(--space-2) var(--space-2); display: flex; flex-direction: column; gap: var(--space-1); }
     .mundarija-tel a { display: flex; align-items: center; min-height: 48px; padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--color-ielts-text); text-decoration: none; font-weight: var(--font-weight-bold); }
     .mundarija-tel a:hover { background: var(--color-ielts-tile); }
+    .mundarija-tel a[aria-current='location'] { background: var(--color-ielts-tile); color: var(--color-link); }
   }
   @media (max-width: 760px) {
     .format { grid-template-columns: repeat(2, minmax(0, 1fr)); }
