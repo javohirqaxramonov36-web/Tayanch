@@ -237,7 +237,52 @@ async function portfolio(page){
  assert.equal(await reasoning.isVisible(),false);
  for(const stage of await stages.all())assert.equal(await stage.isVisible(),false);
 }
+async function writerViews(page){
+ const section=page.locator('#tfng > div.kul:has(details.ynng-namuna)');
+ assert.equal(await section.count(),1);
+ assert.equal(await page.locator('#tfng .q-asosiy').innerText(),'Choose False when the text contradicts the statement. Choose Not Given when the relevant text neither confirms nor contradicts it. Not finding the evidence quickly is not proof that it is absent.');
+ const label=section.locator(':scope > p.ustki-yorliq');
+ assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+ assert.equal(await label.textContent(),'Original Tayanch Reading example · not scored');
+ assert.equal(await label.innerText(),'ORIGINAL TAYANCH READING EXAMPLE · NOT SCORED');
+ assert.equal(await section.locator(':scope > h3').innerText(),'Yes, No or Not Given: whose view is it?');
+ const passage=section.locator(':scope > p[lang="en"]');
+ assert.equal(await passage.count(),1);assert.equal(await passage.isVisible(),true);
+ assert.equal(await passage.innerText(),'Fictional passage: In my view, a city should keep its streetlights switched on along walking routes after dark. Turning those lights off to save energy would make those routes less useful.');
+ const uz=section.locator(':scope > p[lang="uz"]');
+ assert.equal(await uz.count(),1);assert.equal(await uz.isVisible(),true);
+ assert.equal(await uz.innerText(),'Bu yerda o‘zingizning fikringizni emas, muallifning bildirgan qarashini tekshiring.');
+ const statements=section.locator(':scope > ol[lang="en"] > li');
+ assert.deepEqual(await statements.allTextContents(),['The writer supports keeping lights on along walking routes after dark.','The writer recommends turning off those lights after dark.','The writer prefers solar-powered streetlights to other types.']);
+ const original=page.locator('#tfng .variantlar button'),originalAnswer=page.locator('#javob');
+ const unchanged=async()=>{
+  assert.equal(await original.count(),3);
+  assert.deepEqual(await original.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-checked'))),['false','false','false']);
+  assert.equal(await originalAnswer.isVisible(),false);
+ };
+ await unchanged();
+ const details=section.locator(':scope > details.ynng-namuna'),summary=await nativeSummary(details,'Reveal the writer-view answers');
+ const rows=details.locator(':scope > p');
+ assert.equal(await rows.count(),4);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const source=section.locator(':scope > p.izoh-m > a[href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading"]');
+ assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);
+ assert.equal(await source.innerText(),'the official IELTS explanation of writer-view questions');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.deepEqual(await rows.locator(':scope > b').allTextContents(),['1. Yes:','2. No:','3. Not Given:']);
+ assert.deepEqual(await rows.locator(':scope > span[lang="uz"]').allTextContents(),['Muallif bu fikrni qo‘llab-quvvatlaydi.','Bu muallifning fikriga zid.','Bu haqda muallifning fikri berilmagan.']);
+ assert.equal(await rows.nth(0).innerText(),'1. Yes: the first sentence supports the statement. Muallif bu fikrni qo‘llab-quvvatlaydi.');
+ assert.equal(await rows.nth(1).innerText(),"2. No: the recommendation contradicts the writer's stated view. Bu muallifning fikriga zid.");
+ assert.equal(await rows.nth(2).innerText(),'3. Not Given: the writer does not compare types of streetlights. Bu haqda muallifning fikri berilmagan.');
+ assert.equal(await rows.nth(3).innerText(),"True/False/Not Given asks about information in the text; Yes/No/Not Given asks about the writer's views or claims. Do not use outside knowledge for either.");
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ await unchanged();
+}
 async function reading(page){
+ await writerViews(page);
  const wrapper=page.locator('#skim > div.kul:has(details.skim-namuna)');
  assert.equal(await wrapper.count(),1);
  const label=wrapper.locator(':scope > p.ustki-yorliq');
