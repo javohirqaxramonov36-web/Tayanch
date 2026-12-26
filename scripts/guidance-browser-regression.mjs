@@ -641,6 +641,67 @@ async function probability(page){
  assert.equal(await study.evaluate(el=>el.open),false);
  assert.equal(await circle.evaluate(el=>el.open),false);
 }
+async function catalogFilterFocus(page,controls,cards,visible,total){
+ const original=page.viewportSize();
+ assert(original&&[390,1280].includes(original.width),'known catalog viewport');
+ await page.waitForFunction(()=>!document.querySelector('[data-grant-katalog] [data-asboblar]')?.hasAttribute('inert'));
+ const disclosure=controls.locator('details[data-qoshimcha]');
+ const summary=disclosure.locator(':scope > summary');
+ const chip=disclosure.locator('button[data-tur]').first();
+ const outside=controls.locator('button[data-daraja]').first();
+ assert.equal(await disclosure.count(),1);
+ const open=async()=>disclosure.evaluate(el=>el.open);
+ const focus=async el=>assert.equal(await el.evaluate(n=>n===document.activeElement),true,'catalog focus retained');
+ const resize=async width=>{
+  await page.setViewportSize({width,height:original.height});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await page.evaluate(()=>matchMedia('(max-width: 760px)').matches),width<=760);
+ };
+ const originalURL=page.url(),count=controls.locator('[data-soni]');
+ const unfiltered=async()=>{
+  assert.equal(page.url(),originalURL);
+  assert.equal(await count.innerText(),total+' ta grant');
+  assert.equal(await visible.count(),Math.min(total,20));
+  assert.equal(await cards.count(),total);
+ };
+ assert.equal(await open(),original.width>760);
+ await unfiltered();
+ await outside.focus();await resize(1280);
+ assert.equal(await open(),true);
+ await chip.focus();await focus(chip);
+ assert.equal(await chip.getAttribute('aria-pressed'),'false');
+ await resize(390);
+ assert.equal(await open(),true,'resizing must not hide the focused filter');
+ assert.equal(await chip.isVisible(),true);await focus(chip);await unfiltered();
+ await summary.focus();await page.keyboard.press('Enter');
+ assert.equal(await open(),false);await focus(summary);
+ await page.keyboard.press('Space');
+ assert.equal(await open(),true);await focus(summary);
+ await outside.focus();await resize(1280);await resize(390);
+ assert.equal(await open(),false,'unselected mobile filters collapse when focus is outside');
+ await focus(outside);await unfiltered();
+ await summary.focus();await page.keyboard.press('Enter');
+ assert.equal(await open(),true);
+ const type=await chip.getAttribute('data-tur');
+ assert(type);
+ await chip.focus();await page.keyboard.press('Space');
+ assert.equal(await chip.getAttribute('aria-pressed'),'true');
+ assert.equal(new URL(page.url()).searchParams.get('tur'),type);
+ const matching=await cards.evaluateAll((nodes,value)=>nodes.filter(n=>n.dataset.turi===value).length,type);
+ assert(matching>0&&matching<total);
+ assert.equal(await count.innerText(),total+' tadan '+matching+' ta grant');
+ assert.equal(await visible.count(),Math.min(matching,20));
+ await outside.focus();await resize(1280);await resize(390);
+ assert.equal(await open(),true,'active filters remain expanded');
+ await focus(outside);
+ assert.equal(await chip.getAttribute('aria-pressed'),'true');
+ assert.equal(await visible.count(),Math.min(matching,20));
+ await chip.focus();await page.keyboard.press('Enter');
+ assert.equal(await chip.getAttribute('aria-pressed'),'false');await unfiltered();
+ await outside.focus();await resize(1280);await resize(original.width);
+ assert.equal(await open(),original.width>760);await focus(outside);
+ await unfiltered();await noOverflow(page);
+}
 async function auGrant(page,base){
  const catalog=page.locator('[data-grant-katalog]');
  assert.equal(await catalog.count(),1);
@@ -652,6 +713,7 @@ async function auGrant(page,base){
  assert.equal(await more.count(),1);
  const total=await cards.count();
  assert(total>0&&total<=500,'bounded catalog fixture');
+ await catalogFilterFocus(page,controls,cards,visible,total);
  async function revealAll(){
   let prior=await visible.count();
   const maxSteps=Math.ceil(total/20);
@@ -787,6 +849,33 @@ async function planner(page){
  assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);
  await page.evaluate(()=>{delete globalThis.__guidanceQA.plannerNodes;});
 }
+async function speakingPart2(page){
+ const section=page.locator('#part2 > #part2-notes-example');
+ assert.equal(await section.count(),1);
+ const label=section.locator(':scope > p.ustki-yorliq');
+ assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+ assert.equal(await label.textContent(),'Original Tayanch Part 2 example · not scored');
+ assert.equal(await label.innerText(),'ORIGINAL TAYANCH PART 2 EXAMPLE · NOT SCORED');
+ assert.equal(await section.locator(':scope > h3').innerText(),'Turn a task card into short notes');
+ assert.equal(await section.locator(':scope > p[lang="en"]').innerText(),'Imagine a time you repaired something useful at home. Consider what it was, how you repaired it, what difficulty you faced, and why the repair mattered to you.');
+ const details=section.locator(':scope > details.part2-notes'),summary=await nativeSummary(details,'Reveal a fictional note plan');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'Part 2 notes summary touch target');
+ const notes=details.locator(':scope > ul > li'),body=details.locator(':scope > p');
+ assert.equal(await notes.count(),4);assert.equal(await body.count(),2);
+ for(const row of [...await notes.all(),...await body.all()])assert.equal(await row.isVisible(),false);
+ const source=section.locator('a[href="https://ielts.org/news-and-insights/how-to-use-the-preparation-time-in-ielts-speaking-part-2"]');
+ assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);
+ assert.equal(await source.innerText(),'IELTS advice on Part 2 preparation');
+ await toggle(details,summary,'Enter',true);
+ for(const row of [...await notes.all(),...await body.all()])assert.equal(await row.isVisible(),true);
+ assert.deepEqual(await notes.allTextContents(),['What: desk lamp · evening study','How: loose bulb · tightened','Difficulty: dark desk · borrowed torch','Why: study again · less waste']);
+ assert.equal(await body.nth(0).innerText(),'A full sentence takes time to write: “My desk lamp stopped working just before my evening study session.” These shorter notes can prompt the same idea and leave room for the other points:');
+ assert.equal(await body.nth(1).innerText(),'The notes are a memory aid, not an answer to memorise. Use your own details, adapt the order and length to the topic, and develop the points naturally. There is no mandatory sentence pattern or equal time per point.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of [...await notes.all(),...await body.all()])assert.equal(await row.isVisible(),false);
+ assert.equal(await page.locator('#qismlar > div.kul > details.part3-namuna').evaluate(el=>el.open),false);
+}
 async function speakingPart3(page){
  const section=page.locator('#qismlar > div.kul');
  assert.equal(await section.count(),1,'one Part 3 practice example');
@@ -919,7 +1008,7 @@ async function visit(page,base,route){
  else if(route===PLANNER)await planner(page);
  else if(route===MATH_DESMOS)await probability(page);
  else if(route===AU_CATALOG)await auGrant(page,base);
- else if(route===SPEAKING_GUIDE)await speakingPart3(page);
+ else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);}
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
  const counts=await page.evaluate(()=>globalThis.__guidanceQA);
