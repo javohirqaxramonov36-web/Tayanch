@@ -224,7 +224,16 @@ export function initTracker() {
       groups.forEach(g=>{const ts=current.tasks.filter(t=>t.group===g);if(!ts.length)return;const sec=append(el('section','at-task-group'),el('h4','',g));
         ts.forEach(t=>{const check=input('checkbox','');check.checked=t.done;check.addEventListener('change',()=>{readLatest();const cur=appList().find(x=>x.id===id);if(cur&&update({...cur,tasks:cur.tasks.map(v=>v.id===t.id?{...v,done:check.checked,completed:check.checked?today:''}:v)},'Checklist saved.')){const pp=wrap.querySelector('progress');if(pp)pp.value=progress(appList().find(x=>x.id===id)!);const caption=wrap.querySelector('.at-progress strong');if(caption)caption.textContent=progress(appList().find(x=>x.id===id)!)+'%';}else check.checked=t.done;});
           const label=append(el('label','at-check'),check,el('span','',t.title));
-          const remove=button('Remove',()=>{readLatest();const cur=appList().find(x=>x.id===id);if(cur&&update({...cur,tasks:cur.tasks.filter(v=>v.id!==t.id)},'Task removed.'))refreshTasks();},'at-small');remove.setAttribute('aria-label','Remove task: '+t.title);
+          const remove=button('Remove',()=>{
+            const position=Array.from(taskArea.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')).indexOf(check);
+            readLatest();const cur=appList().find(x=>x.id===id);
+            if(cur&&update({...cur,tasks:cur.tasks.filter(v=>v.id!==t.id)},'Task removed.')){
+              refreshTasks();
+              const remaining=taskArea.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+              // Focus a surviving task, not another destructive Remove button.
+              (remaining[Math.min(Math.max(position,0),remaining.length-1)] ?? newTask).focus();
+            }
+          },'at-small');remove.setAttribute('aria-label','Remove task: '+t.title);
           sec.append(append(el('div','at-row'),label,remove));});taskArea.append(sec);});};
     refreshTasks();wrap.append(taskArea);
     const newTask=input('text',''), group=select(groups,'Application'), taskForm=el('form','at-form-grid'), taskSubmit=el('button','','Add task');taskSubmit.type='submit';newTask.required=true;
