@@ -215,6 +215,35 @@ async function lexicalChoice(page){
 async function ielts(page){
  await cohesion(page);
  await lexicalChoice(page);
+ {
+  const wrapper=page.locator('#mezonlar > div.kul:has(details.grammar-namuna)');
+  assert.equal(await wrapper.count(),1);
+  const label=wrapper.locator(':scope > p.ustki-yorliq');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch grammar example · not scored');
+  assert.equal(await label.innerText(),'ORIGINAL TAYANCH GRAMMAR EXAMPLE · NOT SCORED');
+  assert.equal(await wrapper.locator(':scope > h3').innerText(),'Complete a dependent clause');
+  assert.equal(await wrapper.locator(':scope > p[lang="en"]').innerText(),'Although the new bus route is faster.');
+  assert.equal(await wrapper.locator(':scope > p.ikkinchi-m').innerText(),'The fragment gives one side of a contrast, but what is missing? Imagine that the route serves fewer neighbourhoods than before.');
+  const details=wrapper.locator(':scope > details.grammar-namuna'),summary=await nativeSummary(details,'Reveal two complete alternatives');
+  assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'grammar summary touch target');
+  const rows=details.locator(':scope > ul > li'),explanation=details.locator(':scope > p');
+  assert.equal(await rows.count(),2);assert.equal(await explanation.count(),1);
+  for(const row of [...await rows.all(),explanation])assert.equal(await row.isVisible(),false);
+  const official=wrapper.locator('a[href="https://ielts.org/take-a-test/preparation-resources/writing-test-resources/"]');
+  const bc=wrapper.locator('a[href="https://takeielts.britishcouncil.org/prepare/writing/tips-grammar"]');
+  assert.equal(await official.count(),1);assert.equal(await official.isVisible(),true);assert.equal(await official.innerText(),'IELTS guidance on grammatical range and accuracy');
+  assert.equal(await bc.count(),1);assert.equal(await bc.isVisible(),true);assert.equal(await bc.innerText(),'British Council Writing grammar guidance');
+  await toggle(details,summary,'Enter',true);
+  for(const row of [...await rows.all(),explanation])assert.equal(await row.isVisible(),true);
+  assert.deepEqual(await rows.allTextContents(),['Although the new bus route is faster, it serves fewer neighbourhoods than before.','The new bus route is faster. However, it serves fewer neighbourhoods than before.']);
+  assert.equal(await explanation.innerText(),'Although introduces a dependent clause here, so it needs an independent clause to complete the contrast. In the first repair, the comma separates the opening dependent clause from the main clause. In the second, two complete sentences communicate the same contrast. Use the structure that expresses your meaning clearly, rather than forcing a longer or more complex sentence.');
+  await noOverflow(page);
+  await toggle(details,summary,'Space',false);
+  for(const row of [...await rows.all(),explanation])assert.equal(await row.isVisible(),false);
+  assert.equal(await page.locator('#mezonlar details.boglanish-namuna').evaluate(el=>el.open),false);
+  assert.equal(await page.locator('#mezonlar details.lexical-namuna').evaluate(el=>el.open),false);
+ }
  const details=page.locator('#turlar details.reja-namuna');
  const summary=await nativeSummary(details,'Reveal one possible plan');
  const label=page.locator('#turlar > .kul > p.ustki-yorliq');
