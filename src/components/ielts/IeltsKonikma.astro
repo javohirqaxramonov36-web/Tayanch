@@ -69,6 +69,22 @@ const boshqalar = konikmalar.filter((x) => x.id !== k.id);
                 </li>
               ))}
             </ul>
+            {k.id === 'writing' && b.id === 'qollanma' && (
+              <div class="task1-namuna">
+                <p class="ustki">Original Tayanch Task 1 example · not scored</p>
+                <h3>Academic Writing: the overview of a process</h3>
+                <p lang="en">Imagine a library digitising donated photographs: the photos are sorted by topic, scanned and checked for image quality. The digital copies are published online, and the originals are kept in an archive.</p>
+                <p class="kichik">Try writing one overview sentence that summarises the process before opening the example below.</p>
+                <details>
+                  <summary>Reveal an overview and a supporting detail</summary>
+                  <p><b>Overview:</b> Overall, physical photographs are turned into a checked digital collection, while the originals are retained.</p>
+                  <p><b>Supporting detail:</b> After scanning, the files are checked for image quality before publication.</p>
+                  <p class="kichik">The overview describes the main change from start to finish. Supporting details explain the stages in order. Do not invent figures or reasons that are not shown in the task.</p>
+                </details>
+                <p class="kichik">This is a short planning exercise, not a complete answer or an official IELTS question. For Academic Task 1, write at least 150 words in connected prose. Around 20 minutes is recommended within the shared 60 minutes for Writing.</p>
+                <p class="kichik">Sources: <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing">IELTS Academic Writing format</a> · <a href="https://ielts.org/news-and-insights/preparing-learners-for-task-1-on-the-ielts-academic-writing-test">IELTS Task 1 preparation guidance</a>.</p>
+              </div>
+            )}
           </div>
         </li>
       ))}
@@ -108,6 +124,10 @@ const boshqalar = konikmalar.filter((x) => x.id !== k.id);
   .karta-matn { display: grid; gap: var(--space-1); min-width: 0; }
   .karta-nom { font-weight: var(--text-button-weight); color: var(--color-text-primary); }
   a.karta .karta-nom { color: var(--color-link); }
+  .task1-namuna { display: grid; gap: var(--space-3); margin-top: var(--space-2); padding: var(--space-4); border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+  .task1-namuna h3 { font-size: var(--text-h3-size); line-height: var(--text-h3-lh); }
+  .task1-namuna summary { min-height: var(--size-touch-min); padding-block: var(--space-3); cursor: pointer; color: var(--color-link); font-weight: var(--text-button-weight); }
+  .task1-namuna details > p { margin-block: var(--space-2); }
   .strelka { color: var(--color-text-secondary); }
   .nofaol .ikonka { color: var(--color-text-secondary); }
   .yorliq { padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); font-size: var(--text-caption-size); line-height: var(--text-caption-lh); color: var(--color-text-secondary); background: var(--color-surface-sunken); white-space: nowrap; }
