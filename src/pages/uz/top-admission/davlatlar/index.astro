@@ -347,8 +347,9 @@ const katalogHavola = (slug: string) => `${yol('/uz/top-admission/grantlar/')}?d
       saralashTugmalar.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.saralash === h.saralash)));
 
       let n = 0;
-      for (const x of saralash(xlar, h.saralash)) {
-        royxat.append(x.el);
+      const tartib = saralash(xlar, h.saralash);
+      if (tartib.some((x, i) => royxat.children[i] !== x.el)) royxat.append(...tartib.map((x) => x.el));
+      for (const x of tartib) {
         const kor = filtrdanOtadimi(x, h.filtrlar);
         x.el.hidden = !kor;
         if (kor) n++;
