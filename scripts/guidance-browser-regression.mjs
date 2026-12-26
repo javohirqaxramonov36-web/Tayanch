@@ -6,7 +6,9 @@ const RAVON='/uz/ravon-nutq/';
 const SAT='/uz/sat/qollanma/reading-writing/';
 const IELTS='/uz/ielts/qollanma/writing-task-2/';
 const BLUEBOOK='/uz/sat/qollanma/qayerdan-boshlash/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK]);
+const TASK1='/uz/ielts/writing/';
+const TASK1_OTHER=Object.freeze(['/uz/ielts/listening/','/uz/ielts/reading/','/uz/ielts/speaking/']);
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -98,6 +100,37 @@ async function ielts(page){
  await toggle(details,summary,'Space',false);
  assert.equal(await rows.first().isVisible(),false);
 }
+async function task1(page,positive){
+ const all=page.locator('.task1-namuna');
+ if(!positive){assert.equal(await all.count(),0,'Task 1 example absent outside Writing');return;}
+ assert.equal(await all.count(),1,'Writing-only Task 1 example');
+ const example=page.locator('li[aria-labelledby="b-qollanma"] .task1-namuna');
+ assert.equal(await example.count(),1);
+ const label=example.locator(':scope > p.ustki');
+ assert.equal(await label.count(),1);
+ assert.equal(await label.isVisible(),true);
+ assert.equal(await label.textContent(),'Original Tayanch Task 1 example · not scored');
+ assert.equal(await example.locator(':scope > h3').innerText(),'Academic Writing: the overview of a process');
+ const details=example.locator(':scope > details');
+ const summary=await nativeSummary(details,'Reveal an overview and a supporting detail');
+ const rows=details.locator(':scope > p');
+ assert.equal(await rows.count(),3);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const sources=example.locator(':scope > p.kichik > a');
+ assert.equal(await sources.count(),2);
+ assert.deepEqual(await sources.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),[
+  'https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing',
+  'https://ielts.org/news-and-insights/preparing-learners-for-task-1-on-the-ielts-academic-writing-test'
+ ]);
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await rows.nth(0).innerText(),'Overview: Overall, physical photographs are turned into a checked digital collection, while the originals are retained.');
+ assert.equal(await rows.nth(1).innerText(),'Supporting detail: After scanning, the files are checked for image quality before publication.');
+ assert.equal(await rows.nth(2).innerText(),'The overview describes the main change from start to finish. Supporting details explain the stages in order. Do not invent figures or reasons that are not shown in the task.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+}
 async function bluebook(page){
  const text=page.locator('[data-matn="diagnostika"] > p:first-child');
  assert.equal(await text.count(),1);
@@ -119,6 +152,8 @@ async function visit(page,base,route){
  else if(route===SAT)await sat(page);
  else if(route===IELTS)await ielts(page);
  else if(route===BLUEBOOK)await bluebook(page);
+ else if(route===TASK1)await task1(page,true);
+ else if(TASK1_OTHER.includes(route))await task1(page,false);
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
  const counts=await page.evaluate(()=>globalThis.__guidanceQA);
