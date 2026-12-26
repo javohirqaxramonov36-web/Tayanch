@@ -18,7 +18,7 @@ const questions = [
   },
   { stem: 'What is 15% of 80?', choices: [15, 6, 10, 12], answer: 'D' },
 ];
-const keys = 'ABCD';
+const answerKeys = 'ABCD';
 function connect(event: MessageEvent) {
   const port = event.ports[0];
   let player = 0,
@@ -90,7 +90,7 @@ function connect(event: MessageEvent) {
               section: 'math',
               format: 'mcq',
               stem: q.stem,
-              options: q.choices.map((v, i) => ({ key: keys[i], text: String(v) })),
+              options: q.choices.map((v, i) => ({ key: answerKeys[i], text: String(v) })),
             }
           : null,
     });
