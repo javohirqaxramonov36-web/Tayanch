@@ -20,6 +20,7 @@ import { REDUCED_MOTION_ROUTE, REDUCED_MOTION_EXPECTED_CHECKS, reducedMotionBrow
 import { INTAKE_EXPECTED_CHECKS, INTAKE_REGRESSION_ROUTES, intakeBrowserRegression } from './intake-browser-regression.mjs';
 import { SAT_SAMPLE_SAVE_ROUTE, SAT_SAMPLE_SAVE_EXPECTED_CHECKS, satSampleSaveBrowserRegression } from './sat-sample-save-browser-regression.mjs';
 import { GUIDANCE_EXPECTED_CHECKS, GUIDANCE_REGRESSION_ROUTES, guidanceBrowserRegression } from './guidance-browser-regression.mjs';
+import { OFFICIAL_TEST_ROUTE, OFFICIAL_TEST_EXPECTED_CHECKS, officialTestBrowserRegression } from './official-test-browser-regression.mjs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -111,6 +112,7 @@ let reducedMotionDynamic = { expected: 0, passed: 0, reports: [] };
 let intakeDynamic = { expected: 0, passed: 0, reports: [] };
 let satSampleSaveDynamic = { expected: 0, passed: 0, reports: [] };
 let guidanceDynamic = { expected: 0, passed: 0, reports: [] };
+let officialTestDynamic = { expected: 0, passed: 0, reports: [] };
 let navCurrentSemantic = { expected: 0, passed: 0, routes: navCurrentRequired };
 const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
@@ -402,12 +404,36 @@ try {
       if(result.passed!==result.expected)guidanceFailure('Unexpected guidance check count');
     }catch(error){guidanceFailure(error instanceof Error?error.message:String(error));}
   }
+  // Separate synthetic official-test tracker counts; never access real student records.
+  const officialTrackerRoute = '/uz/sat/vosita/rasmiy-testlar/';
+  if ((hammasi && officialTrackerRoute.startsWith(prefiks)) || yollar.includes(officialTrackerRoute)) {
+    officialTestDynamic.expected = 2;
+    const officialTestFailure = (message, width = 0) => {
+      xatolar.push({ yol: officialTrackerRoute, kenglik: width, mavzu: 'yorug',
+        id: 'tayanch-official-test-regression', impact: 'serious', yordam: 'Synthetic official-test tracker: ' + message, joylar: [], soni: 1 });
+    };
+    try {
+      if (OFFICIAL_TEST_ROUTE !== officialTrackerRoute || OFFICIAL_TEST_EXPECTED_CHECKS !== 2) throw Error('Unexpected official-test fixture configuration');
+      if (!yollar.includes(officialTrackerRoute)) throw Error('Required official-test route missing from dist audit');
+      const result = await officialTestBrowserRegression(brauzer, ASOS);
+      if (result.expected !== 2 || !Array.isArray(result.reports)) throw Error('Unexpected official-test report shape');
+      officialTestDynamic = result;
+      const order = [390, 1280].map(width => [width, officialTrackerRoute]);
+      if (JSON.stringify(result.reports.map(r => [r.width, r.route])) !== JSON.stringify(order)) officialTestFailure('Missing or unexpected official-test reports');
+      for (const r of result.reports) {
+        if (r.passed !== true || r.fatal !== false || r.failed !== null || r.blockedMutation !== 0 || r.blockedWebSockets !== 0 || r.blockedMedia !== 0 || r.errors !== 0 || r.permittedWrites !== 2 || r.reloadWrites !== 0 || r.deniedWrites !== 0 || r.microphoneCalls !== 0 || r.mediaPlayCalls !== 0) officialTestFailure('Official-test scenario failed or unsafe', r.width);
+      }
+      if (result.passed !== 2) officialTestFailure('Unexpected official-test check count');
+    } catch (error) {
+      officialTestFailure(error instanceof Error ? error.message : String(error));
+    }
+  }
 } finally {
   await brauzer.close();
   server.close();
 }
 
-await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, satSampleSaveDynamic, guidanceDynamic, xatolar }, null, 2));
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, satSampleSaveDynamic, guidanceDynamic, officialTestDynamic, xatolar }, null, 2));
 const guruh = new Map();
 for (const x of xatolar) {
   const k = `${x.id} (${x.impact})`;
@@ -423,6 +449,7 @@ if (navCurrentSemantic.expected) console.log(`current navigation semantic: ${nav
 if (intakeDynamic.expected) console.log(`intake detail: ${intakeDynamic.passed}/${intakeDynamic.expected} checks.`);
 if (satSampleSaveDynamic.expected) console.log(`SAT sample save synthetic dynamic: ${satSampleSaveDynamic.passed}/${satSampleSaveDynamic.expected} checks.`);
 if (guidanceDynamic.expected) console.log(`guidance native/onboarding: ${guidanceDynamic.passed}/${guidanceDynamic.expected} checks.`);
+if (officialTestDynamic.expected) console.log(`official-test tracker synthetic dynamic: ${officialTestDynamic.passed}/${officialTestDynamic.expected} checks.`);
 if (!xatolar.length) {
   console.log('a11y: xato yo\'q.');
 } else {
