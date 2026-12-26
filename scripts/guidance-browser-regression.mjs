@@ -299,8 +299,55 @@ async function marginError(page){
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  assert.equal(await probabilityDetails.evaluate(el=>el.open),false);
 }
+async function growthModels(page){
+ const section=page.locator('section[aria-labelledby="growth-models-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Linear and exponential growth: compare differences and ratios');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.equal(await section.locator(':scope > p').nth(1).innerText(),'Two fictional training simulators generate virtual tiles each week. Their recorded counts are:');
+ assert.match(await section.locator(':scope > p').nth(2).innerText(),/if each pattern continues\?/);
+ const table=section.locator(':scope > table.probability-table.growth-table');
+ assert.equal(await table.count(),1);
+ assert.equal(await table.isVisible(),true);
+ assert.equal(await table.locator(':scope > caption').innerText(),'Fictional weekly tile counts');
+ assert.deepEqual(await table.locator(':scope > thead > tr > th[scope="col"]').allTextContents(),['Week','Simulator A','Simulator B']);
+ assert.deepEqual(await table.locator(':scope > tbody > tr > th[scope="row"]').allTextContents(),['0','1','2','3']);
+ assert.equal(await table.locator('th').count(),7);
+ const body=table.locator(':scope > tbody > tr');
+ assert.equal(await body.count(),4);
+ const values=[['80','80'],['120','120'],['160','180'],['200','270']];
+ for(let i=0;i<values.length;i++)assert.deepEqual(await body.nth(i).locator(':scope > td').allTextContents(),values[i]);
+ const tree=await table.ariaSnapshot();
+ assert(tree.includes('table "Fictional weekly tile counts"'),'accessible table caption');
+ assert(tree.includes('columnheader "Simulator A"')&&tree.includes('rowheader "0"'),'accessible row and column headers');
+ const margin=page.locator('section[aria-labelledby="margin-error-h"] > details.margin-error');
+ const probability=page.locator('section[aria-labelledby="conditional-probability-h"] > details.conditional-probability');
+ await nativeSummary(margin,'Show the estimated interval');
+ await nativeSummary(probability,'Show the three denominators');
+ const details=section.locator(':scope > details.growth-models');
+ const summary=await nativeSummary(details,'Show the patterns and week 4');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),2);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const source=section.locator(':scope > p.kichik > a[href="https://satsuite.collegeboard.org/k12-educators/about/alignment/math"]');
+ assert.equal(await source.count(),1);
+ assert.equal(await source.isVisible(),true);
+ assert.equal(await source.innerText(),'Official SAT Math specifications (College Board)');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await rows.nth(0).innerText(),'Simulator A: Equal time steps add 40 tiles each week. The linear model is A(n) = 80 + 40n, so A(4) = 240.');
+ assert.equal(await rows.nth(1).textContent(),'Simulator B: Equal time steps multiply by 1.5 each week (a 50% increase): 120 ÷ 80 = 180 ÷ 120 = 270 ÷ 180 = 1.5. The exponential model is B(n) = 80 × 1.5n, so B(4) = 405.');
+ assert.equal(await rows.nth(1).locator('sup').innerText(),'n');
+ assert.match(await details.locator(':scope > p').innerText(),/Both increase by 40 in the first step\..*week 4 values are mathematical projections only if the patterns continue, not actual forecasts\./);
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ assert.equal(await margin.evaluate(el=>el.open),false);
+ assert.equal(await probability.evaluate(el=>el.open),false);
+}
 async function probability(page){
  await marginError(page);
+ await growthModels(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
