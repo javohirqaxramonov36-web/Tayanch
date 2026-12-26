@@ -110,7 +110,7 @@ const sanaQisqa = (s: string) => s.split('-').reverse().join('.');
           <button type="button" class="t-tugma t-tugma--ikkinchi" id="yx-yoq">Cancel</button>
         </span>
       </div>
-      <p class="kichik ikkinchi" id="yx-saqlash">Saved only in this browser.</p>
+      <p class="kichik ikkinchi" id="yx-saqlash" role="status" aria-live="polite" aria-atomic="true">Answers are stored only in this browser.</p>
     </section>
 
     <aside class="tadqiqot" aria-labelledby="tadqiqot-h">
@@ -208,10 +208,10 @@ const sanaQisqa = (s: string) => s.split('-').reverse().join('.');
   const oqi = (): Holat => {
     try { return holatniTekshir(JSON.parse(localStorage.getItem(kalit) || 'null')); } catch { return holatniTekshir(null); }
   };
-  let saqlanadi = true;
   const saqla = () => {
+    let saqlanadi = true;
     try { localStorage.setItem(kalit, JSON.stringify(holat)); } catch { saqlanadi = false; }
-    $('yx-saqlash').textContent = saqlanadi ? 'Saved only in this browser.' : 'This browser does not allow saving: your answers will be lost when you leave the page.';
+    $('yx-saqlash').textContent = saqlanadi ? 'Saved only in this browser.' : 'Your latest changes could not be confirmed as saved in this browser. They may be lost after reloading.';
   };
 
   let holat = oqi();
@@ -263,9 +263,11 @@ const sanaQisqa = (s: string) => s.split('-').reverse().join('.');
   $('yx-yoq').addEventListener('click', () => tasdiqYop(qayta));
   $('yx-ha').addEventListener('click', () => {
     holat = holatniTekshir(null);
-    try { localStorage.removeItem(kalit); } catch { /* ruxsat yo'q */ }
+    let ochirildi = false;
+    try { localStorage.removeItem(kalit); ochirildi = localStorage.getItem(kalit) === null; } catch { /* ruxsat yo'q */ }
     formagaQoy(); chiz(false);
-    $('yx-xabar').textContent = 'Your answers and check marks are cleared.';
+    $('yx-xabar').textContent = 'Your answers and check marks are cleared on this page.';
+    $('yx-saqlash').textContent = ochirildi ? 'Saved answers and check marks were removed from this browser.' : 'Previous saved answers and check marks could not be confirmed as removed. They may return after reloading.';
     tasdiqYop(document.querySelector<HTMLInputElement>('.savol input[type="radio"]')!);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !tasdiq.hidden) tasdiqYop(qayta); });
