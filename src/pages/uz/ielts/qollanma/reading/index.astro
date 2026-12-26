@@ -128,17 +128,17 @@ const tuzoqlar = [
               <p id="mashq-h" class="ustki-kok">Mini drill</p>
               <span class="izoh">Not scored</span>
             </div>
-            <p class="dawo" lang="en">"Most of the library's visitors today are school students."</p>
-            <p class="izoh-m">According to the extract above, what is this statement?</p>
-            <div class="variantlar" role="radiogroup" aria-labelledby="mashq-h">
-              <button type="button" role="radio" aria-checked="false" data-v="t">True</button>
-              <button type="button" role="radio" aria-checked="false" data-v="f">False</button>
-              <button type="button" role="radio" aria-checked="false" data-v="ng">Not Given</button>
+            <p class="dawo" id="mini-statement" lang="en">"Most of the library's visitors today are school students."</p>
+            <p class="izoh-m" id="mini-question">According to the extract above, what is this statement?</p>
+            <div class="variantlar" role="group" aria-labelledby="mini-statement mini-question">
+              <button type="button" data-v="t">True</button>
+              <button type="button" data-v="f">False</button>
+              <button type="button" data-v="ng">Not Given</button>
             </div>
-            <div class="javob" id="javob" aria-live="polite" hidden>
-              <p class="j-sarlavha" id="j-sarlavha"></p>
+            <div class="javob" id="javob" hidden>
+              <p class="j-sarlavha" id="j-sarlavha" tabindex="-1" aria-describedby="mini-explanation"></p>
               <p>Closest sentence: <mark lang="en">its collection grew quickly after local schools began sending classes there every week.</mark></p>
-              <p class="ikkinchi-m">The text says schools sent classes, but says nothing about who most of today's visitors are: it neither confirms nor denies it. So the answer is Not Given. For False, the text would need a contradicting sentence such as "most visitors are not students".</p>
+              <p class="ikkinchi-m" id="mini-explanation">The text says schools sent classes, but says nothing about who most of today's visitors are: it neither confirms nor denies it. So the answer is Not Given. For False, the text would need a contradicting sentence such as "most visitors are not students".</p>
               <button type="button" class="t-tugma t-tugma--ikkinchi" id="qayta">Try again</button>
             </div>
           </section>
@@ -225,7 +225,6 @@ const tuzoqlar = [
     if (!javob.hidden) return;
     const togrimi = b.dataset.v === TOGRI;
     tugmalar.forEach((x) => {
-      x.setAttribute('aria-checked', String(x === b));
       x.setAttribute('aria-disabled', 'true');
       x.classList.toggle('togri', x.dataset.v === TOGRI);
       x.classList.toggle('xato', x === b && !togrimi);
@@ -234,12 +233,12 @@ const tuzoqlar = [
     javob.classList.toggle('j-togri', togrimi);
     document.getElementById('j-sarlavha')!.textContent = togrimi ? 'Correct: Not Given' : 'Not this time. The correct answer: Not Given';
     javob.hidden = false;
+    document.getElementById('j-sarlavha')!.focus();
   };
   tugmalar.forEach((b) => b.addEventListener('click', () => tanla(b)));
   document.getElementById('qayta')!.addEventListener('click', () => {
     javob.hidden = true;
     tugmalar.forEach((x) => {
-      x.setAttribute('aria-checked', 'false');
       x.removeAttribute('aria-disabled');
       x.classList.remove('togri', 'xato', 'sust');
     });
