@@ -321,7 +321,19 @@ async function visit(page,base,route,axeSource,tags){
   const rules=await page.evaluate(async tags=>(await axe.run(document.querySelector('#qabul-oynalari'),{runOnly:{type:'tag',values:tags}})).violations.map(v=>v.id),tags);
   assert.deepEqual(rules,[],'scoped axe rules');
  }
- assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
+ const overflow=await page.evaluate(()=>{
+  const viewport=innerWidth,documentWidth=document.documentElement.scrollWidth;
+  if(documentWidth<=viewport+1)return null;
+  const rows=[...document.querySelectorAll('*')].flatMap(el=>{
+   const r=el.getBoundingClientRect(),client=el.clientWidth,scroll=el.scrollWidth;
+   if(r.width<=0||r.height<=0)return [];
+   const outside=Math.max(0,r.right-viewport,-r.left),inside=Math.max(0,scroll-client);
+   if(outside<=1&&inside<=1)return [];
+   return [{tag:el.tagName.toLowerCase(),className:typeof el.className==='string'?el.className.slice(0,100):'',left:Math.round(r.left*10)/10,right:Math.round(r.right*10)/10,width:Math.round(r.width*10)/10,client,scroll,outside,inside}];
+  });
+  return {viewport,documentWidth,outer:rows.filter(r=>r.outside>1).sort((a,b)=>b.outside-a.outside).slice(0,8),inner:rows.filter(r=>r.inside>1).sort((a,b)=>b.inside-a.inside).slice(0,8)};
+ });
+ if(overflow){const e=Error('horizontal overflow');e.overflow=overflow;throw e;}
 }
 export async function intakeBrowserRegression(browser,base,axeSource,tags,selected=INTAKE_REGRESSION_ROUTES){
  base=origin(base);assert(typeof axeSource==='string'&&axeSource.length&&Array.isArray(tags)&&tags.length);
@@ -345,7 +357,7 @@ export async function intakeBrowserRegression(browser,base,axeSource,tags,select
     assert.equal(report.blockedMutation+report.blockedWebSockets+report.errors,0,'unexpected runtime attempts');
    })(),LIMIT);
    report.passed=true;
-  }catch(e){report.failed=String(e?.code==='QA_DEADLINE'?'deadline':e?.message??e).slice(0,300);report.fatal=e?.code==='QA_DEADLINE';}
+  }catch(e){report.failed=String(e?.code==='QA_DEADLINE'?'deadline':e?.message??e).slice(0,300);report.fatal=e?.code==='QA_DEADLINE';if(e?.overflow)report.overflow=e.overflow;}
   finally{
    aborted=true;
    if(context)try{await bounded(context.close(),CLOSE_LIMIT);}catch{report.fatal=true;report.passed=false;report.failed='Uncertain context cleanup';}

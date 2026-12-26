@@ -409,8 +409,11 @@ const tracker = yol('/uz/top-admission/admission-tracker/');
   .gq-bolim-birinchi { border-top: 0; padding-top: 0; }
   .gq-bolim-bosh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); }
   .gq-royxat { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-3); max-width: 62ch; }
-  .gq-oyna-guruh { display: grid; gap: var(--space-3); min-width: 0; }
+  #qabul-oynalari { min-width: 0; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+  .gq-oyna-guruh { display: grid; gap: var(--space-3); min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  #qabul-oynalari .gq-royxat, #qabul-oynalari .gq-maydonlar { min-width: 0; grid-template-columns: minmax(0, 1fr); }
   .gq-oyna-guruh .gq-royxat > li { min-width: 0; }
+  @media (max-width: 760px) { #qabul-oynalari .gq-maydonlar > div { grid-template-columns: minmax(0, 1fr); min-width: 0; } }
   .gq-xulosa { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface-sunken); }
 
   .gq-belgi {
