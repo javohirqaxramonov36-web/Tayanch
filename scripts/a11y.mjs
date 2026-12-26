@@ -24,6 +24,7 @@ import { OFFICIAL_TEST_ROUTE, OFFICIAL_TEST_EXPECTED_CHECKS, officialTestBrowser
 import { ADMISSION_FOCUS_ROUTE, ADMISSION_FOCUS_EXPECTED_CHECKS, admissionFocusBrowserRegression } from './admission-focus-browser-regression.mjs';
 import { PLANNER_STORAGE_ROUTE, PLANNER_STORAGE_EXPECTED_CHECKS, plannerStorageBrowserRegression } from './planner-storage-browser-regression.mjs';
 import { SAT_RESET_ROUTE, SAT_RESET_EXPECTED_CHECKS, satResetBrowserRegression } from './sat-reset-browser-regression.mjs';
+import { RAVON_ARCHIVE_ROUTE, RAVON_ARCHIVE_EXPECTED_CHECKS, ravonArchiveBrowserRegression } from './ravon-archive-browser-regression.mjs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -119,6 +120,7 @@ let officialTestDynamic = { expected: 0, passed: 0, reports: [] };
 let admissionFocusDynamic = { expected: 0, passed: 0, reports: [] };
 let plannerStorageDynamic = { expected: 0, passed: 0, reports: [] };
 let satResetDynamic = { expected: 0, passed: 0, reports: [] };
+let ravonArchiveDynamic = { expected: 0, passed: 0, reports: [] };
 let navCurrentSemantic = { expected: 0, passed: 0, routes: navCurrentRequired };
 const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
@@ -410,6 +412,25 @@ try {
       if(result.passed!==result.expected)guidanceFailure('Unexpected guidance check count');
     }catch(error){guidanceFailure(error instanceof Error?error.message:String(error));}
   }
+  // Ravon archive focus: three isolated fictional database scenarios at each width.
+  const ravonArchiveRoute='/uz/ravon-nutq/';
+  if ((hammasi && ravonArchiveRoute.startsWith(prefiks)) || yollar.includes(ravonArchiveRoute)) {
+    ravonArchiveDynamic.expected=2;
+    const ravonArchiveFailure=(message,width=0)=>{
+      xatolar.push({yol:ravonArchiveRoute,kenglik:width,mavzu:'yorug',id:'tayanch-ravon-archive-regression',impact:'serious',yordam:'Synthetic Ravon archive focus: '+message,joylar:[],soni:1});
+    };
+    try {
+      if(RAVON_ARCHIVE_ROUTE!==ravonArchiveRoute||RAVON_ARCHIVE_EXPECTED_CHECKS!==2)throw Error('Unexpected Ravon archive configuration');
+      if(!yollar.includes(ravonArchiveRoute))throw Error('Required Ravon route missing from dist audit');
+      const result=await ravonArchiveBrowserRegression(brauzer,ASOS);
+      if(result.expected!==2||!Array.isArray(result.reports))throw Error('Unexpected Ravon archive report shape');
+      ravonArchiveDynamic=result;
+      const order=[390,1280].map(width=>[width,ravonArchiveRoute]);
+      if(JSON.stringify(result.reports.map(r=>[r.width,r.route]))!==JSON.stringify(order))ravonArchiveFailure('Missing or unexpected Ravon archive reports');
+      for(const r of result.reports)if(r.passed!==true||r.fatal!==false||r.failed!==null||r.blockedMutation!==0||r.blockedExternal!==0||r.blockedWebSockets!==0||r.blockedMedia!==0||r.errors!==0||r.cases!==3||r.deletes!==5||r.opens!==13||r.injectedReadErrors!==1||r.releases!==1||r.denied!==0||r.storageWrites!==0||r.mic!==0||r.record!==0||r.play!==0||r.speak!==0)ravonArchiveFailure(r.failed||'Ravon archive scenario failed or unsafe',r.width);
+      if(result.passed!==2)ravonArchiveFailure('Unexpected Ravon archive check count');
+    }catch(error){ravonArchiveFailure(error instanceof Error?error.message:String(error));}
+  }
   // SAT review reset: three fictional local storage cases at each width.
   const satResetRoute='/uz/sat/vosita/takrorlash/';
   if ((hammasi && satResetRoute.startsWith(prefiks)) || yollar.includes(satResetRoute)) {
@@ -496,7 +517,7 @@ try {
   server.close();
 }
 
-await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, satSampleSaveDynamic, guidanceDynamic, officialTestDynamic, admissionFocusDynamic, plannerStorageDynamic, satResetDynamic, xatolar }, null, 2));
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, satSampleSaveDynamic, guidanceDynamic, officialTestDynamic, admissionFocusDynamic, plannerStorageDynamic, satResetDynamic, ravonArchiveDynamic, xatolar }, null, 2));
 const guruh = new Map();
 for (const x of xatolar) {
   const k = `${x.id} (${x.impact})`;
@@ -516,6 +537,7 @@ if (officialTestDynamic.expected) console.log(`official-test tracker synthetic d
 if (admissionFocusDynamic.expected) console.log(`admission checklist focus synthetic dynamic: ${admissionFocusDynamic.passed}/${admissionFocusDynamic.expected} checks.`);
 if (plannerStorageDynamic.expected) console.log(`planner storage synthetic dynamic: ${plannerStorageDynamic.passed}/${plannerStorageDynamic.expected} checks.`);
 if (satResetDynamic.expected) console.log(`SAT reset synthetic dynamic: ${satResetDynamic.passed}/${satResetDynamic.expected} checks.`);
+if (ravonArchiveDynamic.expected) console.log(`Ravon archive synthetic dynamic: ${ravonArchiveDynamic.passed}/${ravonArchiveDynamic.expected} checks.`);
 if (!xatolar.length) {
   console.log('a11y: xato yo\'q.');
 } else {
