@@ -32,13 +32,33 @@ export function readPortfolio(raw:string|null):Portfolio|null {
     return {version:1,projects:p.projects.map(({id,title,area,goal,notes,link,tasks})=>({id,title,area,goal,notes,link,tasks:tasks.map(({text,done})=>({text,done}))}))};
   }catch{return null;}
 }
-export function draftProject(draft:Draft,id:string,previous?:Project):Project|null {
-  const title=draft.title.trim(), goal=draft.goal.trim(), notes=draft.notes.trim(),link=safeEvidenceLink(draft.link);
-  if(!idValid(id)||!str(title,100,1)||!isArea(draft.area)||!str(goal,250)||!str(notes,1000)||link===null||!str(link,500))return null;
+export type DraftErrors = Partial<Record<keyof Draft,string>>;
+type NormalizedDraft = Omit<Draft,'area'|'tasks'> & {area:Area; taskTexts:string[]};
+type DraftValidation = {ok:true;value:NormalizedDraft}|{ok:false;errors:DraftErrors};
+
+/** Same draft limits as draftProject; return actionable field errors without persisting anything. */
+export function validateDraft(draft:Draft):DraftValidation {
+  const title=draft.title.trim(), goal=draft.goal.trim(), notes=draft.notes.trim(), link=safeEvidenceLink(draft.link);
+  const errors:DraftErrors={};
+  if(!title)errors.title='Loyiha nomini kiriting.';
+  else if(!str(title,100,1))errors.title='Loyiha nomi 100 belgidan oshmasin.';
+  if(!isArea(draft.area))errors.area='Ro‘yxatdagi yo‘nalishlardan birini tanlang.';
+  if(!str(goal,250))errors.goal='Maqsad 250 belgidan oshmasin.';
   const taskTexts=[...new Set(draft.tasks.split(/\r?\n/u).map(t=>t.trim()).filter(Boolean))];
-  if(taskTexts.length>MAX_TASKS||taskTexts.some(t=>!str(t,100,1)))return null;
+  if(taskTexts.length>MAX_TASKS)errors.tasks='Ko‘pi bilan 12 ta turli qadam kiriting.';
+  else if(taskTexts.some(t=>!str(t,100,1)))errors.tasks='Har bir qadam 100 belgidan oshmasin.';
+  if(!str(notes,1000))errors.notes='Shaxsiy izoh 1000 belgidan oshmasin.';
+  if(link===null||!str(link,500))errors.link='500 belgigacha bo‘lgan xavfsiz https:// havola kiriting. Login yoki parol kiritmang.';
+  if(Object.keys(errors).length||link===null||!isArea(draft.area))return {ok:false,errors};
+  return {ok:true,value:{title,area:draft.area,goal,notes,link,taskTexts}};
+}
+export function draftProject(draft:Draft,id:string,previous?:Project):Project|null {
+  if(!idValid(id))return null;
+  const validation=validateDraft(draft);
+  if(!validation.ok)return null;
+  const {title,area,goal,notes,link,taskTexts}=validation.value;
   const tasks=taskTexts.map(text=>({text,done:previous?.tasks.find(t=>t.text===text)?.done??false}));
-  return {id,title,area:draft.area,goal,notes,link,tasks};
+  return {id,title,area,goal,notes,link,tasks};
 }
 export function upsertPortfolio(data:Portfolio,project:Project):Portfolio|null {
   if(!validProject(project))return null;
