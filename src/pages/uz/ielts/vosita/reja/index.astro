@@ -27,7 +27,7 @@ const ikonkalar = {
       <h1>30-day IELTS plan</h1>
       <p class="maxfiy">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-        Your data is saved only in this browser.
+        <span>This plan uses this browser’s storage, not an account or server.<span class="reja-saqlash-xabari" id="reja-saqlash-xabari" role="status" aria-live="polite" aria-atomic="true"></span></span>
       </p>
     </header>
 
@@ -103,13 +103,23 @@ const ikonkalar = {
   const KUN_NOMI: Record<string, string> = { Takror: 'Review', Namuna: 'Sample test', Tahlil: 'Analysis' };
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const saqlashXabari = (matn: string) => { $('reja-saqlash-xabari').textContent = matn; };
   const oqi = (): Holat | null => {
     try {
       const r = JSON.parse(localStorage.getItem(kalit) || 'null');
       return r && r.javob && r.javob.qiyin ? { ...r, javob: yangila(r.javob) } : null;
-    } catch { return null; }
+    } catch {
+      saqlashXabari('A saved plan could not be read in this browser. You can start again, but an earlier plan may still exist.');
+      return null;
+    }
   };
-  const saqla = (h: Holat) => { try { localStorage.setItem(kalit, JSON.stringify(h)); } catch { /* saqlanmadi */ } };
+  const saqla = (h: Holat) => {
+    try { localStorage.setItem(kalit, JSON.stringify(h)); saqlashXabari(''); return true; }
+    catch {
+      saqlashXabari('This plan or its latest changes could not be confirmed as saved in this browser. They may disappear after reloading.');
+      return false;
+    }
+  };
 
   let javob: Javob = { hafta: null, soat: null, qiyin: null };
   let qadam = 0;
@@ -244,7 +254,8 @@ const ikonkalar = {
   $('qayta').addEventListener('click', () => {
     javob = { hafta: null, soat: null, qiyin: null };
     bajarilgan = {};
-    try { localStorage.removeItem(kalit); } catch { /* ruxsat yo'q */ }
+    try { localStorage.removeItem(kalit); saqlashXabari(''); }
+    catch { saqlashXabari('A previous saved plan could not be confirmed as removed. If one exists, it may return after reloading.'); }
     qadam = 0; savolChiz(); korsat('savol');
   });
 
@@ -266,6 +277,7 @@ const ikonkalar = {
   h2:focus { outline: none; }
   .maxfiy { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-small-size); font-weight: var(--font-weight-medium); color: var(--color-ielts-text-muted); }
   .maxfiy svg { color: var(--color-link); flex: none; }
+  .reja-saqlash-xabari { display: block; color: var(--color-ielts-text); font-weight: var(--font-weight-bold); }
   .izoh { font-size: var(--text-small-size); color: var(--color-ielts-text-muted); }
   .izoh a { color: var(--color-link); font-weight: var(--font-weight-bold); }
   .izoh-m { line-height: 1.6; color: var(--color-ielts-text-muted); max-width: 52ch; }
