@@ -68,9 +68,9 @@ async function ravon(page){
 }
 async function sat(page){
  const all=page.locator('section.rw-examples > details.rw-example');
- assert.equal(await all.count(),4,'four independent original examples');
+ assert.equal(await all.count(),5,'five independent original examples');
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
- assert.equal(await page.locator('#rw-examples-h').innerText(),'Four skills: practise the reasoning');
+ assert.equal(await page.locator('#rw-examples-h').innerText(),'Five skills: practise the reasoning');
  const details=all.nth(2),summary=await nativeSummary(details,'Command of Evidence: compare changes, not just totals');
  const reasoning=details.locator(':scope > details.rw-reasoning');
  assert.equal(await reasoning.count(),1);
@@ -80,6 +80,7 @@ async function sat(page){
  assert.equal(await all.nth(0).evaluate(el=>el.open),false);
  assert.equal(await all.nth(1).evaluate(el=>el.open),false);
  assert.equal(await all.nth(3).evaluate(el=>el.open),false);
+ assert.equal(await all.nth(4).evaluate(el=>el.open),false);
  await toggle(reasoning,inner,'Space',true);
  const explanation=reasoning.locator(':scope > p').first();
  assert.equal(await explanation.isVisible(),true);
@@ -97,6 +98,7 @@ async function sat(page){
  assert.equal(await fourthReasoning.isVisible(),false);
  await toggle(fourth,fourthSummary,'Enter',true);
  for(let index=0;index<3;index++)assert.equal(await all.nth(index).evaluate(el=>el.open),false);
+ assert.equal(await all.nth(4).evaluate(el=>el.open),false);
  const target=fourth.locator(':scope > p > strong');
  assert.equal(await target.count(),1);
  assert.equal(await target.isVisible(),true);
@@ -118,6 +120,35 @@ async function sat(page){
  assert.equal(await fourthAnswer.isVisible(),false);
  await toggle(fourth,fourthSummary,'Space',false);
  assert.equal(await fourthReasoning.isVisible(),false);
+ const fifth=all.nth(4),fifthSummary=await nativeSummary(fifth,'Boundaries: match both sides of a supplement');
+ assert(await fifthSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'supplement summary touch target');
+ const fifthReasoning=fifth.locator(':scope > details.rw-reasoning');
+ assert.equal(await fifthReasoning.count(),1);
+ assert.equal(await fifthReasoning.isVisible(),false);
+ await toggle(fifth,fifthSummary,'Enter',true);
+ for(let index=0;index<4;index++)assert.equal(await all.nth(index).evaluate(el=>el.open),false);
+ assert.equal(await fifth.locator(':scope > p').nth(0).innerText(),'Text: The repair station—an old shipping container converted into a workshop __ serves cyclists on weekends.');
+ assert.equal(await fifth.locator(':scope > p').nth(1).innerText(),'Try: Which punctuation belongs in the blank: a comma, an em dash, a semicolon, or no punctuation?');
+ const guide=fifth.locator(':scope > p.kichik.ikkinchi > a[href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Adigital-sat-grammar-practice/x0d47bcec73eb6c4b%3Aboundaries-supplements/a/boundaries-grammar-guide-supplements"]');
+ const cb=fifth.locator(':scope > p.kichik.ikkinchi > a[href="https://satsuite.collegeboard.org/k12-educators/about/alignment/reading"]');
+ assert.equal(await guide.count(),1);assert.equal(await guide.isVisible(),true);
+ assert.equal(await guide.innerText(),'Khan Academy supplements guide');
+ assert.equal(await cb.count(),1);assert.equal(await cb.isVisible(),true);
+ assert.equal(await cb.innerText(),'College Board Reading and Writing specifications');
+ const fifthInner=await nativeSummary(fifthReasoning,'Show reasoning');
+ assert(await fifthInner.evaluate(el=>el.getBoundingClientRect().height>=44),'supplement reasoning touch target');
+ const fifthAnswer=fifthReasoning.locator(':scope > p');
+ assert.equal(await fifthAnswer.count(),1);
+ assert.equal(await fifthAnswer.isVisible(),false);
+ await toggle(fifthReasoning,fifthInner,'Space',true);
+ assert.equal(await fifthAnswer.isVisible(),true);
+ assert.equal(await fifthAnswer.innerText(),'The em dash is the answer. Removing the extra description leaves a complete sentence: “The repair station serves cyclists on weekends.” The opening em dash signals the beginning of the supplement; the second em dash closes it. A pair of commas could work if you revised both boundaries, but a comma cannot close this opening dash.');
+ await noOverflow(page);
+ await toggle(fifthReasoning,fifthInner,'Enter',false);
+ assert.equal(await fifthAnswer.isVisible(),false);
+ await toggle(fifth,fifthSummary,'Space',false);
+ assert.equal(await fifthReasoning.isVisible(),false);
+ for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
 async function cohesion(page){
  const wrapper=page.locator('#mezonlar > div.kul:has(details.boglanish-namuna)');
