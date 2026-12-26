@@ -268,7 +268,38 @@ async function reading(page){
  await toggle(details,summary,'Space',false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
 }
+async function marginError(page){
+ const section=page.locator('section[aria-labelledby="margin-error-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Margin of error: interpret an estimated range');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.match(await section.locator(':scope > p').nth(1).innerText(),/62% of registered riders support the change, with a reported margin of error of 4 percentage points\./);
+ assert.match(await section.locator(':scope > p').nth(2).innerText(),/which value is within this range: 60% or 68%\?/);
+ const probabilityDetails=page.locator('section[aria-labelledby="conditional-probability-h"] > details.conditional-probability');
+ assert.equal(await probabilityDetails.count(),1);
+ assert.equal(await probabilityDetails.evaluate(el=>el.open),false);
+ const details=section.locator(':scope > details.margin-error');
+ const summary=await nativeSummary(details,'Show the estimated interval');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const source=section.locator(':scope > p.kichik > a[href="https://satsuite.collegeboard.org/practice/student-question-bank/math"]');
+ assert.equal(await source.count(),1);
+ assert.equal(await source.isVisible(),true);
+ assert.equal(await source.innerText(),'Official Math skills: inference and margin of error (College Board)');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await rows.nth(0).innerText(),'Lower end: 62% − 4 percentage points = 58%.');
+ assert.equal(await rows.nth(1).innerText(),'Upper end: 62% + 4 percentage points = 66%.');
+ assert.equal(await rows.nth(2).innerText(),'Interpretation: 60% is inside 58% to 66%; 68% is outside the reported interval.');
+ assert.equal(await details.locator(':scope > p').innerText(),'The margin is measured in percentage points, not 4% of 62%. The interval expresses uncertainty about the proportion among registered riders; it does not guarantee the true value is inside, show the views of every resident, or correct bias in how a survey is run.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ assert.equal(await probabilityDetails.evaluate(el=>el.open),false);
+}
 async function probability(page){
+ await marginError(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
