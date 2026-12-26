@@ -345,9 +345,52 @@ async function growthModels(page){
  assert.equal(await margin.evaluate(el=>el.open),false);
  assert.equal(await probability.evaluate(el=>el.open),false);
 }
+async function combinedStudy(page){
+ const section=page.locator('section[aria-labelledby="data-claims-h"]');
+ assert.equal(await section.count(),1);
+ const original=section.locator(':scope > details.data-claims:not(.sampling-assignment)');
+ await nativeSummary(original,'Try two study-design examples');
+ const outer=section.locator(':scope > details.sampling-assignment');
+ const summary=await nativeSummary(outer,'Try a study using both kinds of randomization');
+ const label=outer.locator(':scope > p.kichik').first();
+ const scenario=outer.locator(':scope > p').nth(1);
+ const prompt=outer.locator(':scope > p').nth(2);
+ const nested=outer.locator(':scope > details');
+ const rows=nested.locator(':scope > ol > li');
+ assert.equal(await nested.count(),1);
+ assert.equal(await rows.count(),2);
+ assert.equal(await label.isVisible(),false);
+ assert.equal(await nested.isVisible(),false);
+ await toggle(outer,summary,'Enter',true);
+ assert.equal(await label.isVisible(),true);
+ assert.equal(await label.innerText(),'Tayanch practice · Original illustrative example, not an official test question or scored exercise.');
+ assert.match(await scenario.innerText(),/randomly selects 100 members from its full membership list\. All take part\./);
+ assert.match(await scenario.innerText(),/randomly assign 50 to each of two practice schedules and keep the other conditions the same\./);
+ assert.match(await scenario.innerText(),/In schedule A, 35 members succeed; in schedule B, 25 succeed\./);
+ assert.equal(await prompt.innerText(),'Think: What does the difference suggest about the schedules, and to which population might it apply?');
+ const nestedSummary=await nativeSummary(nested,'Show the two distinct conclusions');
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const source=outer.locator(':scope > p.kichik > a[href="https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-digital-sat-suite.pdf#page=201"]');
+ assert.equal(await source.count(),1);
+ assert.equal(await source.isVisible(),true);
+ assert.equal(await source.innerText(),'Official Digital SAT assessment framework (College Board)');
+ await toggle(nested,nestedSummary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await rows.nth(0).innerText(),"Random selection: the sample comes from the workshop's membership, so with a representative sample the results may inform that membership, not all learners everywhere.");
+ assert.equal(await rows.nth(1).innerText(),"Random assignment: the success rates are 35 ÷ 50 = 70% and 25 ÷ 50 = 50%, a difference of 20 percentage points. In this well-designed experiment, the difference provides evidence about the effect of the schedule; it is not a guarantee of the effect's size.");
+ assert.equal(await nested.locator(':scope > p').innerText(),'The study uses both kinds of randomization, but they answer different questions: whom can we generalize to, and what supports a causal explanation?');
+ await noOverflow(page);
+ await toggle(nested,nestedSummary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ await toggle(outer,summary,'Space',false);
+ assert.equal(await label.isVisible(),false);
+ assert.equal(await nested.isVisible(),false);
+ assert.equal(await original.evaluate(el=>el.open),false);
+}
 async function probability(page){
  await marginError(page);
  await growthModels(page);
+ await combinedStudy(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
@@ -369,7 +412,7 @@ async function probability(page){
  const tree=await table.ariaSnapshot();
  assert(tree.includes('table "Attendance by workshop and time slot"'),'accessible table caption');
  assert(tree.includes('columnheader "First aid"')&&tree.includes('rowheader "Morning"'),'accessible row and column headers');
- const study=page.locator('section[aria-labelledby="data-claims-h"] > details.data-claims');
+ const study=page.locator('section[aria-labelledby="data-claims-h"] > details.data-claims:not(.sampling-assignment)');
  const circle=page.locator('section[aria-labelledby="circle-coordinates-h"] > details.data-claims');
  await nativeSummary(study,'Try two study-design examples');
  await nativeSummary(circle,'Show midpoint, radius and equation');
