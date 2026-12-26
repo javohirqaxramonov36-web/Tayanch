@@ -335,6 +335,45 @@ async function portfolio(page){
  assert.equal(await reasoning.isVisible(),false);
  for(const stage of await stages.all())assert.equal(await stage.isVisible(),false);
 }
+async function readingDrill(page){
+ const group=page.getByRole('group',{name:'"Most of the library\'s visitors today are school students." According to the extract above, what is this statement?',exact:true});
+ assert.equal(await group.count(),1,'statement and question name the answer group');
+ const buttons=group.getByRole('button');
+ assert.equal(await buttons.count(),3);
+ assert.equal(await group.getByRole('radio').count(),0,'answers are immediate actions, not radio selection');
+ assert.deepEqual(await buttons.allTextContents(),['True','False','Not Given']);
+ const title=page.locator('#j-sarlavha'),result=page.locator('#javob'),retry=result.getByRole('button',{name:'Try again',exact:true});
+ const explanation=page.locator('#mini-explanation');
+ const focus=async el=>assert.equal(await el.evaluate(n=>n===document.activeElement),true,'logical keyboard focus');
+ const enabled=async()=>{
+  assert.equal(await result.isVisible(),false);
+  assert.deepEqual(await buttons.evaluateAll(nodes=>nodes.map(n=>[n.tagName,n.getAttribute('role'),n.getAttribute('aria-checked'),n.getAttribute('aria-disabled'),n.tabIndex,n.classList.contains('togri'),n.classList.contains('xato'),n.classList.contains('sust')])),Array.from({length:3},()=>['BUTTON',null,null,null,0,false,false,false]));
+ };
+ const feedback=async choice=>{
+  assert.equal(await result.isVisible(),true);
+  assert.equal(await title.getAttribute('tabindex'),'-1');
+  assert.equal(await title.getAttribute('aria-describedby'),'mini-explanation');
+  assert.equal(await explanation.isVisible(),true);
+  assert.equal(await explanation.innerText(),'The text says schools sent classes, but says nothing about who most of today\'s visitors are: it neither confirms nor denies it. So the answer is Not Given. For False, the text would need a contradicting sentence such as "most visitors are not students".');
+  assert.equal(await title.innerText(),choice===2?'Correct: Not Given':'Not this time. The correct answer: Not Given');
+  assert.deepEqual(await buttons.evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('aria-disabled'),n.classList.contains('togri'),n.classList.contains('xato'),n.classList.contains('sust')])),[0,1,2].map(i=>['true',i===2,i===choice&&choice!==2,i!==2&&i!==choice]));
+ };
+ await enabled();
+ await buttons.nth(0).focus();
+ await page.keyboard.press('Tab');await focus(buttons.nth(1));
+ await page.keyboard.press('Enter');await focus(title);await feedback(1);
+ await buttons.nth(2).focus();await page.keyboard.press('Space');await feedback(1);
+ await focus(buttons.nth(2));
+ await title.focus();await page.keyboard.press('Tab');await focus(retry);
+ await page.keyboard.press('Enter');await enabled();await focus(buttons.nth(0));
+ await page.keyboard.press('Space');await focus(title);await feedback(0);
+ await page.keyboard.press('Tab');await focus(retry);
+ await page.keyboard.press('Space');await enabled();await focus(buttons.nth(0));
+ await buttons.nth(2).click();await focus(title);await feedback(2);
+ await page.keyboard.press('Tab');await focus(retry);
+ await page.keyboard.press('Enter');await enabled();await focus(buttons.nth(0));
+ await noOverflow(page);
+}
 async function writerViews(page){
  const section=page.locator('#tfng > div.kul:has(details.ynng-namuna)');
  assert.equal(await section.count(),1);
@@ -355,7 +394,7 @@ async function writerViews(page){
  const original=page.locator('#tfng .variantlar button'),originalAnswer=page.locator('#javob');
  const unchanged=async()=>{
   assert.equal(await original.count(),3);
-  assert.deepEqual(await original.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-checked'))),['false','false','false']);
+  assert.deepEqual(await original.evaluateAll(nodes=>nodes.map(n=>[n.tagName,n.getAttribute('role'),n.getAttribute('aria-checked'),n.getAttribute('aria-disabled'),n.tabIndex,n.classList.contains('togri'),n.classList.contains('xato'),n.classList.contains('sust')])),Array.from({length:3},()=>['BUTTON',null,null,null,0,false,false,false]));
   assert.equal(await originalAnswer.isVisible(),false);
  };
  await unchanged();
@@ -381,6 +420,7 @@ async function writerViews(page){
 }
 async function reading(page){
  await writerViews(page);
+ await readingDrill(page);
  const wrapper=page.locator('#skim > div.kul:has(details.skim-namuna)');
  assert.equal(await wrapper.count(),1);
  const label=wrapper.locator(':scope > p.ustki-yorliq');
@@ -589,12 +629,40 @@ async function reversePercent(page){
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  assert.equal(await page.locator('section[aria-labelledby="radical-check-h"] > details.radical-check').evaluate(el=>el.open),false);
 }
+async function systemModel(page){
+ const section=page.locator('section[aria-labelledby="system-model-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Systems of equations: model two constraints');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.match(await section.locator(':scope > p').nth(1).innerText(),/14 items in total for 46 units of currency\./);
+ const details=section.locator(':scope > details.system-model'),summary=await nativeSummary(details,'Show the system and check both totals');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'systems summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),4);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/algebra"]');
+ const khan=section.locator('a[href="https://www.youtube.com/watch?v=Q0tTfe2lKIc"]');
+ assert.equal(await cb.count(),1);assert.equal(await cb.isVisible(),true);assert.equal(await cb.innerText(),'Official SAT Algebra topics (College Board)');
+ assert.equal(await khan.count(),1);assert.equal(await khan.isVisible(),true);assert.equal(await khan.innerText(),'Khan Academy system-of-equations modeling video');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await rows.nth(0).innerText(),'Define: let n be the number of notebooks and f the number of folders. Both represent counts, so they must be nonnegative whole numbers.');
+ assert.equal(await rows.nth(1).innerText(),'Model: the item count gives n + f = 14. The total cost gives 4n + 2f = 46.');
+ assert.equal(await rows.nth(2).innerText(),'Eliminate: double the count equation to get 2n + 2f = 28. Subtract it from the cost equation to get 2n = 18, so n = 9 and f = 5.');
+ assert.equal(await rows.nth(3).innerText(),'Check: 9 + 5 = 14 items, and 4 × 9 + 2 × 5 = 46 units of currency. Both original constraints hold.');
+ assert.equal(await details.locator(':scope > p').innerText(),'Graphing the two linear equations with notebook count on one axis and folder count on the other would show their common point (9, 5), when n is on the horizontal axis. Algebra is another efficient option. Keep the units consistent and check what the question actually asks for.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ assert.equal(await page.locator('section[aria-labelledby="percent-reversal-h"] > details.percent-reversal').evaluate(el=>el.open),false);
+}
 async function probability(page){
  await marginError(page);
  await growthModels(page);
  await combinedStudy(page);
  await radicalCheck(page);
  await reversePercent(page);
+ await systemModel(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
