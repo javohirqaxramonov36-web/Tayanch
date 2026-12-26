@@ -88,6 +88,24 @@ const tuzoqlar = [
               </li>
             ))}
           </ol>
+          <aside class="kul" aria-labelledby="part1-contrast-h">
+            <p class="ustki-yorliq">Original Tayanch Part 1 example · not scored</p>
+            <h3 id="part1-contrast-h">Answer the time the question asks about</h3>
+            <p class="ikkinchi-m">A question about a habit, a completed event or a future plan needs different time references. These fictional answers contrast three ways to talk about library visits.</p>
+            <details class="part1-contrast">
+              <summary>Reveal three time contrast examples</summary>
+              <dl>
+                <dt>What do you usually do at the library?</dt>
+                <dd>I usually read there because it is quieter than my home.</dd>
+                <dt>What did you do there last weekend?</dt>
+                <dd>I borrowed a book and looked through a magazine.</dd>
+                <dt>What are you planning to do there next week?</dt>
+                <dd>I am going to return the book and look for another one.</dd>
+              </dl>
+              <p class="ikkinchi-m">Notice the habitual present, completed past, and future plan. Focus on the meaning of the question, not on mechanically repeating its verb. Add a relevant reason or detail if it helps; there is no fixed number of sentences and these are not answers to memorise.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://takeielts.britishcouncil.org/prepare/speaking/tips-grammar?language=en" rel="noopener">British Council guidance on Speaking grammar</a> and the <a href="https://www.youtube.com/watch?v=POoGu6MJs0I" rel="noopener">IDP IELTS Part 1 practice video</a>.</p>
+          </aside>
           <div class="kul">
             <p class="ustki-yorliq">Original Tayanch Part 3 practice · not scored</p>
             <h3>Develop an idea beyond a personal story</h3>
@@ -235,6 +253,10 @@ const tuzoqlar = [
   .juft { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
   .kul { background: var(--color-ielts-tile); border-radius: var(--radius-lg); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
   .part2-notes > ul { margin-block: var(--space-3); padding-inline-start: var(--space-6); overflow-wrap: anywhere; }
+  .part1-contrast > dl { margin-block: var(--space-3); display: grid; gap: var(--space-2); overflow-wrap: anywhere; }
+  .part1-contrast > dl > dt { font-weight: var(--font-weight-bold); }
+  .part1-contrast > dl > dd { margin: 0 0 var(--space-3); }
+  .part1-contrast > summary,
   .part2-notes > summary,
   .part3-namuna > summary { min-height: 44px; cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); padding-block: var(--space-3); }
   .part3-namuna > p + p { margin-block-start: var(--space-2); }

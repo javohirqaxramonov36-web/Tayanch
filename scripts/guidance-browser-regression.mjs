@@ -849,6 +849,35 @@ async function planner(page){
  assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);
  await page.evaluate(()=>{delete globalThis.__guidanceQA.plannerNodes;});
 }
+async function speakingPart1(page){
+ const section=page.locator('#qismlar > aside[aria-labelledby="part1-contrast-h"]');
+ assert.equal(await section.count(),1);
+ const label=section.locator(':scope > p.ustki-yorliq');
+ assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+ assert.equal(await label.textContent(),'Original Tayanch Part 1 example · not scored');
+ assert.equal(await label.innerText(),'ORIGINAL TAYANCH PART 1 EXAMPLE · NOT SCORED');
+ assert.equal(await section.locator(':scope > h3').innerText(),'Answer the time the question asks about');
+ assert.equal(await section.locator(':scope > p.ikkinchi-m').innerText(),'A question about a habit, a completed event or a future plan needs different time references. These fictional answers contrast three ways to talk about library visits.');
+ const details=section.locator(':scope > details.part1-contrast'),summary=await nativeSummary(details,'Reveal three time contrast examples');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'Part 1 time contrast summary touch target');
+ const terms=details.locator(':scope > dl > dt'),answers=details.locator(':scope > dl > dd'),explanation=details.locator(':scope > p');
+ assert.equal(await terms.count(),3);assert.equal(await answers.count(),3);assert.equal(await explanation.count(),1);
+ for(const row of [...await terms.all(),...await answers.all(),explanation])assert.equal(await row.isVisible(),false);
+ const bc=section.locator('a[href="https://takeielts.britishcouncil.org/prepare/speaking/tips-grammar?language=en"]');
+ const idp=section.locator('a[href="https://www.youtube.com/watch?v=POoGu6MJs0I"]');
+ assert.equal(await bc.count(),1);assert.equal(await bc.isVisible(),true);assert.equal(await bc.innerText(),'British Council guidance on Speaking grammar');
+ assert.equal(await idp.count(),1);assert.equal(await idp.isVisible(),true);assert.equal(await idp.innerText(),'IDP IELTS Part 1 practice video');
+ await toggle(details,summary,'Enter',true);
+ for(const row of [...await terms.all(),...await answers.all(),explanation])assert.equal(await row.isVisible(),true);
+ assert.deepEqual(await terms.allTextContents(),['What do you usually do at the library?','What did you do there last weekend?','What are you planning to do there next week?']);
+ assert.deepEqual(await answers.allTextContents(),['I usually read there because it is quieter than my home.','I borrowed a book and looked through a magazine.','I am going to return the book and look for another one.']);
+ assert.equal(await explanation.innerText(),'Notice the habitual present, completed past, and future plan. Focus on the meaning of the question, not on mechanically repeating its verb. Add a relevant reason or detail if it helps; there is no fixed number of sentences and these are not answers to memorise.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of [...await terms.all(),...await answers.all(),explanation])assert.equal(await row.isVisible(),false);
+ assert.equal(await page.locator('#qismlar > div.kul > details.part3-namuna').evaluate(el=>el.open),false);
+ assert.equal(await page.locator('#part2 > #part2-notes-example > details.part2-notes').evaluate(el=>el.open),false);
+}
 async function speakingPart2(page){
  const section=page.locator('#part2 > #part2-notes-example');
  assert.equal(await section.count(),1);
@@ -1008,7 +1037,7 @@ async function visit(page,base,route){
  else if(route===PLANNER)await planner(page);
  else if(route===MATH_DESMOS)await probability(page);
  else if(route===AU_CATALOG)await auGrant(page,base);
- else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);}
+ else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);}
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
  const counts=await page.evaluate(()=>globalThis.__guidanceQA);
