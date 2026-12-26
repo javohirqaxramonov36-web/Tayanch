@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
 import { auditVariants } from './a11y-variants.mjs';
 import { PUBLIC_SEARCH_EXPECTED_CHECKS, publicSearchBrowserRegression } from './public-search-browser-regression.mjs';
+import { LIBRARY_CHECKS_PER_ROUTE, LIBRARY_REGRESSION_ROUTES, libraryBrowserRegression } from './library-browser-regression.mjs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -81,6 +82,7 @@ const brauzer = await chromium.launch();
 let xatolar = [];
 let tekshirildi = 0;
 let publicSearchDynamic = { expected: 0, passed: 0, reports: [] };
+let libraryDynamic = { expected: 0, passed: 0, reports: [] };
 const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
   const reports = await auditVariants(variants, async ({ mavzu, kenglik }) => {
@@ -154,12 +156,38 @@ try {
       dynamicFailure(error instanceof Error ? error.message : String(error));
     }
   }
+  // Library fixtures run independently of static coverage and public-search counts.
+  const selectedLibraryRoutes = LIBRARY_REGRESSION_ROUTES.filter(route =>
+    (hammasi && route.startsWith(prefiks)) || yollar.includes(route));
+  if (selectedLibraryRoutes.length) {
+    libraryDynamic.expected = selectedLibraryRoutes.length * LIBRARY_CHECKS_PER_ROUTE;
+    const libraryFailure = (message, route = selectedLibraryRoutes[0], width = 0, step = 'setup') => {
+      xatolar.push({ yol: route, kenglik: width, mavzu: 'yorug',
+        id: 'tayanch-library-regression', impact: 'serious', yordam: 'Synthetic library: ' + step + ': ' + message, joylar: [], soni: 1 });
+    };
+    try {
+      for (const route of selectedLibraryRoutes) {
+        if (!yollar.includes(route)) throw Error('Required library route missing from dist audit: ' + route);
+      }
+      const result = await libraryBrowserRegression(brauzer, ASOS, axeManba, TEGLAR, selectedLibraryRoutes);
+      if (result.expected !== libraryDynamic.expected) throw Error('Unexpected library fixture expected count');
+      libraryDynamic = result;
+      for (const report of result.reports) {
+        if (report.failed) libraryFailure(report.message, '/uz/' + report.route + '/kutubxona/', report.width, report.failed);
+      }
+      if (result.passed !== result.expected && !result.reports.some(report => report.failed)) {
+        libraryFailure('Unexpected dynamic check count');
+      }
+    } catch (error) {
+      libraryFailure(error instanceof Error ? error.message : String(error));
+    }
+  }
 } finally {
   await brauzer.close();
   server.close();
 }
 
-await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, xatolar }, null, 2));
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, xatolar }, null, 2));
 const guruh = new Map();
 for (const x of xatolar) {
   const k = `${x.id} (${x.impact})`;
@@ -167,6 +195,7 @@ for (const x of xatolar) {
 }
 console.log(`a11y: ${yollar.length} sahifa × ${KENGLIKLAR.length} kenglik × ${MAVZULAR.length} mavzu = ${tekshirildi} tekshiruv.`);
 if (publicSearchDynamic.expected) console.log(`public search synthetic dynamic: ${publicSearchDynamic.passed}/${publicSearchDynamic.expected} checks.`);
+if (libraryDynamic.expected) console.log(`library synthetic dynamic: ${libraryDynamic.passed}/${libraryDynamic.expected} checks.`);
 if (!xatolar.length) {
   console.log('a11y: xato yo\'q.');
 } else {

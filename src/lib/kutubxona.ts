@@ -74,6 +74,43 @@ export function saqlashniAlmashtir(royxat: string[], id: string): string[] {
   return bor ? royxat.filter((x) => x !== id) : [...royxat, id];
 }
 
+// Agar brauzer diskka yozolmasa, joriy tabdagi holatni saqlaymiz;
+// keyingi storage/pageshow hodisasi uni yo'qotmasligi kerak.
+type KutubxonaSaqlash = Pick<Storage, 'getItem' | 'setItem'>;
+
+export function kutubxonaSaqlashHolati(kalit: string, idlar: Iterable<string>, ombor: () => KutubxonaSaqlash) {
+  const mavjud = new Set(idlar);
+  let barcha: string[] = [];
+  let faqatSeans = false;
+
+  const yangila = () => {
+    if (!faqatSeans) {
+      try { barcha = saqlashniOqi(ombor().getItem(kalit)); }
+      catch { faqatSeans = true; }
+    }
+  };
+
+  const holat = () => ({
+    saqlanganlar: new Set(barcha.filter((id) => mavjud.has(id))),
+    faqatSeans,
+  });
+
+  const almashtir = (id: string) => {
+    if (!mavjud.has(id)) return holat();
+    // Boshqa tabdagi yangilanish ustidan yozmaslik uchun avval oxirgi holatni o'qi.
+    yangila();
+    barcha = saqlashniAlmashtir(barcha, id);
+    if (!faqatSeans) {
+      try { ombor().setItem(kalit, JSON.stringify(barcha)); }
+      catch { faqatSeans = true; }
+    }
+    return holat();
+  };
+
+  yangila();
+  return { holat, yangila, almashtir };
+}
+
 export function filtrlaElementlar(
   elementlar: KutubxonaElement[],
   filtr: KutubxonaFiltr,

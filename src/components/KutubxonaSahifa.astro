@@ -96,6 +96,7 @@ const qavatManzil = yol(`/uz/${qavat}/`);
           <p class="kt-natija-son" role="status" data-kt-holat>
             Ko‘rsatilmoqda: {k.elementlar.length} ta material
           </p>
+          <p class="kt-natija-son" role="status" data-kt-saqlash-holat></p>
         </section>
 
         <ul class="kt-royxat" data-kt-royxat>
@@ -149,6 +150,8 @@ const qavatManzil = yol(`/uz/${qavat}/`);
                     class="t-tugma t-tugma--ikkinchi kt-saqlash"
                     data-kt-saqla={el.id}
                     aria-pressed="false"
+                    data-kt-sarlavha={el.sarlavha}
+                    aria-label={`Saqlab qo‘yish: ${el.sarlavha}`}
                   >
                     Saqlab qo‘yish
                   </button>
@@ -176,15 +179,18 @@ const qavatManzil = yol(`/uz/${qavat}/`);
 </BolimQobiq>
 
 <script>
+  import { kutubxonaSaqlashHolati } from '../lib/kutubxona';
+
   const ildiz = document.querySelector<HTMLElement>('[data-kt-kalit]');
   if (ildiz) {
     const kalit = ildiz.dataset.ktKalit!;
-    const qidiruv = ildiz.querySelector<HTMLInputElement>('[data-kt-qidiruv]');
+    const qidiruv = ildiz.querySelector<HTMLInputElement>('input[data-kt-qidiruv]');
     const darajaSelect = ildiz.querySelector<HTMLSelectElement>('[data-kt-daraja]');
-    const bolimTugmalar = Array.from(ildiz.querySelectorAll<HTMLButtonElement>('[data-kt-bolim]'));
+    const bolimTugmalar = Array.from(ildiz.querySelectorAll<HTMLButtonElement>('button[data-kt-bolim]'));
     const saqlanganFiltrTugma = ildiz.querySelector<HTMLButtonElement>('[data-kt-saqlangan-filtr]');
     const saqlanganSon = ildiz.querySelector<HTMLElement>('[data-kt-saqlangan-son]');
     const holatEl = ildiz.querySelector<HTMLElement>('[data-kt-holat]');
+    const saqlashHolatEl = ildiz.querySelector<HTMLElement>('[data-kt-saqlash-holat]');
     const boshEl = ildiz.querySelector<HTMLElement>('[data-kt-bosh]');
     const tozalaTugma = ildiz.querySelector<HTMLButtonElement>('[data-kt-tozala]');
     const kartalar = Array.from(ildiz.querySelectorAll<HTMLLIElement>('.kt-karta'));
@@ -192,23 +198,17 @@ const qavatManzil = yol(`/uz/${qavat}/`);
     let tanlanganBolim = 'hammasi';
     let faqatSaqlangan = false;
 
-    const oqi = (): string[] => {
-      try {
-        const raw = localStorage.getItem(kalit);
-        if (!raw) return [];
-        const p = JSON.parse(raw);
-        return Array.isArray(p) ? p.filter((x) => typeof x === 'string') : [];
-      } catch {
-        return [];
-      }
-    };
+    const ombor = kutubxonaSaqlashHolati(
+      kalit, kartalar.flatMap((karta) => karta.dataset.ktId ? [karta.dataset.ktId] : []),
+      () => localStorage,
+    );
+    let { saqlanganlar, faqatSeans } = ombor.holat();
 
-    let saqlanganlar = new Set<string>(oqi());
-
-    const yoz = () => {
-      try {
-        localStorage.setItem(kalit, JSON.stringify([...saqlanganlar]));
-      } catch {}
+    const saqlashHolatiniKorsat = (xabar = '') => {
+      if (!saqlashHolatEl) return;
+      const ogoh = faqatSeans ? 'Brauzerga yozib bo‘lmadi. Saqlanganlar faqat shu tabda qoladi.' : '';
+      const matn = [xabar, ogoh].filter(Boolean).join(' ');
+      if (saqlashHolatEl.textContent !== matn) saqlashHolatEl.textContent = matn;
     };
 
     const saqlashTugmalariniYangila = () => {
@@ -219,7 +219,9 @@ const qavatManzil = yol(`/uz/${qavat}/`);
         if (!id || !tugma) continue;
         const bor = saqlanganlar.has(id);
         tugma.setAttribute('aria-pressed', bor ? 'true' : 'false');
-        tugma.textContent = bor ? 'Saqlangan' : 'Saqlab qo‘yish';
+        const matn = bor ? (faqatSeans ? 'Saqlangan (shu tabda)' : 'Saqlangan') : 'Saqlab qo‘yish';
+        tugma.textContent = matn;
+        tugma.setAttribute('aria-label', `${matn}: ${tugma.dataset.ktSarlavha ?? ''}`);
       }
     };
 
@@ -227,6 +229,8 @@ const qavatManzil = yol(`/uz/${qavat}/`);
       const q = (qidiruv?.value ?? '').trim().toLowerCase();
       const daraja = darajaSelect?.value ?? 'hammasi';
       let korindi = 0;
+      const fokus = document.activeElement;
+      const fokusKarta = kartalar.find((karta) => karta.contains(fokus));
 
       for (const karta of kartalar) {
         const id = karta.dataset.ktId ?? '';
@@ -244,8 +248,19 @@ const qavatManzil = yol(`/uz/${qavat}/`);
         if (korsat) korindi++;
       }
 
-      if (holatEl) holatEl.textContent = `Ko‘rsatilmoqda: ${korindi} ta material`;
+      const natija = `Ko‘rsatilmoqda: ${korindi} ta material`;
+      if (holatEl && holatEl.textContent !== natija) holatEl.textContent = natija;
       if (boshEl) boshEl.hidden = korindi > 0;
+
+      // Saqlanganlar filtridan olib tashlangan karta klaviatura fokusini yo'qotmasin.
+      if (fokusKarta?.hidden) {
+        const i = kartalar.indexOf(fokusKarta);
+        const yaqin = kartalar.slice(i + 1).find((karta) => !karta.hidden)
+          ?? kartalar.slice(0, i).reverse().find((karta) => !karta.hidden);
+        const tugma = yaqin?.querySelector<HTMLButtonElement>('[data-kt-saqla]');
+        (tugma ?? (faqatSaqlangan ? saqlanganFiltrTugma : qidiruv))?.focus();
+      }
+
     };
 
     qidiruv?.addEventListener('input', yangila);
@@ -275,10 +290,9 @@ const qavatManzil = yol(`/uz/${qavat}/`);
       tugma?.addEventListener('click', () => {
         const id = tugma.dataset.ktSaqla;
         if (!id) return;
-        if (saqlanganlar.has(id)) saqlanganlar.delete(id);
-        else saqlanganlar.add(id);
-        yoz();
+        ({ saqlanganlar, faqatSeans } = ombor.almashtir(id));
         saqlashTugmalariniYangila();
+        saqlashHolatiniKorsat(saqlanganlar.has(id) ? 'Material ro‘yxatga qo‘shildi.' : 'Material ro‘yxatdan olindi.');
         if (faqatSaqlangan) yangila();
       });
     }
@@ -296,9 +310,23 @@ const qavatManzil = yol(`/uz/${qavat}/`);
       saqlanganFiltrTugma?.classList.remove('faol');
       saqlanganFiltrTugma?.setAttribute('aria-pressed', 'false');
       yangila();
+      qidiruv?.focus();
     });
 
+    const boshqaTabniYangila = () => {
+      if (faqatSeans) return;
+      ombor.yangila();
+      ({ saqlanganlar, faqatSeans } = ombor.holat());
+      saqlashTugmalariniYangila();
+      saqlashHolatiniKorsat();
+      yangila();
+    };
+    window.addEventListener('storage', (event) => {
+      if (event.key === kalit || event.key === null) boshqaTabniYangila();
+    });
+    window.addEventListener('pageshow', boshqaTabniYangila);
     saqlashTugmalariniYangila();
+    saqlashHolatiniKorsat();
     yangila();
   }
 </script>

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   filtrlaElementlar,
   kutubxonaKalit,
+  kutubxonaSaqlashHolati,
   saqlashniAlmashtir,
   saqlashniOqi,
   type KutubxonaElement,
@@ -81,4 +82,57 @@ test('barcha qavat kutubxonalarida id noyob va majburiy maydonlar to‘liq', () 
       else assert.ok(el.havola.startsWith('/uz/'), `${el.id} ichki havola /uz/ bilan boshlanishi kerak`);
     }
   }
+});
+
+
+test('saqlanganlar faqat mavjud katalog IDlarini sanaydi; begona IDni yo‘qotmaydi', () => {
+  let raw = '["a1", "a1", "kelajak", 5, ""]';
+  const yozuv = { getItem: () => raw, setItem: (_k: string, v: string) => { raw = v; } };
+  const s = kutubxonaSaqlashHolati('namuna', ['a1', 'a2'], () => yozuv);
+  assert.deepEqual([...s.holat().saqlanganlar], ['a1']);
+  assert.deepEqual([...s.almashtir('a2').saqlanganlar], ['a1', 'a2']);
+  assert.deepEqual(JSON.parse(raw), ['a1', 'kelajak', 'a2']);
+  assert.deepEqual([...s.almashtir('noma’lum').saqlanganlar], ['a1', 'a2']);
+});
+
+test('bloklangan o‘qish saqlanganlarni faqat shu tabda saqlaydi', () => {
+  let tries = 0;
+  const s = kutubxonaSaqlashHolati('namuna', ['a1', 'a2'], () => {
+    tries++;
+    throw Error('storage denied');
+  });
+  assert.equal(s.holat().faqatSeans, true);
+  assert.deepEqual([...s.almashtir('a1').saqlanganlar], ['a1']);
+  s.yangila();
+  assert.deepEqual([...s.holat().saqlanganlar], ['a1']);
+  assert.equal(tries, 1);
+});
+
+test('quota xatosida o‘qilgan material va yangi holat saqlanadi, keyin qayta yozilmaydi', () => {
+  let raw = '["a1"]';
+  let yozish = 0;
+  const yozuv = {
+    getItem: () => raw,
+    setItem: () => { yozish++; throw Error('quota'); },
+  };
+  const s = kutubxonaSaqlashHolati('namuna', ['a1', 'a2'], () => yozuv);
+  assert.equal(s.holat().faqatSeans, false);
+  assert.deepEqual([...s.almashtir('a2').saqlanganlar], ['a1', 'a2']);
+  assert.equal(s.holat().faqatSeans, true);
+  raw = '[]';
+  s.yangila();
+  assert.deepEqual([...s.almashtir('a1').saqlanganlar], ['a2']);
+  assert.equal(yozish, 1);
+});
+
+test('boshqa tabdagi yangilanish yo‘qolmaydi va yangila orqali ko‘rinadi', () => {
+  let raw = '[]';
+  const yozuv = { getItem: () => raw, setItem: (_k: string, v: string) => { raw = v; } };
+  const a = kutubxonaSaqlashHolati('namuna', ['a1', 'a2'], () => yozuv);
+  const b = kutubxonaSaqlashHolati('namuna', ['a1', 'a2'], () => yozuv);
+  a.almashtir('a1');
+  b.almashtir('a2');
+  a.yangila();
+  assert.deepEqual([...a.holat().saqlanganlar], ['a1', 'a2']);
+  assert.deepEqual(JSON.parse(raw), ['a1', 'a2']);
 });
