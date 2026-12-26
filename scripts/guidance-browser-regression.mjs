@@ -9,7 +9,8 @@ const BLUEBOOK='/uz/sat/qollanma/qayerdan-boshlash/';
 const TASK1='/uz/ielts/writing/';
 const TASK1_OTHER=Object.freeze(['/uz/ielts/listening/','/uz/ielts/reading/','/uz/ielts/speaking/']);
 const PORTFOLIO='/uz/loyiha-portfeli/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO]);
+const READING='/uz/ielts/qollanma/reading/';
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -61,10 +62,10 @@ async function ravon(page){
 }
 async function sat(page){
  const all=page.locator('section.rw-examples > details.rw-example');
- assert.equal(await all.count(),3,'three independent original examples');
+ assert.equal(await all.count(),4,'four independent original examples');
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
- assert.equal(await page.locator('#rw-examples-h').innerText(),'Three skills: practise the reasoning');
- const details=all.last(),summary=await nativeSummary(details,'Command of Evidence: compare changes, not just totals');
+ assert.equal(await page.locator('#rw-examples-h').innerText(),'Four skills: practise the reasoning');
+ const details=all.nth(2),summary=await nativeSummary(details,'Command of Evidence: compare changes, not just totals');
  const reasoning=details.locator(':scope > details.rw-reasoning');
  assert.equal(await reasoning.count(),1);
  assert.equal(await reasoning.isVisible(),false,'reasoning hidden until outer opens');
@@ -72,6 +73,7 @@ async function sat(page){
  const inner=await nativeSummary(reasoning,'Show reasoning');
  assert.equal(await all.nth(0).evaluate(el=>el.open),false);
  assert.equal(await all.nth(1).evaluate(el=>el.open),false);
+ assert.equal(await all.nth(3).evaluate(el=>el.open),false);
  await toggle(reasoning,inner,'Space',true);
  const explanation=reasoning.locator(':scope > p').first();
  assert.equal(await explanation.isVisible(),true);
@@ -82,6 +84,34 @@ async function sat(page){
  assert.equal(await explanation.isVisible(),false);
  await toggle(details,summary,'Space',false);
  assert.equal(await reasoning.isVisible(),false);
+ const fourth=all.nth(3),fourthSummary=await nativeSummary(fourth,'Text Structure and Purpose: the job of a sentence');
+ const fourthReasoning=fourth.locator(':scope > details.rw-reasoning');
+ assert.equal(await fourthReasoning.count(),1);
+ assert.equal(await fourthReasoning.evaluate(el=>el.open),false);
+ assert.equal(await fourthReasoning.isVisible(),false);
+ await toggle(fourth,fourthSummary,'Enter',true);
+ for(let index=0;index<3;index++)assert.equal(await all.nth(index).evaluate(el=>el.open),false);
+ const target=fourth.locator(':scope > p > strong');
+ assert.equal(await target.count(),1);
+ assert.equal(await target.isVisible(),true);
+ assert.equal(await target.innerText(),'Visitors often struggled to compare maps of the same neighbourhood from different decades.');
+ assert.match(await fourth.locator(':scope > p').nth(1).innerText(),/What job does the sentence beginning “Visitors often struggled” do in the passage as a whole\?/);
+ const official=fourth.locator(':scope > p.kichik.ikkinchi > a[href="https://satsuite.collegeboard.org/k12-educators/about/alignment/reading"]');
+ assert.equal(await official.count(),1);
+ assert.equal(await official.isVisible(),true);
+ assert.equal(await official.innerText(),'College Board Reading and Writing specifications');
+ const fourthInner=await nativeSummary(fourthReasoning,'Show reasoning');
+ const fourthAnswer=fourthReasoning.locator(':scope > p');
+ assert.equal(await fourthAnswer.count(),1);
+ assert.equal(await fourthAnswer.isVisible(),false);
+ await toggle(fourthReasoning,fourthInner,'Space',true);
+ assert.equal(await fourthAnswer.isVisible(),true);
+ assert.equal(await fourthAnswer.innerText(),'It identifies the problem that motivates the change described in the final sentence. The sentence says visitors had difficulty comparing maps, but its role is to explain why the display was reorganised. It does not show that the new arrangement has already worked, since the text gives no result after the change.');
+ await noOverflow(page);
+ await toggle(fourthReasoning,fourthInner,'Enter',false);
+ assert.equal(await fourthAnswer.isVisible(),false);
+ await toggle(fourth,fourthSummary,'Space',false);
+ assert.equal(await fourthReasoning.isVisible(),false);
 }
 async function ielts(page){
  const details=page.locator('#turlar details.reja-namuna');
@@ -168,6 +198,38 @@ async function portfolio(page){
  assert.equal(await reasoning.isVisible(),false);
  for(const stage of await stages.all())assert.equal(await stage.isVisible(),false);
 }
+async function reading(page){
+ const wrapper=page.locator('#skim > div.kul:has(details.skim-namuna)');
+ assert.equal(await wrapper.count(),1);
+ const label=wrapper.locator(':scope > p.ustki-yorliq');
+ assert.equal(await label.count(),1);
+ assert.equal(await label.isVisible(),true);
+ assert.equal(await label.textContent(),'Original Tayanch reading example · not scored');
+ assert.equal(await label.innerText(),'ORIGINAL TAYANCH READING EXAMPLE · NOT SCORED');
+ assert.equal(await wrapper.locator(':scope > h3').innerText(),'Specific information or main idea?');
+ const passages=wrapper.locator(':scope > p[lang="en"]');
+ assert.equal(await passages.count(),2);
+ for(const passage of await passages.all())assert.equal(await passage.isVisible(),true);
+ assert.match(await passages.nth(0).innerText(),/^Paragraph A\. In July, volunteers measured temperatures/);
+ assert.match(await passages.nth(1).innerText(),/^Paragraph B\. Residents planted flowers/);
+ assert.equal(await wrapper.locator(':scope > p.ikkinchi-m').innerText(),'Which paragraph mentions the month when temperatures were measured? What heading would describe paragraph A as a whole?');
+ const details=wrapper.locator(':scope > details.skim-namuna');
+ const summary=await nativeSummary(details,'Reveal the detail and the heading');
+ const rows=details.locator(':scope > p');
+ assert.equal(await rows.count(),2);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const source=wrapper.locator(':scope > p.izoh-m > a[href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading"]');
+ assert.equal(await source.count(),1);
+ assert.equal(await source.isVisible(),true);
+ assert.equal(await source.innerText(),'the official IELTS explanation of question types');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await rows.nth(0).innerText(),'Matching information: A. The words “In July” identify the particular detail.');
+ assert.equal(await rows.nth(1).innerText(),'Matching headings: Studying shade to improve a walking route. This covers both the measurements and their purpose; “July” alone would be too narrow.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+}
 async function bluebook(page){
  const text=page.locator('[data-matn="diagnostika"] > p:first-child');
  assert.equal(await text.count(),1);
@@ -192,6 +254,7 @@ async function visit(page,base,route){
  else if(route===TASK1)await task1(page,true);
  else if(TASK1_OTHER.includes(route))await task1(page,false);
  else if(route===PORTFOLIO)await portfolio(page);
+ else if(route===READING)await reading(page);
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
  const counts=await page.evaluate(()=>globalThis.__guidanceQA);
