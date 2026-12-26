@@ -83,7 +83,11 @@ async function sat(page){
 async function ielts(page){
  const details=page.locator('#turlar details.reja-namuna');
  const summary=await nativeSummary(details,'Reveal one possible plan');
- assert.match(await page.locator('#turlar').innerText(),/Original Tayanch planning example · not scored/);
+ const label=page.locator('#turlar > .kul > p.ustki-yorliq');
+ assert.equal(await label.count(),1);
+ assert.equal(await label.isVisible(),true);
+ assert.equal(await label.textContent(),'Original Tayanch planning example · not scored');
+ assert.equal(await label.innerText(),'ORIGINAL TAYANCH PLANNING EXAMPLE · NOT SCORED');
  const rows=details.locator(':scope > ul > li');
  assert.equal(await rows.count(),3);
  assert.equal(await rows.first().isVisible(),false);
