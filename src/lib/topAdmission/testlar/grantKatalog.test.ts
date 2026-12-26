@@ -5,7 +5,7 @@ import type { Fakt } from '../fakt.ts';
 import {
   BOSH_HOLAT, almashtir, deadlineSanasi, filtrBormi, filtrdanOtadimi, grantKorinadimi, grantXulosasi, holatniOqi,
   holatniYoz, ichkiSahifa, muddatHolati, saralash, toliqQoplaydimi, type GrantKirish,
-  umumiyManba, qolganKunBelgisi, SHOSHILINCH_KUN, GRANT_SAQLASH_KALIT,
+  katalogGuruh, katalogSaralash, umumiyManba, qolganKunBelgisi, SHOSHILINCH_KUN, GRANT_SAQLASH_KALIT,
 } from '../grantKatalog.ts';
 import { shortlistAlmashtir, shortlistTozala } from '../universitetMoslik.ts';
 
@@ -125,4 +125,27 @@ test('saqlangan grantlar: kalit va ro\'yxat shakli universitet shortlisti bilan 
   assert.deepEqual(r, [{ id: 'ikkinchi-grant' }, { id: 'soxta-grant' }]);
   assert.deepEqual(shortlistAlmashtir(r, 'soxta-grant'), [{ id: 'ikkinchi-grant' }]);
   assert.deepEqual(shortlistTozala([{ id: 'a' }, { id: 'a' }, { id: 'Yomon Slug' }, 5, null]), [{ id: 'a' }]);
+});
+
+test("alohida kuzatuv: deadline yo'q, qoplash tasdiqlangan; to'liq grant filtriga aralashmaydi", () => {
+  const pending = grant('pending', { deadline: yoq, katalog_kuzatuv: true, toliq_qoplaydi: t(true) });
+  assert.equal(grantKorinadimi(pending), true);
+  assert.equal(grantKorinadimi({ ...pending, nimani_qoplaydi: yoq }), false);
+  const x = grantXulosasi(pending);
+  assert.equal(x.sana, null);
+  assert.equal(x.kuzatuv, true);
+  assert.equal(filtrdanOtadimi(x, { ...BOSH_HOLAT, toliq: true }), false);
+  assert.equal(filtrdanOtadimi(x, { ...BOSH_HOLAT, kuzatuv: true }), true);
+  assert.equal(holatniYoz(holatniOqi('?kuzatuv=1', [])), '?kuzatuv=1');
+});
+test("bakalavr asosiy, PhD va magistratura alohida; har guruhda sana tartibi", () => {
+  const full = grantXulosasi(grant('full', { toliq_qoplaydi: t(true) }));
+  const pending = grantXulosasi(grant('pending', { katalog_kuzatuv: true, deadline: yoq }));
+  const other = grantXulosasi(grant('other'));
+  const phd = grantXulosasi(grant('phd', { daraja: 'phd', toliq_qoplaydi: t(true), deadline: t('2026-12-01') }));
+  assert.deepEqual(katalogSaralash([other, phd, pending, full], BUGUN).map(a=>a.slug), ['full','pending','other','phd']);
+  assert.equal(katalogGuruh(phd), 3);
+  assert.equal(filtrdanOtadimi(phd, { ...BOSH_HOLAT, darajalar: ['bakalavr'] }), false);
+  assert.equal(filtrdanOtadimi(phd, { ...BOSH_HOLAT, darajalar: ['phd'] }), true);
+  assert.equal(holatniYoz(holatniOqi('?dr=phd', [])), '?dr=phd');
 });

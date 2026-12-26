@@ -107,7 +107,7 @@ test('foundation va to\'liq ehtiyoj izohi faqat tasdiqlangan faktdan', () => {
 });
 
 test("deadline o'tgan: matn va hisob (faqat tasdiqlangan sana)", () => {
-  assert.equal(MUDDAT_OTGAN_MATNI, "Bu yilgi muddat o'tgan, keyingisi hali e'lon qilinmagan");
+  assert.equal(MUDDAT_OTGAN_MATNI, "Ko'rsatilgan muddat o'tgan; keyingi sikl yoki bosqichni tekshiring");
   assert.equal(muddatHolati(deadlineSanasi(t('2026-01-15')), '2026-11-20'), 'otgan');
   assert.equal(muddatHolati(deadlineSanasi(t('2026-11-20')), '2026-11-20'), 'kelajak');
   assert.equal(muddatHolati(deadlineSanasi(q('2026-01-15')), '2026-11-20'), 'nomalum');

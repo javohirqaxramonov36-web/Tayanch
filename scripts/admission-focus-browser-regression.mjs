@@ -1,0 +1,148 @@
+// Hosted checklist focus regression: synthetic local-only application, no account or real records.
+import assert from 'node:assert/strict';
+const WIDTHS=[390,1280],TIMEOUT=8000,LIMIT=20000,CLOSE_LIMIT=3000;
+export const ADMISSION_FOCUS_ROUTE='/uz/top-admission/admission-tracker/';
+export const ADMISSION_FOCUS_EXPECTED_CHECKS=WIDTHS.length;
+const KEY='tayanch:admission-tracker:v1',META='tayanch:sat-sinxron-vaqt',ID='qa-focus-only';
+const RECORD={id:ID,programId:'',name:'QA checklist example',country:'',deadline:'',manualDate:true,source:'',stage:'Researching',priority:'Normal',notes:'',tasks:[
+ {id:'qa-a',group:'Research',title:'QA first',done:false,completed:''},
+ {id:'qa-b',group:'Research',title:'QA middle',done:true,completed:'2025-01-01'},
+ {id:'qa-c',group:'Documents',title:'QA next group',done:false,completed:''},
+ {id:'qa-d',group:'Application',title:'QA last',done:false,completed:''},
+]};
+const REMOVALS=['qa-b','qa-a','qa-d','qa-c'];
+const STATES=[[RECORD]];
+for(const id of REMOVALS){const r=STATES.at(-1)[0];STATES.push([{...r,tasks:r.tasks.filter(t=>t.id!==id)}]);}
+function origin(value){
+ const u=new URL(value);
+ assert(u.protocol==='http:'&&u.hostname==='127.0.0.1'&&u.port&&u.pathname==='/'&&!u.username&&!u.password&&!u.search&&!u.hash&&value===u.origin&&/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}$/.test(value));
+ return u.origin;
+}
+function bounded(promise,ms){
+ let timer;
+ return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>{const e=Error('Admission focus QA deadline');e.code='QA_DEADLINE';reject(e)},ms)})]).finally(()=>clearTimeout(timer));
+}
+async function verifyStore(page,index,failures,seeded){
+ const result=await page.evaluate(({key,meta,expected,id,index})=>{
+  const q=globalThis.__admissionFocusQA;
+  const raw=localStorage.getItem(meta);let stamp=false;
+  if(index===0)stamp=raw===null;
+  else try{const v=JSON.parse(raw);const k=v[key];stamp=Object.keys(v).length===1&&Object.keys(k).length===2&&Object.keys(k.t).length===1&&Number.isSafeInteger(k.t[id])&&k.t[id]>0&&Object.keys(k.o).length===0;}catch{}
+  return {exact:localStorage.getItem(key)===expected,stamp,seeded:q?.seeded,writes:q?.writes,metadata:q?.metadata,failures:q?.failures,denied:q?.denied,mic:q?.mic,media:q?.media};
+ },{key:KEY,meta:META,expected:JSON.stringify(STATES[index]),id:ID,index});
+ assert(result.exact&&result.stamp,'synthetic checklist or metadata mismatch');
+ assert.equal(result.seeded,seeded);
+ assert.equal(result.writes,seeded?index:0);assert.equal(result.metadata,seeded?index:0);
+ assert.equal(result.failures,failures);assert.equal(result.denied+result.mic+result.media,0);
+ return result;
+}
+async function open(page){
+ const card=page.locator('[data-app="qa-focus-only"] .at-card-title');
+ await card.waitFor({state:'visible'});assert.equal(await card.count(),1);await card.press('Enter');
+ const modal=page.locator('[data-dialog][open]');await modal.waitFor({state:'visible'});
+ return modal;
+}
+async function verifyTasks(modal,index){
+ const rows=modal.locator('.at-checklist .at-row'),tasks=STATES[index][0].tasks;
+ assert.equal(await rows.count(),tasks.length);
+ assert.deepEqual(await rows.locator('label span').allTextContents(),tasks.map(t=>t.title));
+ assert.deepEqual(await rows.locator('input[type="checkbox"]').evaluateAll(nodes=>nodes.map(n=>n.checked)),tasks.map(t=>t.done));
+ assert.equal(await modal.locator('.at-progress progress').evaluate(n=>n.value),tasks.length?Math.round(100*tasks.filter(t=>t.done).length/tasks.length):0);
+}
+async function visit(page,base,report){
+ page.setDefaultTimeout(TIMEOUT);page.setDefaultNavigationTimeout(TIMEOUT);
+ const response=await page.goto(base+ADMISSION_FOCUS_ROUTE,{waitUntil:'load'});
+ assert.equal(response?.status(),200);assert.equal(page.url(),base+ADMISSION_FOCUS_ROUTE);
+ const modal=await open(page);
+ await verifyStore(page,0,0,true);await verifyTasks(modal,0);
+ const bad=modal.getByRole('button',{name:'Remove task: QA middle',exact:true});
+ await bad.focus();
+ const before=await modal.locator('.at-checklist input[type="checkbox"]').elementHandles();
+ await bad.press('Enter');await verifyStore(page,0,1,true);await verifyTasks(modal,0);
+ assert.equal(await bad.evaluate(n=>n===document.activeElement),true,'failure leaves focus');
+ assert.equal(await modal.locator('[data-dialog-status]').innerText(),'Could not save in this browser. Your last saved state is unchanged.');
+ assert.equal(await page.evaluate(nodes=>nodes.every(n=>n.isConnected),before),true,'failed save retains nodes');
+ for(const b of before)await b.dispose();
+ for(const [i,removed,target] of [[1,'QA middle','QA next group'],[2,'QA first','QA next group'],[3,'QA last','QA next group'],[4,'QA next group',null]]){
+  const old=await modal.locator('.at-checklist input[type="checkbox"]').elementHandles();
+  const trigger=modal.getByRole('button',{name:'Remove task: '+removed,exact:true});
+  assert.equal(await trigger.count(),1);await trigger.press('Enter');
+  await verifyStore(page,i,1,true);await verifyTasks(modal,i);
+  assert.equal(await trigger.count(),0);
+  assert.equal(await page.evaluate(nodes=>nodes.every(n=>!n.isConnected),old),true,'old checklist nodes detached');
+  for(const b of old)await b.dispose();
+  const focused=target===null?modal.getByLabel('New checklist task',{exact:true}):modal.getByRole('checkbox',{name:target,exact:true});
+  assert.equal(await focused.count(),1);assert.equal(await focused.evaluate(n=>n===document.activeElement),true,'logical non-destructive focus');
+  assert.equal(await modal.locator('[data-dialog-status]').innerText(),'Task removed.');
+ }
+ const result=await verifyStore(page,4,1,true);
+ Object.assign(report,{writes:result.writes,metadata:result.metadata,injectedFailures:result.failures,denied:result.denied,mic:result.mic,media:result.media});
+ const reload=await page.reload({waitUntil:'load'});assert.equal(reload?.status(),200);assert.equal(page.url(),base+ADMISSION_FOCUS_ROUTE);
+ const reopened=await open(page);await verifyTasks(reopened,4);
+ const restored=await verifyStore(page,4,0,false);report.reloadWrites=restored.writes+restored.metadata;report.denied+=restored.denied;report.mic+=restored.mic;report.media+=restored.media;
+}
+export async function admissionFocusBrowserRegression(browser,base){
+ base=origin(base);const reports=[];
+ for(const width of WIDTHS){
+  let context,aborted=false;
+  const report={width,route:ADMISSION_FOCUS_ROUTE,passed:false,fatal:false,failed:null,blockedMutation:0,blockedExternal:0,blockedWebSockets:0,blockedMedia:0,errors:0,writes:null,metadata:null,injectedFailures:null,denied:null,mic:null,media:null,reloadWrites:null};
+  try{
+   await bounded((async()=>{
+    const c=await browser.newContext({viewport:{width,height:900},permissions:[],serviceWorkers:'block'});
+    if(aborted){await c.close();throw Error('Late context discarded');}context=c;
+    await c.route('**/*',async r=>{
+     const req=r.request();if(!['GET','HEAD'].includes(req.method())){report.blockedMutation++;return r.abort();}
+     if(req.resourceType()==='media'){report.blockedMedia++;return r.abort();}
+     if(new URL(req.url()).origin!==base){report.blockedExternal++;return r.abort();}
+     return r.continue();
+    });
+    assert.equal(typeof c.routeWebSocket,'function');
+    await c.routeWebSocket('**/*',async ws=>{report.blockedWebSockets++;await ws.close({code:1008,reason:'Admission focus QA forbids WebSockets'});});
+    await c.addInitScript(({base,route,key,meta,id,states})=>{
+     if(location.origin!==base||location.pathname!==route)return;
+     const q={seeded:false,writes:0,metadata:0,failures:0,denied:0,mic:0,media:0};
+     Object.defineProperty(globalThis,'__admissionFocusQA',{value:q});
+     const proto=Storage.prototype,set=proto.setItem,get=proto.getItem;
+     const allowed=states.map(s=>JSON.stringify(s));
+     const initial=get.call(localStorage,key);
+     const deny=()=>{q.denied++;throw new DOMException('QA write blocked','SecurityError');};
+     if(initial===null){
+      if(get.call(localStorage,meta)!==null)deny();
+      set.call(localStorage,key,allowed[0]);q.seeded=true;
+     }else if(initial!==allowed.at(-1))deny();
+     Object.defineProperty(proto,'setItem',{configurable:true,writable:true,value:function(k,v){
+      if(this!==localStorage||!q.seeded)return deny();
+      if(String(k)===key){
+       const current=get.call(this,key),i=allowed.indexOf(current);
+       if(i<0||i>=allowed.length-1||String(v)!==allowed[i+1]||q.writes!==i||q.metadata!==i)return deny();
+       if(i===0&&q.failures===0){q.failures++;throw new DOMException('QA injected save failure','QuotaExceededError');}
+       const result=set.call(this,k,v);q.writes++;return result;
+      }
+      if(String(k)===meta){
+       if(q.writes!==q.metadata+1||get.call(this,key)!==allowed[q.writes])return deny();
+       let stamp;try{const j=JSON.parse(String(v)),r=j[key];stamp=Object.keys(j).length===1&&Object.keys(r).length===2&&Object.keys(r.t).length===1&&Number.isSafeInteger(r.t[id])&&r.t[id]>0&&Object.keys(r.o).length===0;}catch{}
+       if(!stamp)return deny();
+       const result=set.call(this,k,v);q.metadata++;return result;
+      }
+      return deny();
+     }});
+     Object.defineProperty(proto,'removeItem',{configurable:true,writable:true,value:deny});
+     Object.defineProperty(proto,'clear',{configurable:true,writable:true,value:deny});
+     const media=navigator.mediaDevices;
+     if(typeof media?.getUserMedia==='function')Object.defineProperty(media,'getUserMedia',{configurable:true,value:async()=>{q.mic++;throw new DOMException('QA microphone blocked','NotAllowedError');}});
+     Object.defineProperty(HTMLMediaElement.prototype,'play',{configurable:true,writable:true,value:function(){q.media++;return Promise.reject(new DOMException('QA playback blocked','NotAllowedError'));}});
+    },{base,route:ADMISSION_FOCUS_ROUTE,key:KEY,meta:META,id:ID,states:STATES});
+    const p=await c.newPage();p.on('pageerror',()=>report.errors++);
+    await visit(p,base,report);
+    assert.equal(report.blockedMutation+report.blockedExternal+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
+   })(),LIMIT);
+   report.passed=true;
+  }catch(e){report.failed=String(e?.code==='QA_DEADLINE'?'deadline':e?.message??e).slice(0,300);report.fatal=e?.code==='QA_DEADLINE';}
+  finally{
+   aborted=true;
+   if(context)try{await bounded(context.close(),CLOSE_LIMIT);}catch{report.fatal=true;report.passed=false;report.failed='Uncertain context cleanup';}
+  }
+  reports.push(report);if(report.fatal)return {expected:ADMISSION_FOCUS_EXPECTED_CHECKS,passed:reports.filter(r=>r.passed).length,reports};
+ }
+ return {expected:ADMISSION_FOCUS_EXPECTED_CHECKS,passed:reports.filter(r=>r.passed).length,reports};
+}

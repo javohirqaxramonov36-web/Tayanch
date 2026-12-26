@@ -226,6 +226,7 @@ const xatoIkonka = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 
           <button type="button" data-f="rw" aria-pressed="false">Reading &amp; Writing</button>
           <button type="button" data-f="math" aria-pressed="false">Math</button>
         </div>
+        <p class="kichik ikkinchi">Practice links open the Tayanch question bank with the skill selected. They do not reproduce official test questions or mark mistakes as resolved.</p>
         <ol class="stat-royxat" id="stat-royxat"></ol>
       </div>
     </section>
@@ -279,12 +280,13 @@ const xatoIkonka = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 
 <script>
   import {
     KALIT_RASMIY_TESTLAR, BOLIM_NOMI, TUR_NOMI, sababNomi, sanaMatn, jami, xronologik, urinishlar,
-    testniTekshir, xatoniTekshir, omborniTozala, konikmaStatistikasi, testlarCsv, xatolarCsv, chizmaHisobla, yangiId,
+    testniTekshir, xatoniTekshir, omborniTozala, konikmaStatistikasi, rasmiyXatoMashqRef, testlarCsv, xatolarCsv, chizmaHisobla, yangiId,
     sigadimi, HAJM_XABARI, type Ombor, type RasmiyTest, type RasmiyXato, type TestMaydon, type XatoMaydon,
   } from '../../../../../lib/sat/rasmiyTestlar';
   import { savolTaksonomiya, type SavolBolim } from '../../../../../data/satTaksonomiya';
   import { oqi, yoz, bugun } from '../../../../../lib/darsSaqlash';
   import { holatOchir } from '../../../../../lib/holat';
+  import { yol } from '../../../../../lib/yol';
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, sinf?: string, matn?: string) => {
@@ -537,13 +539,15 @@ const xatoIkonka = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 
     // Testlar ro'yxati
     $('testlar-bosh').hidden = bor;
     const ul = $('testlar'); ul.replaceChildren();
+    const xatolarSoni = new Map<string, number>();
+    for (const x of ombor.xatolar) xatolarSoni.set(x.testId, (xatolarSoni.get(x.testId) ?? 0) + 1);
     [...tartib].reverse().forEach((t) => {
       const li = el('li', 'qator');
       const ich = el('div', 'q-ich');
       const bosh = el('p', 'q-bosh');
       bosh.append(el('span', 'pill', t.turi === 'real' ? `Real SAT · attempt ${u.get(t.id)}` : TUR_NOMI.practice), el('span', 'q-nom', t.nomi));
       ich.append(bosh);
-      const xSoni = ombor.xatolar.filter((x) => x.testId === t.id).length;
+      const xSoni = xatolarSoni.get(t.id) ?? 0;
       ich.append(el('p', 'kichik ikkinchi', [sanaMatn(t.sana), t.daqiqa ? `${t.daqiqa} min` : '', `${xSoni} ${xSoni === 1 ? 'mistake' : 'mistakes'} logged`].filter(Boolean).join(' · ')));
       ich.append(el('p', 'q-bal', `Total ${jami(t)} · R&W ${t.rw} · Math ${t.math}`));
       if (t.izoh) ich.append(el('p', 'q-izoh', t.izoh));
@@ -654,7 +658,14 @@ const xatoIkonka = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 
       const pr = el('div', 'progress'); pr.setAttribute('aria-hidden', 'true');
       const ich = el('span'); ich.style.width = `${(q.jami / maks) * 100}%`;
       const ochiq = el('span', 'ochiq'); ochiq.style.width = `${(q.halQilinmagan / maks) * 100}%`;
-      pr.append(ich, ochiq); li.append(pr); ol.append(li);
+      pr.append(ich, ochiq); li.append(pr);
+      const ref = rasmiyXatoMashqRef(q);
+      if (ref) {
+        const a = el('a', 'kichik s-mashq', `Practice ${q.konikma} in Tayanch`);
+        a.href = yol(ref);
+        li.append(a);
+      }
+      ol.append(li);
     });
   }
   document.querySelectorAll<HTMLButtonElement>('#s-filtr button').forEach((b) => b.addEventListener('click', () => { sFiltr = b.dataset.f as typeof sFiltr; statChiz(); }));
@@ -890,6 +901,7 @@ const xatoIkonka = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 
   .tracker .stat-royxat li { display: flex; flex-direction: column; gap: var(--space-1); }
   .tracker .stat-royxat p { margin: 0; }
   .tracker .s-bosh { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+  .tracker .s-mashq { align-self: flex-start; overflow-wrap: anywhere; }
   .tracker .s-nom { font-weight: var(--font-weight-extrabold); }
   .tracker .s-son { font-size: var(--text-small-size); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
   .tracker .progress { position: relative; height: 8px; border-radius: var(--radius-full); background: var(--color-sat-line); overflow: hidden; margin-top: var(--space-1); }

@@ -1,0 +1,22 @@
+---
+import '../styles/tokens.css';
+import '@fontsource-variable/onest';
+import './demo.css';
+import markup from './demo-markup.html?raw';
+---
+<!doctype html>
+<html lang="uz" data-theme="dark" data-mavzu="qorongi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="description" content="Tayanch ichki, sun’iy Community namoyishi; haqiqiy foydalanuvchi va backend yo‘q." />
+    <title>Tayanch Community • Ichki demo</title>
+  </head>
+  <body>
+    <Fragment set:html={markup} />
+    <script>
+      import './demo.js';
+    </script>
+  </body>
+</html>

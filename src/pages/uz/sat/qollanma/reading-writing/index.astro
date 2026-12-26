@@ -135,6 +135,57 @@ const sabablar = [
       ))}
     </div>
 
+    <section class="bolak rw-examples" aria-labelledby="rw-examples-h">
+      <h2 id="rw-examples-h">Four skills: practise the reasoning</h2>
+      <p>Try these original Tayanch examples before revealing the explanations. The scenarios are fictional, and they are not official SAT questions.</p>
+      <details class="rw-example">
+        <summary>Cross-Text Connections: agreement with a qualification</summary>
+        <p><b>Text A:</b> In a small city trial, planted roofs retained more rainfall than bare roofs. The researchers recommend using planted roofs to reduce runoff.</p>
+        <p><b>Text B:</b> Planted roofs can retain rainfall, but their performance depends on plant health. Maintenance during dry periods is important.</p>
+        <p><b>Try:</b> In your own words, explain where these texts agree and what Text B adds.</p>
+        <details class="rw-reasoning">
+          <summary>Show reasoning</summary>
+          <p>Both texts support the idea that planted roofs can retain rainfall. Text B adds a condition: performance depends on plant health, and maintenance matters in dry periods. A qualification is not the same as rejecting a claim. Do not infer that Text B opposes planted roofs.</p>
+        </details>
+      </details>
+      <details class="rw-example">
+        <summary>Rhetorical Synthesis: write for a specific goal</summary>
+        <ul>
+          <li>Model A has a timber deck that needs periodic protective coating.</li>
+          <li>Model B has a concrete deck that needs periodic crack inspection.</li>
+          <li>Both models span eight metres.</li>
+        </ul>
+        <p><b>Try:</b> Write one sentence comparing the two models' maintenance needs. Decide which notes matter to this goal before drafting.</p>
+        <details class="rw-reasoning">
+          <summary>Show reasoning</summary>
+          <p>One possible sentence: Model A requires periodic protective coating of its timber deck, whereas Model B requires periodic inspection of its concrete deck for cracks. The shared span is irrelevant to this particular comparison. The notes do not establish that either model is cheaper or easier to maintain.</p>
+        </details>
+      </details>
+      <details class="rw-example">
+        <summary>Command of Evidence: compare changes, not just totals</summary>
+        <p><b>Fictional data:</b> Library visits during the same one-hour period on a weekday and on Saturday. Each value is a number of visits.</p>
+        <ul>
+          <li>Branch A: weekday 24 visits; Saturday 36 visits.</li>
+          <li>Branch B: weekday 38 visits; Saturday 45 visits.</li>
+        </ul>
+        <p><b>Try:</b> A local team claims that Branch A had the larger increase in visits. Which numbers support this claim? Compare the change for each branch, not just the Saturday totals.</p>
+        <details class="rw-reasoning">
+          <summary>Show reasoning</summary>
+          <p>Branch A increased by 36 − 24 = 12 visits. Branch B increased by 45 − 38 = 7 visits. The increase for A is larger. Branch B did have more Saturday visits (45 versus 36), but that does not answer the claim about the change. These two observations do not show why the counts changed or whether this pattern is typical.</p>
+        </details>
+      </details>
+      <details class="rw-example">
+        <summary>Text Structure and Purpose: the job of a sentence</summary>
+        <p><b>Text:</b> The museum initially displayed its historical maps in chronological order. <strong>Visitors often struggled to compare maps of the same neighbourhood from different decades.</strong> The curators therefore reorganised the display by neighbourhood, placing older and newer maps side by side.</p>
+        <p><b>Try:</b> What job does the sentence beginning “Visitors often struggled” do in the passage as a whole?</p>
+        <details class="rw-reasoning">
+          <summary>Show reasoning</summary>
+          <p>It identifies the problem that motivates the change described in the final sentence. The sentence says visitors had difficulty comparing maps, but its role is to explain why the display was reorganised. It does not show that the new arrangement has already worked, since the text gives no result after the change.</p>
+        </details>
+        <p class="kichik ikkinchi">Skill name: <a href="https://satsuite.collegeboard.org/k12-educators/about/alignment/reading" rel="noopener">College Board Reading and Writing specifications</a>.</p>
+      </details>
+    </section>
+
     <section class="bolak" aria-labelledby="xato-h">
       <h2 id="xato-h">After a mistake</h2>
       <p>A wrong answer is useful if you know why it happened. For each one, write down its domain and pick the reason that fits best:</p>
@@ -190,6 +241,12 @@ const sabablar = [
   .tavsiya { font-weight: var(--font-weight-bold); font-size: var(--text-caption-size); margin-left: var(--space-2); white-space: nowrap; }
   .qadamlar { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: var(--space-2); }
   .havolalar { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+
+  .rw-example, .rw-reasoning { border: 1px solid var(--color-sat-text-muted); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+  .rw-example summary, .rw-reasoning summary { cursor: pointer; font-weight: var(--font-weight-bold); min-height: 44px; padding-block: var(--space-3); }
+  .rw-example p, .rw-example ul, .rw-reasoning { margin-top: var(--space-3); }
+  .rw-example ul { padding-left: 1.2em; }
+  .rw-example summary:focus-visible, .rw-reasoning summary:focus-visible { outline: 2px solid var(--color-sat-blue-text); outline-offset: 3px; }
 
   @media (max-width: 900px) {
     .domenlar { grid-template-columns: 1fr; }

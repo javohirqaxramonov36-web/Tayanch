@@ -9,6 +9,17 @@ IELTS Pro tasdiqlangan to‘lovdan keyin 30 kunga darslar, mashqlar, mocklar va 
 3. `xususiy/` tarkibini `ielts-xususiy-kontent` yopiq Storage bucketiga **aynan shu obyekt yo‘llari bilan** yuklang. `ielts-kontent` Edge Function’ini joylang. Funksiya JWT bilan `ielts_pro_status` ni faqat joriy foydalanuvchi nomidan tekshiradi. Uzoq yashovchi imzolangan havola berilmaydi. Xususiy paketni Pages yoki GitHub Release’ga yuklamang.
 4. Shu builddagi `ochiq/` ni sinov saytiga joylang. Mehmon, obunasiz hisob, muddati tugagan obuna va faol Pro bilan tekshiring. Alohida HTML, JSON va audio havolalarini ham tekshiring. Audio davomida oraliq so‘rovlar javobi `206` bo‘lishi kerak. Shuningdek kirish, to‘lovga o‘tish va qaytish, sessiya muddati, klaviatura, telefon va ikkala mavzuni tekshiring.
 
+## Mahalliy tekshiruv
+
+```sh
+PUBLIC_SUPABASE_URL=http://127.0.0.1:47835 PUBLIC_SUPABASE_ANON_KEY=local-test-only \
+  python3 scripts/ielts-pulli-build.py /tmp/ielts-pro-brauzer
+node scripts/ielts-pulli-brauzer-test.mjs /tmp/ielts-pro-brauzer
+deno test --no-lock --node-modules-dir=none supabase/functions/tests/ielts_kontent_test.ts
+```
+
+Brauzer sinovi mahalliy serverda mehmon, obunasiz, muddati tugagan va faol Pro holatlarini tekshiradi. Unda jonli hisob ishlatilmaydi. Oddiy Pages buildida yopiq paket avtomatik yoqilmaydi.
+
 ## Jonli nashrdan oldin
 
 - Oferta va qaytarish sahifalarini tasdiqlash, inPAY sinovida to‘lovdan obuna faollashuvigacha bo‘lgan oqimni o‘tkazish kerak.

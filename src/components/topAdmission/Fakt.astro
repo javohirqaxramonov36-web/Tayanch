@@ -27,7 +27,7 @@ const qiymat = korinadi && fakt ? (format ? format(fakt.qiymat) : faktQiymatMatn
     {(!metasiz || eskirgan) && (
       <span class="fakt-meta">
         {!metasiz && <a href={fakt.source_url} rel="noopener">Manba</a>}
-        {!metasiz && <span>tekshirilgan <time datetime={fakt.tekshirilgan_sana}>{sanaMatni(fakt.tekshirilgan_sana)}</time></span>}
+        {!metasiz && <time datetime={fakt.tekshirilgan_sana}>tekshirilgan {sanaMatni(fakt.tekshirilgan_sana)}</time>}
         {eskirgan && <span class="fakt-belgi">qayta tekshirilmoqda</span>}
       </span>
     )}

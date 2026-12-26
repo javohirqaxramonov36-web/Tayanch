@@ -5,20 +5,22 @@
   "davlat": "aqsh",
   "daraja": "magistr",
   "nimani_qoplaydi": {
-    "qiymat": "Tanlangan Stanford darajasi uchun o‘qish va yashash yordami",
+    "qiymat": "Tanlangan Stanford postgraduate talabalariga uch yilgacha kontrakt va tegishli toʻlovlar, yashash/akademik stipendiyasi va safar yordami; bundan uzoq dasturlar keyingi moliyalashtirish shartiga bogʻliq.",
     "source_url": "https://knight-hennessy.stanford.edu/program-overview/funding",
-    "tekshirilgan_sana": "2026-11-20",
+    "manba_iborasi": "tuition and associated fees",
+    "tekshirilgan_sana": "2026-12-24",
     "turi": "muddatli",
-    "holat": "muallif"
+    "holat": "tasdiqlangan"
   },
   "deadline": {
-    "qiymat": "Keyingi qabul sanasi hali e'lon qilinmagan, rasmiy sahifani kuzating",
-    "source_url": "https://knight-hennessy.stanford.edu/program-overview/funding",
-    "tekshirilgan_sana": "2026-11-20",
+    "qiymat": "2027 kohort yopilgan; 2028 kohort uchun grant arizasi 2027-yil iyunida ochilishi rejalangan, aniq kun yoʻq.",
+    "source_url": "https://knight-hennessy.stanford.edu/admission",
+    "manba_iborasi": "2028 cohort will open in June 2027",
+    "tekshirilgan_sana": "2026-12-24",
     "turi": "muddatli",
-    "holat": "muallif"
+    "holat": "tasdiqlangan"
   },
-  "rasmiy_havola": "https://knight-hennessy.stanford.edu/program-overview/funding",
+  "rasmiy_havola": "https://knight-hennessy.stanford.edu/admission",
   "tadqiqot": {
     "idlar": [
       "US20"
@@ -45,5 +47,71 @@
       "turi": "muddatli",
       "holat": "muallif"
     }
-  }
+  },
+  "toliq_qoplaydi": {
+    "qiymat": true,
+    "source_url": "https://knight-hennessy.stanford.edu/program-overview/funding",
+    "manba_iborasi": "tuition and associated fees",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "ariza_toifasi": {
+    "qiymat": "imtiyoz",
+    "source_url": "https://gradadmissions.stanford.edu/apply/application-fee",
+    "manba_iborasi": "$125",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "ariza_tolovi": {
+    "qiymat": "KHS grant arizasi bepul, ammo Stanford non-professional graduate daraja arizasi USD 125; waiver faqat shartli.",
+    "source_url": "https://gradadmissions.stanford.edu/apply/application-fee",
+    "manba_iborasi": "$125",
+    "tekshirilgan_sana": "2026-12-24",
+    "turi": "muddatli",
+    "holat": "tasdiqlangan"
+  },
+  "ariza_xarajatlari": {
+    "universitet": {
+      "qiymat": "KHS grant arizasi bepul, ammo Stanford non-professional graduate daraja arizasi USD 125; waiver faqat shartli.",
+      "source_url": "https://gradadmissions.stanford.edu/apply/application-fee",
+      "manba_iborasi": "$125",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "grant": {
+      "qiymat": "KHS scholarship arizasi uchun toʻlov yoʻq; Stanford darajasiga alohida ariza kerak.",
+      "source_url": "https://knight-hennessy.stanford.edu/admission/preparing-your-applications/your-applications",
+      "manba_iborasi": "separate applications",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "oldindan": {
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "topilmadi"
+    }
+  },
+  "qabul_holati": {
+    "sikl": {
+      "qiymat": "2027 cohort",
+      "source_url": "https://knight-hennessy.stanford.edu/admission",
+      "manba_iborasi": "2028 cohort will open in June 2027",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    },
+    "holat": {
+      "qiymat": "yopiq",
+      "source_url": "https://knight-hennessy.stanford.edu/admission",
+      "manba_iborasi": "2028 cohort will open in June 2027",
+      "tekshirilgan_sana": "2026-12-24",
+      "turi": "muddatli",
+      "holat": "tasdiqlangan"
+    }
+  },
+  "katalog_kuzatuv": false
 }

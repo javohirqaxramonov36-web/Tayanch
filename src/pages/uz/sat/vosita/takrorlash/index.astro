@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../../../lib/jsonSkript';
 import { kursTavsiyaYollari } from '../../../../../lib/sat/kursKatalog';
 // SAT Xato daftari: takrorlash (interaktiv darslar 2-bosqich, P09).
 // Darslardagi xatolar (tayanch:sat-xato-daftari, faqat o'qiladi) Leitner qutilariga tushadi: tayanch:sat-takrorlash.
@@ -80,9 +81,12 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
       <p class="holat-matn" id="holat-matn"></p>
       <div class="tugmalar">
         <button type="button" class="t-tugma sat-tugma--kok" id="boshla" hidden>Start review</button>
+        <button type="button" class="t-tugma t-tugma--ikkinchi" id="tez-boshla" hidden aria-describedby="tez-izoh">Review 5 lesson exercises</button>
         <button type="button" class="t-tugma sat-tugma--kok" id="bank-boshla" hidden>Review practice questions</button>
         <button type="button" class="t-tugma t-tugma--ikkinchi" id="oldin" hidden>Review upcoming ones now</button>
       </div>
+      <p class="kichik ikkinchi" id="tez-izoh" hidden>Start with the oldest due lessons. The remaining exercises stay in your review list.</p>
+      <p class="kichik ikkinchi" id="dars-mavjudmas" role="status" hidden></p>
       <p class="bank-xato" id="bank-xato" role="status"></p>
 
       <div class="darslar" id="darslar" hidden>
@@ -176,13 +180,14 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
       <div class="sabab-chiplar">
         {SABABLAR.map((s) => <button type="button" class="chip" data-sabab={s.kalit} aria-pressed="false">{s.nomi}</button>)}
       </div>
+      <p class="sabab-next" data-reason-next aria-live="polite" hidden><strong>Try next:</strong> <span></span></p>
       <label class="izoh-yorliq">Your note (optional)
         <textarea class="izoh-maydon" rows="2" maxlength={IZOH_MAX}></textarea>
       </label>
       <p class="sabab-holat" aria-live="polite"></p>
     </fieldset>
   </template>
-  <script type="application/json" id="takror-malumot" set:html={JSON.stringify(malumot)} />
+  <script type="application/json" id="takror-malumot" set:html={jsonSkript(malumot)} />
 </BolimQobiq>
 
 <script>
@@ -190,11 +195,13 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
   import { javobniYoz, bugun } from '../../../../../lib/darsSaqlash';
   import { holatOchir } from '../../../../../lib/holat';
   import { sinxronla, guruhla, javobdanKeyin, holatniYoz, takrorKalit, type TakrorHolat } from '../../../../../lib/takrorlash';
+  import { availableLessonReview, lessonReviewRemaining } from '../../../../../lib/sat/lessonReviewBatch';
   import { sababOqi, sababYoz } from '../../../../../lib/xatoSabab';
   import { hisobMijoz } from '../../../../../lib/hisob';
   import { SESSIYA_KALITI, xatoTuri } from '../../../../../lib/savolBanki';
   import { xavfsizMatn } from '../../../../../lib/sat/xavfsizMatn';
   import { SABABLAR, type Sabab } from '../../../../../lib/sat/sessiya';
+  import { reasonPracticeText, reasonSaveGuard, reasonRecordCurrent } from '../../../../../lib/sat/reasonPractice';
   import {
     TABLAR, TEG_FILTRLARI, bankdanBand, tabBandlari, tabSonlari, tegSonlari, tegMos, tabTogrimi, holatMatni, dueSoni,
     qisqaMatn, navbatda, sanaMatn,
@@ -237,6 +244,8 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
   const ochiq = new Set<string>();
 
   const kun = () => serverKun ?? bugun();
+  const lessonIds = new Set(savol.keys());
+  const lessonGroups = () => availableLessonReview(guruhla(holat, bugun()), lessonIds);
 
   const saqlashHolati = (ok: boolean) => {
     $('saqlash-holat').textContent = ok
@@ -279,7 +288,7 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
 
   // ---------- Ro'yxat ----------
   function royxatniChiz() {
-    const g = guruhla(holat, bugun());
+    const g = lessonGroups();
     const hamma = hammaBandlar();
     const sonlar = tabSonlari(hamma, kun());
     const due = dueSoni(hamma, kun());
@@ -288,17 +297,25 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
     const dueJami = due.dars + due.bank;
 
     $('holat-matn').textContent = jami === 0
-      ? 'The mistake log is empty. Exercises you get wrong in the lessons land here and are reviewed the next day.'
+      ? (g.unavailable ? 'No available lesson exercises or loaded practice items. Saved lesson history is retained.' : 'The mistake log is empty. Exercises you get wrong in the lessons land here and are reviewed the next day.')
       : dueJami > 0
         ? `Today you have ${dueJami} ${dueJami === 1 ? 'exercise' : 'exercises'} to review.`
         : keyin.length > 0
           ? `Nothing to review today. Next: ${sanaMatn(keyin[0].keyingi!)}.`
-          : 'All mistakes are mastered. New mistakes will come from the lessons.';
+          : g.unavailable ? 'No available exercises are due. Some saved lesson entries are unavailable.' : 'All loaded mistakes are mastered. New mistakes will come from the lessons.';
 
     const bankBor = hisob === 'tayyor';
     const boshla = $<HTMLButtonElement>('boshla');
     boshla.hidden = g.bugun.length === 0;
-    boshla.textContent = bankBor ? `Review lessons (${g.bugun.length})` : `Start review (${g.bugun.length})`;
+    boshla.textContent = g.bugun.length > g.quick.length ? `Review all due lessons (${g.bugun.length})` : bankBor ? `Review lessons (${g.bugun.length})` : `Start review (${g.bugun.length})`;
+    const tez = $<HTMLButtonElement>('tez-boshla');
+    tez.hidden = g.bugun.length <= g.quick.length;
+    $('tez-izoh').hidden = tez.hidden;
+    const mavjudmas = $('dars-mavjudmas');
+    mavjudmas.hidden = g.unavailable === 0;
+    mavjudmas.textContent = g.unavailable
+      ? `${g.unavailable} saved lesson ${g.unavailable === 1 ? 'entry is' : 'entries are'} unavailable in this version. Your history is kept.`
+      : '';
     const bb = $<HTMLButtonElement>('bank-boshla');
     bb.hidden = !bankBor || due.bank === 0;
     bb.textContent = `Review practice questions (${due.bank})`;
@@ -345,7 +362,14 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
     return 'Nothing mastered yet. A question is mastered after 4 correct reviews in a row: tomorrow, then after 3, 7 and 14 days.';
   }
 
+  const reasonSaves = reasonSaveGuard();
+  const reasonViews = new Map<string, {
+    tag: (reason: Sabab | null) => void;
+    form?: (reason: Sabab | null, busy: boolean, message?: string) => void;
+  }>();
+
   function panelChiz(hamma = hammaBandlar()) {
+    reasonViews.clear();
     const tabda = tabBandlari(hamma, tab, kun());
     filtrChiz(tabda);
     const korinadi = tabda.filter((b) => tegMos(b, filtr));
@@ -377,6 +401,7 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
     const tegEl = el('span', 'pill pill-teg');
     const tegYoz = () => { tegEl.hidden = !b.teg; tegEl.textContent = b.teg ? SABAB_NOMI[b.teg] : ''; };
     tegYoz();
+    reasonViews.set(b.kalit, { tag: (reason) => { b.teg = reason; tegYoz(); } });
     meta.append(tegEl);
     li.append(meta, el('p', 'b-qisqa', b.qisqa));
 
@@ -405,14 +430,14 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
       och.textContent = on ? 'Hide question' : 'Show question';
       tana.hidden = !on;
       if (on) ochiq.add(b.kalit); else ochiq.delete(b.kalit);
-      if (on && !tana.childElementCount) tanaQur(b, tana, tegYoz, mavzuEl.id);
+      if (on && !tana.childElementCount) tanaQur(b, tana, mavzuEl.id);
     };
     och.addEventListener('click', () => ochGa(Boolean(tana.hidden)));
     ochGa(ochiq.has(b.kalit));
     return li;
   }
 
-  function tanaQur(b: Band, tana: HTMLElement, tegYoz: () => void, mavzuId: string) {
+  function tanaQur(b: Band, tana: HTMLElement, mavzuId: string) {
     const savolJoy = el('div', 'b-savol');
     tana.append(savolJoy);
     if (b.manba === 'dars') {
@@ -427,7 +452,7 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
     }
     tana.append(el('p', 'kichik ikkinchi', 'The answer is hidden here. Check yourself in a review session.'));
 
-    if (navbatda(b)) tana.append(sababQur(b, tegYoz, mavzuId));
+    if (navbatda(b)) tana.append(sababQur(b, mavzuId));
     if (b.manba === 'bank') tana.append(saqlaQur(b, mavzuId));
   }
 
@@ -475,28 +500,53 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
     }
   }
 
-  function sababQur(b: Band, tegYoz: () => void, mavzuId: string): HTMLElement {
+  function sababQur(b: Band, mavzuId: string): HTMLElement {
     const f = ($<HTMLTemplateElement>('sabab-shablon').content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
     f.setAttribute('aria-describedby', mavzuId);
     const holatEl = f.querySelector<HTMLElement>('.sabab-holat')!;
     const tugmalar = [...f.querySelectorAll<HTMLButtonElement>('[data-sabab]')];
-    const chiz = () => tugmalar.forEach((t) => t.setAttribute('aria-pressed', String(b.teg === t.dataset.sabab)));
-    chiz();
+    const guidance = f.querySelector<HTMLElement>('[data-reason-next]')!;
+    const guidanceText = guidance.querySelector('span')!;
+    const chiz = (reason: Sabab | null, busy: boolean, message?: string) => {
+      b.teg = reason;
+      tugmalar.forEach((t) => {
+        t.setAttribute('aria-pressed', String(reason === t.dataset.sabab));
+        if (busy) t.setAttribute('aria-disabled', 'true'); else t.removeAttribute('aria-disabled');
+      });
+      const tip = reasonPracticeText(reason);
+      if (guidanceText.textContent !== (tip ?? '')) guidanceText.textContent = tip ?? '';
+      guidance.hidden = tip === null;
+      if (message !== undefined) holatEl.textContent = message;
+    };
+    const view = reasonViews.get(b.kalit);
+    if (view) view.form = chiz;
+    chiz(b.teg, reasonSaves.busy(b.kalit));
     const maydon = f.querySelector<HTMLTextAreaElement>('textarea')!;
     maydon.value = b.izoh;
-    const yangilash = () => { tegYoz(); filtrChiz(tabBandlari(hammaBandlar(), tab, kun())); };
 
     tugmalar.forEach((t) => t.addEventListener('click', async () => {
-      const eski = b.teg;
-      const yangi = b.teg === t.dataset.sabab ? null : (t.dataset.sabab as Sabab);
-      b.teg = yangi;
-      chiz();
-      t.setAttribute('aria-busy', 'true');
-      const ok = await sababSaqla(b, { teg: yangi });
-      t.removeAttribute('aria-busy');
-      if (!ok) { b.teg = eski; chiz(); }
-      holatEl.textContent = ok ? (yangi ? `Reason saved: ${SABAB_NOMI[yangi]}.` : 'Reason cleared.') : "Couldn't save the reason. Try again.";
-      yangilash();
+      if (reasonSaves.busy(b.kalit)) return;
+      const key = b.kalit;
+      const pending = reasonSaves.choose(key, b.teg, t.dataset.sabab, (next) => sababSaqla(b, { teg: next }));
+      if (reasonSaves.busy(key)) chiz(b.teg, true, 'Saving reason…');
+      const result = await pending;
+      if (result.status === 'ignored') return;
+      // A fresh bank response may replace the account's rows while an old save completes.
+      // Do not project an old result into a replacement row (including after an account change).
+      if (!reasonRecordCurrent(b, bankBandlar)) {
+        const fresh = bankBandlar.find((record) => record.kalit === key);
+        if (fresh) reasonViews.get(key)?.form?.(fresh.teg, false);
+        return;
+      }
+      // A learner may switch tabs while saving; update the current row/view, not stale DOM.
+      b.teg = result.reason;
+      const message = result.status === 'saved'
+        ? (result.reason ? `Reason saved: ${SABAB_NOMI[result.reason]}.` : 'Reason cleared.')
+        : "Couldn't save the reason. Try again.";
+      const current = reasonViews.get(key);
+      current?.tag(result.reason);
+      current?.form?.(result.reason, false, message);
+      filtrChiz(tabBandlari(hammaBandlar(), tab, kun()));
     }));
     maydon.addEventListener('change', async () => {
       const eski = b.izoh;
@@ -684,7 +734,9 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
 
   // ---------- Sessiya (darslar, o'zgarmagan) ----------
   function boshla(ids: string[]) {
-    navbat = ids; joriy = 0; togriSoni = 0;
+    navbat = ids.filter(id => lessonIds.has(id));
+    if (!navbat.length) { royxatniChiz(); return; }
+    joriy = 0; togriSoni = 0;
     $('royxat').hidden = true;
     $('sessiya').hidden = false;
     $('karta').hidden = false;
@@ -771,8 +823,8 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
     $('toxtat').hidden = true;
     $('yakun').hidden = false;
     $('s-hisob').textContent = '';
-    const g = guruhla(holat, bugun());
-    $('yakun-matn').textContent = `${togriSoni} of ${navbat.length} correct. ${g.bugun.length > 0 ? `${g.bugun.length} more left for today.` : "Today's review is done."}`;
+    const g = lessonGroups();
+    $('yakun-matn').textContent = `${togriSoni} of ${navbat.length} correct. ${lessonReviewRemaining(g.bugun.length, g.unavailable)}`;
     $('yakun-matn').focus();
   });
 
@@ -784,8 +836,9 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
   };
   $('qaytish').addEventListener('click', royxatgaQayt);
   $('toxtat').addEventListener('click', royxatgaQayt);
-  $('boshla').addEventListener('click', () => boshla(guruhla(holat, bugun()).bugun));
-  $('oldin').addEventListener('click', () => boshla(guruhla(holat, bugun()).keyinroq));
+  $('boshla').addEventListener('click', () => boshla(lessonGroups().bugun));
+  $('tez-boshla').addEventListener('click', () => boshla(lessonGroups().quick));
+  $('oldin').addEventListener('click', () => boshla(lessonGroups().keyinroq));
 
   // ---------- O'chirish: sahifa ichidagi tasdiq ----------
   const tozala = $<HTMLButtonElement>('tozala');
@@ -932,6 +985,8 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
   .izoh { border-radius: var(--radius-lg); padding: var(--space-6); background: var(--color-sat-stage); color: var(--color-sat-on-navy); border: 1px solid var(--color-sat-navy-high); display: flex; flex-direction: column; gap: var(--space-2); }
   .izoh.izoh-togri { background: var(--color-sat-blue-fill); border-color: var(--color-sat-blue-fill); }
   .izoh-sarlavha { font-size: var(--text-h3-size); font-weight: var(--font-weight-extrabold); }
+  .takror :global(.sabab-next) { margin: 0; line-height: 1.5; }
+  .takror :global(.sabab [aria-disabled="true"]) { cursor: wait; }
   .izoh-keyingi { font-weight: var(--font-weight-bold); }
   .izoh-xato:empty { display: none; }
   .yakun { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }

@@ -73,9 +73,10 @@ export const PLATFORMALAR: Platforma[] = [
     id: 'portal', nomi: "Universitetning o'z portali", guruh: 'ariza', davlatlar: 'hamma', qayerga: 'Har qanday davlat',
     tavsif: YOLLAR.portal.tavsif,
     faktlar: [],
+    tayanch: { matn: 'Universitetlar katalogi', href: '/uz/top-admission/universitetlar/' },
   },
   {
-    id: 'pathway', nomi: 'Pathway dasturi (Kaplan misolida)', guruh: 'ariza', davlatlar: ['aqsh', 'uk', 'boshqa'], qayerga: 'AQSH, Buyuk Britaniya, Kanada, Avstraliya, Yangi Zelandiya',
+    id: 'pathway', nomi: 'Kaplan International Pathways', guruh: 'ariza', davlatlar: ['aqsh', 'uk', 'boshqa'], qayerga: 'AQSH, Buyuk Britaniya, Kanada, Avstraliya, Yangi Zelandiya',
     tavsif: "Universitetga to'g'ridan-to'g'ri emas, tayyorlov kursi orqali kirish yo'li. Kaplan shunday tashkilotlardan biri.",
     sayt: { matn: 'kaplanpathways.com', href: 'https://www.kaplanpathways.com/' },
     faktlar: [
@@ -109,6 +110,27 @@ export const PLATFORMALAR: Platforma[] = [
       { matn: 'IDP IELTS imtihonining hammuallifi (co-owner).', manbaId: 'ID04' },
     ],
     tayanch: { matn: "IELTS bo'limi", href: '/uz/ielts/' },
+  },
+  {
+    id: 'college-board', nomi: 'College Board · SAT®', guruh: 'yordamchi', davlatlar: 'hamma', qayerga: 'Xalqaro',
+    tavsif: 'SAT® imtihoni uchun rasmiy portal.',
+    sayt: { matn: 'satsuite.collegeboard.org', href: 'https://satsuite.collegeboard.org/sat' },
+    faktlar: [{ matn: 'SAT® uchun rasmiy maʼlumot College Board saytida.', manbaId: 'CB07' }],
+    tayanch: { matn: 'SAT® bo‘limi', href: '/uz/sat/' },
+  },
+  {
+    id: 'idp-ielts', nomi: 'IDP IELTS', guruh: 'yordamchi', davlatlar: 'hamma', qayerga: 'Xalqaro',
+    tavsif: 'IELTS tayyorgarligi uchun rasmiy resurslar.',
+    sayt: { matn: 'ielts.idp.com', href: 'https://ielts.idp.com/prepare/free-ielts-practice-tests' },
+    faktlar: [{ matn: 'IDP bepul IELTS tayyorgarlik mashqlarini taqdim etadi.', manbaId: 'ID01' }],
+    tayanch: { matn: 'IELTS bo‘limi', href: '/uz/ielts/' },
+  },
+  {
+    id: 'ielts-org', nomi: 'IELTS.org', guruh: 'yordamchi', davlatlar: 'hamma', qayerga: 'Xalqaro',
+    tavsif: 'IELTS Academic imtihonining rasmiy formati.',
+    sayt: { matn: 'ielts.org', href: 'https://ielts.org/take-a-test/test-types/ielts-academic-test' },
+    faktlar: [{ matn: 'IELTS Academic imtihoni to‘rt qismdan iborat.', manbaId: 'IE01' }],
+    tayanch: { matn: 'IELTS bo‘limi', href: '/uz/ielts/' },
   },
   {
     id: 'grantlar', nomi: 'Grantlar.uz', guruh: 'yordamchi', davlatlar: 'hamma', qayerga: "Ko'p davlatlar va onlayn",

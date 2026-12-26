@@ -99,11 +99,11 @@ export function oqiKeyingiQadam(ombor: Ombor = brauzerOmbori(), hozir = new Date
   return { v: 1, ...toza, ornatilgan };
 }
 
-/** Override first, otherwise the first ready roadmap step. */
-export function tanlaKeyingiQadam(qadamlar: Qadam[], override: SaqlanganOverride | null): KeyingiQadam | null {
+/** Override first, otherwise the first ready, explicitly unfinished roadmap step. */
+export function tanlaKeyingiQadam(qadamlar: Qadam[], override: SaqlanganOverride | null, bajarilgan: ReadonlySet<string> = new Set()): KeyingiQadam | null {
   if (override) {
     return { turi: 'override', manba: override.manba, sarlavha: override.sarlavha, izoh: override.izoh ?? '', manzil: override.manzil };
   }
-  const q = qadamlar.find((x) => x.tayyor && x.manzil);
+  const q = qadamlar.find((x) => x.tayyor && x.manzil && !bajarilgan.has(x.id));
   return q ? { turi: 'qadam', qadam: q } : null;
 }

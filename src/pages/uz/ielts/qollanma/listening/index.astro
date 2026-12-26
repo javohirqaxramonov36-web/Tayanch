@@ -9,10 +9,13 @@ import { manbalar } from '../../../../../data/manbalar';
 import { yol } from '../../../../../lib/yol';
 
 const ie07 = manbalar.find((x) => x.id === 'IE07')!;
+const ie09 = manbalar.find((x) => x.id === 'IE09')!;
+const ie10 = manbalar.find((x) => x.id === 'IE10')!;
 // Listening mashqlari ma'lumotdan: yangi mashq ieltsSahifalar.ts ga qo'shilsa, bu yerda o'zi chiqadi.
 const listeningMashqlar = mashqlar.filter((m) => m.qism?.startsWith('mashq/listening'));
 
 const mundarija = [
+  { id: 'kompyuter', nomi: 'Computer test' },
   { id: 'qismlar', nomi: 'Four parts' },
   { id: 'turlar', nomi: 'Question types' },
   { id: 'cheklov', nomi: 'Word limit' },
@@ -78,6 +81,13 @@ const strategiyalar = [
 
     <div class="ikki">
       <article class="maqola">
+        <section id="kompyuter" aria-labelledby="kompyuter-h">
+          <h2 id="kompyuter-h">Computer test</h2>
+          <p>Enter answers directly as you listen. The recording plays once, without pausing or replaying. At the end you have two minutes to check your answers, not extra time to transfer them. <a href={ie09.havola} rel="noopener">Official computer Listening tutorial</a> (see 0:14 and 1:53).</p>
+          <p class="ikkinchi-m">IELTS announced a transition from paper-based tests to computer delivery from mid-2026, with different timelines by market. The Writing on Paper option in selected markets applies to Writing only. Check your test centre's current arrangements. <a href={ie10.havola} rel="noopener">Official delivery update</a>.</p>
+          <p class="ikkinchi-m">Tayanch's learning drills may let you replay audio to practise; that is a study aid, not the official exam format.</p>
+        </section>
+
         <section id="qismlar" aria-labelledby="qismlar-h">
           <h2 id="qismlar-h">Four parts</h2>
           <p class="izoh-m">The first two parts are about everyday life, the last two about education and training (<a href={ie07.havola} rel="noopener">ielts.org</a>).</p>
@@ -191,13 +201,11 @@ const strategiyalar = [
     </div>
 
     <ManbaBlok
-      manbalar={['IE07', 'ID02', 'ID03']}
-      tekshirilgan="2026-11-12"
-      keyingiTekshiruv="2026-12-12"
+      manbalar={['IE07', 'ID02', 'ID03', 'IE09', 'IE10']}
+      tekshirilgan="2026-12-26"
+      keyingiTekshiruv="2027-01-26"
       tekshirilmagan={[
-        "Time to transfer answers in the paper test: not stated on the IE07 page; being checked.",
-        "How answers are entered in the computer test: being checked.",
-        "The General Training Listening format (this page covers Academic).",
+        "Local test centre schedules, availability and access arrangements vary and are not verified by Tayanch.",
         "The strategy and tips are Tayanch's advice; the mini drill and examples are samples written for Tayanch, not official IELTS material.",
       ]}
     />

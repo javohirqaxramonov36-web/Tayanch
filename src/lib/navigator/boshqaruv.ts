@@ -16,6 +16,8 @@ import { serverga, sinxronla } from './sinxronMijoz.ts';
 import { kirganFoydalanuvchi } from '../hisobHolat.ts';
 import { yol } from '../yol.ts';
 import { navQadam, type NavYorliqMalumot } from './navYol.ts';
+import { QADAM_HOLATI_PREFIX, rejaKaliti, tayyorQadam, bajarilganlarniOqi, qadamniBelgila, bajarilganlarniYoz, qadamXulosa, grantKataloginiTaklifQil } from './qadamHolati.ts';
+import { selectedGateway } from './actionCenter.ts';
 
 type Rejim = 'birinchi' | 'qayta';
 type Qoralama = Pick<YolProfil, 'goals' | 'primaryGoal' | 'timeLeft' | 'examDate' | 'dailyMinutes'>;
@@ -54,6 +56,8 @@ export function navigatorniIshgaTushir(): void {
   const salomEl = $('[data-yol-salom]', blok);
 
   let profil = profilniOqi(ombor);
+  // If writing localStorage fails, keep the explicit edits for this page only.
+  const vaqtinchaQadamlar = new Map<string, Set<string>>();
   let rejim: Rejim = 'birinchi';
   let qadam = 0;
   let qaytarilsin: HTMLElement | null = null;
@@ -330,6 +334,15 @@ export function navigatorniIshgaTushir(): void {
     const toliq = profilToliqmi(profil);
     const yolHolati = toliq ? 'bor' : profil ? 'umumiy' : 'yoq';
     document.documentElement.setAttribute('data-yol', yolHolati);
+    // Gateway selection is only a view of the existing profile; no new storage,
+    // progress estimates, account/portfolio/Tracker reads, or URL state.
+    const selected = selectedGateway(profil);
+    document.querySelectorAll<HTMLElement>('[data-action-center] [data-gateway]').forEach(card => {
+      const active = card.dataset.gateway === selected;
+      card.toggleAttribute('data-selected-goal', active);
+      const badge = card.querySelector<HTMLElement>('[data-gateway-selected]');
+      if (badge) badge.hidden = !active;
+    });
     // "Boshlash" opens a dialog unless the profile is complete (then it is an in-page jump).
     const dialogOchadi = !toliq;
     boshlashlar().forEach((b) => (dialogOchadi ? b.setAttribute('aria-haspopup', 'dialog') : b.removeAttribute('aria-haspopup')));
@@ -352,8 +365,18 @@ export function navigatorniIshgaTushir(): void {
     muddat.hidden = kun === null && !suratMatn;
     muddat.textContent = kun !== null ? m.qolganKun(kun) : suratMatn;
 
-    // Next step card: override (other modules) > first ready roadmap step.
-    const keyingi = tanlaKeyingiQadam(qadamlar, oqiKeyingiQadam(ombor, hozir));
+    const rejaId = rejaKaliti(qadamlar);
+    const bajarilgan = (rejaId && vaqtinchaQadamlar.get(rejaId)) || bajarilganlarniOqi(qadamlar, ombor);
+    const xulosa = qadamXulosa(qadamlar, bajarilgan);
+    const progress = $('[data-yol-progress]', blok!);
+    progress.hidden = xulosa.jami === 0;
+    progress.textContent = m.qadamProgress(xulosa.bajarildi, xulosa.jami);
+    $('[data-yol-progress-izoh]', blok!).hidden = xulosa.jami === 0;
+    $('[data-yol-progress-saqlanmadi]', blok!).hidden = !xulosa.jami || (ombor.doimiy && !(rejaId && vaqtinchaQadamlar.has(rejaId)));
+    // Existing expiring module override keeps precedence; only explicit checklist marks are excluded.
+    const keyingi = tanlaKeyingiQadam(qadamlar, oqiKeyingiQadam(ombor, hozir), bajarilgan);
+    $('[data-yol-tugallandi]', blok!).hidden = !!keyingi || !xulosa.hammasi;
+    $('[data-yol-grant-katalog]', blok!).hidden = !grantKataloginiTaklifQil(qadamlar, bajarilgan, !!keyingi, profil.goals);
     const karta = $('[data-yol-keyingi]', blok!);
     karta.hidden = !keyingi;
     if (keyingi) {
@@ -370,28 +393,53 @@ export function navigatorniIshgaTushir(): void {
     asosiy.hidden = !asosiyNom || profil.goals.length < 2;
     asosiy.textContent = asosiyNom ? m.asosiyMaqsad(asosiyNom) : '';
 
-    // NavYol: "Keyingi qadam" kartasidagi yo'l qadami "hozir" (laym), qolganlari "keyin".
-    // Bajarilgan qadamlar kuzatilmaydi, shuning uchun "bajarildi" holati ishlatilmaydi.
+    // Match the current step and explicit local completion marks, not page visits or mastery.
     const hozirId = keyingi?.turi === 'qadam' ? keyingi.qadam.id : null;
     const ol = $('[data-yol-qadamlar]', blok!);
+    const fokusId = (document.activeElement as HTMLElement | null)?.dataset.yolBajar;
     ol.replaceChildren(
       ...qadamlar.map((q, i) => {
         const hozirmi = q.id === hozirId;
+        const bajarildimi = tayyorQadam(q) && bajarilgan.has(q.id);
         const yorliqlar: NavYorliqMalumot[] = [];
         if (!q.tayyor || !q.manzil) yorliqlar.push({ matn: m.tezOrada });
-        else yorliqlar.push(hozirmi ? { matn: m.holatHozir, laym: true } : { matn: m.holatKeyin });
+        else yorliqlar.push(bajarildimi ? { matn: m.holatBajarildi } : hozirmi ? { matn: m.holatHozir, laym: true } : { matn: m.holatKeyin });
         const maqsad = q.maqsad === 'umumiy' ? null : m.maqsadlar[q.maqsad].nomi;
         if (maqsad && (profil!.skipped || profil!.goals.length > 1)) yorliqlar.push({ matn: maqsad });
-        return navQadam({
+        const li = navQadam({
           raqam: i + 1,
           nomi: q.nomi,
-          holat: hozirmi ? 'hozir' : 'keyin',
+          holat: bajarildimi ? 'bajarildi' : hozirmi ? 'hozir' : 'keyin',
           manzil: q.tayyor && q.manzil ? yol(q.manzil) : null,
           izoh: q.izoh,
           yorliqlar,
         });
+        if (rejaId && tayyorQadam(q)) {
+          const label = document.createElement('label');
+          label.className = 'nav-qadam-bajar';
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.checked = bajarildimi;
+          input.dataset.yolBajar = q.id;
+          input.setAttribute('aria-label', m.belgilashYorliq(q.nomi));
+          const matn = document.createElement('span');
+          matn.textContent = m.belgilash;
+          label.append(input, matn);
+          li.querySelector('.nav-qadam-asos')!.append(label);
+          input.addEventListener('change', () => {
+            const old = vaqtinchaQadamlar.get(rejaId) ?? bajarilganlarniOqi(qadamlar, ombor);
+            const next = qadamniBelgila(qadamlar, old, q.id, input.checked);
+            if (bajarilganlarniYoz(qadamlar, next, ombor)) vaqtinchaQadamlar.delete(rejaId);
+            else vaqtinchaQadamlar.set(rejaId, next);
+            chiz();
+            // Native label clicks may not focus consistently across browsers; restore the new control.
+            [...ol.querySelectorAll<HTMLInputElement>('[data-yol-bajar]')].find(x => x.dataset.yolBajar === q.id)?.focus({ preventScroll: true });
+          });
+        }
+        return li;
       }),
     );
+    if (fokusId) [...ol.querySelectorAll<HTMLInputElement>('[data-yol-bajar]')].find(x => x.dataset.yolBajar === fokusId)?.focus({ preventScroll: true });
 
     const ogoh = $('[data-yol-ogoh]', blok!);
     ogoh.hidden = !holat.otgan;
@@ -421,7 +469,7 @@ export function navigatorniIshgaTushir(): void {
   // becomes visible again (greeting and days-left depend on the current time).
   window.addEventListener('storage', (e) => {
     if (e.key === PROFIL_KALITI) profil = profilniOqi(ombor);
-    if (e.key === PROFIL_KALITI || e.key === KEYINGI_QADAM_KALITI || e.key === null) chiz();
+    if (e.key === PROFIL_KALITI || e.key === KEYINGI_QADAM_KALITI || e.key?.startsWith(QADAM_HOLATI_PREFIX) || e.key === null) chiz();
   });
   window.addEventListener(KEYINGI_QADAM_HODISA, chiz);
   document.addEventListener('visibilitychange', () => {

@@ -114,6 +114,18 @@ const sozlama = { kalit: KALIT_IELTS_WRITING_T2, mavzular, tekshiruv: tekshiruv.
           <ul class="turlar">
             {mezonlar.map(([n, t]) => <li><span class="t-nom" lang="en">{n}</span><span class="t-matn">{t}</span></li>)}
           </ul>
+          <div class="kul">
+            <p class="ustki-yorliq">Original Tayanch cohesion example · not scored</p>
+            <h3>Make the reference clear</h3>
+            <p lang="en">A library could install book-return lockers and ask volunteers to help visitors. They could reduce queues.</p>
+            <p class="ikkinchi-m">If you mean the lockers, not the volunteers, what would make the connection clearer?</p>
+            <details class="reja-namuna boglanish-namuna">
+              <summary>Reveal a clearer connection</summary>
+              <p lang="en">The lockers could reduce queues because readers could return books without waiting for a volunteer.</p>
+              <p class="ikkinchi-m">A pronoun can avoid repetition only when its reference is clear. Here, repeating the precise noun removes ambiguity, and <i>because</i> links the possible result to its reason. Choose linking words for the relationship you mean, not simply to add more of them.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://ielts.org/take-a-test/preparation-resources/writing-test-resources/" rel="noopener">IELTS guidance on coherence and cohesion</a>.</p>
+          </div>
         </section>
 
         <section id="turlar" aria-labelledby="turlar-h">
@@ -121,6 +133,22 @@ const sozlama = { kalit: KALIT_IELTS_WRITING_T2, mavzular, tekshiruv: tekshiruv.
           <p class="izoh-m">According to the official page, Task 2 tests these skills. Textbooks often call them "opinion", "discussion" and "problem–solution": these names are not official.</p>
           <div class="juft">
             {turlar.map(([n, t]) => <div class="kul"><h3>{n}</h3><p class="ikkinchi-m">{t}</p></div>)}
+          </div>
+          <div class="kul">
+            <p class="ustki-yorliq">Original Tayanch planning example · not scored</p>
+            <h3>When the question asks which side outweighs the other</h3>
+            <p lang="en">A town council wants to publish local notices only on its website instead of using printed noticeboards. Do the benefits of this change outweigh its drawbacks?</p>
+            <p class="ikkinchi-m">Before writing, identify what you need to discuss and how you will compare the two sides.</p>
+            <details class="reja-namuna">
+              <summary>Reveal one possible plan</summary>
+              <ul>
+                <li><b>Benefit:</b> changes to notices can be published quickly.</li>
+                <li><b>Drawback:</b> residents without reliable internet access may miss important information.</li>
+                <li><b>Judgment:</b> the drawback may outweigh the benefit because keeping residents informed matters more than updating notices quickly.</li>
+              </ul>
+              <p class="ikkinchi-m">Discuss both sides and explain why one matters more. A different judgment is also valid if you support it with relevant reasons. This is a planning example, not a required essay formula; write your final answer in connected paragraphs.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://ielts.org/news-and-insights/ielts-writing-task-2-how-to-understand-ielts-question-prompts" rel="noopener">IELTS guidance on interpreting task prompts</a>.</p>
           </div>
         </section>
 
@@ -488,6 +516,9 @@ const sozlama = { kalit: KALIT_IELTS_WRITING_T2, mavzular, tekshiruv: tekshiruv.
 
   .juft { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
   .kul { background: var(--color-ielts-tile); border-radius: var(--radius-lg); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
+  .reja-namuna > summary { min-height: 44px; cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); padding-block: var(--space-3); }
+  .reja-namuna ul { padding-inline-start: var(--space-6); margin-block: var(--space-3); }
+  .reja-namuna li + li { margin-block-start: var(--space-2); }
 
   .tuzilma, .tuzoqlar { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
   .tuzilma li, .tuzoqlar li { display: flex; gap: var(--space-4); align-items: flex-start; }

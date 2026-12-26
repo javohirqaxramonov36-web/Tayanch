@@ -216,7 +216,7 @@ export const RETAKE_ROYXAT: RetakeBand[] = [
   },
   {
     id: 'sana',
-    matn: 'Pick your next test date and note its registration deadline.',
+    matn: 'Pick your next test date and note its registration deadline. If you need a College Board loan device, also plan to register and request it at least 30 days before test day.',
     manbalar: ['CB34'],
   },
   {

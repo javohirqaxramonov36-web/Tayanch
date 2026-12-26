@@ -1,4 +1,5 @@
 ---
+import { jsonSkript } from '../../../lib/jsonSkript';
 // 2-qavat · Top Admission · bo'lim kirishi.
 // Dizayn: Claude Design "Tayanch Top Admission maketi", A artboard (Main, KirishTelefon):
 // https://claude.ai/artifact/1zP2rnjMp46RgY9WpD84GF
@@ -13,6 +14,7 @@ import AdmHero from '../../../components/topAdmission/AdmHero.astro';
 import AdmPlitka from '../../../components/topAdmission/AdmPlitka.astro';
 import AdmMuddat from '../../../components/topAdmission/AdmMuddat.astro';
 import AdmTekshirildi from '../../../components/topAdmission/AdmTekshirildi.astro';
+import { KUTUBXONALAR } from '../../../data/kutubxona';
 import MeningRoyxatim from '../../../components/topAdmission/MeningRoyxatim.astro';
 import '../../../styles/adm.css';
 import { taChiptalar } from '../../../data/taChiptalar';
@@ -42,6 +44,10 @@ const boshqaDavlatlar = [
   { kod: 'UZ → JP', nomi: 'Yaponiya', slug: 'yaponiya' },
   { kod: 'UZ → AU', nomi: 'Avstraliya', slug: 'avstraliya' },
   { kod: 'UZ → CN', nomi: 'Xitoy', slug: 'xitoy' },
+  { kod: 'UZ → QA', nomi: 'Qatar', slug: 'qatar' },
+  { kod: 'UZ → ID', nomi: 'Indoneziya', slug: 'indoneziya' },
+  { kod: 'UZ → KW', nomi: 'Quvayt', slug: 'quvayt' },
+  { kod: 'UZ → KZ', nomi: 'Qozogʻiston', slug: 'qozogiston' },
 ]
   .map((d) => ({ ...d, soni: grantSoni(d.slug), href: yol(`/uz/top-admission/grantlar/?d=${d.slug}`) }))
   .filter((d) => d.soni > 0);
@@ -68,11 +74,12 @@ const plitkalar = [
   { href: yol('/uz/top-admission/universitetlar/'), nomi: 'Universitetlar', ikonka: 'universitet' },
   { href: yol('/uz/top-admission/kurslar/'), nomi: 'Kurslar', ikonka: 'kurs' },
   { href: yol('/uz/deadline/'), nomi: 'Muddatlar', ikonka: 'muddat' },
+  { href: yol('/uz/top-admission/homiylar/'), nomi: 'Taʼlim homiylari', ikonka: 'grant' },
   { href: yol('/uz/top-admission/manbalar/'), nomi: 'Manbalar', ikonka: 'manba' },
 ] as const;
 const tekshirilmagan = [
   "Türkiye Bursları 2027-yil eʼloni (taqvimda yil yozilmagan)",
-  "Stipendium Hungaricum 2027/28 eʼloni va muddati (hali chiqmagan)",
+  "Stipendium Hungaricum 2027/28 O‘zbekiston Sending Partner muddatining alohida uzaytirilishi tasdiqlanmagan",
 ];
 ---
 <BolimQobiq
@@ -84,7 +91,7 @@ const tekshirilmagan = [
   holat="chop-etilgan"
   tekshirilgan="2026-11-05"
   keyingiTekshiruv="2026-12-05"
-  manbalar={['EY01', 'TB01', 'SH01']}
+  manbalar={['EY01', 'TB01', 'SH01', 'SH02', 'SH03']}
   tekshirilmagan={tekshirilmagan}
 >
   <div class="ichki ta-sahifa">
@@ -97,9 +104,30 @@ const tekshirilmagan = [
           Yoʻlimni topish: 3 savol
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
+        <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/top-admission/kutubxona/')}>Kutubxona · {KUTUBXONALAR['top-admission'].elementlar.length}</a>
       </Fragment>
     </AdmHero>
 
+    <section class="adm-karta" lang="en" aria-labelledby="tracker-entry">
+      <p class="adm-eyebrow">Your workspace</p>
+      <h2 id="tracker-entry" class="adm-h2">Admission Tracker</h2>
+      <p class="ikkinchi">Organize applications, track document checklists, and see upcoming scholarship deadlines in one place.</p>
+      <a class="t-tugma adm-tugma--urgu" href={yol('/uz/top-admission/admission-tracker/')}>Open Admission Tracker</a>
+    </section>
+
+    <section class="adm-karta" aria-labelledby="portfolio-entry">
+      <p class="adm-eyebrow">Shaxsiy ish daftari</p>
+      <h2 id="portfolio-entry" class="adm-h2">Loyiha portfelim</h2>
+      <p class="ikkinchi">Amaliy ishlaringizni, o‘rganish qadamlarini va dalil havolalarini oʻzingiz yozing. Bu ariza yoki tasdiqlangan sertifikat emas; faqat shu brauzerda saqlanadi va ulashilmaydi.</p>
+      <a class="t-tugma t-tugma--ikkinchi" href={yol('/uz/loyiha-portfeli/')} rel="nofollow">Shaxsiy loyiha portfelini ochish</a>
+    </section>
+
+    <section class="adm-karta" aria-labelledby="ariza-qadam-entry">
+      <p class="adm-eyebrow">Amaliy ariza yoʻli</p>
+      <h2 id="ariza-qadam-entry" class="adm-h2">Grantni tanlang, keyingi qadamni biling</h2>
+      <p class="ikkinchi">Har bir grantda rasmiy talablar, qabul holati, tasdiqlangan hujjatlar va ariza havolasini tekshiring. Nomaʼlum bandlar ochiq koʻrsatiladi.</p>
+      <a class="t-tugma adm-tugma--urgu" href={yol('/uz/top-admission/grantlar/')}>Grantlar va ariza qadamlari</a>
+    </section>
     <AdmPlitka yorliq="Top Admission bo'limlari" bandlar={[...plitkalar]} />
 
     <section class="vosita-karta adm-karta" aria-labelledby="vosita-sarlavha">
@@ -123,7 +151,7 @@ const tekshirilmagan = [
           </a>
           <span class="sust kichik">Qabul ehtimoli hisoblanmaydi</span>
           <a class="havola" href={zinapoya}>Ariza zinapoyasi: interaktiv dars</a>
-          <a class="havola" href={platformalar}>Platformalar xaritasi</a>
+          <a class="havola" href={platformalar}>Integratsiyalar markazi</a>
         </div>
       </div>
       <div class="sahna" aria-hidden="true">
@@ -197,7 +225,7 @@ const tekshirilmagan = [
             <span>Oʻzbekiston hamkor davlatlar roʻyxatida</span>
           </p>
           {shGrant && <p class="yonalish-past"><a class="havola" href={yol('/uz/top-admission/grantlar/stipendium-hungaricum/')}>Grant sahifasi</a></p>}
-          <span class="yorliq yorliq-ogoh">2027/28 eʼloni hali chiqmagan</span>
+          <p class="ikkinchi">2027/28 e’loni chiqdi. <a class="havola" href={m('SH02').havola}>Umumiy muddat: 1-fevral 2027.</a> <a class="havola" href={m('SH03').havola}>O‘zbekiston dastlabki e’loni: 15-yanvar, 18:00 Toshkent.</a> Mahalliy uzaytirish tasdiqlanmagan; 15-yanvarni xavfsiz chegara deb oling.</p>
         </article>
       </div>
       {boshqaDavlatlar.length > 0 && (
@@ -255,7 +283,7 @@ const tekshirilmagan = [
         <a class="havola" href="#mening-royxatim">Shaxsiy roʻyxatim</a>
       </div>
     </section>
-    <script type="application/json" id="ta-yol-malumot" set:html={JSON.stringify(yolMalumot)} />
+    <script type="application/json" id="ta-yol-malumot" set:html={jsonSkript(yolMalumot)} />
 
     <section class="ishonch adm-karta" aria-labelledby="ishonch-sarlavha">
       <div class="ishonch-bosh">
@@ -283,7 +311,7 @@ const tekshirilmagan = [
 
   </div>
   <SahifaOxiri
-    manbalar={['EY01', 'TB01', 'SH01']}
+    manbalar={['EY01', 'TB01', 'SH01', 'SH02', 'SH03']}
     tekshirilgan="2026-11-05"
     keyingiTekshiruv="2026-12-05"
     tekshirilmagan={tekshirilmagan}

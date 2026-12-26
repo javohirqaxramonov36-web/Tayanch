@@ -1,4 +1,5 @@
 ---
+import Bilim from '../../../../../components/sat/Bilim.astro';
 // Mashq sessiyasi (P08): Savol bankida tanlangan savollarni birma-bir yechish. Fokus qolipi, yon panelsiz.
 // Manzil: /uz/sat/mashq/sessiya/?id=<session_id> (javoblar URL da emas). Server: get_session, submit_answer,
 // finish_session, finish_course_mini_test, add_to_review va review_queue (RLS).
@@ -31,7 +32,7 @@ const IK = {
   nomi={sahifa.nomi}
   progressNomi="Questions answered"
   yol={['Practice', 'Question bank']}
-  yopish={{ href: bankUrl, yorliq: 'Leave the session and go to the question bank. Your progress is saved.' }}
+  yopish={{ href: bankUrl, yorliq: 'Leave the session and go to the question bank. Keep this tab open if an answer has not been saved.' }}
   liftPastki={false}
 >
   <div slot="amal" class="amallar">
@@ -57,6 +58,8 @@ const IK = {
     data-redo-url={yol('/uz/sat/vosita/takrorlash/')} data-natijalar-url={yol('/uz/sat/vosita/natijalar/')}>
     {import.meta.env.DEV && <p class="pill-namuna" id="namuna-pill" hidden>Sample · dev mock</p>}
 
+    <p id="mahalliy-ogoh" class="saqlash" hidden></p>
+    <p id="mahalliy-elon" class="sr-only" role="status" aria-atomic="true"></p>
     <section class="holat-karta" id="yuklash" role="status">
       <p class="holat-sarlavha">Loading your session…</p>
     </section>
@@ -96,6 +99,7 @@ const IK = {
       </div>
     </section>
 
+    <div data-after hidden><Bilim /></div>
     <section id="natija" hidden aria-labelledby="natija-h"></section>
 
     <ManbaBlok
@@ -200,8 +204,20 @@ const IK = {
   const yakunlangan = () => !!S?.finished_at;
 
   // ---------- Xotira ----------
+  function mahalliyOgoh(yozildi: boolean) {
+    const quti = $('mahalliy-ogoh');
+    const matn = yozildi ? '' : "This browser could not save the latest progress locally. Unsynced answers may exist only in this tab. Keep it open until submission succeeds.";
+    if (quti.textContent !== matn) {
+      quti.textContent = matn;
+      $('mahalliy-elon').textContent = matn;
+    }
+    quti.hidden = yozildi;
+  }
   function saqla() {
-    try { localStorage.setItem(MAHALLIY_KALIT(id), JSON.stringify(m)); } catch { /* xotira yopiq: sahifa ochiq turguncha ishlaydi */ }
+    let yozildi = false;
+    try { localStorage.setItem(MAHALLIY_KALIT(id), JSON.stringify(m)); yozildi = true; } catch { /* joriy holat xotirada qoladi */ }
+    mahalliyOgoh(yozildi || ekran === 'natija');
+    return yozildi;
   }
   function oqiMahalliy(): Mahalliy {
     try { return mahalliyniTekshir(localStorage.getItem(MAHALLIY_KALIT(id))); } catch { return mahalliyniTekshir(null); }
@@ -253,6 +269,8 @@ const IK = {
     $('savol-ekran').hidden = e !== 'savol';
     $('yuborish').hidden = e !== 'yuborish';
     $('natija').hidden = e !== 'natija';
+    document.querySelector<HTMLElement>('[data-after]')!.hidden = e !== 'natija';
+    if(e==='natija') { mahalliyOgoh(true); document.dispatchEvent(new Event('tayanch:sat-finished')); }
     const ishda = e === 'savol';
     $('xarita-och').hidden = !ishda;
     $('saqla-tugma').hidden = !ishda;
@@ -318,7 +336,7 @@ const IK = {
     if (tur === 'savol' && (e as { message?: string })?.message === 'question_unavailable') {
       return xabarKorsat('A question is unavailable', 'A question in this session is no longer available.');
     }
-    if (tur === 'tarmoq') return xabarKorsat("Couldn't reach the server", 'Check your connection and try again. Your answers on this device are kept.', { qayta: true });
+    if (tur === 'tarmoq') return xabarKorsat("Couldn't reach the server", 'Check your connection and try again. Keep this tab open if answers have not been submitted.', { qayta: true });
     return xabarKorsat('Something went wrong', 'The session did not load. Try again in a moment.', { qayta: true });
   }
 
@@ -422,8 +440,8 @@ const IK = {
         if (yakundaYuboriladi()) {
           m.qoralama[q.id] = v;
           m.otkazilgan = m.otkazilgan.filter((x) => x !== q.id);
-          saqla();
-          elon('Answer saved. You can change it until you finish.');
+          const yozildi = saqla();
+          elon(yozildi ? 'Answer saved locally. You can change it until you finish.' : 'Answer kept in this tab only. You can change it until you finish.');
           yangila();
         } else {
           tekshir(v);
@@ -558,7 +576,7 @@ const IK = {
             const kut = keyingiUrinishMs(b.urinish - 1);
             saqlashHolati(tur === 'tarmoq'
               ? (m.yakunlanmoqda
-                ? `No connection. Your answers are saved on this device and will be sent when you're back online. Retrying in ${Math.round(kut / 1000)} s.`
+                ? `No connection. Submission is pending. Keep this tab open while we retry in ${Math.round(kut / 1000)} s.`
                 : `Not saved: no connection. Retrying in ${Math.round(kut / 1000)} s.`)
               : `Not saved: the server didn't respond. Retrying in ${Math.round(kut / 1000)} s.`, { qayta: true });
             qaytaTaymer = setTimeout(() => navbatniYubor(), kut);
@@ -630,9 +648,9 @@ const IK = {
         } catch (e) {
           const tur = sessiyaXatosi(e);
           if (tur === 'tarmoq' || tur === 'boshqa') {
-            saqlashHolati("Your answers are saved on this device. Try again when you're connected.", { qayta: true });
+            saqlashHolati("Submission is pending. Keep this tab open and try again when you're connected.", { qayta: true });
           } else if (tur === 'kvota') {
-            saqlashHolati("This submission exceeds your answer limit. Your answers are saved on this device.", { qayta: true, rejalar: true });
+            saqlashHolati("This submission exceeds your answer limit. Keep this tab open if your latest answers have not been saved locally.", { qayta: true, rejalar: true });
           } else {
             xatoEkrani(e);
           }
@@ -653,7 +671,7 @@ const IK = {
           const tur = sessiyaXatosi(e);
           if (tur !== 'tarmoq' && tur !== 'boshqa') { xatoEkrani(e); return; }
           const kut = keyingiUrinishMs(urinish);
-          saqlashHolati(`No connection. Your answers are saved on this device. Retrying in ${Math.round(kut / 1000)} s.`, { qayta: true });
+          saqlashHolati(`No connection. Submission is pending. Keep this tab open while we retry in ${Math.round(kut / 1000)} s.`, { qayta: true });
           await new Promise((r) => setTimeout(r, kut));
         }
       }

@@ -1,0 +1,411 @@
+---
+// Barcha 5 qavat uchun umumiy elektron kutubxona (E-library) shabloni.
+// Qidiruv, bo'lim/daraja filtri va brauzerda "Saqlab qo'yish" (localStorage) yengil JS bilan ishlaydi.
+import BolimQobiq from '../layouts/BolimQobiq.astro';
+import { KUTUBXONALAR } from '../data/kutubxona';
+import {
+  DARAJA_NOMI,
+  LITSENZIYA_NOMI,
+  TUR_NOMI,
+  kutubxonaKalit,
+  type KutubxonaBolim,
+} from '../lib/kutubxona';
+import { yol } from '../lib/yol';
+
+interface Props {
+  qavat: KutubxonaBolim;
+}
+
+const { qavat } = Astro.props;
+const k = KUTUBXONALAR[qavat];
+const kalit = kutubxonaKalit(qavat);
+const sahifaSinfi = qavat === 'sat' ? 'sat t-fon' : qavat === 'ielts' ? 'ielts-qobiq t-fon' : undefined;
+const qavatManzil = yol(`/uz/${qavat}/`);
+---
+<BolimQobiq
+  sahifaSinfi={sahifaSinfi}
+  title={`${k.sarlavha} · Tayanch`}
+  description={k.tavsif}
+  til="uz"
+  turi="qollanma"
+  bolim={qavat}
+  yol={['Kutubxona']}
+  ota={qavatManzil}
+  holat={k.tezOrada ? 'qoralama' : 'chop-etilgan'}
+>
+  <div class="ichki kt" data-kt-qavat={qavat} data-kt-kalit={kalit}>
+    <header class="kt-bosh">
+      <p class="kt-ustki">E-library · Bepul</p>
+      <h1>{k.sarlavha}</h1>
+      <p class="kt-lead">{k.tavsif}</p>
+    </header>
+
+    {k.tezOrada ? (
+      <section class="kt-tez" aria-label="Kutubxona holati">
+        <h2>Tez orada</h2>
+        <p>Ushbu bo‘lim uchun ochiq litsenziyali materiallar va qo‘llanmalar ro‘yxati tayyorlanmoqda.</p>
+        <div class="kt-tez-amallar">
+          <a class="t-tugma" href={yol('/uz/ai-academy/prompt-engineering/')}>Prompt Engineering darslari</a>
+          <a class="t-tugma t-tugma--ikkinchi" href={qavatManzil}>AI Academy sahifasiga qaytish</a>
+        </div>
+      </section>
+    ) : (
+      <>
+        <section class="kt-boshqaruv" aria-label="Qidiruv va filtrlar">
+          <div class="kt-qidiruv-qator">
+            <label class="kt-label" for="kt-qidiruv">Qidirish</label>
+            <input
+              id="kt-qidiruv"
+              class="kt-input"
+              type="search"
+              placeholder="Sarlavha, muallif yoki mavzu..."
+              autocomplete="off"
+              data-kt-qidiruv
+            />
+          </div>
+
+          <div class="kt-filtrlar">
+            <div class="kt-chiplar" role="group" aria-label="Boʻlim boʻyicha filtr">
+              <button type="button" class="kt-chip faol" data-kt-bolim="hammasi" aria-pressed="true">
+                Hammasi ({k.elementlar.length})
+              </button>
+              {k.bolimlar.map((b) => {
+                const soni = k.elementlar.filter((e) => e.bolim === b).length;
+                return soni > 0 && (
+                  <button type="button" class="kt-chip" data-kt-bolim={b} aria-pressed="false">
+                    {b} ({soni})
+                  </button>
+                );
+              })}
+              <button type="button" class="kt-chip kt-chip-saqlangan" data-kt-saqlangan-filtr aria-pressed="false">
+                Saqlanganlar (<span data-kt-saqlangan-son>0</span>)
+              </button>
+            </div>
+
+            <div class="kt-daraja">
+              <label class="kt-label" for="kt-daraja">Daraja</label>
+              <select id="kt-daraja" class="kt-select" data-kt-daraja>
+                <option value="hammasi">Barcha darajalar</option>
+                <option value="boshlangich">Boshlang‘ich</option>
+                <option value="orta">O‘rta</option>
+                <option value="yuqori">Yuqori</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="kt-natija-son" role="status" data-kt-holat>
+            Ko‘rsatilmoqda: {k.elementlar.length} ta material
+          </p>
+          <p class="kt-natija-son" role="status" data-kt-saqlash-holat></p>
+        </section>
+
+        <ul class="kt-royxat" data-kt-royxat>
+          {k.elementlar.map((el) => {
+            const href = el.tashqi ? el.havola : yol(el.havola);
+            const qidiruvMatn = `${el.sarlavha} ${el.muallif} ${el.bolim} ${el.tavsif} ${el.manba}`.toLowerCase();
+            return (
+              <li
+                class="kt-karta"
+                data-kt-id={el.id}
+                data-kt-bolim={el.bolim}
+                data-kt-daraja={el.daraja}
+                data-kt-qidiruv={qidiruvMatn}
+              >
+                <div class="kt-karta-ust">
+                  <span class="kt-yorliq">{el.bolim}</span>
+                  <span class="kt-yorliq kt-yorliq-tur">{TUR_NOMI[el.tur]}</span>
+                  <span class="kt-yorliq kt-yorliq-tur">{DARAJA_NOMI[el.daraja]}</span>
+                </div>
+
+                <h2 class="kt-nom">
+                  {el.tashqi ? (
+                    <a href={href} target="_blank" rel="noopener noreferrer">{el.sarlavha}</a>
+                  ) : (
+                    <a href={href}>{el.sarlavha}</a>
+                  )}
+                </h2>
+
+                <p class="kt-tavsif">{el.tavsif}</p>
+
+                <dl class="kt-meta">
+                  <div><dt>Muallif:</dt><dd>{el.muallif}</dd></div>
+                  <div><dt>Manba:</dt><dd>{el.manba}</dd></div>
+                  <div>
+                    <dt>Litsenziya:</dt>
+                    <dd>{el.litsenziyaIzoh ?? LITSENZIYA_NOMI[el.litsenziya]}</dd>
+                  </div>
+                  <div><dt>Tekshirilgan:</dt><dd>{el.tekshirilgan}</dd></div>
+                </dl>
+
+                <div class="kt-amallar">
+                  {el.tashqi ? (
+                    <a class="t-tugma kt-ochish" href={href} target="_blank" rel="noopener noreferrer">
+                      Ochish (tashqi havola)
+                    </a>
+                  ) : (
+                    <a class="t-tugma kt-ochish" href={href}>Ochish</a>
+                  )}
+                  <button
+                    type="button"
+                    class="t-tugma t-tugma--ikkinchi kt-saqlash"
+                    data-kt-saqla={el.id}
+                    aria-pressed="false"
+                    data-kt-sarlavha={el.sarlavha}
+                    aria-label={`Saqlab qo‘yish: ${el.sarlavha}`}
+                  >
+                    Saqlab qo‘yish
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div class="kt-bosh-holat" data-kt-bosh hidden>
+          <p class="kt-bosh-sarlavha">Mos material topilmadi</p>
+          <p class="kt-bosh-izoh">Qidiruv so‘zini o‘zgartiring yoki filtrlarni tozalang.</p>
+          <button type="button" class="t-tugma t-tugma--ikkinchi" data-kt-tozala>Filtrlarni tozalash</button>
+        </div>
+      </>
+    )}
+
+    <aside class="kt-ogoh" aria-label="Mualliflik huquqi va eslatma">
+      <p>{k.ogohlantirish}</p>
+      <p class="kt-ogoh-qoshimcha">
+        Natija kafolatlanmaydi. Huquq egasi murojaati uchun <a href={yol('/uz/aloqa/')}>Aloqa</a> sahifasidan foydalaning.
+      </p>
+    </aside>
+  </div>
+</BolimQobiq>
+
+<script>
+  import { kutubxonaSaqlashHolati } from '../lib/kutubxona';
+
+  const ildiz = document.querySelector<HTMLElement>('[data-kt-kalit]');
+  if (ildiz) {
+    const kalit = ildiz.dataset.ktKalit!;
+    const qidiruv = ildiz.querySelector<HTMLInputElement>('input[data-kt-qidiruv]');
+    const darajaSelect = ildiz.querySelector<HTMLSelectElement>('[data-kt-daraja]');
+    const bolimTugmalar = Array.from(ildiz.querySelectorAll<HTMLButtonElement>('button[data-kt-bolim]'));
+    const saqlanganFiltrTugma = ildiz.querySelector<HTMLButtonElement>('[data-kt-saqlangan-filtr]');
+    const saqlanganSon = ildiz.querySelector<HTMLElement>('[data-kt-saqlangan-son]');
+    const holatEl = ildiz.querySelector<HTMLElement>('[data-kt-holat]');
+    const saqlashHolatEl = ildiz.querySelector<HTMLElement>('[data-kt-saqlash-holat]');
+    const boshEl = ildiz.querySelector<HTMLElement>('[data-kt-bosh]');
+    const tozalaTugma = ildiz.querySelector<HTMLButtonElement>('[data-kt-tozala]');
+    const kartalar = Array.from(ildiz.querySelectorAll<HTMLLIElement>('.kt-karta'));
+
+    let tanlanganBolim = 'hammasi';
+    let faqatSaqlangan = false;
+
+    const ombor = kutubxonaSaqlashHolati(
+      kalit, kartalar.flatMap((karta) => karta.dataset.ktId ? [karta.dataset.ktId] : []),
+      () => localStorage,
+    );
+    let { saqlanganlar, faqatSeans } = ombor.holat();
+
+    const saqlashHolatiniKorsat = (xabar = '') => {
+      if (!saqlashHolatEl) return;
+      const ogoh = faqatSeans ? 'Brauzerga yozib bo‘lmadi. Saqlanganlar faqat shu tabda qoladi.' : '';
+      const matn = [xabar, ogoh].filter(Boolean).join(' ');
+      if (saqlashHolatEl.textContent !== matn) saqlashHolatEl.textContent = matn;
+    };
+
+    const saqlashTugmalariniYangila = () => {
+      if (saqlanganSon) saqlanganSon.textContent = String(saqlanganlar.size);
+      for (const karta of kartalar) {
+        const id = karta.dataset.ktId;
+        const tugma = karta.querySelector<HTMLButtonElement>('[data-kt-saqla]');
+        if (!id || !tugma) continue;
+        const bor = saqlanganlar.has(id);
+        tugma.setAttribute('aria-pressed', bor ? 'true' : 'false');
+        const matn = bor ? (faqatSeans ? 'Saqlangan (shu tabda)' : 'Saqlangan') : 'Saqlab qo‘yish';
+        tugma.textContent = matn;
+        tugma.setAttribute('aria-label', `${matn}: ${tugma.dataset.ktSarlavha ?? ''}`);
+      }
+    };
+
+    const yangila = () => {
+      const q = (qidiruv?.value ?? '').trim().toLowerCase();
+      const daraja = darajaSelect?.value ?? 'hammasi';
+      let korindi = 0;
+      const fokus = document.activeElement;
+      const fokusKarta = kartalar.find((karta) => karta.contains(fokus));
+
+      for (const karta of kartalar) {
+        const id = karta.dataset.ktId ?? '';
+        const b = karta.dataset.ktBolim ?? '';
+        const d = karta.dataset.ktDaraja ?? '';
+        const matn = karta.dataset.ktQidiruv ?? '';
+
+        const mosBolim = tanlanganBolim === 'hammasi' || b === tanlanganBolim;
+        const mosDaraja = daraja === 'hammasi' || d === daraja || d === 'hamma';
+        const mosSaqlangan = !faqatSaqlangan || saqlanganlar.has(id);
+        const mosQidiruv = !q || matn.includes(q);
+
+        const korsat = mosBolim && mosDaraja && mosSaqlangan && mosQidiruv;
+        karta.hidden = !korsat;
+        if (korsat) korindi++;
+      }
+
+      const natija = `Ko‘rsatilmoqda: ${korindi} ta material`;
+      if (holatEl && holatEl.textContent !== natija) holatEl.textContent = natija;
+      if (boshEl) boshEl.hidden = korindi > 0;
+
+      // Saqlanganlar filtridan olib tashlangan karta klaviatura fokusini yo'qotmasin.
+      if (fokusKarta?.hidden) {
+        const i = kartalar.indexOf(fokusKarta);
+        const yaqin = kartalar.slice(i + 1).find((karta) => !karta.hidden)
+          ?? kartalar.slice(0, i).reverse().find((karta) => !karta.hidden);
+        const tugma = yaqin?.querySelector<HTMLButtonElement>('[data-kt-saqla]');
+        (tugma ?? (faqatSaqlangan ? saqlanganFiltrTugma : qidiruv))?.focus();
+      }
+
+    };
+
+    qidiruv?.addEventListener('input', yangila);
+    darajaSelect?.addEventListener('change', yangila);
+
+    for (const tugma of bolimTugmalar) {
+      tugma.addEventListener('click', () => {
+        tanlanganBolim = tugma.dataset.ktBolim ?? 'hammasi';
+        for (const t of bolimTugmalar) {
+          const faol = t === tugma;
+          t.classList.toggle('faol', faol);
+          t.setAttribute('aria-pressed', faol ? 'true' : 'false');
+        }
+        yangila();
+      });
+    }
+
+    saqlanganFiltrTugma?.addEventListener('click', () => {
+      faqatSaqlangan = !faqatSaqlangan;
+      saqlanganFiltrTugma.classList.toggle('faol', faqatSaqlangan);
+      saqlanganFiltrTugma.setAttribute('aria-pressed', faqatSaqlangan ? 'true' : 'false');
+      yangila();
+    });
+
+    for (const karta of kartalar) {
+      const tugma = karta.querySelector<HTMLButtonElement>('[data-kt-saqla]');
+      tugma?.addEventListener('click', () => {
+        const id = tugma.dataset.ktSaqla;
+        if (!id) return;
+        ({ saqlanganlar, faqatSeans } = ombor.almashtir(id));
+        saqlashTugmalariniYangila();
+        saqlashHolatiniKorsat(saqlanganlar.has(id) ? 'Material ro‘yxatga qo‘shildi.' : 'Material ro‘yxatdan olindi.');
+        if (faqatSaqlangan) yangila();
+      });
+    }
+
+    tozalaTugma?.addEventListener('click', () => {
+      if (qidiruv) qidiruv.value = '';
+      if (darajaSelect) darajaSelect.value = 'hammasi';
+      tanlanganBolim = 'hammasi';
+      faqatSaqlangan = false;
+      for (const t of bolimTugmalar) {
+        const faol = t.dataset.ktBolim === 'hammasi';
+        t.classList.toggle('faol', faol);
+        t.setAttribute('aria-pressed', faol ? 'true' : 'false');
+      }
+      saqlanganFiltrTugma?.classList.remove('faol');
+      saqlanganFiltrTugma?.setAttribute('aria-pressed', 'false');
+      yangila();
+      qidiruv?.focus();
+    });
+
+    const boshqaTabniYangila = () => {
+      if (faqatSeans) return;
+      ombor.yangila();
+      ({ saqlanganlar, faqatSeans } = ombor.holat());
+      saqlashTugmalariniYangila();
+      saqlashHolatiniKorsat();
+      yangila();
+    };
+    window.addEventListener('storage', (event) => {
+      if (event.key === kalit || event.key === null) boshqaTabniYangila();
+    });
+    window.addEventListener('pageshow', boshqaTabniYangila);
+    saqlashTugmalariniYangila();
+    saqlashHolatiniKorsat();
+    yangila();
+  }
+</script>
+
+<style>
+  .kt { padding-top: var(--space-8); display: flex; flex-direction: column; gap: var(--space-6); }
+  .kt [hidden] { display: none !important; }
+  .kt-bosh { display: flex; flex-direction: column; gap: var(--space-3); }
+  .kt-ustki { font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-link); margin: 0; }
+  .kt h1 { font-size: var(--text-h1-size); line-height: 1.15; margin: 0; }
+  .kt-lead { color: var(--color-text-secondary); max-width: 62ch; line-height: 1.6; margin: 0; }
+
+  .kt-tez { padding: var(--space-6); border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); display: flex; flex-direction: column; gap: var(--space-4); }
+  .kt-tez h2, .kt-tez p { margin: 0; }
+  .kt-tez-amallar { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+  .kt-boshqaruv { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+  .kt-qidiruv-qator { display: flex; flex-direction: column; gap: var(--space-1); }
+  .kt-label { font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); color: var(--color-text-secondary); }
+  .kt-input, .kt-select {
+    width: 100%; min-height: 44px; padding: var(--space-2) var(--space-3);
+    border: var(--border-width-1) solid var(--color-border-strong); border-radius: var(--radius-md);
+    background: var(--color-bg); color: var(--color-text-primary); font: inherit;
+  }
+
+  .kt-filtrlar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-3); }
+  .kt-chiplar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .kt-chip {
+    min-height: 40px; padding: var(--space-1) var(--space-3);
+    border: var(--border-width-1) solid var(--color-border-strong); border-radius: var(--radius-full);
+    background: var(--color-bg); color: var(--color-text-primary); font: inherit; font-size: var(--text-small-size); font-weight: var(--font-weight-semibold); cursor: pointer;
+  }
+  .kt-chip.faol { background: var(--color-action-primary-bg); color: var(--color-action-primary-text); border-color: var(--color-action-primary-bg); }
+  .kt-daraja { display: flex; flex-direction: column; gap: var(--space-1); min-width: 170px; }
+  .kt-natija-son { margin: 0; font-size: var(--text-small-size); color: var(--color-text-secondary); }
+
+  .kt-royxat { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .kt-karta {
+    border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-lg);
+    background: var(--color-surface); padding: var(--space-5);
+    display: flex; flex-direction: column; gap: var(--space-3);
+  }
+  .kt-karta-ust { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .kt-yorliq {
+    padding: var(--space-1) var(--space-2); border-radius: var(--radius-full);
+    background: var(--color-surface-sunken); color: var(--color-text-primary);
+    font-size: var(--text-caption-size); font-weight: var(--font-weight-bold);
+  }
+  .kt-yorliq-tur { color: var(--color-text-secondary); font-weight: var(--font-weight-semibold); }
+  .kt-nom { font-size: var(--text-h3-size); line-height: 1.3; margin: 0; }
+  .kt-nom a { color: var(--color-text-primary); text-decoration: none; }
+  .kt-nom a:hover { text-decoration: underline; }
+  .kt-tavsif { margin: 0; color: var(--color-text-secondary); line-height: 1.55; }
+
+  .kt-meta { margin: 0; display: grid; gap: var(--space-1); font-size: var(--text-small-size); }
+  .kt-meta > div { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .kt-meta dt { color: var(--color-text-secondary); font-weight: var(--font-weight-semibold); }
+  .kt-meta dd { margin: 0; color: var(--color-text-primary); }
+
+  .kt-amallar { margin-top: auto; padding-top: var(--space-2); display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .kt-ochish, .kt-saqlash { flex: 1 1 auto; text-align: center; justify-content: center; }
+
+  .kt-bosh-holat {
+    padding: var(--space-8) var(--space-5); border: var(--border-width-1) dashed var(--color-border-strong);
+    border-radius: var(--radius-lg); text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--space-3);
+  }
+  .kt-bosh-sarlavha { margin: 0; font-size: var(--text-h3-size); font-weight: var(--font-weight-bold); }
+  .kt-bosh-izoh { margin: 0; color: var(--color-text-secondary); }
+
+  .kt-ogoh {
+    padding: var(--space-4) var(--space-5); border-radius: var(--radius-md);
+    background: var(--color-surface-sunken); color: var(--color-text-secondary);
+    font-size: var(--text-small-size); line-height: 1.6; display: flex; flex-direction: column; gap: var(--space-2);
+  }
+  .kt-ogoh p { margin: 0; }
+  .kt-ogoh a { color: var(--color-link); font-weight: var(--font-weight-bold); }
+
+  @media (max-width: 760px) {
+    .kt-royxat { grid-template-columns: 1fr; }
+    .kt-daraja { width: 100%; }
+  }
+</style>

@@ -1,0 +1,192 @@
+---
+import BolimQobiq from '../../../layouts/BolimQobiq.astro';
+import { mavzular } from '../../../data/ravonNutq';
+import { nutqManbalar } from '../../../data/ravonNutqManbalar';
+const qadamlar = ['Oʻzbekcha ovozli oʻqish', 'English reading aloud', 'Diksiya', 'Shadowing', 'Mustaqil nutq'];
+---
+<BolimQobiq title="Ravon nutq" description="Oʻzbekcha va inglizcha nutqni kundalik mashq qiling." bolim="ravon-nutq" turi="bolim-kirishi" holat="chop-etilgan">
+  <div class="ichki nutq" data-ravon>
+    <header class="nutq-head">
+      <h1>Ravon nutq</h1>
+      <p>Qiziqqan mavzularingizni oʻqing, ovoz chiqarib gapiring va oʻzingizni tinglang.</p>
+    </header>
+    <section class="nutq-today" id="bugun" aria-labelledby="bugun-h">
+      <div class="nutq-plan">
+        <h2 id="bugun-h">Bugungi mashgʻulot</h2>
+        <p class="muted">Har bir mashqqa 5 daqiqa ajrating. Bittasini bajarsangiz ham, bu progress.</p>
+        <progress data-progress max="5" value="0" aria-label="Bugungi bajarilgan mashqlar"></progress>
+        <p data-count role="status">0 / 5 bajarildi</p>
+        <p data-next-task-wrap hidden><a class="t-tugma t-tugma--ikkinchi" data-next-task href="#maqolalar">Keyingi 5 daqiqalik mashq</a></p>
+        <p data-today-done hidden>Bugungi barcha mashqlar belgilandi. Xohlasangiz dam oling.</p>
+        <ol role="list">
+          {qadamlar.map((q, i) => <li><label><input type="checkbox" data-step={i}/><span>{q}</span></label><a data-step-link={i} href={'#' + ['maqolalar','maqolalar','diksiya','shadowing','nutq'][i]} aria-label={'Ochish: ' + q}>Ochish</a></li>)}
+        </ol>
+      </div>
+      <aside class="nutq-clock">
+        <h3>Mashq taymeri</h3>
+        <div class="time" data-time role="timer" aria-label="Qolgan vaqt">05:00</div>
+        <label for="nutq-minutes">Davomiyligi</label>
+        <select id="nutq-minutes"><option value="1">1 daqiqa</option><option value="2">2 daqiqa</option><option value="3">3 daqiqa</option><option value="5" selected>5 daqiqa</option><option value="10">10 daqiqa</option></select>
+        <button type="button" class="t-tugma" data-timer> Boshlash </button>
+        <button type="button" class="secondary" data-reset>Tiklash</button>
+        <p class="muted" data-timer-status role="status"></p>
+      </aside>
+    </section>
+    <section id="maqolalar" class="nutq-section" aria-labelledby="maqola-h">
+      <h2 id="maqola-h">Oʻqing va gapiring</h2>
+      <p class="muted">Har kuni qiziqishlaringizga mos oʻqish tavsiyasi. Asl maqolani manba saytida oʻqing, soʻng mazmunini mustaqil aytib bering. Hozircha boshlangʻich 7 juft maqola navbat bilan koʻrsatiladi.</p>
+      <div class="nutq-controls">
+        <label for="nutq-topic">Mavzu</label>
+        <select id="nutq-topic">{mavzular.map(m => <option value={m.id}>{m.nom}</option>)}</select>
+        <label for="nutq-lang">Til</label>
+        <select id="nutq-lang"><option value="uz">Oʻzbekcha</option><option value="en">English</option></select>
+        <button type="button" class="secondary" data-next>Keyingi mavzu</button>
+      </div>
+      {mavzular.map((m,i) => (['uz','en'] as const).map(til => {
+        const manba = nutqManbalar[m.id][til];
+        return <article class="nutq-source" data-source={m.id} data-source-lang={til} hidden={i !== 0 || til !== 'uz'} lang={til}>
+          <div class="nutq-article-meta"><span>{manba.nom}</span>{manba.sana && <time datetime={manba.sana}>{manba.sana}</time>}</div>
+          <h3>{manba.title}</h3><p>{manba.summary}</p>
+          <a class="t-tugma" href={manba.url} target="_blank" rel="noopener noreferrer">{til === 'uz' ? 'Asl maqolani oʻqish (yangi varaq)' : 'Read original article (new tab)'}</a>
+          <div class="retell"><strong>{til === 'uz' ? 'Qayta hikoya qiling' : 'Retell in your own words'}</strong><p>{manba.question}</p></div>
+        </article>;
+      }))}
+      <h3>Qoʻshimcha original mashq matni</h3>
+      {mavzular.map((m,i) => (['uz','en'] as const).map(til => <article class="nutq-article" data-article={m.id} data-lang={til} hidden={i !== 0 || til !== 'uz'} lang={til}>
+        <div class="nutq-article-meta"><span lang="uz">{m.nom}</span><span lang="uz">{Math.ceil(m[til].text.split(/\s+/).length / 100)} daqiqa</span></div>
+        <h3>{m[til].title}</h3>
+        <p class="reading-copy">{m[til].text}</p>
+        <div class="retell"><strong>{til === 'uz' ? 'Matnni yopib, fikringizni ayting' : 'Close the text and speak'}</strong><p>{m[til].prompt}</p></div>
+      </article>))}
+      <button type="button" class="secondary" data-hide-text>Matnni yashirish</button>
+      <a href="#nutq">Javobimni yozib olish</a>
+    </section>
+    <section id="diksiya" class="nutq-section" aria-labelledby="diksiya-h">
+      <h2 id="diksiya-h">Diksiya</h2>
+      <p>Har bir jumlani avval sekin va aniq, keyin tabiiy tezlikda uch marta ayting. Jagʻingizni zoʻriqtirmang.</p>
+      <div class="nutq-grid">
+        <article class="nutq-box"><h3>Oʻzbekcha</h3><p class="exercise">Qishda qishloq koʻchasida qalin qor qopladi.</p><p class="exercise">Shoshmasdan, shirin soʻz bilan suhbat boshlang.</p></article>
+        <article class="nutq-box" lang="en"><h3>English</h3><p class="exercise">She sells seashells by the seashore.</p><p class="exercise">Red lorry, yellow lorry, red lorry, yellow lorry.</p></article>
+      </div>
+      <details><summary>Qalam bilan mashq qilish haqida</summary><p>Qalamni tishlab oʻqish shart emas. Qalamni qoʻlda ushlab, matndagi urgʻu va pauzalarni belgilang; soʻng ogʻiz boʻsh holda aniq talaffuz qiling. Noqulaylik sezsangiz mashqni toʻxtating.</p></details>
+    </section>
+    <section id="shadowing" class="nutq-section" aria-labelledby="shadow-h">
+      <h2 id="shadow-h">Shadowing</h2>
+      <p>Tanlangan original mashq matnini tinglang, soʻzlovchidan biroz ortda qolib takrorlang. Audio qurilmangizdagi mavjud ovozlardan foydalanadi.</p>
+      <div class="actions"><button type="button" class="t-tugma" data-speak>Tinglash</button><button type="button" class="secondary" data-stop-speech>Toʻxtatish</button></div>
+      <p data-speech-status role="status" class="muted"></p>
+    </section>
+    <section id="nutq" class="nutq-section" aria-labelledby="nutq-h">
+      <h2 id="nutq-h">Mustaqil nutq</h2>
+      <p class="muted">Savolga 1–3 daqiqa davomida oʻz soʻzlaringiz bilan javob bering.</p>
+      <p class="prompt" data-prompt>{nutqManbalar[mavzular[0].id].uz.question}</p>
+      <button type="button" class="secondary" data-random>Boshqa savol</button>
+      <details id="nutq-takror">
+        <summary>Ikki urinish: javob bering, yaxshilang (ixtiyoriy)</summary>
+        <div lang="uz">
+          <p><strong>Javobdan oldin:</strong> asosiy fikr · sabab · misol yoki keyingi qadam.</p>
+          <ol>
+            <li>Shu savolga shoshilmasdan javob bering. Yozuv olish shart emas.</li>
+            <li>Oʻzingizni tekshiring: fikr aniqmi, misol tushunarlimi, pauza va talaffuz tabiiy boʻldimi? Bitta jihatni tanlang va savolni almashtirmasdan yana bir marta javob bering.</li>
+          </ol>
+        </div>
+        <div lang="en">
+          <p><strong>Before you speak:</strong> main point · reason · example or next step.</p>
+          <ol>
+            <li>Answer this question at a comfortable pace. Recording is optional.</li>
+            <li>Reflect on your main point, example, pauses and pronunciation. Pick one thing to improve, then answer the same question once more.</li>
+          </ol>
+        </div>
+      </details>
+      <details id="nutq-yordam">
+        <summary>Gapda toʻxtab qolsangiz: kichik yordam (ixtiyoriy)</summary>
+        <div lang="uz">
+          <h3>Oʻzbekcha</h3>
+          <ol>
+            <li><strong>Fikrni yigʻing:</strong> qisqa pauza qiling. Masalan, «Fikrimni bir tartibga solib olay». Keyin bitta asosiy fikrni ayting.</li>
+            <li><strong>Soʻz esga tushmasa:</strong> uning vazifasini, koʻrinishini yoki nimaga oʻxshashini ayting. Masalan, «Bu qogʻozdagi masofani oʻlchaydigan tekis asbob».</li>
+            <li><strong>Savol noaniq boʻlsa:</strong> taxmin qilish oʻrniga, «Savolning oxirgi qismini boshqacharoq tushuntirib bera olasizmi?» deb soʻrang.</li>
+          </ol>
+          <p><strong>30 soniyalik sinov:</strong> yuqoridagi savolga tegishli uchta kalit soʻzni oʻylang. Shu soʻzlar yordamida qisqa javob bering. Biror soʻz unutilsa, taʼriflab davom eting. Vaqt va yozuv majburiy emas.</p>
+        </div>
+        <div lang="en">
+          <h3>English</h3>
+          <ol>
+            <li><strong>Collect your thoughts:</strong> take a short pause. For example, “I need a moment to organise my thoughts.” Then state one main point.</li>
+            <li><strong>When a word escapes you:</strong> describe its purpose, appearance or resemblance. For example, “It’s a flat tool for measuring distances on paper.”</li>
+            <li><strong>When a question is unclear:</strong> rather than guessing, ask, “Could you explain the last part of the question in another way?”</li>
+          </ol>
+          <p><strong>30-second practice:</strong> think of three keywords for the question above. Use them to give a short answer. If you forget a word, describe it and continue. Timing and recording are optional.</p>
+        </div>
+      </details>
+      <div class="actions"><button type="button" class="t-tugma" data-rec>Ovoz yozishni boshlash</button><button type="button" class="secondary" data-rec-stop disabled>Yakunlash</button></div>
+      <p data-rec-status role="status" class="muted">Ovoz mahalliy brauzerda saqlanadi. Tayanch serveriga yuborilmaydi. Mikrofon ruxsati zarur.</p>
+      <audio controls data-recording hidden aria-label="Soʻnggi nutq yozuvi"></audio>
+      <div data-record-actions hidden><a data-download download>Yozuvni yuklash</a></div>
+    </section>
+    <section id="progress" class="nutq-section" aria-labelledby="progress-h">
+      <h2 id="progress-h">Progress</h2>
+      <div class="nutq-grid"><div class="nutq-box"><p class="stat" data-days>0</p><p>Toʻliq mashgʻulot kuni</p></div><div class="nutq-box"><p class="stat" data-streak>0</p><p>Ketma-ket bajarilgan kun</p></div></div>
+      <p data-week-summary hidden class="muted"></p>
+      <h3>Oxirgi mashqlar</h3><ul data-history class="nutq-history"></ul>
+      <h3>Ovozli yozuvlar</h3><p class="muted">Faqat shu brauzerda. Yozuvni tinglash, yuklash yoki oʻchirish mumkin.</p><ul data-recordings class="nutq-history"></ul>
+    </section>
+    <section id="sozlamalar" class="nutq-section" aria-labelledby="prefs-h">
+      <h2 id="prefs-h">Qiziqishlarim</h2>
+      <p>Kunlik tavsiyalar uchun yoʻnalishlarni tanlang.</p>
+      <div class="nutq-interests">{mavzular.map((m) => <label><input type="checkbox" data-interest={m.id} checked/><span>{m.nom}</span></label>)}</div>
+      <p data-storage-msg role="status" class="muted">Tanlovlaringiz va progress shu brauzerda saqlanadi.</p>
+    </section>
+    <noscript>Interaktiv mashqlar uchun JavaScriptʼni yoqing.</noscript>
+  </div>
+</BolimQobiq>
+<script>
+  import { ravonNutqniUla } from '../../../lib/ravon-nutq/mashq';
+  ravonNutqniUla();
+</script>
+<style>
+  .nutq { display: flex; flex-direction: column; gap: var(--space-8); padding-top: var(--space-6); }
+  .nutq-head h1 { margin: 0 0 var(--space-2); }
+  .nutq-head p { color: var(--color-text-secondary); max-width: 65ch; margin: 0; }
+  .nutq section { scroll-margin-top: var(--space-16); }
+  .nutq-today { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-xl); overflow: hidden; background: var(--color-surface); }
+  .nutq-plan, .nutq-clock { padding: var(--space-6); min-width: 0; }
+  .nutq-clock { background: var(--floor-subtle); display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: var(--space-3); }
+  .nutq-clock h3 { margin: 0; }
+  .time { font-variant-numeric: tabular-nums; font-weight: var(--font-weight-extrabold); font-size: var(--text-h1-size); line-height: 1.2; }
+  .muted { color: var(--color-text-secondary); }
+  .nutq-plan ol { margin: 0; padding: 0; list-style: none; }
+  .nutq-plan li { border-top: var(--border-width-1) solid var(--color-border); display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+  .nutq-plan label,.nutq-interests label { display: flex; gap: var(--space-3); align-items: center; min-height: var(--size-touch-min); cursor: pointer; padding-block: var(--space-2); }
+  .nutq input[type=checkbox] { accent-color: var(--floor-ui); inline-size: var(--space-5); block-size: var(--space-5); margin: 0; flex: none; }
+  .nutq input:checked + span { text-decoration: none; font-weight: var(--font-weight-semibold); }
+  .nutq progress { width: 100%; accent-color: var(--floor-ui); }
+  .nutq-section { background: var(--color-surface); border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); }
+  h2 { margin: 0 0 var(--space-3); }
+  .nutq-controls,.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block: var(--space-4); }
+  .nutq select,.secondary { font: inherit; color: var(--color-text-primary); background: var(--color-surface); border: var(--border-width-1) solid var(--color-border-strong); border-radius: var(--radius-md); padding: var(--space-2) var(--space-4); min-height: var(--size-touch-min); max-width: 100%; }
+  .secondary { cursor: pointer; }
+  button:disabled { opacity: var(--opacity-50, 0.5); cursor: not-allowed; }
+  .nutq-source { background: var(--color-surface); border: var(--border-width-1) solid var(--floor-ui); padding: var(--space-6); border-radius: var(--radius-lg); margin-block: var(--space-4); }
+  .nutq-source h3 { margin: var(--space-3) 0; }
+  .nutq-source .retell { margin-top: var(--space-4); }
+  .nutq-article { background: var(--floor-subtle); padding: var(--space-6); border-radius: var(--radius-lg); margin-block: var(--space-4); }
+  .nutq-article h3 { font-size: var(--text-h2-size); line-height: var(--text-h2-lh); margin: var(--space-3) 0; }
+  .nutq-article-meta { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; color: var(--color-text-secondary); font-size: var(--text-small-size); }
+  .reading-copy, .exercise { font-size: var(--text-body-size); line-height: 1.8; max-width: 70ch; }
+  .retell { border-top: var(--border-width-1) solid var(--color-border); padding-top: var(--space-3); }
+  .retell p { margin-bottom: 0; }
+  .nutq-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--space-4); margin-block: var(--space-4); }
+  .nutq-box { background: var(--floor-subtle); padding: var(--space-4); border-radius: var(--radius-md); min-width: 0; }
+  .nutq-box h3, .nutq-box p { margin-block: 0 var(--space-2); }
+  .nutq-interests { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-2) var(--space-4); }
+  .prompt { font-size: var(--text-h3-size); line-height: var(--text-h3-lh); font-weight: var(--font-weight-semibold); }
+  .stat { font-size: var(--text-h1-size); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+  .nutq-history { padding-left: var(--space-5); }
+  .nutq-history li { margin-bottom: var(--space-3); }
+  .nutq audio { display: block; max-width: 100%; margin-block: var(--space-2); }
+  .nutq [hidden] { display: none !important; }
+  .nutq details { margin-top: var(--space-4); }
+  .nutq summary { min-height: var(--size-touch-min); cursor: pointer; font-weight: var(--font-weight-semibold); }
+  @media (max-width: 680px) { .nutq-today, .nutq-grid, .nutq-interests { grid-template-columns: minmax(0,1fr); } .nutq-section, .nutq-plan, .nutq-clock, .nutq-article { padding: var(--space-4); } }
+</style>

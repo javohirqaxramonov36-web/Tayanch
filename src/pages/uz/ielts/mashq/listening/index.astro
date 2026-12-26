@@ -4,6 +4,7 @@ import TayanchLogo from '../../../../../components/TayanchLogo.astro';
 import '../../../../../styles/ielts-reading.css';
 import '../../../../../styles/ielts-imtihon-standart.css';
 import { saytListeningTestlari } from '../../../../../lib/ielts/listening/saytTestlari';
+import { yol } from '../../../../../lib/yol';
 
 const tests = await saytListeningTestlari();
 ---
@@ -16,9 +17,22 @@ const tests = await saytListeningTestlari();
           <label for="ls-tanlov">Choose a mock</label>
           <select id="ls-tanlov">{tests.map((test) => <option value={test.testId}>{test.title} · {test.durationMinutes} minutes</option>)}</select>
           <p class="ls-izoh">40 questions · 4 parts</p>
-          <button type="button" class="t-tugma ielts-tugma--urgu" id="ls-boshla">Start</button>
+          <p class="ls-izoh" id="ls-practice-note">Guided practice: you can pause or replay the audio, but the test timer keeps running. In the official IELTS Listening test, you hear each recording only once.</p>
+          <button type="button" class="t-tugma ielts-tugma--urgu" id="ls-boshla" aria-describedby="ls-practice-note">Start</button>
         </>
-      ) : <p>Listening mocks are being prepared.</p>}
+      ) : (
+        <>
+          <h2>No full audio mocks on this page</h2>
+          <p class="ls-izoh">You can still prepare with the Listening guide and short Tayanch drills. The drills use your browser's voice to read original practice material; they are not official IELTS recordings.</p>
+          <ul>
+            <li><a href={yol('/uz/ielts/mashq/mock/') + '?skill=listening'}>Browse the Tayanch Listening practice catalogue</a> (availability varies)</li>
+            <li><a href={yol('/uz/ielts/qollanma/listening/')}>Listening guide and computer test format</a></li>
+            <li><a href={yol('/uz/ielts/mashq/listening-imlo/')}>Listening spelling drill</a></li>
+            <li><a href={yol('/uz/ielts/mashq/listening-raqamlar/')}>Letters and numbers dictation</a></li>
+            <li><a href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test" rel="noopener">Official IELTS Academic sample tests</a></li>
+          </ul>
+        </>
+      )}
     </section>
     {tests.length > 0 && (
       <>

@@ -1,0 +1,296 @@
+---
+import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
+import SatSavol from '../../../../../components/sat/SatSavol.astro';
+import '../../../../../styles/sat.css';
+---
+<BolimQobiq title="Live duel · SAT" description="Play a private timed math or reading challenge with a study partner." turi="vosita" yol={['Practice']} bolim="sat" holat="chop-etilgan" sahifaSinfi="sat t-fon">
+  <SatSavol />
+  <div class="ichki duel">
+    <header>
+      <p class="sat-yorliq">SAT® practice · One on one</p>
+      <h1 class="sat-sarlavha">Live duel</h1>
+      <p>Three questions. Three minutes. One point per correct answer. A tie is a draw.</p>
+    </header>
+    {import.meta.env.DEV && <p id="sample" hidden>Sample · Unverified questions. Open this same link in two tabs in the same browser. Keep both tabs open.</p>}
+    <p id="notice" role="status">Connecting…</p>
+    <a id="login" hidden class="t-tugma sat-tugma--kok">Sign in to play</a>
+    <section id="lobby" hidden>
+      <h2>Invite a friend</h2>
+      <p>Share a private code. The clock starts when both players are ready.</p>
+      <button class="t-tugma sat-tugma--kok" id="create">Create room</button>
+      <form id="join">
+        <label for="code">Have a room code?</label>
+        <div class="row">
+          <input id="code" autocomplete="off" required maxlength="10" pattern="[a-fA-F0-9]{10}" title="Enter the ten characters from the invitation." />
+          <button class="t-tugma t-tugma--ikkinchi">Join room</button>
+        </div>
+      </form>
+    </section>
+    <section id="room" hidden>
+      <div class="row">
+        <h2 id="stage" tabindex="-1"></h2>
+        <span role="timer" id="timer"></span>
+      </div>
+      <div id="invite">
+        <p>Room code</p>
+        <strong id="key"></strong>
+        <div class="row">
+          <button class="t-tugma sat-tugma--kok" id="ready">I’m ready</button>
+          <button class="t-tugma t-tugma--ikkinchi" id="leave">Close room</button>
+        </div>
+      </div>
+      <p id="progress" role="status"></p>
+      <div id="task"></div>
+      <button class="t-tugma sat-tugma--kok" id="answer" hidden>Lock answer</button>
+      <button class="t-tugma t-tugma--ikkinchi" id="again" hidden>Back to lobby</button>
+    </section>
+    <p role="alert" id="problem"></p>
+    <button class="t-tugma t-tugma--ikkinchi" id="retry" hidden>Reconnect</button>
+    <p id="rules">Answers lock when sent. Scores appear after both players finish or time runs out. Reopen this page to resume a room. Your latest score stays here until you return to the lobby or ten minutes after the timer ends.</p>
+  </div>
+</BolimQobiq>
+<script>
+  import { hisobMijoz, hisobQorovul, hisobYoli } from '../../../../../lib/hisob';
+  import { savolChiz, type SavolKorsatkich } from '../../../../../lib/sat/savolKorsatkich';
+  import { BOSH_HOLAT, type Savol } from '../../../../../lib/sat/savolTuri';
+
+  type Room = {
+    phase: 'home' | 'waiting' | 'playing' | 'expired' | 'done';
+    code: string;
+    paired: boolean;
+    ready: boolean;
+    count: number;
+    opponent: number;
+    left: number;
+    question: Savol | null;
+    points: number;
+    other: number;
+  };
+  const el = (id: string) => document.getElementById(id)!;
+  const button = (id: string) => el(id) as HTMLButtonElement;
+  const say = (id: string, text: string) => {
+    if (el(id).textContent !== text) el(id).textContent = text;
+  };
+  const demo = import.meta.env.DEV && new URLSearchParams(location.search).get('sinov') === 'namuna';
+  const client = demo ? null : hisobMijoz();
+  let worker: SharedWorker | undefined;
+  function local(args: Record<string, unknown>) {
+    return new Promise<{ data?: Room; error?: { message: string } }>((resolve, reject) => {
+      const timeout = window.setTimeout(() => reject(new Error('timeout')), 5000);
+      worker!.port.onmessage = (e) => {
+        clearTimeout(timeout);
+        resolve(e.data);
+      };
+      worker!.port.postMessage(args);
+    });
+  }
+  let room: Room | undefined;
+  let view: SavolKorsatkich | undefined;
+  let pick: string | null = null;
+  let queued: { action: string; id?: string; code?: string; choice: string | null } | undefined;
+  let locking = false;
+  function lockAnswer(value: boolean) {
+    locking = value;
+    button('answer').disabled = value || !pick;
+    button('answer').textContent = value ? 'Saving…' : 'Lock answer';
+    el('task').inert = value;
+  }
+  let pending = false,
+    poll = 0,
+    until = 0;
+  const active = () => room?.phase === 'waiting' || room?.phase === 'playing';
+  function clock() {
+    const left = Math.max(0, Math.ceil((until - performance.now()) / 1000));
+    say('timer', active() ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : '');
+  }
+  function draw(next: Room) {
+    const prev = room;
+    room = next;
+    const waiting = next.phase === 'waiting',
+      playing = next.phase === 'playing';
+    const change = prev?.phase !== next.phase || prev?.question?.id !== next.question?.id;
+    el('lobby').hidden = next.phase !== 'home';
+    el('room').hidden = next.phase === 'home';
+    el('invite').hidden = !waiting;
+    button('ready').disabled = !next.paired || next.ready;
+    el('again').hidden = active();
+    el('answer').hidden = !next.question;
+    say('key', next.code || '');
+    until = performance.now() + next.left * 1000;
+    clock();
+    say(
+      'stage',
+      waiting
+        ? 'Waiting room'
+        : playing
+          ? next.question
+            ? 'Question ' + (next.count + 1) + ' of 3'
+            : 'Answers locked'
+          : next.phase === 'expired'
+            ? 'Invitation expired'
+            : next.points === next.other
+              ? 'Draw'
+              : next.points > next.other
+                ? 'You won'
+                : 'Your opponent won',
+    );
+    say(
+      'progress',
+      waiting
+        ? !next.paired
+          ? 'Waiting for a second player…'
+          : next.ready
+            ? 'Waiting for your opponent to get ready…'
+            : 'Both players are here.'
+        : playing
+          ? 'Answers locked · You ' + next.count + '/3 · Opponent ' + next.opponent + '/3'
+          : next.phase === 'done'
+            ? 'You ' + next.points + ' · Opponent ' + next.other
+            : '',
+    );
+    if (!change) return;
+    view?.yoq();
+    view = undefined;
+    pick = null;
+    el('task').replaceChildren();
+    lockAnswer(false);
+    if (next.question) {
+      view = savolChiz(el('task'), {
+        savol: next.question,
+        holat: { ...BOSH_HOLAT },
+        rejim: 'taymerli',
+        onSelect(k) {
+          if (locking) return;
+          pick = k;
+          view?.yangila({ ...BOSH_HOLAT, tanlangan: k });
+          button('answer').disabled = !k;
+        },
+      });
+    }
+    if (prev && next.phase !== 'home') el('stage').focus();
+    if (prev && next.phase === 'home') button('create').focus();
+  }
+  function flushQueue() {
+    const next = queued;
+    queued = undefined;
+    if (!next) return;
+    if (next.code !== room?.code || next.id !== room?.question?.id || !active()) {
+      lockAnswer(false);
+      return;
+    }
+    void send(next.action, next.code, next.choice);
+  }
+
+  async function send(action = 'state', code = room?.code, choice = pick) {
+    if (!client && !worker) return;
+    if (pending) {
+      if (!queued && ['ready', 'leave', 'answer'].includes(action)) {
+        // Polling must never change the answer a learner just submitted.
+        queued = { action, id: room?.question?.id, code, choice };
+        if (action === 'answer') lockAnswer(true);
+      }
+      return;
+    }
+    pending = true;
+    if (action === 'answer') lockAnswer(true);
+    clearTimeout(poll);
+    el('retry').hidden = true;
+    if (action !== 'state') say('problem', '');
+    let failed = false;
+    try {
+      const args = {
+        p_action: action,
+        p_code: code ?? null,
+        p_index: room?.count ?? null,
+        p_choice: action === 'answer' ? choice : null,
+      };
+      const { data, error } = worker
+        ? await local(args)
+        : await client!.rpc('sat_duel', args).abortSignal(AbortSignal.timeout(8000));
+      if (error || !data) throw new Error(error?.message);
+      say('notice', '');
+      if (action !== 'state' || el('problem').dataset.network === 'true' || (data as Room).phase !== 'waiting') {
+        say('problem', '');
+        delete el('problem').dataset.network;
+      }
+      draw(data as Room);
+      // Only the server can say whether a disconnected submission went through.
+      if (locking && !queued) lockAnswer(false);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : '';
+      if (msg === 'room') {
+        draw({ phase: 'home' } as Room);
+        say('problem', 'This room is closed, full or unavailable. Check the code.');
+      } else if (msg === 'limit') say('problem', 'Too many invitations. Try again in ten minutes.');
+      else if (msg === 'empty_pool') {
+        failed = true;
+        say('problem', 'There are not enough approved duel questions yet. Close this room and try later.');
+      } else {
+        failed = true;
+        el('problem').dataset.network = 'true';
+        say('problem', 'Could not sync the room. Reconnect to check which answers were saved.');
+        el('retry').hidden = false;
+      }
+    } finally {
+      pending = false;
+      if (action === 'answer' && failed) button('answer').textContent = 'Checking answer…';
+      if (active()) poll = window.setTimeout(() => send(), failed ? 5000 : 1100);
+      flushQueue();
+    }
+  }
+  async function start() {
+    if (import.meta.env.DEV && demo) {
+      el('sample').hidden = false;
+      say(
+        'rules',
+        'Answers lock when sent. Scores appear after both players finish or time runs out. Reloading ends your sample session.',
+      );
+      if (!('SharedWorker' in window)) {
+        say('notice', 'Open the sample in a desktop browser with SharedWorker support.');
+        return;
+      }
+      const { default: Sample } = await import('../../../../../lib/sat/duelSinov.worker?sharedworker');
+      worker = new Sample();
+    } else {
+      if (!client) {
+        say('notice', 'Duel accounts are unavailable on this site.');
+        return;
+      }
+      if (!(await client.auth.getSession()).data.session) {
+        const link = el('login') as HTMLAnchorElement;
+        link.href = hisobYoli('kirish') + '?keyin=' + encodeURIComponent(location.pathname);
+        link.hidden = false;
+        say('notice', 'Both players need a Tayanch account.');
+        return;
+      }
+      if (!(await hisobQorovul())) return;
+    }
+    for (const id of ['create', 'ready', 'leave', 'answer']) button(id).onclick = () => send(id);
+    el('join').onsubmit = (e) => {
+      e.preventDefault();
+      send('join', (el('code') as HTMLInputElement).value.toUpperCase());
+    };
+    button('retry').onclick = () => send();
+    button('again').onclick = () => {
+      if (worker || room?.phase === 'expired') draw({ phase: 'home' } as Room);
+      else void send('leave');
+    };
+    window.addEventListener('online', () => {
+      if (active() || !el('retry').hidden) send();
+    });
+    window.setInterval(clock, 500);
+    await send();
+  }
+  void start();
+</script>
+<style>
+  .duel { display:grid; gap:var(--space-5); padding-block:var(--space-12); justify-items:start; grid-template-columns:minmax(0,1fr); }
+  .duel :is(section,header,form,#invite):not([hidden]) { display:grid; gap:var(--space-4); justify-items:start; width:100%; min-width:0; }
+  .duel section { background:var(--color-sat-surface); padding:var(--card-pad); border-radius:var(--radius-lg); border:var(--control-border) solid var(--color-sat-line); }
+  .row { display:flex; gap:var(--space-3); flex-wrap:wrap; align-items:center; justify-content:space-between; width:100%; }
+  .duel input { font:inherit; color:inherit; background:var(--color-sat-bg); padding-inline:var(--space-3); border-radius:var(--control-radius); border:var(--control-border) solid var(--color-sat-line-strong); min-height:var(--size-touch-min); max-width:100%; text-transform:uppercase; }
+  .duel form { border-top:var(--control-border) solid var(--color-sat-line); padding-top:var(--space-5); }
+  #key,#timer { font:var(--text-h2-size) var(--font-family-mono); color:var(--color-sat-blue-text); }
+  #task { width:100%; min-width:0; }
+  .duel p:empty, #task:empty { display:none; }
+</style>

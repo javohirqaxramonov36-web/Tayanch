@@ -6,6 +6,8 @@ import Asosiy from '../../../layouts/Asosiy.astro';
 import YolBelgisi from '../../../components/navigator/YolBelgisi.astro';
 import YolXaritasi from '../../../components/navigator/YolXaritasi.astro';
 import NavYorliq from '../../../components/navigator/NavYorliq.astro';
+import { yol } from '../../../lib/yol';
+import { ACTION_GATEWAYS } from '../../../lib/navigator/actionCenter';
 ---
 <Asosiy title="Yo'l tanlash" description="Uch savolga javob berib, o'z yo'lingizni tanlang." turi="vosita" bolim="umumiy" holat="chop-etilgan" sahifaOxiri={false}>
   <YolBelgisi slot="bosh" />
@@ -17,9 +19,39 @@ import NavYorliq from '../../../components/navigator/NavYorliq.astro';
     </div>
   </section>
   <YolXaritasi telegram />
+  <section class="ichki action-kirish" data-action-center aria-labelledby="action-center-h">
+    <header class="action-bosh">
+      <h2 id="action-center-h">Qayerda davom etasiz?</h2>
+      <p>Yoʻl xaritangizdagi keyingi qadam ustuvor. Quyida mavjud mashq va reja vositalari: xohlaganingizni oching. Bu yerda bajarilgan deb avtomatik belgilanmaydi.</p>
+    </header>
+    <ul class="action-kartalar">
+      {ACTION_GATEWAYS.map(g => (
+        <li class="action-karta" data-gateway={g.id}>
+          <div>
+            <p class="action-tanlangan" data-gateway-selected hidden>Tanlangan asosiy maqsad</p>
+            <h3>{g.title}</h3>
+            <p>{g.description}</p>
+          </div>
+          <a class="t-tugma t-tugma--ikkinchi" href={yol(g.path)} rel={g.nofollow ? 'nofollow' : undefined}>{g.action}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
 </Asosiy>
 <style>
   .tanlash-orami { padding-block: var(--space-6) 0; }
+  .action-kirish { padding-block: var(--space-6); }
+  .action-bosh { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+  .action-bosh h2, .action-bosh p, .action-karta h3, .action-karta p { margin: 0; }
+  .action-bosh p { max-width: 68ch; }
+  .action-kartalar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .action-karta { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); background: var(--color-surface); min-width: 0; overflow-wrap: anywhere; }
+  .action-karta > div { display: grid; gap: var(--space-2); }
+  .action-karta .t-tugma { align-self: flex-start; max-width: 100%; white-space: normal; text-align: start; }
+  .action-tanlangan { font-size: var(--text-small-size); font-weight: var(--font-weight-bold); }
+  .action-tanlangan[hidden] { display: none; }
+  .action-karta[data-selected-goal] { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }
+  @media (max-width: 360px) { .action-karta .t-tugma { width: 100%; } }
   .tanlash { display: grid; gap: var(--space-6); justify-items: start; }
   /* Yo'l xaritasi tuzilgach (boshqaruv.ts html[data-yol="bor"]) hero qayta "3 savol" so'ramaydi: sarlavha "Mening yo'lim",
      tugma yashirin; javoblarni o'zgartirish xarita ostidagi "Yo'l xaritamni qayta tuzish" orqali (2026-12-06). */

@@ -7,6 +7,7 @@
 // "Natija kafolatlanmaydi" jumlasi ham shu yerda (P23: footer talabi).
 import { manbalar } from '../data/manbalar';
 import { huquqiySahifalar } from '../data/huquqiySahifalar';
+import MaterialHuquqi from './MaterialHuquqi.astro';
 import { yol } from '../lib/yol';
 
 for (const id of ['CB08', 'CB09']) {
@@ -27,6 +28,7 @@ const havolalar = huquqiySahifalar.map((s) => ({ href: s[til].yol, nomi: s[til].
     SAT® is a trademark registered by, and Bluebook™ is a trademark owned by, the College Board,
     which is not affiliated with, and does not endorse, this website.
   </p>}
+  <MaterialHuquqi til={til} />
 </footer>
 
 <style>

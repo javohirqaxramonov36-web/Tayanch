@@ -9,7 +9,7 @@ const tillar = en
   : [{ kod: 'uz', nomi: "Oʻzbekcha", faol: true }, { kod: 'en', nomi: 'English', faol: false }, { kod: 'ru', nomi: 'Русский', faol: false }];
 const T = en
   ? { yoq: 'Not available', kirish: 'Sign in', kirgan: 'My account', kod: 'EN', tugma: 'EN, current language: English' }
-  : { yoq: 'Tez orada', kirish: 'Kirish', kirgan: 'Hisobim', kod: 'UZ', tugma: undefined };
+  : { yoq: 'Tez orada', kirish: 'Kirish', kirgan: 'Hisobim', kod: 'UZ', tugma: "UZ, joriy til: Oʻzbekcha" };
 ---
 <div class="header-amallar" data-header-amallar>
   <slot />
@@ -29,7 +29,12 @@ const T = en
   tugma.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); panel.hidden = false; tugma.setAttribute('aria-expanded', 'true'); panel.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus(); } });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { yop(); tugma.focus(); } });
   document.addEventListener('click', (e) => { if (e.target instanceof Node && !tugma.parentElement!.contains(e.target)) yop(); });
-  panel.addEventListener('click', yop);
+  panel.addEventListener('click', () => {
+    // Do not leave keyboard focus on a button that is about to become hidden.
+    const fokusIchkarida = panel.contains(document.activeElement);
+    yop();
+    if (fokusIchkarida) tugma.focus();
+  });
   tugma.parentElement!.addEventListener('focusout', (e) => { if (e.relatedTarget instanceof Node && !tugma.parentElement!.contains(e.relatedTarget)) yop(); });
 </script>
 <style>

@@ -1,0 +1,64 @@
+---
+import { jsonSkript } from '../../../../lib/jsonSkript';
+import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
+import { getCollection } from 'astro:content';
+import { deadlineSanasi, grantKorinadimi, toliqQoplaydimi, type GrantKirish } from '../../../../lib/topAdmission/grantKatalog';
+import { faktEskirganmi } from '../../../../lib/topAdmission/fakt';
+import { toshkentBugun } from '../../../../lib/muddat';
+import { STARTER_PROGRAMS } from '../../../../lib/topAdmission/admissionTrackerPrograms';
+import { officialAdmissionLinks } from '../../../../lib/topAdmission/admissionOfficialLinks';
+import type { Program } from '../../../../lib/topAdmission/admissionTracker';
+import '../../../../styles/admission-tracker.css';
+const countries: Record<string, string> = { qatar:'Qatar', quvayt:'Kuwait', qozogiston:'Kazakhstan', indoneziya:'Indonesia', ozarbayjon:'Azerbaijan', tailand:'Thailand', aqsh:'United States', avstraliya:'Australia', avstriya:'Austria', belgiya:'Belgium', 'buyuk-britaniya':'United Kingdom', chexiya:'Czechia', daniya:'Denmark', finlandiya:'Finland', fransiya:'France', germaniya:'Germany', irlandiya:'Ireland', italiya:'Italy', 'janubiy-koreya':'South Korea', kanada:'Canada', malayziya:'Malaysia', niderlandiya:'Netherlands', norvegiya:'Norway', polsha:'Poland', 'saudiya-arabistoni':'Saudi Arabia', shvetsiya:'Sweden', shveytsariya:'Switzerland', singapur:'Singapore', tayvan:'Taiwan', turkiya:'Türkiye', vengriya:'Hungary', xitoy:'China', 'yangi-zelandiya':'New Zealand', yaponiya:'Japan', 'yevropa-ittifoqi':'European Union' };
+const englishNames: Record<string,string> = {
+  'amherst-moliyaviy-yordam':'Amherst College need-based financial aid', 'berea-xalqaro-stipendiya':'Berea College international student aid',
+  'dartmouth-moliyaviy-yordam':'Dartmouth need-based financial aid', 'harvard-moliyaviy-yordam':'Harvard College need-based financial aid',
+  'mit-moliyaviy-yordam':'MIT need-based financial aid', 'princeton-moliyaviy-yordam':'Princeton need-based financial aid', 'yale-moliyaviy-yordam':'Yale College need-based financial aid',
+  'grinnell-moliyaviy-yordam':'Grinnell College international financial aid', 'mext':'MEXT Scholarship (Japan)', 'study-in-saudi':'Study in Saudi government scholarship',
+  'kaist-stipendiya':'KAIST Scholarship (international undergraduate)', 'postech-xalqaro-stipendiya':'POSTECH international undergraduate tuition scholarship', 'maeci':'Italian Government Scholarships (MAECI)', 'banach-nawa':'Banach NAWA Scholarship',
+};
+const today = toshkentBugun();
+const entries = await getCollection('grantlar');
+const guides = new Map(entries.map(e=>[e.data.slug,e.data.qollanma?.rasmiy_havolalar ?? []]));
+const approved: Program[] = entries.map(e => ({ ...e.data, davlat: e.data.davlat && typeof e.data.davlat === 'object' && 'id' in e.data.davlat ? String(e.data.davlat.id) : String(e.data.davlat) }) as unknown as GrantKirish & { rasmiy_havola: string })
+  .filter(g => grantKorinadimi(g) && g.turi !== 'xalqaro' && !STARTER_PROGRAMS.some(p => p.id === g.slug))
+  .map(g => {
+    const q = deadlineSanasi(g.qabul_muddati);
+    const d = q && (!deadlineSanasi(g.deadline) || q < deadlineSanasi(g.deadline)!) ? q : deadlineSanasi(g.deadline);
+    const deadlineFact = d === q && g.qabul_muddati ? g.qabul_muddati : g.deadline;
+    return { id:g.slug, name:englishNames[g.slug] ?? g.nom, country:countries[g.davlat] ?? g.davlat, deadline:d && d >= today && !faktEskirganmi(deadlineFact, today) ? d : '',
+      deadlineSource:deadlineFact.source_url ?? '', source:g.rasmiy_havola, reviewed:deadlineFact.tekshirilgan_sana ?? g.nimani_qoplaydi.tekshirilgan_sana ?? '',
+      ...(q ? {deadlineNote:'University application deadline is separate from the scholarship deadline (' + (deadlineSanasi(g.deadline) ?? 'check official call') + ').'} : g.katalog_kuzatuv ? {deadlineNote:'Pending: current intake, funding or eligibility details need confirmation.'} : {}),
+      funding:g.katalog_kuzatuv ? 'Pending verification: check official funding, eligibility and current intake before applying.' : toliqQoplaydimi(g) && !faktEskirganmi(g.toliq_qoplaydi, today) ? 'Catalog: full funding classification; check official terms.' : 'Check official funding terms.',
+      ...(g.ariza_tolovi || g.oqish_tili ? {tasks:['Verify current eligibility and official requirements', 'Check application fee and full living-cost coverage', 'Check program language, dates and required documents']} : {}) };
+  }).sort((a,b) => a.name.localeCompare(b.name));
+const catalog = [...STARTER_PROGRAMS, ...approved].map(p=>({...p,links:officialAdmissionLinks(p.id,p.source,guides.get(p.id))}));
+---
+<BolimQobiq title="Admission Tracker · Top Admission" description="Private application tracker with deadlines, checklists, board, calendar and comparison." turi="vosita" bolim="top-admission" holat="chop-etilgan" yol={['Vositalar']}>
+  <div class="ichki at" lang="en" data-admission-tracker>
+    <header class="at-header">
+      <div><p class="at-kicker">Top Admission</p><h1>Admission Tracker</h1><p class="at-muted">Your applications, organized from first research to decision.</p></div>
+      <button class="at-button at-primary" type="button" data-action="add">+ Add application</button>
+    </header>
+    <p class="at-storage"><strong>Private workspace.</strong> Saved in this browser and, when Tayanch account sync is enabled, in your account. Do not enter passport numbers or confidential document contents. No documents are uploaded.</p>
+    <noscript>Enable JavaScript to use the tracker.</noscript>
+    <div class="at-toolbar" hidden data-toolbar>
+      <nav aria-label="Tracker views" class="at-tabs">
+        <button type="button" data-view="dashboard" aria-pressed="true">Dashboard</button>
+        <button type="button" data-view="board" aria-pressed="false">Board</button>
+        <button type="button" data-view="calendar" aria-pressed="false">Calendar</button>
+        <button type="button" data-view="compare" aria-pressed="false">Compare</button>
+      </nav>
+      <div class="at-actions"><button type="button" data-action="profile">Profile & goals</button><button type="button" data-action="csv">Export CSV</button><button type="button" data-action="print">Print / PDF</button></div>
+    </div>
+    <div class="at-row at-sync"><p class="at-muted" data-sync-status>Saved in this browser.</p><button type="button" data-sync hidden>Save to account</button></div>
+    <p class="at-status" role="status" data-status></p>
+    <div data-main></div>
+    <dialog data-dialog class="at-dialog" aria-labelledby="at-dialog-title"><div data-dialog-body></div></dialog>
+    <script type="application/json" data-catalog set:html={jsonSkript(catalog)} />
+  </div>
+</BolimQobiq>
+<script>
+  import { initTracker } from '../../../../lib/topAdmission/admissionTrackerUI';
+  initTracker();
+</script>

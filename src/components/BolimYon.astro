@@ -31,7 +31,7 @@ interface Props { bolim?: BolimSlug; qm?: boolean }
 const joriy = Astro.url.pathname;
 const { slug } = qavatI(joriyQavat(joriy));
 const bolim = Astro.props.bolim ?? (slug === 'navigator' ? undefined : slug);
-const NOMLAR: Record<BolimSlug, string> = { sat: 'SAT', ielts: 'IELTS', 'top-admission': 'Top Admission', eyuf: 'EYUF', 'ai-academy': 'AI Academy' };
+const NOMLAR: Record<BolimSlug, string> = { sat: 'SAT', ielts: 'IELTS', 'top-admission': 'Top Admission', eyuf: 'EYUF', 'ai-academy': 'AI Academy', 'ravon-nutq': 'Ravon nutq' };
 const NOM = bolim ? NOMLAR[bolim] : 'Tayanch';
 const savdo = satSavdoYolimi(joriy);
 const TIL = savdo ? 'uz' : bolimTili(bolim ?? 'umumiy');
@@ -56,6 +56,7 @@ const ikonkalar: Record<string, string> = {
   'vosita/natijalar/': '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
   'vosita/rasmiy-testlar/': '<path d="M9 4h6v3H9z"/><path d="M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M8 17l3-3 2 2 3-4"/>',
   'vosita/reja/': '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15l2 2 4-4"/>',
+  'vosita/parvoz/': '<path d="M8 14C10 6 15 3 21 3c0 6-3 11-11 13l-2-2ZM10 9H6l-4 4 6 1m7 0v4l-4 4-1-6M6 17l-3 4 4-2"/><circle cx="16" cy="8" r="1"/>',
   'qollanma/math/hajm/': '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/>',
   'qollanma/math/grafik/': '<path d="M3 3v18h18"/><path d="M6 17C9 5 13 5 18 9"/>',
   'qollanma/math/birlik-aylana/': '<circle cx="12" cy="12" r="9"/><path d="M12 12l6.4-6.4M12 12h9"/>',
@@ -65,6 +66,7 @@ const ikonkalar: Record<string, string> = {
   'qollanma/reading-writing/otish-sozlari/': '<path d="M3 12h14"/><path d="M13 6l6 6-6 6"/><path d="M3 6h5M3 18h5"/>',
   'qollanma/reading-writing/lugat-kontekstda/': '<path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 9h7M8 13h5"/>',
   'mashq/kitoblar/': '<path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/>',
+  'kutubxona/': '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
   'vosita/takrorlash/': '<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',
   'hisob/obuna/': '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
   'qollanma/qayerdan-boshlash/': '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
@@ -204,6 +206,23 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
         </ul>
       </div>
     ))}
+    {bolim === 'ai-academy' && (
+      <div class="guruh">
+        <h2 class="guruh-nom" id="yon-guruh-ai">Boʻlim</h2>
+        <ul class="royxat" aria-labelledby="yon-guruh-ai">
+          <li><a href={b('kutubxona/')} aria-current={joriymi(b('kutubxona/')) ? 'page' : undefined}>Kutubxona</a></li>
+        </ul>
+      </div>
+    )}
+    {bolim === 'ravon-nutq' && <div class="guruh">
+      <h2 class="guruh-nom">Mashgʻulotlar</h2>
+      <ul class="royxat">
+        {['bugun:Bugungi mashgʻulot', 'maqolalar:Maqolalar', 'diksiya:Diksiya', 'shadowing:Shadowing', 'nutq:Mustaqil nutq', 'progress:Progress', 'sozlamalar:Qiziqishlar'].map((x) => {
+          const [id, nom] = x.split(':');
+          return <li><a href={yol('/uz/ravon-nutq/') + '#' + id}>{nom}</a></li>;
+        })}
+      </ul>
+    </div>}
     {!bolim && <ul class="royxat">
       {umumiy.map(({ path, uz }) => <li>
         <a href={yol(path)} aria-current={joriymi(yol(path)) ? 'page' : undefined}>{uz}</a>
@@ -327,11 +346,14 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
     if (panel) panelniYop(panel);
   });
   const menyuDetails = document.querySelector<HTMLDetailsElement>('.yon-orami')!;
+  menyuDetails.querySelectorAll<HTMLAnchorElement>('a[href*="/ravon-nutq/#"]').forEach(a => {
+    a.addEventListener('click', () => { if (menyuDetails.open) panelniYop(menyuDetails); });
+  });
   menyuDetails.addEventListener('toggle', () => { document.getElementById('panel-ochish')?.setAttribute('aria-expanded', String(menyuDetails.open)); });
   const ustki = document.querySelector<HTMLElement>('header.ustki-qator')!;
   // CSS reading-flow yoʻq brauzerlarda DOM tartibini planshet qatorlariga mosla.
   if (!CSS.supports('reading-flow', 'flex-visual')) {
-    const planshet = matchMedia('(768px <= width < 1200px)');
+    const planshet = matchMedia('(768px <= width < 1440px)');
     const navigatsiya = ustki.querySelector<HTMLElement>('.desktop-nav')!;
     const amallar = ustki.querySelector<HTMLElement>('[data-header-amallar]')!;
     const menyuniJoyla = () => {
@@ -634,7 +656,7 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
     .mavzu-tugma { display: none; }
     .yon-past .mavzu-tugma { display: flex; }
   }
-  @media (768px <= width < 1200px) {
+  @media (768px <= width < 1440px) {
     .ustki-qator { flex-wrap: wrap; row-gap: 0; reading-flow: flex-visual; }
     .ustki-qator > .logo { margin-inline-end: auto; }
     .desktop-nav {

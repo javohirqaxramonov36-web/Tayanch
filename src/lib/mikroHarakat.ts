@@ -121,11 +121,31 @@ function korinadimi(el: HTMLElement): boolean {
   return r.bottom > 0 && r.top < innerHeight && r.width > 0;
 }
 
+// Raqamning o'zigagina tegishli navbat: boshqa elementlar kuzatuvi saqlanadi.
+const raqamKadrlari = new WeakMap<HTMLElement, number>();
+function raqamNavbatiniBekor(el: HTMLElement): void {
+  kutayotgan.delete(el);
+  kuzatuvchi?.unobserve(el);
+  const kadr = raqamKadrlari.get(el);
+  if (kadr !== undefined) {
+    cancelAnimationFrame(kadr);
+    raqamKadrlari.delete(el);
+  }
+}
+
 export function raqamQoy(el: HTMLElement, matn: string): void {
+  // CSS animatsiyani o'chirsa, JS ham raqam lentasi va ko'rinishni kutishni yaratmasin.
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    raqamNavbatiniBekor(el);
+    el.dataset.raqam = matn;
+    if (el.childElementCount || el.textContent !== matn) el.textContent = matn;
+    return;
+  }
   const oldingi = el.dataset.raqam ?? '';
   if (oldingi === matn && el.querySelector('.raqam-korinish')) return;
   el.dataset.raqam = matn;
-  kutayotgan.delete(el);
+  raqamNavbatiniBekor(el);
   // Harfli matn ("below 2.5") oddiy qoladi: qatorga sinishi kerak, aylanish faqat son uchun
   if (/\p{L}/u.test(matn) || !/\d/.test(matn)) { el.textContent = matn; return; }
 
@@ -170,9 +190,14 @@ export function raqamQoy(el: HTMLElement, matn: string): void {
     void korinish.offsetWidth;
     for (const [lenta, d] of lentalar) lenta.style.transform = `translateY(-${d * 10}%)`;
   };
-  kutayotgan.delete(el);
-  if (korinadimi(el)) requestAnimationFrame(aylantir);
-  else korinishKuzat(el, aylantir);
+  if (korinadimi(el)) {
+    const kadr = requestAnimationFrame(() => {
+      if (raqamKadrlari.get(el) !== kadr) return;
+      raqamKadrlari.delete(el);
+      aylantir();
+    });
+    raqamKadrlari.set(el, kadr);
+  } else korinishKuzat(el, aylantir);
 }
 
 /* ---------------------------------------------------------------------------

@@ -69,3 +69,35 @@ test('ics: butun kun, ertasi DTEND, ikki eslatma; sanasiz null', () => {
   assert.match(s, /SUMMARY:A\\, B: ariza muddati/);
   assert.equal(icsMatni({ nom: 'x', sana: null, havola: '', slug: 'x' }, ''), null);
 });
+
+test('grantning kelajak muddati va to‘liq qamrovi shaxsiy moslik emas (VinUniversity 5.5/$1000 regressiyasi)', () => {
+  const vin = grant('vinuniversity-presidents-excellence-scholarship', {
+    davlat:'vetnam', daraja:'bakalavr', sana:'2027-01-15', toliq:true,
+    tilTalabi:'IELTS 6.5 overall, har bo‘lim kamida 6.0; muqobil imtihonlar bor.',
+    tolovTalabi:'Ariza to‘lovi VND 2 000 000, shartli imtiyoz mavjud.',
+  });
+  const k = { javob:{davlat:'boshqa',daraja:'bak',grant:'toliq'}, ielts:5.5, byudjet:1000 };
+  const before=JSON.stringify(k);
+  const result=royxatTuz([vin],k,'2026-12-25');
+  assert.equal(result.length,1);
+  assert.equal(result[0].guruh,'tekshirish');
+  assert.match(result[0].sabab,/IELTS 6\.5/);
+  assert.match(result[0].sabab,/VND 2 000 000/);
+  assert.match(result[0].sabab,/grant g‘oliblariga/);
+  assert.equal(JSON.stringify(k),before,'kirish ma’lumoti o‘zgarmaydi');
+  assert.equal(royxatTuz([vin],{...k,ielts:9,byudjet:100000},'2026-12-25')[0].guruh,'tekshirish','baland ball ham to‘liq eligibility emas');
+});
+
+test('universitetning shaxsiy mosligi faqat kiritilgan ma’lum mezonlar, to‘liq grant yoki kirish kafolati emas', () => {
+  const k={javob:{},ielts:6.5,byudjet:50000};
+  const u=uni('u');
+  const q=royxatTuz([u],k,bugun)[0];
+  assert.equal(q.guruh,'mos');
+  assert.match(q.sabab,/Kiritilgan mezonlar/);
+  assert.match(q.sabab,/to‘liq qabulga moslik emas/);
+  assert.equal(royxatTuz([u],{...k,javob:{grant:'toliq'}},bugun)[0].guruh,'tekshirish');
+  assert.equal(royxatTuz([u],{...k,ielts:null,byudjet:null},bugun)[0].guruh,'tekshirish');
+  const unknown=uni('unknown');
+  unknown.xulosa!.yordam=null;
+  assert.equal(royxatTuz([unknown],{...k,javob:{grant:'qisman'}},bugun)[0].guruh,'tekshirish');
+});

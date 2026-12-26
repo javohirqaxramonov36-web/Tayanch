@@ -22,8 +22,11 @@ def main():
     target = Path(sys.argv[1]).resolve()
     if target.exists():
         raise SystemExit('Chiqish katalogi avval mavjud bo‘lmasligi kerak.')
-    if target.is_relative_to(ROOT / 'public') or target.is_relative_to(ROOT / 'src'):
-        raise SystemExit('Xususiy kontentni sayt manbasi ichiga chiqarib bo‘lmaydi.')
+    if target.is_relative_to(ROOT):
+        raise SystemExit('Paketni repo katalogidan tashqariga chiqaring.')
+
+    if os.getenv('BASE_PATH', '/').strip('/'):
+        raise SystemExit('IELTS darvozasi sayt ildizidagi nashrni talab qiladi.')
 
     env = dict(os.environ, ASTRO_TELEMETRY_DISABLED='1')
     env.pop('TAYANCH_IELTS_XUSUSIY_ASSETLAR', None)
@@ -64,7 +67,15 @@ def main():
 
         open_out = target / 'ochiq'
         private_out = target / 'xususiy'
-        build_astro(public_source, open_out, env)
+        public_dist = public_source / 'dist'
+        build_astro(public_source, public_dist, env)
+        # Index only the public build before creating the access-gate copies.
+        subprocess.run(
+            [sys.executable, str(public_source / 'scripts/pagefind-build.py')],
+            cwd=public_source, env=env, check=True,
+        )
+        target.mkdir()
+        shutil.move(public_dist, open_out)
         subprocess.run([
             'node', str(ROOT / 'scripts/ielts-pulli-paket.mjs'),
             str(full), str(open_out), str(private_out),

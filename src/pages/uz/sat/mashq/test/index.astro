@@ -1,6 +1,7 @@
 ---
+import { jsonSkript } from '../../../../../lib/jsonSkript';
 // Mashq testi: savol ekrani. Dizayn: Tayanch-SAT-dizayn.md, "Mashq" ekrani.
-// Javoblar faqat shu brauzerda saqlanadi (tayanch:sat-javoblar). Ball hisoblanmaydi.
+// Javoblar brauzerga yoziladi (tayanch:sat-javoblar); mavjud sinxron sozlamasi o'zgarmaydi. Ball hisoblanmaydi.
 import SatFokus from '../../../../../layouts/SatFokus.astro';
 import DesmosHavola from '../../../../../components/sat/DesmosHavola.astro';
 import { savollar } from '../../../../../data/satNamuna';
@@ -17,7 +18,7 @@ import { yol } from '../../../../../lib/yol';
 >
   <DesmosHavola slot="amal" id="desmos" hidden={savollar[0].bolim !== 'Math'} />
 
-  <script type="application/json" id="savollar-data" set:html={JSON.stringify(savollar)} />
+  <script type="application/json" id="savollar-data" set:html={jsonSkript(savollar)} />
 
   <div class="ustun" id="mashq">
     <section class="savol-karta" aria-labelledby="savol">
@@ -47,6 +48,7 @@ import { yol } from '../../../../../lib/yol';
     <section class="izoh" id="izoh" aria-labelledby="izoh-sarlavha" hidden>
       <p class="izoh-sarlavha" id="izoh-sarlavha"></p>
       <p id="izoh-matn"></p>
+      <p id="saqlash-xabari" hidden></p>
     </section>
 
     <div class="pastki">
@@ -83,13 +85,16 @@ import { yol } from '../../../../../lib/yol';
   let i = 0;
   let tekshirildi = false;
   let togrilar = 0;
+  let saqlangan = 0;
+  let saqlanmagan = 0;
+  const SAQLASH_XATOSI = 'This answer could not be confirmed as saved in this browser.';
 
-  const saqla = (j: Javob) => {
+  const saqla = (j: Javob): boolean => {
     try {
-      const eski: Javob[] = JSON.parse(localStorage.getItem(KALIT_JAVOBLAR) || '[]');
+      const eski: Javob[] = JSON.parse(localStorage.getItem(KALIT_JAVOBLAR) ?? '[]');
       eski.unshift(j);
-      holatYoz(KALIT_JAVOBLAR, eski.slice(0, 500));
-    } catch { /* brauzer saqlashga ruxsat bermadi */ }
+      return holatYoz(KALIT_JAVOBLAR, eski.slice(0, 500));
+    } catch { return false; }
   };
 
   const progress = (bajarildi: number) => {
@@ -131,6 +136,8 @@ import { yol } from '../../../../../lib/yol';
     $('otkazish').hidden = false;
     $('izoh').hidden = true;
     $('izoh-xabar').textContent = '';
+    $('saqlash-xabari').textContent = '';
+    $('saqlash-xabari').hidden = true;
     progress(i);
   };
 
@@ -145,7 +152,7 @@ import { yol } from '../../../../../lib/yol';
 
   $('tekshir').addEventListener('click', () => {
     const t = tanlangan();
-    if (t === null) return;
+    if (t === null || tekshirildi) return;
     const s = toplam[i];
     tekshirildi = true;
     const togrimi = t === s.togri;
@@ -164,14 +171,18 @@ import { yol } from '../../../../../lib/yol';
     $('otkazish').hidden = true;
     $('keyingi').hidden = false;
     $('keyingi').focus();
-    $('izoh-xabar').textContent = $('izoh-sarlavha').textContent;
     progress(i + 1);
     const d = new Date();
-    saqla({
+    const yozildi = saqla({
       id: `${s.id}-${d.getTime()}`, mavzu: s.mavzu, bolim: s.bolim,
       sana: `${OYLAR[d.getMonth()]} ${d.getDate()}`,
       javob: HARF[t], togriJavob: HARF[s.togri], togri: togrimi,
     });
+    if (yozildi) saqlangan++;
+    else saqlanmagan++;
+    $('saqlash-xabari').textContent = yozildi ? '' : SAQLASH_XATOSI;
+    $('saqlash-xabari').hidden = yozildi;
+    $('izoh-xabar').textContent = `${$('izoh-sarlavha').textContent}${yozildi ? '' : ' ' + SAQLASH_XATOSI}`;
   });
 
   const keyingi = () => {
@@ -179,7 +190,10 @@ import { yol } from '../../../../../lib/yol';
     if (i >= toplam.length) {
       $('mashq').hidden = true;
       $('tugadi').hidden = false;
-      $('tugadi-matn').textContent = `You answered ${togrilar} of ${toplam.length} questions correctly. Your answers are on the "My results" page and were saved only in this browser.`;
+      const saqlash = saqlangan + saqlanmagan === 0
+        ? 'No answers were checked in this set.'
+        : `${saqlangan} checked ${saqlangan === 1 ? 'answer was' : 'answers were'} saved in this browser.${saqlanmagan ? ` ${saqlanmagan} checked ${saqlanmagan === 1 ? 'answer could' : 'answers could'} not be confirmed as saved.` : ''}`;
+      $('tugadi-matn').textContent = `You answered ${togrilar} of ${toplam.length} questions correctly. ${saqlash}`;
       $('fokus-progress-matn').textContent = `${toplam.length} / ${toplam.length}`;
       $('tugadi-h').focus();
       return;
@@ -190,7 +204,7 @@ import { yol } from '../../../../../lib/yol';
   $('keyingi').addEventListener('click', keyingi);
   $('otkazish').addEventListener('click', keyingi);
   $('qayta').addEventListener('click', () => {
-    i = 0; togrilar = 0;
+    i = 0; togrilar = 0; saqlangan = 0; saqlanmagan = 0;
     $('tugadi').hidden = true;
     $('mashq').hidden = false;
     chiz();
@@ -283,7 +297,7 @@ import { yol } from '../../../../../lib/yol';
   .variant.xato .belgi-xato { display: block; color: var(--color-sat-text); }
 
   .izoh { padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
-  .izoh[hidden] { display: none; }
+  .izoh[hidden], #saqlash-xabari[hidden] { display: none; }
   .izoh p { margin: 0; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .izoh.izoh-togri { border-color: var(--color-success-ui); }
@@ -294,7 +308,7 @@ import { yol } from '../../../../../lib/yol';
   .pastki .t-tugma { margin-left: auto; }
 
   .tugadi { padding: var(--space-6); }
-  .tugadi[hidden] { display: none; }
+  #mashq[hidden], .tugadi[hidden] { display: none; }
   .tugadi h1 { margin: 0; font-family: var(--font-sat); font-size: var(--text-sat-h2-size); line-height: var(--text-sat-h2-lh); letter-spacing: var(--text-sat-h2-ls); font-weight: var(--font-weight-semibold); }
   .tugadi h1:focus { outline: none; }
   .tugadi-matn { margin: 0; color: var(--color-sat-text-muted); max-width: var(--size-measure); }

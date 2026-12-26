@@ -56,6 +56,19 @@ const tekshirilmagan = [
         <button type="button" class="t-tugma t-tugma--ikkinchi" id="ai-yangi" data-tayyor hidden>New conversation</button>
       </div>
       <p class="kichik ikkinchi" id="ai-joriy" hidden></p>
+      <section class="classroom" id="classroom" aria-labelledby="classroom-title" hidden>
+        <h3 id="classroom-title">Virtual classroom · Max</h3>
+        <p>Choose a topic or start with your suggested skill. Each turn uses one tutor message.</p>
+        <label for="lesson-focus">Lesson focus</label>
+        <select id="lesson-focus" class="kirit"></select>
+        <button type="button" class="t-tugma sat-tugma--kok" id="lesson-start">Start lesson</button>
+        <div id="board" hidden>
+          <h3 id="board-title" tabindex="-1">Lesson board</h3>
+          <p id="board-text"></p>
+          <p class="kichik">Answer below or ask for another example. Check the steps. AI can make mistakes.</p>
+          <button type="button" class="t-tugma t-tugma--ikkinchi" id="lesson-end">End lesson</button>
+        </div>
+      </section>
       <ol class="xabarlar" id="ai-xabarlar" aria-live="polite" aria-relevant="additions"></ol>
       <p class="kichik ikkinchi" id="ai-bosh-izoh">Your conversation will appear here.</p>
 
@@ -121,6 +134,11 @@ const tekshirilmagan = [
 </BolimQobiq>
 
 <style>
+  .classroom, #board { display:grid; gap:var(--space-3); min-width:0; }
+  .classroom { padding:var(--card-pad); background:var(--color-sat-surface); border-radius:var(--radius-lg); }
+  #board { background:var(--color-sat-navy); color:var(--color-sat-on-navy); padding:var(--card-pad); border-radius:var(--radius-md); }
+  #board p,#board h3 { color:inherit; white-space:pre-wrap; overflow-wrap:anywhere; }
+  #lesson-focus { width:100%; min-width:0; }
   .tutor [hidden] { display: none !important; }
   .tutor { display: flex; flex-direction: column; gap: var(--space-8); }
   .bosh { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -245,6 +263,39 @@ const tekshirilmagan = [
   let joriy: Suhbat | null = null;
   let xatolar: XatoTanlov[] = [];
 
+  import { hammaSkilllar } from '../../../../../lib/sat/reja';
+  import { tavsiyalar, xulosaOqi } from '../../../../../lib/sat/analitika';
+  const focus = $<HTMLSelectElement>('#lesson-focus');
+  const start = $<HTMLButtonElement>('#lesson-start');
+  const board = $<HTMLElement>('#board');
+  let lesson = false;
+  async function prepareLesson() {
+    const skills = hammaSkilllar();
+    let suggested = xatolar[0]?.skill;
+    const c = import.meta.env.DEV && new URLSearchParams(location.search).has('mock') ? null : hisobMijoz();
+    if(c) {
+      const stats = xulosaOqi((await c.rpc('analytics_summary')).data);
+      if(stats) suggested = tavsiyalar(stats.skills)[0]?.skill ?? suggested;
+    }
+    focus.replaceChildren(...skills.map(skill=>new Option(skill+(skill===suggested?' · Suggested':''),skill)));
+    if(skills.includes(suggested)) focus.value=suggested;
+    $<HTMLElement>('#classroom').hidden=false;
+  }
+  start.onclick=()=>{
+    if(yubor.getAttribute('aria-busy')==='true') return;
+    if(matn.value.trim()) { matnXatosi('Send or clear your draft before starting a lesson.'); matn.focus(); return; }
+    suhbatniTozala();
+    rejimlar().find(r=>r.value==='own')!.checked=true;
+    rejimniYangila();
+    lesson=true;
+    start.disabled=focus.disabled=true;
+    rejimlar().forEach(r=>r.disabled=true);
+    matn.value='Teach me '+focus.value+' in short steps. Give one worked example and one original practice question. Wait for my answer. In each following turn, check my reasoning, explain one correction or advance the difficulty and ask one new question.';
+    matn.dispatchEvent(new Event('input'));
+    forma.requestSubmit();
+  };
+  $<HTMLButtonElement>('#lesson-end').onclick=()=>{if(yubor.getAttribute('aria-busy')==='true') return; suhbatniTozala();rejimniYangila();start.focus();};
+
   function matnXatosi(t: string | null) {
     xatoMatn.textContent = t ?? '';
     xatoMatn.hidden = !t;
@@ -273,6 +324,10 @@ const tekshirilmagan = [
   }
 
   function suhbatniTozala() {
+    lesson=false;
+    board.hidden=true;
+    start.disabled=focus.disabled=false;
+    $<HTMLElement>('#board-text').textContent='';
     joriy = null;
     xabarlarEl.replaceChildren();
     boshIzoh.hidden = false;
@@ -456,10 +511,20 @@ const tekshirilmagan = [
     const n = await api.yubor({ mode: r, message: xabar, attempt_id: attemptId, conversation_id: joriy?.id ?? null });
     yuklanish(yubor, false);
     if (!n.ok) {
+      if (lesson && !joriy) {
+        suhbatniTozala();
+        matn.value = '';
+        matn.dispatchEvent(new Event('input'));
+      }
       matnXatosi(tutorXatoMatni(n.kod));
       if (n.kod === 'ai_paused') sarfniYangila().catch(() => {});
       if (n.kod === 'quota_exceeded') sarfniYangila().catch(() => {});
       return;
+    }
+    if(lesson) {
+      board.hidden=false;
+      $<HTMLElement>('#board-title').textContent=focus.value;
+      $<HTMLElement>('#board-text').textContent=n.data.reply;
     }
     xabarQosh({ role: 'user', content: xabar });
     xabarQosh({ role: 'assistant', content: n.data.reply, check_status: n.data.check });
@@ -471,7 +536,8 @@ const tekshirilmagan = [
       xatoTanlov.disabled = true;
     }
     await Promise.all([tarixniYangila(), sarfniYangila()]).catch(() => {});
-    matn.focus();
+    if(lesson) $<HTMLElement>('#board-title').focus();
+    else matn.focus();
   });
 
   async function boshla() {
@@ -504,6 +570,7 @@ const tekshirilmagan = [
       $<HTMLElement>('[data-tarix]').hidden = false;
       if (tayyor) {
         xatolarniChiz(attemptParam(location.search));
+        if(usage?.plan?.code==='max') void prepareLesson();
         const ub = ildiz.querySelector<HTMLElement>('[data-usage-bar]');
         if (ub) usageBarniChiz(ub, aiUsage(usage), kodNomi);
       }
