@@ -462,10 +462,41 @@ async function combinedStudy(page){
  assert.equal(await nested.isVisible(),false);
  assert.equal(await original.evaluate(el=>el.open),false);
 }
+async function radicalCheck(page){
+ const section=page.locator('section[aria-labelledby="radical-check-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Radical equations: check the original equation');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.match(await section.locator(':scope > p').nth(1).innerText(),/Solve √\(2x \+ 11\) = x − 2 over the real numbers\./);
+ const details=section.locator(':scope > details.radical-check');
+ const summary=await nativeSummary(details,'Show the algebra and graph check');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'radical summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),4);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const cb=section.locator(':scope > p.kichik > a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
+ const khan=section.locator(':scope > p.kichik > a[href="https://www.khanacademy.org/v/extraneous-solutions-to-radical-equations"]');
+ assert.equal(await cb.count(),1);assert.equal(await cb.isVisible(),true);
+ assert.equal(await cb.innerText(),'Official SAT Advanced Math topics (College Board)');
+ assert.equal(await khan.count(),1);assert.equal(await khan.isVisible(),true);
+ assert.equal(await khan.innerText(),'Khan Academy lesson on extraneous solutions');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await rows.nth(0).innerText(),'Before squaring: the square root is nonnegative, so x − 2 must be nonnegative. This requires x ≥ 2.');
+ assert.equal(await rows.nth(1).innerText(),'Square: 2x + 11 = (x − 2)², giving x² − 6x − 7 = 0, or (x − 7)(x + 1) = 0. The candidates are 7 and −1.');
+ assert.equal(await rows.nth(2).innerText(),'Check: for x = 7, √25 = 5 and 7 − 2 = 5. For x = −1, √9 = 3 but −1 − 2 = −3. Only x = 7 solves the original equation.');
+ assert.equal(await rows.nth(3).innerText(),'Desmos check: enter the two original graphs y = sqrt(2x + 11) and y = x − 2 on separate lines. They intersect at (7, 5). The graph of the squared equation alone would not distinguish the invalid candidate.');
+ assert.equal(await details.locator(':scope > p').innerText(),'Squaring can lose information about signs. Use the original equation to verify a graph or algebra result, and enter the value the question actually asks for.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ assert.equal(await page.locator('section[aria-labelledby="circle-coordinates-h"] > details.data-claims').evaluate(el=>el.open),false);
+}
 async function probability(page){
  await marginError(page);
  await growthModels(page);
  await combinedStudy(page);
+ await radicalCheck(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
