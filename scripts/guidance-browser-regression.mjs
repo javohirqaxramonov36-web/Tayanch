@@ -1,0 +1,163 @@
+// Hosted local-build keyboard regression for optional educational guidance.
+// Fresh contexts only; no answers, recordings, account state, or external navigation.
+import assert from 'node:assert/strict';
+const WIDTHS=[390,1280],TIMEOUT=8000,LIMIT=20000,CLOSE_LIMIT=3000;
+const RAVON='/uz/ravon-nutq/';
+const SAT='/uz/sat/qollanma/reading-writing/';
+const IELTS='/uz/ielts/qollanma/writing-task-2/';
+const BLUEBOOK='/uz/sat/qollanma/qayerdan-boshlash/';
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK]);
+export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
+const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
+function origin(value){
+ const u=new URL(value);
+ assert(u.protocol==='http:'&&u.hostname==='127.0.0.1'&&u.port&&u.pathname==='/'&&!u.username&&!u.password&&!u.search&&!u.hash&&value===u.origin&&/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}$/.test(value));
+ return u.origin;
+}
+function bounded(promise,ms){
+ let timer;
+ return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>{const e=Error('Guidance QA deadline');e.code='QA_DEADLINE';reject(e)},ms)})]).finally(()=>clearTimeout(timer));
+}
+async function noOverflow(page){
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
+}
+async function nativeSummary(details,label){
+ assert.equal(await details.count(),1,'disclosure count');
+ const summary=details.locator(':scope > summary');
+ assert.equal(await summary.count(),1,'summary count');
+ assert.equal(await summary.innerText(),label,'visible disclosure label');
+ assert.equal(await summary.evaluate(el=>el.tagName==='SUMMARY'&&el.tabIndex===0),true,'native keyboard focusability');
+ assert((await summary.ariaSnapshot()).includes(label),'accessible summary name');
+ assert.equal(await details.evaluate(el=>el.open),false,'default collapsed');
+ return summary;
+}
+async function toggle(details,summary,key,expected){
+ await summary.focus();
+ assert.equal(await summary.evaluate(el=>el===document.activeElement),true,'summary focus before key');
+ await summary.press(key);
+ assert.equal(await details.evaluate(el=>el.open),expected,'native expanded state');
+ assert.equal(await summary.evaluate(el=>el===document.activeElement),true,'summary focus retained');
+}
+async function ravon(page){
+ const details=page.locator('#nutq-yordam'),summary=await nativeSummary(details,'Gapda toʻxtab qolsangiz: kichik yordam (ixtiyoriy)');
+ const other=page.locator('#nutq-takror');
+ assert.equal(await other.count(),1);assert.equal(await other.evaluate(el=>el.open),false);
+ const bodies=details.locator(':scope > div[lang="uz"], :scope > div[lang="en"]');
+ assert.equal(await bodies.count(),2);
+ for(const body of await bodies.all()){
+  assert.equal(await body.isVisible(),false);
+  assert.equal(await body.locator(':scope > ol > li').count(),3);
+ }
+ await toggle(details,summary,'Enter',true);
+ for(const body of await bodies.all())assert.equal(await body.isVisible(),true);
+ assert.match(await details.locator(':scope > div[lang="en"]').innerText(),/I need a moment to organise my thoughts\./);
+ assert.equal(await other.evaluate(el=>el.open),false,'other optional guide unaffected');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const body of await bodies.all())assert.equal(await body.isVisible(),false);
+}
+async function sat(page){
+ const all=page.locator('section.rw-examples > details.rw-example');
+ assert.equal(await all.count(),3,'three independent original examples');
+ for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
+ assert.equal(await page.locator('#rw-examples-h').innerText(),'Three skills: practise the reasoning');
+ const details=all.last(),summary=await nativeSummary(details,'Command of Evidence: compare changes, not just totals');
+ const reasoning=details.locator(':scope > details.rw-reasoning');
+ assert.equal(await reasoning.count(),1);
+ assert.equal(await reasoning.isVisible(),false,'reasoning hidden until outer opens');
+ await toggle(details,summary,'Enter',true);
+ const inner=await nativeSummary(reasoning,'Show reasoning');
+ assert.equal(await all.nth(0).evaluate(el=>el.open),false);
+ assert.equal(await all.nth(1).evaluate(el=>el.open),false);
+ await toggle(reasoning,inner,'Space',true);
+ const explanation=reasoning.locator(':scope > p').first();
+ assert.equal(await explanation.isVisible(),true);
+ assert.match(await reasoning.innerText(),/Branch A increased by 36 − 24 = 12 visits/);
+ assert.match(await reasoning.innerText(),/Branch B increased by 45 − 38 = 7 visits/);
+ await noOverflow(page);
+ await toggle(reasoning,inner,'Enter',false);
+ assert.equal(await explanation.isVisible(),false);
+ await toggle(details,summary,'Space',false);
+ assert.equal(await reasoning.isVisible(),false);
+}
+async function ielts(page){
+ const details=page.locator('#turlar details.reja-namuna');
+ const summary=await nativeSummary(details,'Reveal one possible plan');
+ assert.match(await page.locator('#turlar').innerText(),/Original Tayanch planning example · not scored/);
+ const rows=details.locator(':scope > ul > li');
+ assert.equal(await rows.count(),3);
+ assert.equal(await rows.first().isVisible(),false);
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.match(await details.innerText(),/Discuss both sides and explain why one matters more\./);
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ assert.equal(await rows.first().isVisible(),false);
+}
+async function bluebook(page){
+ const text=page.locator('[data-matn="diagnostika"] > p:first-child');
+ assert.equal(await text.count(),1);
+ assert.equal(await text.innerText(),BLUEBOOK_TEXT);
+ const fresh=page.locator('input[name="yx-daraja"][value="yangi"]');
+ assert.equal(await fresh.count(),1);
+ assert.equal(await page.locator('input[name="yx-daraja"]:checked').count(),0,'fresh unanswered selection');
+ const steps=page.locator('[data-belgi]');
+ assert.equal(await steps.count(),7);assert.equal(await page.locator('[data-belgi]:checked').count(),0);
+ assert.equal(await page.locator('#bajarildi').innerText(),'0');
+}
+async function visit(page,base,route){
+ page.setDefaultTimeout(TIMEOUT);page.setDefaultNavigationTimeout(TIMEOUT);
+ const response=await page.goto(base+route,{waitUntil:'load'});
+ assert.equal(response?.status(),200);assert.equal(page.url(),base+route);
+ assert(await page.evaluate(()=>Boolean(globalThis.__guidanceQA)));
+ await noOverflow(page);
+ if(route===RAVON)await ravon(page);
+ else if(route===SAT)await sat(page);
+ else if(route===IELTS)await ielts(page);
+ else if(route===BLUEBOOK)await bluebook(page);
+ else throw Error('Unexpected guidance route');
+ await noOverflow(page);
+ const counts=await page.evaluate(()=>globalThis.__guidanceQA);
+ assert.equal(counts.microphoneCalls+counts.mediaPlayCalls,0,'unexpected microphone or playback attempt');
+}
+export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_REGRESSION_ROUTES){
+ base=origin(base);
+ assert(Array.isArray(selected)&&selected.length&&new Set(selected).size===selected.length&&selected.every(x=>GUIDANCE_REGRESSION_ROUTES.includes(x)));
+ const reports=[],expected=selected.length*WIDTHS.length;
+ for(const width of WIDTHS)for(const route of selected){
+  let context,aborted=false;
+  const report={width,route,passed:false,fatal:false,failed:null,blockedMutation:0,blockedWebSockets:0,blockedMedia:0,errors:0};
+  try{
+   await bounded((async()=>{
+    const c=await browser.newContext({viewport:{width,height:900},permissions:[],serviceWorkers:'block'});
+    if(aborted){await c.close();throw Error('Late context discarded');}context=c;
+    await c.route('**/*',async r=>{
+     const req=r.request();if(!['GET','HEAD'].includes(req.method())){report.blockedMutation++;return r.abort();}
+     if(req.resourceType()==='media'){report.blockedMedia++;return r.abort();}
+     if(new URL(req.url()).origin!==base)return r.abort();
+     return r.continue();
+    });
+    assert.equal(typeof c.routeWebSocket,'function');
+    await c.routeWebSocket('**/*',async ws=>{report.blockedWebSockets++;await ws.close({code:1008,reason:'Guidance QA forbids WebSockets'});});
+    await c.addInitScript(({base,route})=>{
+     if(location.origin!==base||location.pathname!==route)return;
+     const q={microphoneCalls:0,mediaPlayCalls:0};
+     Object.defineProperty(globalThis,'__guidanceQA',{value:q});
+     const media=navigator.mediaDevices;
+     if(typeof media?.getUserMedia==='function')Object.defineProperty(media,'getUserMedia',{configurable:true,value:async()=>{q.microphoneCalls++;throw new DOMException('QA microphone blocked','NotAllowedError');}});
+     Object.defineProperty(HTMLMediaElement.prototype,'play',{configurable:true,writable:true,value:function(){q.mediaPlayCalls++;return Promise.reject(new DOMException('QA media playback blocked','NotAllowedError'));}});
+    },{base,route});
+    const p=await c.newPage();p.on('pageerror',()=>report.errors++);
+    await visit(p,base,route);
+    assert.equal(report.blockedMutation+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
+   })(),LIMIT);
+   report.passed=true;
+  }catch(e){report.failed=String(e?.code==='QA_DEADLINE'?'deadline':e?.message??e).slice(0,300);report.fatal=e?.code==='QA_DEADLINE';}
+  finally{
+   aborted=true;
+   if(context)try{await bounded(context.close(),CLOSE_LIMIT);}catch{report.fatal=true;report.passed=false;report.failed='Uncertain context cleanup';}
+  }
+  reports.push(report);if(report.fatal)return {expected,passed:reports.filter(r=>r.passed).length,reports};
+ }
+ return {expected,passed:reports.filter(r=>r.passed).length,reports};
+}
