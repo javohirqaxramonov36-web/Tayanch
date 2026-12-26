@@ -69,9 +69,9 @@ async function ravon(page){
 }
 async function sat(page){
  const all=page.locator('section.rw-examples > details.rw-example');
- assert.equal(await all.count(),5,'five independent original examples');
+ assert.equal(await all.count(),6,'six independent original examples');
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
- assert.equal(await page.locator('#rw-examples-h').innerText(),'Five skills: practise the reasoning');
+ assert.equal(await page.locator('#rw-examples-h').innerText(),'Six skills: practise the reasoning');
  const details=all.nth(2),summary=await nativeSummary(details,'Command of Evidence: compare changes, not just totals');
  const reasoning=details.locator(':scope > details.rw-reasoning');
  assert.equal(await reasoning.count(),1);
@@ -149,6 +149,32 @@ async function sat(page){
  assert.equal(await fifthAnswer.isVisible(),false);
  await toggle(fifth,fifthSummary,'Space',false);
  assert.equal(await fifthReasoning.isVisible(),false);
+ for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
+ const sixth=all.nth(5),sixthSummary=await nativeSummary(sixth,'Transitions: connect the ideas before choosing a word');
+ assert(await sixthSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'transitions summary touch target');
+ const sixthReasoning=sixth.locator(':scope > details.rw-reasoning');
+ assert.equal(await sixthReasoning.count(),1);
+ assert.equal(await sixthReasoning.isVisible(),false);
+ await toggle(sixth,sixthSummary,'Enter',true);
+ for(let index=0;index<5;index++)assert.equal(await all.nth(index).evaluate(el=>el.open),false);
+ assert.equal(await sixth.locator(':scope > p').nth(0).innerText(),'Text: An initial survey suggested that most residents would prefer additional morning buses. __, a later survey found that most residents preferred additional evening buses.');
+ assert.equal(await sixth.locator(':scope > p').nth(1).innerText(),'Try: Which transition best completes the passage: However, Therefore, For example, or Similarly?');
+ const transitionGuide=sixth.locator('a[href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-expression-of-ideas-and-standard-english-conventions/x0d47bcec73eb6c4b%3Atransitions/v/transitions-worked-example"]');
+ const transitionCB=sixth.locator('a[href="https://satsuite.collegeboard.org/k12-educators/about/alignment/reading"]');
+ assert.equal(await transitionGuide.count(),1);assert.equal(await transitionGuide.isVisible(),true);assert.equal(await transitionGuide.innerText(),'Khan Academy transitions worked example');
+ assert.equal(await transitionCB.count(),1);assert.equal(await transitionCB.isVisible(),true);assert.equal(await transitionCB.innerText(),'College Board Reading and Writing specifications');
+ const sixthInner=await nativeSummary(sixthReasoning,'Show reasoning');
+ assert(await sixthInner.evaluate(el=>el.getBoundingClientRect().height>=44),'transitions reasoning touch target');
+ const sixthAnswer=sixthReasoning.locator(':scope > p');
+ assert.equal(await sixthAnswer.count(),1);assert.equal(await sixthAnswer.isVisible(),false);
+ await toggle(sixthReasoning,sixthInner,'Space',true);
+ assert.equal(await sixthAnswer.isVisible(),true);
+ assert.equal(await sixthAnswer.innerText(),'However is the answer. First, paraphrase the two ideas: the initial survey points to morning buses; the later survey points to evening buses. The findings contrast. Therefore would signal a result, For example would introduce an illustration, and Similarly would signal agreement. Choose the transition that connects the ideas, not simply the one that sounds formal.');
+ await noOverflow(page);
+ await toggle(sixthReasoning,sixthInner,'Enter',false);
+ assert.equal(await sixthAnswer.isVisible(),false);
+ await toggle(sixth,sixthSummary,'Space',false);
+ assert.equal(await sixthReasoning.isVisible(),false);
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
 async function cohesion(page){
@@ -985,6 +1011,74 @@ async function bluebook(page){
  const steps=page.locator('[data-belgi]');
  assert.equal(await steps.count(),7);assert.equal(await page.locator('[data-belgi]:checked').count(),0);
  assert.equal(await page.locator('#bajarildi').innerText(),'0');
+ const key='tayanch:sat-qayerdan-boshlash';
+ const warning='Your latest changes could not be confirmed as saved in this browser. They may be lost after reloading.';
+ const removeWarning='Previous saved answers and check marks could not be confirmed as removed. They may return after reloading.';
+ const status=page.locator('#yx-saqlash'),reset=page.locator('#yx-qayta'),confirm=page.locator('#yx-tasdiq');
+ const cancel=page.locator('#yx-yoq'),yes=page.locator('#yx-ha');
+ const check=page.locator('[data-belgi="diagnostika"]');
+ const saved=JSON.stringify({javoblar:{daraja:'yangi'},belgilar:{diagnostika:true}});
+ const unsaved=JSON.stringify({javoblar:{daraja:'yangi'},belgilar:{}});
+ assert.equal(await page.locator('#yx-sozlama').evaluate(el=>JSON.parse(el.textContent).kalit),key);
+ assert.equal(await status.getAttribute('role'),'status');assert.equal(await status.getAttribute('aria-live'),'polite');assert.equal(await status.getAttribute('aria-atomic'),'true');
+ assert.equal(await status.innerText(),'Answers are stored only in this browser.');
+ const guard=async phase=>page.evaluate(({key,saved,unsaved,phase})=>{
+  const proto=Storage.prototype,set=proto.setItem,remove=proto.removeItem,get=proto.getItem;
+  const storage=window.localStorage,q={phase,writes:0,removes:0,failWrites:0,failRemoves:0,denied:0};
+  Object.defineProperty(globalThis.__guidanceQA,'onboarding',{value:q});
+  const deny=()=>{q.denied++;throw new DOMException('QA unexpected onboarding storage attempt','SecurityError');};
+  if(get.call(storage,key)!==(phase==='first'?null:saved))deny();
+  Object.defineProperty(proto,'setItem',{configurable:true,writable:true,value:function(k,v){
+   if(this!==storage||String(k)!==key||phase!=='first'||get.call(storage,key)!==null||q.writes!==0)return deny();
+   if(q.failWrites===0&&String(v)===unsaved){q.failWrites++;throw new DOMException('QA injected write failure','QuotaExceededError');}
+   if(q.failWrites===1&&String(v)===saved){const r=set.call(this,k,v);q.writes++;return r;}
+   return deny();
+  }});
+  Object.defineProperty(proto,'removeItem',{configurable:true,writable:true,value:function(k){
+   if(this!==storage||String(k)!==key||get.call(storage,key)!==saved||q.removes!==0)return deny();
+   if(phase==='first'&&q.writes===1&&q.failRemoves===0){q.failRemoves++;throw new DOMException('QA injected remove failure','SecurityError');}
+   if(phase==='second'&&q.failRemoves===0){const r=remove.call(this,k);q.removes++;return r;}
+   return deny();
+  }});
+  Object.defineProperty(proto,'clear',{configurable:true,writable:true,value:deny});
+ },{key,saved,unsaved,phase});
+ const storage=async(raw,phase,writes,removes,failWrites,failRemoves)=>{
+  const result=await page.evaluate(key=>({raw:localStorage.getItem(key),...globalThis.__guidanceQA.onboarding}),key);
+  assert.deepEqual(result,{raw,phase,writes,removes,failWrites,failRemoves,denied:0});
+ };
+ const focus=async el=>assert.equal(await el.evaluate(n=>n===document.activeElement),true,'logical onboarding focus');
+ const cleared=async()=>{
+  assert.equal(await page.locator('input[name="yx-daraja"]:checked').count(),0);
+  assert.equal(await page.locator('[data-belgi]:checked').count(),0);
+  assert.equal(await page.locator('#bajarildi').innerText(),'0');
+  assert.equal(await confirm.isVisible(),false);
+  assert.equal(await page.locator('#yx-xabar').textContent(),'Your answers and check marks are cleared on this page.');
+  await focus(page.locator('.savol input[type="radio"]').first());
+ };
+ await guard('first');await storage(null,'first',0,0,0,0);
+ await fresh.focus();await page.keyboard.press('Space');
+ assert.equal(await fresh.isChecked(),true);assert.equal(await status.innerText(),warning);
+ await storage(null,'first',0,0,1,0);
+ await check.focus();await page.keyboard.press('Space');
+ assert.equal(await check.isChecked(),true);assert.equal(await page.locator('#bajarildi').innerText(),'1');
+ assert.equal(await status.innerText(),'Saved only in this browser.');
+ await storage(saved,'first',1,0,1,0);
+ await reset.focus();await page.keyboard.press('Enter');await focus(cancel);await page.keyboard.press('Escape');await focus(reset);
+ await storage(saved,'first',1,0,1,0);
+ await reset.focus();await page.keyboard.press('Enter');await focus(cancel);
+ await yes.focus();await page.keyboard.press('Enter');await cleared();assert.equal(await status.innerText(),removeWarning);
+ await storage(saved,'first',1,0,1,1);
+ const url=page.url();
+ const before=await page.evaluate(()=>globalThis.__guidanceQA);assert.equal(before.microphoneCalls+before.mediaPlayCalls,0);
+ const response=await page.reload({waitUntil:'load'});assert.equal(response?.status(),200);assert.equal(page.url(),url);
+ assert.equal(await fresh.isChecked(),true);assert.equal(await check.isChecked(),true);
+ assert.equal(await page.locator('#bajarildi').innerText(),'1');
+ await guard('second');await storage(saved,'second',0,0,0,0);
+ await reset.focus();await page.keyboard.press('Enter');await focus(cancel);
+ await yes.focus();await page.keyboard.press('Enter');await cleared();
+ assert.equal(await status.innerText(),'Saved answers and check marks were removed from this browser.');
+ await storage(null,'second',0,1,0,0);
+ await noOverflow(page);
 }
 async function planner(page){
  const key='tayanch:ielts-reja';
