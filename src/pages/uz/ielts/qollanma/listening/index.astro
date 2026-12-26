@@ -190,6 +190,23 @@ const strategiyalar = [
           <ol class="raqamli">
             {strategiyalar.map(([b, t], i) => <li><span class="t-raqam" aria-hidden="true">{i + 1}</span><p><b>{b}</b> <span class="ikkinchi-m">{t}</span></p></li>)}
           </ol>
+          <div class="kul">
+            <p class="ustki-yorliq">Original Tayanch Part 4 example · text only, not scored</p>
+            <h3>Follow the speaker's changes of direction</h3>
+            <p class="ikkinchi-m">Read this fictional lecture extract as preparation for recognizing signposts in a recording. It is not a recording or official IELTS question.</p>
+            <p lang="en">Let's start with the benefits of shade around a building. Trees can make an outdoor waiting area cooler. There is a limitation, though: young trees take time to grow. Turning to maintenance, new trees may need extra watering during dry weather.</p>
+            <p class="ikkinchi-m">Which words introduce the first topic, mark a contrast, and signal a move to the next topic?</p>
+            <details class="lecture-signpost">
+              <summary>Reveal the three signposts and what they do</summary>
+              <ul>
+                <li><b>Let's start with:</b> introduces the benefits, so anticipate information about shade.</li>
+                <li><b>There is a limitation, though:</b> signals the contrast, so expect a constraint rather than another benefit.</li>
+                <li><b>Turning to maintenance:</b> marks a new topic, so move to notes about care and maintenance.</li>
+              </ul>
+              <p class="ikkinchi-m">Before listening, notice the headings and likely order of ideas. While listening, look for changes in meaning, not just familiar words: a signpost helps you follow the speaker but is not itself the answer. This text exercise develops awareness without testing listening or playback.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://www.youtube.com/watch?v=WsalKKtxbfs" rel="noopener">IDP IELTS Listening preparation video</a> (Part 4 discussion) and <a href="https://info.ielts.idp.com/rs/561-EIU-022/images/IELTS%20Focus%20-%20Listening%20-%20Student%20Updated.pdf" rel="noopener">IDP Listening study guide</a> (signposting strategy, not current test-format details).</p>
+          </div>
         </section>
 
         <section id="mashq" class="keyingi" aria-labelledby="keyingi-h">
@@ -284,6 +301,8 @@ const strategiyalar = [
   .izoh { font-size: var(--text-small-size); font-weight: var(--font-weight-medium); color: var(--color-ielts-text-muted); }
   .izoh-m, .ikkinchi-m { line-height: 1.6; color: var(--color-ielts-text-muted); }
   .izoh-m a, .q-chap a { color: var(--color-link); }
+  .lecture-signpost > ul { padding-inline-start: var(--space-6); margin-block: var(--space-3); overflow-wrap: anywhere; }
+  .lecture-signpost > summary,
   .completion-example summary { min-height: 44px; padding-block: var(--space-3); cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); }
   h2 { font-size: var(--text-h1-size); font-weight: var(--font-weight-extrabold); line-height: 1.2; }
   .pill-ochiq { padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); background: var(--color-ielts-tile); color: var(--color-link); font-size: var(--text-caption-size); font-weight: var(--font-weight-bold); }
