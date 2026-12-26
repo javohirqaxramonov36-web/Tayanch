@@ -22,6 +22,7 @@ import { SAT_SAMPLE_SAVE_ROUTE, SAT_SAMPLE_SAVE_EXPECTED_CHECKS, satSampleSaveBr
 import { GUIDANCE_EXPECTED_CHECKS, GUIDANCE_REGRESSION_ROUTES, guidanceBrowserRegression } from './guidance-browser-regression.mjs';
 import { OFFICIAL_TEST_ROUTE, OFFICIAL_TEST_EXPECTED_CHECKS, officialTestBrowserRegression } from './official-test-browser-regression.mjs';
 import { ADMISSION_FOCUS_ROUTE, ADMISSION_FOCUS_EXPECTED_CHECKS, admissionFocusBrowserRegression } from './admission-focus-browser-regression.mjs';
+import { PLANNER_STORAGE_ROUTE, PLANNER_STORAGE_EXPECTED_CHECKS, plannerStorageBrowserRegression } from './planner-storage-browser-regression.mjs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -115,6 +116,7 @@ let satSampleSaveDynamic = { expected: 0, passed: 0, reports: [] };
 let guidanceDynamic = { expected: 0, passed: 0, reports: [] };
 let officialTestDynamic = { expected: 0, passed: 0, reports: [] };
 let admissionFocusDynamic = { expected: 0, passed: 0, reports: [] };
+let plannerStorageDynamic = { expected: 0, passed: 0, reports: [] };
 let navCurrentSemantic = { expected: 0, passed: 0, routes: navCurrentRequired };
 const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
@@ -406,6 +408,25 @@ try {
       if(result.passed!==result.expected)guidanceFailure('Unexpected guidance check count');
     }catch(error){guidanceFailure(error instanceof Error?error.message:String(error));}
   }
+  // Planner storage lifecycle; the prefinalization guidance test still forbids all planner writes.
+  const plannerStorageRoute='/uz/ielts/vosita/reja/';
+  if ((hammasi && plannerStorageRoute.startsWith(prefiks)) || yollar.includes(plannerStorageRoute)) {
+    plannerStorageDynamic.expected=2;
+    const plannerStorageFailure=(message,width=0)=>{
+      xatolar.push({yol:plannerStorageRoute,kenglik:width,mavzu:'yorug',id:'tayanch-planner-storage-regression',impact:'serious',yordam:'Synthetic planner status: '+message,joylar:[],soni:1});
+    };
+    try {
+      if(PLANNER_STORAGE_ROUTE!==plannerStorageRoute||PLANNER_STORAGE_EXPECTED_CHECKS!==2)throw Error('Unexpected planner storage configuration');
+      if(!yollar.includes(plannerStorageRoute))throw Error('Required IELTS planner route missing from dist audit');
+      const result=await plannerStorageBrowserRegression(brauzer,ASOS);
+      if(result.expected!==2||!Array.isArray(result.reports))throw Error('Unexpected planner storage report shape');
+      plannerStorageDynamic=result;
+      const order=[390,1280].map(width=>[width,plannerStorageRoute]);
+      if(JSON.stringify(result.reports.map(r=>[r.width,r.route]))!==JSON.stringify(order))plannerStorageFailure('Missing or unexpected planner storage reports');
+      for(const r of result.reports)if(r.passed!==true||r.fatal!==false||r.failed!==null||r.blockedMutation!==0||r.blockedExternal!==0||r.blockedWebSockets!==0||r.blockedMedia!==0||r.errors!==0||r.writes!==2||r.removes!==1||r.failWrites!==2||r.failRemoves!==1||r.reloadWrites!==0||r.denied!==0||r.mic!==0||r.media!==0)plannerStorageFailure(r.failed||'Planner storage scenario failed or unsafe',r.width);
+      if(result.passed!==2)plannerStorageFailure('Unexpected planner storage check count');
+    }catch(error){plannerStorageFailure(error instanceof Error?error.message:String(error));}
+  }
   // Admission checklist focus: only isolated fictional records, never actual applicant data.
   const admissionFocusRoute='/uz/top-admission/admission-tracker/';
   if ((hammasi && admissionFocusRoute.startsWith(prefiks)) || yollar.includes(admissionFocusRoute)) {
@@ -454,7 +475,7 @@ try {
   server.close();
 }
 
-await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, satSampleSaveDynamic, guidanceDynamic, officialTestDynamic, admissionFocusDynamic, xatolar }, null, 2));
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, satSampleSaveDynamic, guidanceDynamic, officialTestDynamic, admissionFocusDynamic, plannerStorageDynamic, xatolar }, null, 2));
 const guruh = new Map();
 for (const x of xatolar) {
   const k = `${x.id} (${x.impact})`;
@@ -472,6 +493,7 @@ if (satSampleSaveDynamic.expected) console.log(`SAT sample save synthetic dynami
 if (guidanceDynamic.expected) console.log(`guidance native/onboarding: ${guidanceDynamic.passed}/${guidanceDynamic.expected} checks.`);
 if (officialTestDynamic.expected) console.log(`official-test tracker synthetic dynamic: ${officialTestDynamic.passed}/${officialTestDynamic.expected} checks.`);
 if (admissionFocusDynamic.expected) console.log(`admission checklist focus synthetic dynamic: ${admissionFocusDynamic.passed}/${admissionFocusDynamic.expected} checks.`);
+if (plannerStorageDynamic.expected) console.log(`planner storage synthetic dynamic: ${plannerStorageDynamic.passed}/${plannerStorageDynamic.expected} checks.`);
 if (!xatolar.length) {
   console.log('a11y: xato yo\'q.');
 } else {
