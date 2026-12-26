@@ -19,6 +19,7 @@ import { EYUF_EXPECTED_CHECKS, EYUF_REGRESSION_ROUTES, eyufBrowserRegression } f
 import { REDUCED_MOTION_ROUTE, REDUCED_MOTION_EXPECTED_CHECKS, reducedMotionBrowserRegression } from './reduced-motion-browser-regression.mjs';
 import { INTAKE_EXPECTED_CHECKS, INTAKE_REGRESSION_ROUTES, intakeBrowserRegression } from './intake-browser-regression.mjs';
 import { SAT_SAMPLE_SAVE_ROUTE, SAT_SAMPLE_SAVE_EXPECTED_CHECKS, satSampleSaveBrowserRegression } from './sat-sample-save-browser-regression.mjs';
+import { GUIDANCE_EXPECTED_CHECKS, GUIDANCE_REGRESSION_ROUTES, guidanceBrowserRegression } from './guidance-browser-regression.mjs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -109,6 +110,7 @@ let eyufDynamic = { expected: 0, passed: 0, reports: [] };
 let reducedMotionDynamic = { expected: 0, passed: 0, reports: [] };
 let intakeDynamic = { expected: 0, passed: 0, reports: [] };
 let satSampleSaveDynamic = { expected: 0, passed: 0, reports: [] };
+let guidanceDynamic = { expected: 0, passed: 0, reports: [] };
 let navCurrentSemantic = { expected: 0, passed: 0, routes: navCurrentRequired };
 const variants = MAVZULAR.flatMap(mavzu => KENGLIKLAR.map(kenglik => ({ mavzu, kenglik })));
 try {
@@ -380,12 +382,32 @@ try {
       satSaveFailure(error instanceof Error ? error.message : String(error));
     }
   }
+  // Native guidance and fresh onboarding, independent of earlier browser gates.
+  const selectedGuidance=GUIDANCE_REGRESSION_ROUTES.filter(route=>
+    (hammasi&&route.startsWith(prefiks))||yollar.includes(route));
+  if(selectedGuidance.length){
+    guidanceDynamic.expected=selectedGuidance.length*2;
+    const guidanceFailure=(message,route=selectedGuidance[0],width=0)=>{
+      xatolar.push({yol:route,kenglik:width,mavzu:'yorug',id:'tayanch-guidance-regression',impact:'serious',yordam:'Guidance: '+message,joylar:[],soni:1});
+    };
+    try{
+      if(GUIDANCE_EXPECTED_CHECKS!==8||GUIDANCE_REGRESSION_ROUTES.length!==4)throw Error('Unexpected guidance regression configuration');
+      for(const route of selectedGuidance)if(!yollar.includes(route))throw Error('Required guidance route missing from dist audit: '+route);
+      const result=await guidanceBrowserRegression(brauzer,ASOS,selectedGuidance);
+      if(result.expected!==guidanceDynamic.expected||!Array.isArray(result.reports))throw Error('Unexpected guidance report shape');
+      guidanceDynamic=result;
+      const order=[390,1280].flatMap(width=>selectedGuidance.map(route=>[width,route]));
+      if(JSON.stringify(result.reports.map(r=>[r.width,r.route]))!==JSON.stringify(order))guidanceFailure('Missing or unexpected guidance reports');
+      for(const r of result.reports)if(r.passed!==true||r.fatal!==false||r.failed!==null||r.blockedMutation!==0||r.blockedWebSockets!==0||r.blockedMedia!==0||r.errors!==0)guidanceFailure(r.failed||'Guidance scenario failed or unsafe',r.route,r.width);
+      if(result.passed!==result.expected)guidanceFailure('Unexpected guidance check count');
+    }catch(error){guidanceFailure(error instanceof Error?error.message:String(error));}
+  }
 } finally {
   await brauzer.close();
   server.close();
 }
 
-await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, satSampleSaveDynamic, xatolar }, null, 2));
+await writeFile('a11y-natija.json', JSON.stringify({ tekshirildi, sahifalar: yollar.length, publicSearchDynamic, libraryDynamic, portfolioDynamic, eyufDynamic, reducedMotionDynamic, navCurrentSemantic, intakeDynamic, satSampleSaveDynamic, guidanceDynamic, xatolar }, null, 2));
 const guruh = new Map();
 for (const x of xatolar) {
   const k = `${x.id} (${x.impact})`;
@@ -400,6 +422,7 @@ if (reducedMotionDynamic.expected) console.log(`reduced motion synthetic dynamic
 if (navCurrentSemantic.expected) console.log(`current navigation semantic: ${navCurrentSemantic.passed}/${navCurrentSemantic.expected} checks.`);
 if (intakeDynamic.expected) console.log(`intake detail: ${intakeDynamic.passed}/${intakeDynamic.expected} checks.`);
 if (satSampleSaveDynamic.expected) console.log(`SAT sample save synthetic dynamic: ${satSampleSaveDynamic.passed}/${satSampleSaveDynamic.expected} checks.`);
+if (guidanceDynamic.expected) console.log(`guidance native/onboarding: ${guidanceDynamic.passed}/${guidanceDynamic.expected} checks.`);
 if (!xatolar.length) {
   console.log('a11y: xato yo\'q.');
 } else {
