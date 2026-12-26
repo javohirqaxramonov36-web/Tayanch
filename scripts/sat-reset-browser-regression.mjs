@@ -30,7 +30,8 @@ async function visit(page,base,mode){
  const reset=page.locator('#tozala'),yes=page.locator('#tasdiq-ha'),no=page.locator('#tasdiq-yoq');
  const snapshot=()=>page.evaluate(()=>globalThis.__satResetQA.snapshot());
  const before=await snapshot();
- assert.deepEqual(before,{old:true,reset:false,log:true,meta:null,removes:0,writes:0,metadata:0,failRemoves:0,failReads:0,denied:0,mic:0,media:0});
+ assert(Number.isInteger(before.probePairs)&&before.probePairs>=0&&before.probePairs<=1,'bounded SDK storage probe');
+ assert.deepEqual(before,{old:true,reset:false,log:true,meta:null,removes:0,writes:0,metadata:0,failRemoves:0,failReads:0,denied:0,mic:0,media:0,probePairs:before.probePairs,probePending:false});
  await reset.press('Enter');assert.equal(await yes.isVisible(),true);assert.equal(await no.evaluate(n=>n===document.activeElement),true);
  await no.press('Enter');assert.equal(await reset.evaluate(n=>n===document.activeElement),true);assert.equal(await yes.isVisible(),false);
  assert.deepEqual(await snapshot(),before,'cancel leaves fictional data and counters intact');
@@ -41,14 +42,14 @@ async function visit(page,base,mode){
  const unchanged=mode==='remove-denied';
  assert.equal(await band.innerText(),unchanged?'Box 4 · due today':'Box 1 · due today');
  const after=await snapshot();
- assert.deepEqual(after,{old:unchanged,reset:!unchanged,log:true,meta:unchanged?null:'live',removes:unchanged?0:1,writes:unchanged?0:1,metadata:unchanged?0:2,failRemoves:unchanged?1:0,failReads:mode==='read-denied'?1:0,denied:0,mic:0,media:0});
+ assert.deepEqual(after,{old:unchanged,reset:!unchanged,log:true,meta:unchanged?null:'live',removes:unchanged?0:1,writes:unchanged?0:1,metadata:unchanged?0:2,failRemoves:unchanged?1:0,failReads:mode==='read-denied'?1:0,denied:0,mic:0,media:0,probePairs:before.probePairs,probePending:false});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  return after;
 }
 export async function satResetBrowserRegression(browser,base){
  base=origin(base);const reports=[];
  for(const width of WIDTHS){
-  const report={width,route:SAT_RESET_ROUTE,passed:false,fatal:false,failed:null,blockedMutation:0,blockedExternal:0,blockedWebSockets:0,blockedMedia:0,errors:0,cases:0,removes:0,writes:0,metadata:0,failRemoves:0,failReads:0,denied:0,mic:0,media:0};
+  const report={width,route:SAT_RESET_ROUTE,passed:false,fatal:false,failed:null,blockedMutation:0,blockedExternal:0,blockedWebSockets:0,blockedMedia:0,errors:0,cases:0,removes:0,writes:0,metadata:0,failRemoves:0,failReads:0,denied:0,mic:0,media:0,probePairs:0};
   for(const mode of MODES){
    let context,aborted=false;
    try{
@@ -65,7 +66,17 @@ export async function satResetBrowserRegression(browser,base){
      await c.routeWebSocket('**/*',async ws=>{report.blockedWebSockets++;await ws.close({code:1008,reason:'SAT reset QA forbids WebSockets'});});
      await c.addInitScript(({base,route,key,log,meta,id,oldValue,newValue,mistakes,mode})=>{
       if(location.origin!==base||location.pathname!==route||location.search||location.hash)return;
-      const q={removes:0,writes:0,metadata:0,failRemoves:0,failReads:0,denied:0,mic:0,media:0};
+      const q={removes:0,writes:0,metadata:0,failRemoves:0,failReads:0,denied:0,mic:0,media:0,probePairs:0};
+      let probeKey=null;
+      // Pinned auth-js 2.119.0 supportsLocalStorage writes and removes one lswt-${Math.random()}${Math.random()} sentinel.
+      const probeAllowed=()=>q.probePairs===0&&q.removes===0&&q.writes===0&&q.metadata===0&&q.failReads===0&&q.failRemoves===0;
+      const randomPart=v=>v!==''&&Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<1&&String(Number(v))===v;
+      const probeName=name=>{
+       if(!name.startsWith('lswt-')||name.length>85)return false;
+       const raw=name.slice(5);
+       for(let i=1;i<raw.length;i++)if(randomPart(raw.slice(0,i))&&randomPart(raw.slice(i)))return true;
+       return false;
+      };
       const proto=Storage.prototype,set=proto.setItem,remove=proto.removeItem,get=proto.getItem;
       const old=JSON.stringify(oldValue),reset=JSON.stringify(newValue),mistakeLog=JSON.stringify(mistakes);
       const deny=()=>{q.denied++;throw new DOMException('QA write blocked','SecurityError');};
@@ -84,13 +95,16 @@ export async function satResetBrowserRegression(browser,base){
       }
       Object.defineProperty(globalThis,'__satResetQA',{value:{snapshot:()=>({
        old:get.call(localStorage,key)===old,reset:get.call(localStorage,key)===reset,log:get.call(localStorage,log)===mistakeLog,
-       meta:metaKind(get.call(localStorage,meta)),...q
+       meta:metaKind(get.call(localStorage,meta)),probePending:probeKey!==null,...q
       })}});
       Object.defineProperty(proto,'getItem',{configurable:true,writable:true,value:function(k){
        if(this===localStorage&&String(k)===key&&mode==='read-denied'&&q.removes===1&&q.metadata===1&&q.failReads===0){q.failReads++;throw new DOMException('QA injected verification read denial','SecurityError');}
        return get.call(this,k);
       }});
       Object.defineProperty(proto,'removeItem',{configurable:true,writable:true,value:function(k){
+       if(this===localStorage&&probeKey!==null&&String(k)===probeKey&&probeAllowed()&&get.call(this,probeKey)===probeKey){
+        const r=remove.call(this,k);if(get.call(this,probeKey)!==null)return deny();probeKey=null;q.probePairs++;return r;
+       }
        if(this!==localStorage||String(k)!==key||get.call(this,key)!==old||q.removes!==0||q.failRemoves!==0||q.metadata!==0)return deny();
        if(mode==='remove-denied'){q.failRemoves++;throw new DOMException('QA injected remove denial','SecurityError');}
        const r=remove.call(this,k);q.removes++;return r;
@@ -98,6 +112,7 @@ export async function satResetBrowserRegression(browser,base){
       Object.defineProperty(proto,'setItem',{configurable:true,writable:true,value:function(k,v){
        if(this!==localStorage)return deny();
        const name=String(k),value=String(v);
+       if(probeAllowed()&&probeKey===null&&name===value&&probeName(name)&&get.call(this,name)===null){const r=set.call(this,k,v);probeKey=name;return r;}
        if(name===key&&q.removes===1&&q.metadata===1&&q.writes===0&&get.call(this,key)===null&&value===reset){const r=set.call(this,k,v);q.writes++;return r;}
        if(name===meta&&q.removes===1){
         if(q.metadata===0&&q.writes===0&&get.call(this,key)===null&&metaKind(value)==='tombstone'){const r=set.call(this,k,v);q.metadata++;return r;}
@@ -112,7 +127,7 @@ export async function satResetBrowserRegression(browser,base){
      },{base,route:SAT_RESET_ROUTE,key:KEY,log:LOG,meta:META,id:ID,oldValue:OLD,newValue:RESET,mistakes:MISTAKES,mode});
      const p=await c.newPage();p.on('pageerror',()=>report.errors++);
      const result=await visit(p,base,mode);
-     for(const key of ['removes','writes','metadata','failRemoves','failReads','denied','mic','media'])report[key]+=result[key];
+     for(const key of ['removes','writes','metadata','failRemoves','failReads','denied','mic','media','probePairs'])report[key]+=result[key];
      assert.equal(report.blockedMutation+report.blockedExternal+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
      report.cases++;
     })(),LIMIT);
