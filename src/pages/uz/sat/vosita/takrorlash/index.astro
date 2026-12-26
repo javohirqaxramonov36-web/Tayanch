@@ -845,11 +845,17 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
   tozala.addEventListener('click', () => { $('tasdiq').hidden = false; tozala.hidden = true; $('tasdiq-yoq').focus(); });
   $('tasdiq-yoq').addEventListener('click', () => { $('tasdiq').hidden = true; tozala.hidden = false; tozala.focus(); });
   $('tasdiq-ha').addEventListener('click', () => {
-    holatOchir(takrorKalit(BOLIM));
+    const kalit = takrorKalit(BOLIM);
+    holatOchir(kalit);
+    let ochirildi = false;
+    // Before rebuilding from the mistake log, verify that the old local record is absent.
+    try { ochirildi = localStorage.getItem(kalit) === null; } catch { /* deletion not confirmed */ }
     holat = sinxronla(BOLIM, new Set(savol.keys()));
     $('tasdiq').hidden = true; tozala.hidden = false;
     if (!$('sessiya').hidden) royxatgaQayt(); else royxatniChiz();
-    $('saqlash-holat').textContent = 'Review history deleted. The mistakes in the log start again from box 1.';
+    $('saqlash-holat').textContent = ochirildi
+      ? 'Review history deleted. The mistakes in the log start again from box 1.'
+      : 'The saved review history could not be confirmed as deleted in this browser. Previous boxes and dates may remain.';
     tozala.focus();
   });
 
