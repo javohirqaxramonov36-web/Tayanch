@@ -1132,6 +1132,62 @@ async function listeningDrill(page){
  await page.keyboard.press('Enter');await enabled();await focus(buttons.nth(0));
  await noOverflow(page);
 }
+async function listeningContents(page){
+ const hashes=['#kompyuter','#qismlar','#turlar','#cheklov','#imlo','#strategiya','#mashq'];
+ const desktop=page.locator('.mundarija'),mobile=page.locator('details.mundarija-tel');
+ assert.equal(await desktop.count(),1);assert.equal(await mobile.count(),1);
+ for(const menu of [desktop,mobile])assert.deepEqual(await menu.locator('a').evaluateAll(nodes=>nodes.map(n=>n.hash)),hashes);
+ const current=async hash=>{
+  for(const menu of [desktop,mobile]){
+   const marked=menu.locator('a[aria-current]');
+   assert.equal(await marked.count(),1);
+   assert.equal(await marked.getAttribute('aria-current'),'location');
+   assert.equal(await marked.getAttribute('href'),hash);
+  }
+ };
+ const scroll=async hash=>{
+  await page.evaluate(hash=>{
+   const section=document.querySelector(hash);
+   window.scrollTo({top:section.getBoundingClientRect().top+scrollY-80,behavior:'instant'});
+  },hash);
+  await page.waitForFunction(hash=>[...document.querySelectorAll('.mundarija a[aria-current="location"], .mundarija-tel a[aria-current="location"]')].length===2&&
+   [...document.querySelectorAll('.mundarija a[aria-current="location"], .mundarija-tel a[aria-current="location"]')].every(a=>a.hash===hash),hash);
+  await current(hash);
+ };
+ const styled=async menu=>{
+  const active=menu.locator('a[aria-current="location"]'),inactive=menu.locator('a:not([aria-current])').first();
+  assert.equal(await active.isVisible(),true);
+  const background=el=>el.evaluate(n=>getComputedStyle(n).backgroundColor);
+  assert.notEqual(await background(active),await background(inactive),'visible current-location highlight');
+ };
+ const narrow=await page.evaluate(()=>matchMedia('(max-width: 1180px)').matches);
+ if(narrow){
+  assert.equal(await desktop.isVisible(),false);
+  const summary=await nativeSummary(mobile,'Contents');
+  await toggle(mobile,summary,'Enter',true);
+  await scroll('#kompyuter');await styled(mobile);
+  await toggle(mobile,summary,'Space',false);
+ }else{
+  assert.equal(await mobile.isVisible(),false);
+  assert.equal(await desktop.isVisible(),true);
+  await scroll('#kompyuter');await styled(desktop);
+ }
+ for(const hash of ['#turlar','#imlo','#qismlar'])await scroll(hash);
+ const steady=await page.evaluate(async()=>{
+  const selectors='.mundarija a, .mundarija-tel a';
+  const menus=[...document.querySelectorAll(selectors)];
+  let changes=0;
+  const observer=new MutationObserver(records=>{changes+=records.length;});
+  for(const a of menus)observer.observe(a,{attributes:true,attributeFilter:['aria-current']});
+  const settle=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  for(let i=0;i<5;i++){window.dispatchEvent(new Event('scroll'));await settle();}
+  changes+=observer.takeRecords().length;observer.disconnect();
+  return {changes,count:menus.length};
+ });
+ assert.equal(steady.count,14);assert.equal(steady.changes,0,'steady scroll must not rewrite current-location attributes');
+ await current('#qismlar');
+ await noOverflow(page);
+}
 async function listeningCompletion(page,base){
  const before=await page.evaluate(()=>globalThis.__guidanceQA);
  assert.equal(before.microphoneCalls+before.mediaPlayCalls,0);
@@ -1179,6 +1235,7 @@ async function listeningCompletion(page,base){
  await toggle(outer,summary,'Space',false);
  assert.equal(await label.isVisible(),false);
  await listeningDrill(page);
+ await listeningContents(page);
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.listeningWrites),0);
 }
 async function visit(page,base,route){
