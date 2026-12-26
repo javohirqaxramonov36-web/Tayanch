@@ -14,9 +14,10 @@ const PLANNER='/uz/ielts/vosita/reja/';
 const READING='/uz/ielts/qollanma/reading/';
 const MATH_DESMOS='/uz/sat/qollanma/math-desmos/';
 const AU_CATALOG='/uz/top-admission/grantlar/';
+const COUNTRY_COMPARE='/uz/top-admission/davlatlar/';
 const AU_SLUG='american-university-emerging-global-leader-scholarship';
 const AU_DETAIL=AU_CATALOG+AU_SLUG+'/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE]);
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -853,6 +854,98 @@ async function auGrant(page,base){
  assert.equal(await page.locator('#bosqichlar-h').innerText(),'Bosqichlar');
  await noOverflow(page);
 }
+async function countryCompare(page){
+ const root=page.locator('[data-davlat-taqqos]'),controls=root.locator('[data-asboblar]');
+ assert.equal(await root.count(),1);await controls.waitFor({state:'visible'});
+ const list=root.locator('ul[data-royxat]'),cards=list.locator(':scope > li[data-slug]');
+ const count=controls.locator('[data-soni]'),status=controls.locator('[data-taqqos-holat]');
+ const section=root.locator('[data-taqqos-bolim]'),table=section.locator('[data-jadval]');
+ const originalURL=page.url();
+ const fixture=await cards.evaluateAll(nodes=>nodes.map(n=>({slug:n.dataset.slug,name:n.dataset.nom,usd:n.dataset.usd?Number(n.dataset.usd):null,flags:(n.dataset.belgilar||'').split(' ').filter(Boolean)})));
+ assert(fixture.length>=4&&fixture.length<=100&&new Set(fixture.map(x=>x.slug)).size===fixture.length);
+ const total=fixture.length;
+ assert.equal(await root.getAttribute('data-maks'),'3');
+ const ordered=async price=>page.evaluate(({rows,price})=>rows.slice().sort((a,b)=>{
+  const name=()=>a.name.localeCompare(b.name,'uz');
+  if(!price||a.usd===null&&b.usd===null)return name();
+  if(a.usd===null)return 1;if(b.usd===null)return -1;
+  return a.usd-b.usd||name();
+ }).map(x=>x.slug),{rows:fixture,price});
+ const cardOrder=()=>cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.slug));
+ const alphabetical=await ordered(false);
+ assert.deepEqual(await cardOrder(),alphabetical);
+ assert.equal(await count.innerText(),total+' ta davlat');
+ await list.evaluate(el=>{
+  const q=globalThis.__guidanceQA;
+  q.countryWrites=0;
+  for(const method of ['setItem','removeItem','clear'])Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){q.countryWrites++;throw new DOMException('QA country storage write blocked','NotAllowedError');}});
+  let moves=0;const observer=new MutationObserver(records=>{moves+=records.reduce((n,r)=>n+r.addedNodes.length+r.removedNodes.length,0);});
+  observer.observe(el,{childList:true});
+  q.countryMoves=()=>{moves+=observer.takeRecords().reduce((n,r)=>n+r.addedNodes.length+r.removedNodes.length,0);const result=moves;moves=0;return result;};
+  q.countryCards=[...el.children];
+  q.countryCleanup=()=>observer.disconnect();
+ });
+ const moves=()=>page.evaluate(()=>globalThis.__guidanceQA.countryMoves());
+ const unchanged=async()=>{
+  assert.equal(await moves(),0,'unchanged ordering must not detach cards');
+  assert.deepEqual(await cardOrder(),alphabetical);
+  assert.equal(await list.evaluate(el=>[...el.children].every((n,i)=>n===globalThis.__guidanceQA.countryCards[i])),true,'same card nodes');
+ };
+ const button=slug=>list.locator('li[data-slug="'+slug+'"] button[data-taqqos]');
+ const focus=async el=>assert.equal(await el.evaluate(n=>n===document.activeElement),true,'comparison retains keyboard focus');
+ const selection=async slugs=>{
+  assert.equal(new URL(page.url()).searchParams.get('t'),slugs.length?slugs.join(','):null);
+  assert.deepEqual(await cards.evaluateAll(nodes=>nodes.filter(n=>n.querySelector('button[data-taqqos]').getAttribute('aria-pressed')==='true').map(n=>n.dataset.slug)),alphabetical.filter(x=>slugs.includes(x)));
+  assert.equal(await section.evaluate(el=>el.hidden),slugs.length===0);
+  assert.equal(await table.evaluate(el=>el.hidden),slugs.length<2);
+  assert.deepEqual(await section.locator('th[data-ustun]:not([hidden])').evaluateAll(nodes=>nodes.map(n=>n.dataset.ustun)),alphabetical.filter(x=>slugs.includes(x)));
+ };
+ const chosen=[];
+ for(const slug of alphabetical.slice(0,3)){
+  const b=button(slug);await b.focus();await page.keyboard.press('Enter');await focus(b);
+  chosen.push(slug);await selection(chosen);await unchanged();
+ }
+ const blocked=button(alphabetical[3]);
+ assert.equal(await blocked.getAttribute('aria-disabled'),'true');
+ await blocked.focus();await page.keyboard.press('Space');await focus(blocked);
+ assert.match(await status.innerText(),/Ko'pi bilan 3 ta davlatni taqqoslash mumkin/);
+ await selection(chosen);await unchanged();
+ const removed=button(chosen[1]);await removed.focus();await page.keyboard.press('Space');await focus(removed);
+ chosen.splice(1,1);await selection(chosen);await unchanged();
+ assert.equal(await blocked.getAttribute('aria-disabled'),null);
+ for(const slug of chosen.slice()){
+  const b=button(slug);await b.focus();await page.keyboard.press('Enter');await focus(b);
+  chosen.splice(chosen.indexOf(slug),1);await selection(chosen);await unchanged();
+ }
+ assert.equal(page.url(),originalURL);
+ const filters=controls.locator('button[data-filtr]');
+ const filter=await filters.evaluateAll((nodes,rows)=>nodes.map(n=>n.dataset.filtr).find(f=>rows.some(r=>r.flags.includes(f))&&rows.some(r=>!r.flags.includes(f))),fixture);
+ assert(filter,'one verified nontrivial catalog filter');
+ const f=controls.locator('button[data-filtr="'+filter+'"]');
+ await f.focus();await page.keyboard.press('Space');await focus(f);
+ const matching=fixture.filter(x=>x.flags.includes(filter)).map(x=>x.slug);
+ assert.equal(new URL(page.url()).searchParams.get('f'),filter);
+ assert.equal(await count.innerText(),total+' tadan '+matching.length+' ta davlat');
+ assert.deepEqual(await list.locator(':scope > li[data-slug]:not([hidden])').evaluateAll(nodes=>nodes.map(n=>n.dataset.slug)),alphabetical.filter(x=>matching.includes(x)));
+ await unchanged();
+ await page.keyboard.press('Enter');await focus(f);await unchanged();
+ assert.equal(page.url(),originalURL);assert.equal(await count.innerText(),total+' ta davlat');
+ const price=controls.locator('button[data-saralash="narx"]'),name=controls.locator('button[data-saralash="nom"]');
+ if(await root.getAttribute('data-narx')==='1'){
+  assert.equal(await price.count(),1);await price.focus();await page.keyboard.press('Enter');await focus(price);
+  const expected=await ordered(true);assert.deepEqual(await cardOrder(),expected);
+  assert.equal(new URL(page.url()).searchParams.get('s'),'narx');
+  const changed=JSON.stringify(expected)!==JSON.stringify(alphabetical);
+  assert.equal((await moves())>0,changed,'sort moves cards only when the order changes');
+  await name.focus();await page.keyboard.press('Enter');await focus(name);
+  assert.deepEqual(await cardOrder(),alphabetical);assert.equal((await moves())>0,changed);
+ }else assert.equal(await price.count(),0);
+ assert.equal(page.url(),originalURL);
+ assert.equal(await list.evaluate(el=>[...el.children].every((n,i)=>n===globalThis.__guidanceQA.countryCards[i])),true);
+ await page.evaluate(()=>globalThis.__guidanceQA.countryCleanup());
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.countryWrites),0);
+ await noOverflow(page);
+}
 async function bluebook(page){
  const text=page.locator('[data-matn="diagnostika"] > p:first-child');
  assert.equal(await text.count(),1);
@@ -1105,6 +1198,7 @@ async function visit(page,base,route){
  else if(route===PLANNER)await planner(page);
  else if(route===MATH_DESMOS)await probability(page);
  else if(route===AU_CATALOG)await auGrant(page,base);
+ else if(route===COUNTRY_COMPARE)await countryCompare(page);
  else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);}
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
@@ -1123,6 +1217,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
   const report={width,route,passed:false,fatal:false,failed:null,blockedMutation:0,blockedWebSockets:0,blockedMedia:0,errors:0};
   if(route===PLANNER)Object.assign(report,{blockedExternal:0,plannerWrites:0});
   if(route===SPEAKING_GUIDE)Object.assign(report,{blockedExternal:0,speakingWrites:0,recordingAttempts:0});
+  if(route===COUNTRY_COMPARE)Object.assign(report,{blockedExternal:0,countryWrites:0});
   try{
    await bounded((async()=>{
     const c=await browser.newContext({viewport:{width,height:900},permissions:[],serviceWorkers:'block'});
@@ -1130,7 +1225,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     await c.route('**/*',async r=>{
      const req=r.request();if(!['GET','HEAD'].includes(req.method())){report.blockedMutation++;return r.abort();}
      if(req.resourceType()==='media'){report.blockedMedia++;return r.abort();}
-     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE)report.blockedExternal++;return r.abort();}
+     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE)report.blockedExternal++;return r.abort();}
      return r.continue();
     });
     assert.equal(typeof c.routeWebSocket,'function');
@@ -1168,6 +1263,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     const counts=await visit(p,base,route);
     if(route===PLANNER){report.plannerWrites=counts.plannerWrites;assert.equal(report.blockedExternal+report.plannerWrites,0,'unexpected planner external or storage attempt');}
     if(route===SPEAKING_GUIDE){report.speakingWrites=counts.speakingWrites;report.recordingAttempts=counts.recordingAttempts;assert.equal(report.blockedExternal+report.speakingWrites+report.recordingAttempts,0,'unexpected speaking external, storage or recording attempt');}
+    if(route===COUNTRY_COMPARE){report.countryWrites=counts.countryWrites;assert.equal(report.blockedExternal+report.countryWrites,0,'unexpected country comparison external or storage attempt');}
     assert.equal(report.blockedMutation+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
    })(),LIMIT);
    report.passed=true;
