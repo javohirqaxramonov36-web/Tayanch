@@ -107,3 +107,23 @@
 .at-task-head { flex-wrap:wrap; align-items:flex-end; }
 .at-task-preview { margin:0; padding-inline-start:var(--space-5); list-style:disc; display:grid; gap:var(--space-2); overflow-wrap:anywhere; }
 .at-task-preview li > span { display:block; }
+
+/* Tracker-only workspace navigation: single control set at every width. */
+.bolim-qobiq .kontent-ustun .ichki.at { max-width:calc(1440px + 2 * var(--b-10)); }
+.at { container:admission-tracker / inline-size; }
+.at-workspace,.at-workspace-main { display:grid; gap:var(--space-5); min-width:0; align-content:start; }
+.at-workspace .at-toolbar { align-items:start; }
+.at-app-index { flex-basis:100%; min-width:0; border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:var(--space-3); }
+.at-app-index summary { cursor:pointer; min-height:44px; font-weight:650; padding-block:var(--space-2); }
+.at-app-index summary:focus-visible { outline:2px solid var(--floor-ui); outline-offset:2px; }
+.at-app-index[open] > :not(summary) { margin-block-start:var(--space-2); }
+.at-index-list,.at-index-item { display:grid; gap:var(--space-1); min-width:0; }
+.at-index-item { border-bottom:1px solid var(--color-border); padding-block-end:var(--space-2); }
+.at-index-item button { text-align:left; overflow-wrap:anywhere; }
+@container admission-tracker (min-width:1040px) {
+  .at-workspace { grid-template-columns:230px minmax(0,1fr); align-items:start; }
+  .at-workspace .at-toolbar { display:grid; gap:var(--space-3); align-content:start; padding:var(--space-3); border:1px solid var(--color-border); border-radius:var(--radius-lg); background:var(--color-surface); }
+  .at-workspace .at-tabs,.at-workspace .at-actions { display:grid; width:100%; }
+  .at-workspace .at-tabs button,.at-workspace .at-actions button { text-align:left; }
+}
+@media print { .at-workspace { display:block; } .at-workspace .at-toolbar { display:none!important; } }
