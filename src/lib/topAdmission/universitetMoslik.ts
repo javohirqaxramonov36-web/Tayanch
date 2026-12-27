@@ -210,10 +210,11 @@ export function ieltsniOqi(v: string | null | undefined): number | null {
   return IELTS_BALLARI.includes(n) ? n : null;
 }
 
-/** Byudjet maydonini o'qish: bo'shliq va vergul tashlanadi; manfiy, son bo'lmagan yoki bo'sh → null. */
+/** Byudjet maydonini o'qish: vergul yoki bo'shliq faqat uch xonali minglik guruhlarida; kasr nuqta bilan. */
 export function byudjetniOqi(v: string | null | undefined): number | null {
-  const s = (v ?? '').replace(/[\s,]/g, '');
-  if (!/^\d+(\.\d+)?$/.test(s)) return null;
+  const raw = (v ?? '').trim();
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:\.\d+)?$/.test(raw)) return null;
+  const s = raw.replace(/[\s,]/g, '');
   const n = Number(s);
   return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
 }
