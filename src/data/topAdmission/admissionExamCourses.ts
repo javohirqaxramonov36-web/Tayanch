@@ -1339,6 +1339,286 @@ export const ADDITIONAL_EXAM_COURSES: readonly ExamPrep[] = [
           "reference": "Debrecen physics topics p6",
           "scopeText": "Published topic list or summary"
         }
+      },
+      {
+        "id": "de-x01",
+        "topic": "de-numbers",
+        "question": "A model supply budget is 160 currency units. It increases by 25%, then decreases by 10% of the increased amount. What are the final amount and net percentage change?",
+        "options": [
+          "180 units; +12.5%",
+          "184 units; +15%",
+          "176 units; +10%",
+          "200 units; +25%"
+        ],
+        "correct": 0,
+        "explanation": "Increase: 160×1.25=200; then 200×0.9=180. Net change 20/160=12.5%; percentages use different bases.",
+        "source": {
+          "family": "Repeated percentage change",
+          "pages": "2",
+          "scope": "supplementary-extension",
+          "reference": "Debrecen mathematics sample p2",
+          "scopeText": "Observed sample topic; not a separate requirement"
+        }
+      },
+      {
+        "id": "de-x02",
+        "topic": "de-numbers",
+        "question": "Given log₁₀(2)≈0.3010, what is log₁₀(200) correct to four decimal places?",
+        "options": [
+          "0.6020",
+          "1.3010",
+          "2.3010",
+          "3.0100"
+        ],
+        "correct": 2,
+        "explanation": "200=2×100, so log₁₀(200)=log₁₀(2)+log₁₀(100)=0.3010+2.",
+        "source": {
+          "family": "Log properties",
+          "pages": "1",
+          "scope": "syllabus-overlap",
+          "reference": "Debrecen mathematics topic outline p1",
+          "scopeText": "Published topic list or summary; original supplementary practice"
+        }
+      },
+      {
+        "id": "de-x03",
+        "topic": "de-equations",
+        "question": "Solve 1/(x−1)+1/(x+1)=3/4 over the real numbers.",
+        "options": [
+          "{−3,1/3}",
+          "{−1/3,3}",
+          "{−1,1}",
+          "{3}"
+        ],
+        "correct": 1,
+        "explanation": "Exclude x=±1. Multiply by 4(x²−1): 8x=3x²−3. Factor (3x+1)(x−3)=0; both −1/3 and 3 satisfy the original equation.",
+        "source": {
+          "family": "Rational equation via equivalent transformations",
+          "pages": "1",
+          "scope": "syllabus-overlap",
+          "reference": "Debrecen mathematics topic outline p1 and sample p1",
+          "scopeText": "Published topic list or summary; original supplementary practice"
+        }
+      },
+      {
+        "id": "de-x04",
+        "topic": "de-equations",
+        "question": "Solve |2x−1|=x+2 over the real numbers.",
+        "options": [
+          "{−3,1/3}",
+          "{−1/3,1/2}",
+          "{3}",
+          "{−1/3,3}"
+        ],
+        "correct": 3,
+        "explanation": "Require x≥−2. On x≥1/2, solve 2x−1=x+2 giving 3. On x<1/2, solve 1−2x=x+2 giving −1/3. Both meet their branch and substitute correctly.",
+        "source": {
+          "family": "Absolute-value equation with variable right side",
+          "pages": "1",
+          "scope": "syllabus-overlap",
+          "reference": "Debrecen mathematics topic outline p1",
+          "scopeText": "Published topic list or summary; original supplementary practice"
+        }
+      },
+      {
+        "id": "de-x05",
+        "topic": "de-graphs",
+        "question": "Find the real domain of g(x)=√(x+3)/(x−1).",
+        "options": [
+          "[−3,1)∪(1,∞)",
+          "(−3,∞)",
+          "[−3,∞)",
+          "(−∞,1)∪(1,∞)"
+        ],
+        "correct": 0,
+        "explanation": "The square root requires x≥−3, while the denominator excludes x=1. Include −3 and remove 1.",
+        "source": {
+          "family": "Domain with two restrictions",
+          "pages": "1, 3",
+          "scope": "syllabus-overlap",
+          "reference": "Debrecen mathematics topic outline p1 and sample p3",
+          "scopeText": "Published topic list or summary; original supplementary practice"
+        }
+      },
+      {
+        "id": "de-x06",
+        "topic": "de-graphs",
+        "question": "For y=|x−2|+3, which are its vertex and range?",
+        "options": [
+          "(−2,3) and [3,∞)",
+          "(2,−3) and all real numbers",
+          "(2,3) and [3,∞)",
+          "(3,2) and [2,∞)"
+        ],
+        "correct": 2,
+        "explanation": "|x−2| has its minimum 0 at x=2. Adding 3 shifts the vertex to (2,3); range starts at 3.",
+        "source": {
+          "family": "Graph transformation",
+          "pages": "1",
+          "scope": "syllabus-overlap",
+          "reference": "Debrecen mathematics topic outline p1",
+          "scopeText": "Published topic list or summary; original supplementary practice"
+        }
+      },
+      {
+        "id": "de-x07",
+        "topic": "de-geometry",
+        "question": "If θ is in quadrant II and cosθ=−3/5, find sinθ and tanθ.",
+        "options": [
+          "−4/5, 4/3",
+          "4/5, −4/3",
+          "4/5, 4/3",
+          "−4/5, −4/3"
+        ],
+        "correct": 1,
+        "explanation": "Sin is positive in quadrant II. sin²θ=1−9/25=16/25 so sinθ=4/5; tanθ=sinθ/cosθ=−4/3.",
+        "source": {
+          "family": "Trigonometric signs",
+          "pages": "1, 4",
+          "scope": "syllabus-overlap",
+          "reference": "Debrecen mathematics topic outline p1 and sample p4",
+          "scopeText": "Published topic list or summary; original supplementary practice"
+        }
+      },
+      {
+        "id": "de-x08",
+        "topic": "de-geometry",
+        "question": "Find the center and radius of x²+y²−4x+10y+13=0.",
+        "options": [
+          "(−2,5), 4",
+          "(2,−5), 16",
+          "(−2,5), √13",
+          "(2,−5), 4"
+        ],
+        "correct": 3,
+        "explanation": "Complete squares: (x−2)²+(y+5)²=4+25−13=16. Center (2,−5), radius 4.",
+        "source": {
+          "family": "Circle completion of square",
+          "pages": "1, 4",
+          "scope": "syllabus-overlap",
+          "reference": "Debrecen mathematics topic outline p1 and sample p4",
+          "scopeText": "Published topic list or summary; original supplementary practice"
+        }
+      },
+      {
+        "id": "de-x09",
+        "topic": "de-discrete",
+        "question": "A geometric progression has positive common ratio. Its second term is 6 and fifth term is 162. What is the fourth term?",
+        "options": [
+          "18",
+          "54",
+          "81",
+          "486"
+        ],
+        "correct": 1,
+        "explanation": "a₅/a₂=r³=27, so r=3. Fourth term is a₅/r=162/3=54.",
+        "source": {
+          "family": "Geometric progression with known terms",
+          "pages": "1",
+          "scope": "syllabus-overlap",
+          "reference": "Debrecen mathematics topic outline p1",
+          "scopeText": "Published topic list or summary; original supplementary practice"
+        }
+      },
+      {
+        "id": "de-x10",
+        "topic": "de-discrete",
+        "question": "A graph has undirected edges AB, AC, BD, CD, DE, with each edge length one. Find the shortest distance from A to E and number of distinct shortest paths.",
+        "options": [
+          "2 edges, 1 path",
+          "3 edges, 1 path",
+          "4 edges, 2 paths",
+          "3 edges, 2 paths"
+        ],
+        "correct": 3,
+        "explanation": "Both A–B–D–E and A–C–D–E have three edges. There is no direct edge A–D or A–E, and E can only be reached via D; hence exactly two shortest paths of length 3.",
+        "source": {
+          "family": "Shortest paths in an unweighted graph",
+          "pages": "1",
+          "scope": "syllabus-overlap",
+          "reference": "Debrecen mathematics topic outline p1",
+          "scopeText": "Published topic list or summary; original supplementary practice"
+        }
+      },
+      {
+        "id": "de-x11",
+        "topic": "de-motion",
+        "question": "An idealized 4 kg laboratory object is lifted by a vertical upward force of 50 N. Use g=10 m/s² and ignore other forces. What is its acceleration?",
+        "options": [
+          "2.5 m/s² upward",
+          "12.5 m/s² upward",
+          "2.5 m/s² downward",
+          "10 m/s² downward"
+        ],
+        "correct": 0,
+        "explanation": "Weight is 40 N downward; net force 10 N upward. Newton's second law gives a=10/4=2.5 m/s² upward.",
+        "source": {
+          "family": "Vertical force and weight",
+          "pages": "3, 2",
+          "scope": "syllabus-overlap",
+          "reference": "Debrecen physics topic outline p3 and sample p2",
+          "scopeText": "Published topic list or summary; original supplementary practice"
+        }
+      },
+      {
+        "id": "de-x12",
+        "topic": "de-motion",
+        "question": "A small object leaves a horizontal surface with horizontal speed 4 m/s from height 45 m above the ground. Use g=10 m/s² and ignore air resistance. Find time to ground and horizontal distance.",
+        "options": [
+          "4.5 s, 18 m",
+          "3 s, 4 m",
+          "3 s, 12 m",
+          "9 s, 36 m"
+        ],
+        "correct": 2,
+        "explanation": "Vertical motion starts with zero vertical velocity: 45=½·10 t², t=3 s. Horizontal velocity stays 4 m/s, giving 12 m before reaching the ground.",
+        "source": {
+          "family": "Two-dimensional motion independently",
+          "pages": "2",
+          "scope": "syllabus-overlap",
+          "reference": "Debrecen physics topic outline p2",
+          "scopeText": "Published topic list or summary; original supplementary practice"
+        }
+      },
+      {
+        "id": "de-x13",
+        "topic": "de-energy",
+        "question": "A model cart of mass 4 kg moves at 5 m/s and climbs a frictionless incline until momentarily at rest. Use g=10 m/s². How much higher is it at that point?",
+        "options": [
+          "2.5 m",
+          "1.25 m",
+          "5 m",
+          "0.5 m"
+        ],
+        "correct": 1,
+        "explanation": "Initial kinetic energy ½·4·5²=50 J becomes gravitational potential energy 4·10·h. Hence h=50/40=1.25 m.",
+        "source": {
+          "family": "Conservation of mechanical energy",
+          "pages": "6",
+          "scope": "syllabus-overlap",
+          "reference": "Debrecen physics topic outline p6",
+          "scopeText": "Published topic list or summary; original supplementary practice"
+        }
+      },
+      {
+        "id": "de-x14",
+        "topic": "de-energy",
+        "question": "An ideal light model bar is pivoted at its center. A downward 12 N force acts 0.2 m to the left of the pivot. What downward force 0.3 m to the right balances its torque?",
+        "options": [
+          "18 N",
+          "12 N",
+          "4 N",
+          "8 N"
+        ],
+        "correct": 3,
+        "explanation": "Left torque magnitude 12×0.2=2.4 N·m. Opposite right torque must equal it: F×0.3=2.4, so F=8 N. This is a classroom idealized torque exercise, not a real structural design.",
+        "source": {
+          "family": "Torque equilibrium",
+          "pages": "8",
+          "scope": "syllabus-overlap",
+          "reference": "Debrecen physics topic outline p8",
+          "scopeText": "Published topic list or summary; original supplementary practice"
+        }
       }
     ],
     "mockQuestions": [
@@ -1986,6 +2266,306 @@ export const ADDITIONAL_EXAM_COURSES: readonly ExamPrep[] = [
         ],
         "correct": 3,
         "explanation": "Kₘₐₓ=Ephoton−work function=3−2=1 eV.",
+        "source": {
+          "family": "Modern physics",
+          "pages": "physics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA physics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-m15",
+        "topic": "bme-algebra",
+        "question": "Solve (x+2)/(x−4)≤0 over the reals.",
+        "options": [
+          "(−∞,−2]∪(4,∞)",
+          "[−2,4)",
+          "(−2,4]",
+          "[−2,4]"
+        ],
+        "correct": 1,
+        "explanation": "Critical values are −2 (numerator zero) and 4 (undefined). The expression is negative between them, equals zero at −2, and is positive outside. Include −2 but exclude 4: [−2,4).",
+        "source": {
+          "family": "Equalities, inequalities",
+          "pages": "mathematics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA mathematics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-m16",
+        "topic": "bme-algebra",
+        "question": "In an arithmetic sequence, the third term is 11 and the seventh is 27. Find the sum of its first ten terms.",
+        "options": [
+          "190",
+          "230",
+          "270",
+          "210"
+        ],
+        "correct": 3,
+        "explanation": "The common difference is (27−11)/4=4. First term=11−2×4=3; tenth term=3+9×4=39. Sum=10(3+39)/2=210.",
+        "source": {
+          "family": "Series",
+          "pages": "mathematics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA mathematics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-m17",
+        "topic": "bme-algebra",
+        "question": "Which set contains exactly the real solutions of √(x+4)=x−2?",
+        "options": [
+          "{5}",
+          "{0}",
+          "{0,5}",
+          "{−5}"
+        ],
+        "correct": 0,
+        "explanation": "The right side must be nonnegative, so x≥2. Square both sides: x+4=x²−4x+4, hence x(x−5)=0. Candidate 0 violates x≥2; 5 satisfies the original equation.",
+        "source": {
+          "family": "Equalities, inequalities",
+          "pages": "mathematics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA mathematics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-m18",
+        "topic": "bme-geometry",
+        "question": "For u=(2,5) and v=(3,4), what is the scalar projection of u onto v?",
+        "options": [
+          "26",
+          "5",
+          "26/5",
+          "13/5"
+        ],
+        "correct": 2,
+        "explanation": "Scalar projection is (u·v)/|v|. The dot product is 6+20=26 and |v|=5, so the scalar projection is 26/5.",
+        "source": {
+          "family": "Vectors",
+          "pages": "mathematics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA mathematics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-m19",
+        "topic": "bme-geometry",
+        "question": "Which line is tangent to the circle (x−1)²+(y+2)²=25?",
+        "options": [
+          "x=5",
+          "y=3",
+          "y=−6",
+          "x=7"
+        ],
+        "correct": 1,
+        "explanation": "Its centre is (1,−2), radius 5. Distances from the centre to the listed lines are 4,5,4,6 respectively. Only y=3 is exactly five units away, so it is tangent.",
+        "source": {
+          "family": "Exercises with lines and circles",
+          "pages": "mathematics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA mathematics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-m20",
+        "topic": "bme-geometry",
+        "question": "Solve 2sin(x)=√3 for 0≤x<2π.",
+        "options": [
+          "{π/6,5π/6}",
+          "{π/3,5π/3}",
+          "{2π/3,4π/3}",
+          "{π/3,2π/3}"
+        ],
+        "correct": 3,
+        "explanation": "sin(x)=√3/2. The reference angle is π/3; sine is positive in quadrants I and II, giving π/3 and 2π/3.",
+        "source": {
+          "family": "Trigonometric equations",
+          "pages": "mathematics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA mathematics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-m21",
+        "topic": "bme-functions",
+        "question": "At which point does the graph of g(x)=−|x−4|+3 attain its maximum?",
+        "options": [
+          "(4,3)",
+          "(−4,3)",
+          "(4,−3)",
+          "(3,4)"
+        ],
+        "correct": 0,
+        "explanation": "The absolute value is smallest at zero, when x−4=0. The negative sign makes g≤3 and g(4)=3, so the maximum occurs at (4,3).",
+        "source": {
+          "family": "Transformations of functions",
+          "pages": "mathematics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA mathematics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-m22",
+        "topic": "bme-functions",
+        "question": "What is the real domain of f(x)=√(x−1)/(x−4)?",
+        "options": [
+          "(−∞,4)∪(4,∞)",
+          "[1,∞)",
+          "[1,4)∪(4,∞)",
+          "(1,4)"
+        ],
+        "correct": 2,
+        "explanation": "The square root requires x−1≥0 (x≥1), and the denominator requires x≠4. The domain is [1,4)∪(4,∞).",
+        "source": {
+          "family": "Properties of functions",
+          "pages": "mathematics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA mathematics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-m23",
+        "topic": "bme-functions",
+        "question": "Find the range of f(x)=2(x+1)²−6 for all real x.",
+        "options": [
+          "(−∞,−6]",
+          "[−6,∞)",
+          "[−1,∞)",
+          "(−6,∞)"
+        ],
+        "correct": 1,
+        "explanation": "Since a square is nonnegative, f(x)≥−6; equality holds at x=−1. The square can grow without bound, so the range is [−6,∞).",
+        "source": {
+          "family": "Properties of functions",
+          "pages": "mathematics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA mathematics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-p06",
+        "topic": "bme-matter",
+        "question": "A small object starts from rest and slides down a frictionless track through a vertical height of 3.2 m. Using g=10 m/s², what is its speed at the bottom?",
+        "options": [
+          "4 m/s",
+          "6.4 m/s",
+          "32 m/s",
+          "8 m/s"
+        ],
+        "correct": 3,
+        "explanation": "Mechanical energy is conserved: mgh=½mv². Cancel mass and solve v=√(2gh)=√(2×10×3.2)=8 m/s.",
+        "source": {
+          "family": "Mechanics",
+          "pages": "physics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA physics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-p07",
+        "topic": "bme-matter",
+        "question": "On a horizontal low-friction track, a 2 kg cart moving right at 6 m/s collides with a stationary 4 kg cart. They stick together. Neglect external horizontal impulse. Find their common velocity.",
+        "options": [
+          "2 m/s right",
+          "3 m/s right",
+          "6 m/s right",
+          "2 m/s left"
+        ],
+        "correct": 0,
+        "explanation": "Conserve horizontal momentum: initial momentum=2×6+4×0=12 kg·m/s to the right. Combined mass=6 kg. Common velocity=12/6=2 m/s right.",
+        "source": {
+          "family": "Mechanics",
+          "pages": "physics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA physics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-p08",
+        "topic": "bme-matter",
+        "question": "A fixed quantity of ideal gas in a rigid container is heated from 300 K to 450 K. Its initial absolute pressure is 100 kPa. Find its final absolute pressure.",
+        "options": [
+          "66.7 kPa",
+          "100 kPa",
+          "150 kPa",
+          "250 kPa"
+        ],
+        "correct": 2,
+        "explanation": "At fixed volume and amount of ideal gas, P/T is constant. P₂=P₁T₂/T₁=100×450/300=150 kPa.",
+        "source": {
+          "family": "Thermodynamics",
+          "pages": "physics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA physics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-p09",
+        "topic": "bme-physics",
+        "question": "Two point charges +2 μC and −3 μC are 0.30 m apart in vacuum. Using k=9.0×10⁹ N·m²/C², find the magnitude and nature of the electrostatic force.",
+        "options": [
+          "0.60 N, repulsive",
+          "0.60 N, attractive",
+          "0.18 N, attractive",
+          "6.0 N, repulsive"
+        ],
+        "correct": 1,
+        "explanation": "Coulomb magnitude=k|q₁q₂|/r²=9.0×10⁹×6×10⁻¹²/(0.30²)=0.60 N. Charges have opposite signs, so the force is attractive.",
+        "source": {
+          "family": "Electromagnetism",
+          "pages": "physics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA physics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-p10",
+        "topic": "bme-physics",
+        "question": "A light ray enters glass with refractive index 1.50 from air with index 1.00 at 30° to the normal. What is sin(r), where r is the refraction angle to the normal?",
+        "options": [
+          "1/2",
+          "2/3",
+          "3/4",
+          "1/3"
+        ],
+        "correct": 3,
+        "explanation": "Snell's law gives n₁sin(i)=n₂sin(r). Therefore sin(r)=1.00×sin30°/1.50=0.50/1.50=1/3.",
+        "source": {
+          "family": "Optics",
+          "pages": "physics",
+          "scope": "supplementary-extension",
+          "reference": "BME ALFA physics public outline",
+          "scopeText": "University preparation topic; not exhaustive admission syllabus"
+        }
+      },
+      {
+        "id": "bme-p11",
+        "topic": "bme-physics",
+        "question": "A radioactive isotope has a half-life of 8 hours. Assuming exponential decay, what fraction of the original undecayed nuclei remains after 24 hours?",
+        "options": [
+          "1/8",
+          "1/3",
+          "1/4",
+          "1/2"
+        ],
+        "correct": 0,
+        "explanation": "24 hours is three half-lives. The remaining fraction is (1/2)³=1/8.",
         "source": {
           "family": "Modern physics",
           "pages": "physics",
@@ -2838,6 +3418,246 @@ export const ADDITIONAL_EXAM_COURSES: readonly ExamPrep[] = [
         "explanation": "The shoelace method gives forward product sum 34 and backward sum 3. Area ½|34−3|=31/2.",
         "source": {
           "family": "Coordinate polygon area",
+          "pages": "8",
+          "scope": "supplementary-extension",
+          "reference": "Türkiye Scholarships official sample p8",
+          "scopeText": "Observed sample topic; 2027 Uzbekistan selection details not confirmed"
+        }
+      },
+      {
+        "id": "tr31",
+        "topic": "tr-logic",
+        "question": "A substitution code assigns a unique digit to each letter and uses the same digit every time. Which of these records is inconsistent with the other three?",
+        "options": [
+          "MINT → 6327",
+          "TIN → 723",
+          "MINI → 6323",
+          "TIM → 736"
+        ],
+        "correct": 1,
+        "explanation": "The consistent records give M=6, I=3, N=2, T=7. TIN must be 732, not 723.",
+        "source": {
+          "family": "Coding consistency",
+          "pages": "1",
+          "scope": "supplementary-extension",
+          "reference": "Türkiye Scholarships official sample p1",
+          "scopeText": "Observed sample topic; 2027 Uzbekistan selection details not confirmed"
+        }
+      },
+      {
+        "id": "tr32",
+        "topic": "tr-logic",
+        "question": "Define a◇b=3a−b when a≥b, and a◇b=a+b when a<b. Find the positive integer n satisfying n◇5=16.",
+        "options": [
+          "11",
+          "3",
+          "7",
+          "No positive integer"
+        ],
+        "correct": 2,
+        "explanation": "If n≥5, solve 3n−5=16 to get n=7, which satisfies the condition. If n<5, then n+5=16 gives n=11, violating n<5. Thus only n=7 works.",
+        "source": {
+          "family": "Piecewise rule: reverse reasoning",
+          "pages": "2",
+          "scope": "supplementary-extension",
+          "reference": "Türkiye Scholarships official sample p2",
+          "scopeText": "Observed sample topic; 2027 Uzbekistan selection details not confirmed"
+        }
+      },
+      {
+        "id": "tr33",
+        "topic": "tr-logic",
+        "question": "Three positive integers A, B, C satisfy A+B=11, B+C=13 and A+C=14. What is the ordered triple (A,B,C)?",
+        "options": [
+          "(6,5,8)",
+          "(5,6,8)",
+          "(7,4,9)",
+          "(8,5,6)"
+        ],
+        "correct": 0,
+        "explanation": "Add the equations: 2(A+B+C)=38, so A+B+C=19. Subtract each pair sum: A=19−13=6, B=19−14=5, C=19−11=8.",
+        "source": {
+          "family": "Simultaneous number constraints",
+          "pages": "3",
+          "scope": "supplementary-extension",
+          "reference": "Türkiye Scholarships official sample p3",
+          "scopeText": "Observed sample topic; 2027 Uzbekistan selection details not confirmed"
+        }
+      },
+      {
+        "id": "tr34",
+        "topic": "tr-algebra",
+        "question": "For which real value of k is the determinant of the matrix with rows (k,2,1), (1,0,3) and (2,1,0) zero?",
+        "options": [
+          "2",
+          "3",
+          "5",
+          "13/3"
+        ],
+        "correct": 3,
+        "explanation": "Expand along row 1: k(−3)−2(−6)+1(1)=−3k+13. Set this to zero and solve k=13/3.",
+        "source": {
+          "family": "Determinant with unknown parameter",
+          "pages": "5",
+          "scope": "supplementary-extension",
+          "reference": "Türkiye Scholarships official sample p5",
+          "scopeText": "Observed sample topic; 2027 Uzbekistan selection details not confirmed"
+        }
+      },
+      {
+        "id": "tr35",
+        "topic": "tr-algebra",
+        "question": "Let z=8(cos20°+i sin20°) and w=2(cos100°+i sin100°), where i²=−1. Find z/w.",
+        "options": [
+          "4(cos80°+i sin80°)",
+          "4(cos(−80°)+i sin(−80°))",
+          "16(cos120°+i sin120°)",
+          "6(cos80°+i sin80°)"
+        ],
+        "correct": 1,
+        "explanation": "For division in polar form, divide magnitudes and subtract arguments: 8/2=4 and 20°−100°=−80°.",
+        "source": {
+          "family": "Complex polar division",
+          "pages": "5",
+          "scope": "supplementary-extension",
+          "reference": "Türkiye Scholarships official sample p5",
+          "scopeText": "Observed sample topic; 2027 Uzbekistan selection details not confirmed"
+        }
+      },
+      {
+        "id": "tr36",
+        "topic": "tr-algebra",
+        "question": "Two colours of paint are mixed in the ratio 3:5 by volume. Adding 12 litres of the first colour changes the ratio to 3:4. How many litres were in the original mixture?",
+        "options": [
+          "96",
+          "112",
+          "128",
+          "140"
+        ],
+        "correct": 2,
+        "explanation": "Original quantities are 3t and 5t. The new ratio gives (3t+12)/(5t)=3/4, so 12t+48=15t and t=16. Original volume is 8t=128 litres.",
+        "source": {
+          "family": "Ratios after a quantity change",
+          "pages": "4",
+          "scope": "supplementary-extension",
+          "reference": "Türkiye Scholarships official sample p4",
+          "scopeText": "Observed sample topic; 2027 Uzbekistan selection details not confirmed"
+        }
+      },
+      {
+        "id": "tr37",
+        "topic": "tr-calculus",
+        "question": "Evaluate lim as x approaches 4 of (√(x+5)−3)/(x−4).",
+        "options": [
+          "1/6",
+          "1/3",
+          "0",
+          "6"
+        ],
+        "correct": 0,
+        "explanation": "Multiply by the conjugate √(x+5)+3. For x≠4 the expression becomes 1/[√(x+5)+3]. At the limit, this equals 1/(3+3)=1/6.",
+        "source": {
+          "family": "Limit by rationalisation",
+          "pages": "6",
+          "scope": "supplementary-extension",
+          "reference": "Türkiye Scholarships official sample p6",
+          "scopeText": "Observed sample topic; 2027 Uzbekistan selection details not confirmed"
+        }
+      },
+      {
+        "id": "tr38",
+        "topic": "tr-calculus",
+        "question": "The curve xy+y³=12 passes through (2,2). Find the slope dy/dx at that point.",
+        "options": [
+          "7",
+          "−7",
+          "1/7",
+          "−1/7"
+        ],
+        "correct": 3,
+        "explanation": "Differentiate: y+x y′+3y²y′=0. Rearrange to y′=−y/(x+3y²). At (2,2), this is −2/(2+12)=−1/7.",
+        "source": {
+          "family": "Implicit differentiation",
+          "pages": "7",
+          "scope": "supplementary-extension",
+          "reference": "Türkiye Scholarships official sample p7",
+          "scopeText": "Observed sample topic; 2027 Uzbekistan selection details not confirmed"
+        }
+      },
+      {
+        "id": "tr39",
+        "topic": "tr-calculus",
+        "question": "Evaluate the definite integral of sin(x)cos²(x) from 0 to π/3, with angles in radians.",
+        "options": [
+          "1/8",
+          "7/24",
+          "1/3",
+          "3/8"
+        ],
+        "correct": 1,
+        "explanation": "Substitute u=cos(x), du=−sin(x)dx. Bounds change from 1 to 1/2, so the integral equals the integral of u² from 1/2 to 1, or (1−1/8)/3=7/24.",
+        "source": {
+          "family": "Definite integral by substitution",
+          "pages": "7",
+          "scope": "supplementary-extension",
+          "reference": "Türkiye Scholarships official sample p7",
+          "scopeText": "Observed sample topic; 2027 Uzbekistan selection details not confirmed"
+        }
+      },
+      {
+        "id": "tr40",
+        "topic": "tr-geometry",
+        "question": "In triangle ABC, the internal angle bisector from A meets BC at D. BD=10, DC=12 and AB=15. Find the perimeter of ABC.",
+        "options": [
+          "52",
+          "53",
+          "55",
+          "57"
+        ],
+        "correct": 2,
+        "explanation": "The angle-bisector theorem gives AB/AC=BD/DC=10/12. Hence AC=18. BC=10+12=22, and the perimeter is 15+18+22=55.",
+        "source": {
+          "family": "Triangle angle bisector and perimeter",
+          "pages": "8",
+          "scope": "supplementary-extension",
+          "reference": "Türkiye Scholarships official sample p8",
+          "scopeText": "Observed sample topic; 2027 Uzbekistan selection details not confirmed"
+        }
+      },
+      {
+        "id": "tr41",
+        "topic": "tr-geometry",
+        "question": "The diagonals of a convex quadrilateral ABCD intersect perpendicularly at O. AO=3, CO=5, BO=4 and its area is 36. How long is DO?",
+        "options": [
+          "5",
+          "4",
+          "8",
+          "9"
+        ],
+        "correct": 0,
+        "explanation": "AC=3+5=8 and BD=4+DO. For perpendicular diagonals, area=½×AC×BD, so 36=4(4+DO). Thus DO=5.",
+        "source": {
+          "family": "Perpendicular diagonals with missing length",
+          "pages": "8",
+          "scope": "supplementary-extension",
+          "reference": "Türkiye Scholarships official sample p8",
+          "scopeText": "Observed sample topic; 2027 Uzbekistan selection details not confirmed"
+        }
+      },
+      {
+        "id": "tr42",
+        "topic": "tr-geometry",
+        "question": "A simple polygon has vertices in order (0,0), (8,0), (8,h), (2,4), with h>0. Its area is 31. Find h.",
+        "options": [
+          "3",
+          "7",
+          "10",
+          "5"
+        ],
+        "correct": 3,
+        "explanation": "The shoelace forward-product sum is 8h+32 and the backward-product sum is 2h. Since h>0, area=½(6h+32)=3h+16. Solve 3h+16=31 to obtain h=5.",
+        "source": {
+          "family": "Coordinate polygon area: unknown vertex",
           "pages": "8",
           "scope": "supplementary-extension",
           "reference": "Türkiye Scholarships official sample p8",
