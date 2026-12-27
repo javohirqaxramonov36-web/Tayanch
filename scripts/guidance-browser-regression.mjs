@@ -2027,6 +2027,67 @@ async function admissionCardFocus(page){
  await check(2,"Universitetning o'z portali",0);
  assert.equal(await page.locator('#namuna-yorliq').isVisible(),true);
  assert.equal(await page.locator('#ty-royxat').isVisible(),false);
+ const original=page.viewportSize();
+ assert(original&&[390,1280].includes(original.width),'known theme test viewport');
+ const theme=page.locator('#mavzu-tugma'),menu=page.locator('details.yon-orami'),menuButton=page.locator('#panel-ochish');
+ const other=cards.nth(0).locator(':scope > .karta-ichi > .old button.tugma');
+ const themeState=async()=>({pressed:await theme.getAttribute('aria-pressed'),mode:await page.evaluate(()=>document.documentElement.getAttribute('data-mavzu'))});
+ const initialTheme=await themeState();
+ const resize=async width=>{
+  await page.setViewportSize({width,height:original.height});
+  await page.waitForFunction(w=>{
+   const theme=document.querySelector('#mavzu-tugma');
+   return theme&&matchMedia('(min-width: 768px)').matches===(w>=768)&&theme.parentElement===document.querySelector(w>=768?'[data-header-amallar]':'.yon-past');
+  },width);
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await theme.count(),1,'one theme control across breakpoints');
+  assert.deepEqual(await themeState(),initialTheme,'resize must not change theme');
+  const logoChecks=await page.evaluate(()=>{
+   const root=document.documentElement,prior=root.getAttribute('data-mavzu');
+   const link=document.querySelector('header.ustki-qator > a.logo'),logo=link?.querySelector('.tayanch-logo'),svg=logo?.querySelector('svg');
+   if(!link||!logo||!svg)return [];
+   const rect=n=>n.getBoundingClientRect(),other=[...document.querySelectorAll('header.ustki-qator > .desktop-nav,header.ustki-qator > [data-header-amallar]')];
+   const results=[];
+   try{
+    for(const mode of ['yorug','qorongi']){
+     root.setAttribute('data-mavzu',mode);
+     const a=rect(link),b=rect(svg);
+     const overlap=other.some(n=>{const r=rect(n);return r.width>0&&r.height>0&&Math.min(a.right,r.right)-Math.max(a.left,r.left)>1&&Math.min(a.bottom,r.bottom)-Math.max(a.top,r.top)>1;});
+     results.push({mode,linkWidth:a.width,svgWidth:b.width,svgHeight:b.height,viewBox:svg.getAttribute('viewBox'),overlap,overflow:document.documentElement.scrollWidth>innerWidth+1});
+    }
+   }finally{if(prior===null)root.removeAttribute('data-mavzu');else root.setAttribute('data-mavzu',prior);}
+   return results;
+  });
+  assert.equal(logoChecks.length,2);
+  const expectedLogo=width>=1024?136:width>=768?80:108;
+  for(const r of logoChecks){
+   assert(Math.abs(r.linkWidth-expectedLogo)<=1&&Math.abs(r.svgWidth-expectedLogo)<=1,'responsive logo width '+r.mode);
+   assert.equal(r.viewBox,'0 0 393 130');
+   assert(Math.abs(r.svgHeight-r.svgWidth*130/393)<=1,'logo aspect ratio '+r.mode);
+   assert.equal(r.overlap||r.overflow,false,'header logo must not overlap or overflow '+r.mode);
+  }
+  assert.deepEqual(await themeState(),initialTheme,'logo fixture restores theme');
+  await noOverflow(page);
+ };
+ await other.focus();await resize(390);await focus(other);
+ assert.equal(await menu.evaluate(n=>n.open),false);assert.equal(await theme.isVisible(),false);
+ await menuButton.press('Enter');assert.equal(await menu.evaluate(n=>n.open),true);
+ assert.equal(await theme.isVisible(),true);await theme.focus();await focus(theme);
+ await resize(800);assert.equal(await theme.isVisible(),true);await focus(theme);
+ assert.equal(await menu.evaluate(n=>n.open),false,'desktop transition closes mobile menu');await focus(theme);
+ assert.equal(await other.evaluate(n=>!!n.closest('[inert]')),false,'desktop transition releases mobile inert state');
+ await resize(1280);assert.equal(await theme.isVisible(),true);await focus(theme);
+ await resize(800);assert.equal(await theme.isVisible(),true);await focus(theme);
+ await resize(390);assert.equal(await theme.isVisible(),false);
+ assert.equal(await menuButton.isVisible(),true);await focus(menuButton);
+ await menuButton.press('Enter');assert.equal(await menu.evaluate(n=>n.open),true);
+ assert.equal(await theme.isVisible(),true);await theme.focus();await focus(theme);
+ await theme.press('Escape');
+ await page.waitForFunction(()=>!document.querySelector('details.yon-orami')?.open&&!document.querySelector('#yollar > article.karta .old button.tugma')?.closest('[inert]'));
+ await focus(menuButton);
+ await other.focus();await focus(other);await resize(800);assert.equal(await theme.isVisible(),true);await focus(other);
+ await resize(original.width);await focus(other);
+ assert.deepEqual(await themeState(),initialTheme);
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.flipWrites),0);
  await noOverflow(page);
 }
