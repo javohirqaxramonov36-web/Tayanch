@@ -100,6 +100,25 @@ const tuzoqlar = [
             </details>
             <p class="izoh-m">See <a href={ie02.havola} rel="noopener">the official IELTS explanation of question types</a>.</p>
           </div>
+          <aside class="kul" aria-labelledby="completion-contrast-h">
+            <p class="ustki-yorliq">Original Tayanch reading example · not scored</p>
+            <h3 id="completion-contrast-h">Choose an ending or copy words from the text?</h3>
+            <p lang="en">A bicycle repair workshop offered daytime and evening classes. The evening class met indoors because the outdoor benches received little light after sunset. Each participant borrowed a tool kit, which had to be returned at the end.</p>
+            <p class="ikkinchi-m"><b>Task A – Matching sentence endings:</b> Choose A, B or C to finish the sentence: The evening class met indoors because …</p>
+            <ol type="A">
+              <li>the outdoor work area was poorly lit at night.</li>
+              <li>participants had to buy their own equipment.</li>
+              <li>more people registered for the evening class.</li>
+            </ol>
+            <p class="ikkinchi-m"><b>Task B – Sentence completion:</b> Use no more than two words from the text: Each participant borrowed a ____.</p>
+            <details class="completion-contrast">
+              <summary>Reveal the answers and the difference</summary>
+              <p><b>Task A:</b> A. The supplied ending paraphrases the reason in the text. Choose the letter of the best-supported ending, even if its wording differs from the passage.</p>
+              <p><b>Task B:</b> tool kit. Copy these two words from the passage. A synonym such as “equipment” does not meet this instruction, and “a tool kit” exceeds the two-word limit.</p>
+              <p class="ikkinchi-m">In both task types, the questions follow the order of the relevant information in the text. Read the instructions first: matching means choosing an option; sentence completion means selecting the required words from the passage.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading/" rel="noopener">official IELTS Reading question types</a> and the <a href="https://www.youtube.com/watch?v=m9x9fZCBIMY" rel="noopener">British Council Academic Reading video</a>.</p>
+          </aside>
         </section>
 
         <section id="tfng" aria-labelledby="tfng-h">
@@ -302,6 +321,8 @@ const tuzoqlar = [
   .kul > svg { color: var(--color-link); }
   .kul h3 { font-size: var(--text-h3-size); font-weight: var(--font-weight-extrabold); }
   .kul p { line-height: 1.6; }
+  aside[aria-labelledby="completion-contrast-h"] > ol { list-style: upper-alpha; padding-inline-start: var(--space-6); margin: 0; overflow-wrap: anywhere; }
+  .completion-contrast > summary,
   .skim-namuna > summary { min-height: var(--size-touch-min); padding-block: var(--space-3); cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); }
   .skim-namuna > p { margin-block: var(--space-2); }
 

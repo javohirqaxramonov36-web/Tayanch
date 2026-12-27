@@ -508,6 +508,45 @@ async function reading(page){
  await noOverflow(page);
  await toggle(details,summary,'Space',false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ {
+  const example=page.locator('#skim > aside[aria-labelledby="completion-contrast-h"]');
+  assert.equal(await example.count(),1);
+  const label=example.locator(':scope > p.ustki-yorliq');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch reading example · not scored');
+  assert.equal(await label.innerText(),'ORIGINAL TAYANCH READING EXAMPLE · NOT SCORED');
+  assert.equal(await example.locator(':scope > h3').innerText(),'Choose an ending or copy words from the text?');
+  assert.equal(await example.locator(':scope > p[lang="en"]').innerText(),'A bicycle repair workshop offered daytime and evening classes. The evening class met indoors because the outdoor benches received little light after sunset. Each participant borrowed a tool kit, which had to be returned at the end.');
+  const prompts=example.locator(':scope > p.ikkinchi-m');
+  assert.equal(await prompts.count(),2);
+  assert.equal(await prompts.nth(0).innerText(),'Task A – Matching sentence endings: Choose A, B or C to finish the sentence: The evening class met indoors because …');
+  assert.equal(await prompts.nth(1).innerText(),'Task B – Sentence completion: Use no more than two words from the text: Each participant borrowed a ____.');
+  const list=example.locator(':scope > ol');
+  assert.equal(await list.count(),1);assert.equal(await list.isVisible(),true);
+  assert.equal(await list.getAttribute('type'),'A');
+  assert.equal(await list.evaluate(el=>getComputedStyle(el).listStyleType),'upper-alpha');
+  const choices=list.locator(':scope > li');
+  assert.deepEqual(await choices.allTextContents(),['the outdoor work area was poorly lit at night.','participants had to buy their own equipment.','more people registered for the evening class.']);
+  for(const choice of await choices.all())assert.equal(await choice.isVisible(),true);
+  const contrast=example.locator(':scope > details.completion-contrast'),trigger=await nativeSummary(contrast,'Reveal the answers and the difference');
+  assert(await trigger.evaluate(el=>el.getBoundingClientRect().height>=44),'reading completion contrast touch target');
+  const answers=contrast.locator(':scope > p');
+  assert.equal(await answers.count(),3);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  const official=example.locator('a[href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading/"]');
+  const video=example.locator('a[href="https://www.youtube.com/watch?v=m9x9fZCBIMY"]');
+  assert.equal(await official.count(),1);assert.equal(await official.isVisible(),true);assert.equal(await official.innerText(),'official IELTS Reading question types');
+  assert.equal(await video.count(),1);assert.equal(await video.isVisible(),true);assert.equal(await video.innerText(),'British Council Academic Reading video');
+  await toggle(contrast,trigger,'Enter',true);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+  assert.equal(await answers.nth(0).innerText(),'Task A: A. The supplied ending paraphrases the reason in the text. Choose the letter of the best-supported ending, even if its wording differs from the passage.');
+  assert.equal(await answers.nth(1).innerText(),'Task B: tool kit. Copy these two words from the passage. A synonym such as “equipment” does not meet this instruction, and “a tool kit” exceeds the two-word limit.');
+  assert.equal(await answers.nth(2).innerText(),'In both task types, the questions follow the order of the relevant information in the text. Read the instructions first: matching means choosing an option; sentence completion means selecting the required words from the passage.');
+  await noOverflow(page);
+  await toggle(contrast,trigger,'Space',false);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  assert.equal(await details.evaluate(el=>el.open),false);
+ }
 }
 async function marginError(page){
  const section=page.locator('section[aria-labelledby="margin-error-h"]');
@@ -713,6 +752,38 @@ async function systemModel(page){
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  assert.equal(await page.locator('section[aria-labelledby="percent-reversal-h"] > details.percent-reversal').evaluate(el=>el.open),false);
 }
+async function quadraticForms(page){
+ const section=page.locator('section[aria-labelledby="quadratic-forms-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Quadratic functions: choose the form that reveals the feature');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.equal(await section.locator(':scope > p').nth(1).innerText(),'Consider three equivalent forms of a function: f(x) = −3(x − 2)(x − 10) = −3x² + 36x − 60 = −3(x − 6)² + 48.');
+ assert.equal(await section.locator(':scope > p').nth(2).innerText(),'Think: Which form most directly reveals the zeros, the y-intercept, and the maximum value? Why is the constant in vertex form not the y-intercept?');
+ const details=section.locator(':scope > details.quadratic-forms');
+ const summary=await nativeSummary(details,'Show the features in all three forms');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'quadratic forms summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const earlier=page.locator('section.keyingi > details.data-claims:not(.quadratic-forms)');
+ assert.equal(await earlier.count(),9,'other Math examples preserved');
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
+ const khan=section.locator('a[href="https://www.youtube.com/watch?v=eRbgHCaWQQE"]');
+ assert.equal(await cb.count(),1);assert.equal(await cb.isVisible(),true);assert.equal(await cb.innerText(),'Official SAT Advanced Math topics (College Board)');
+ assert.equal(await khan.count(),1);assert.equal(await khan.isVisible(),true);assert.equal(await khan.innerText(),'Khan Academy quadratic forms video');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ assert.equal(await rows.nth(0).innerText(),'Factored form: −3(x − 2)(x − 10) = 0 when x = 2 or x = 10. The graph crosses the x-axis at (2, 0) and (10, 0).');
+ assert.equal(await rows.nth(1).innerText(),'Standard form: substituting x = 0 into −3x² + 36x − 60 gives −60. The y-intercept is (0, −60).');
+ assert.equal(await rows.nth(2).innerText(),'Vertex form: in −3(x − 6)² + 48, the square is smallest at x = 6 and cannot be negative. Because its coefficient is −3, the function has a maximum of 48 at x = 6. The vertex is (6, 48).');
+ assert.equal(await details.locator(':scope > p').innerText(),'Check the equivalence by expansion: (x − 2)(x − 10) = x² − 12x + 20; multiplying by −3 gives −3x² + 36x − 60. Expanding −3(x − 6)² + 48 gives the same expression. The 48 in vertex form is the maximum value, not the y-intercept; f(0) = −60.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+}
 async function probability(page){
  await marginError(page);
  await growthModels(page);
@@ -720,6 +791,7 @@ async function probability(page){
  await radicalCheck(page);
  await reversePercent(page);
  await systemModel(page);
+ await quadraticForms(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
