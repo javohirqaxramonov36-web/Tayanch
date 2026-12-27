@@ -148,6 +148,26 @@ const strategiyalar = [
             </details>
             <p class="izoh-m">See <a href="https://ielts.org/news-and-insights/10-tips-for-answering-map-or-plan-questions-in-ielts-listening" rel="noopener">official IELTS map and plan strategies</a>.</p>
           </aside>
+          <aside class="kul" aria-labelledby="multiple-answer-h">
+            <p class="ustki-yorliq">Original Tayanch multiple-choice example · text-only · not scored</p>
+            <h3 id="multiple-answer-h">Choose the exact number of answers requested</h3>
+            <p class="ikkinchi-m">Read this fictional bicycle workshop notice as a study aid, not a recording or an official IELTS question.</p>
+            <p>We provide tools and protective gloves at the workshop. Please bring your own helmet. If you want a drink, there is a shop nearby.</p>
+            <p><strong>Choose TWO answers:</strong> Which items does the workshop provide?</p>
+            <ol type="A">
+              <li>Gloves</li>
+              <li>Helmets</li>
+              <li>Tools</li>
+              <li>Drinks</li>
+            </ol>
+            <details class="multiple-answer">
+              <summary>Reveal the two supported choices</summary>
+              <p><strong>A and C: Gloves and tools.</strong> The notice says that the workshop provides both items.</p>
+              <p>Helmets are mentioned, but participants must bring their own. Drinks are available from a nearby shop, not provided by the workshop. Hearing an option does not make it a correct answer.</p>
+              <p class="ikkinchi-m">Check how many answers the question requests before listening. Match each selected option to the information requested, rather than choosing every item mentioned.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening/" rel="noopener">official IELTS Listening multiple-choice guidance</a>.</p>
+          </aside>
         </section>
 
         <section id="cheklov" aria-labelledby="cheklov-h">
@@ -327,6 +347,8 @@ const strategiyalar = [
   .map-orientation-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
   .map-orientation-table caption { text-align: start; font-weight: var(--font-weight-bold); margin-block-end: var(--space-2); }
   .map-orientation-table th, .map-orientation-table td { border: 1px solid var(--color-ielts-text); padding: var(--space-2); text-align: start; overflow-wrap: anywhere; }
+  aside[aria-labelledby="multiple-answer-h"] > ol { list-style: upper-alpha; padding-inline-start: var(--space-6); margin: 0; overflow-wrap: anywhere; }
+  .multiple-answer > summary,
   .map-orientation > summary,
   .lecture-signpost > summary,
   .completion-example summary { min-height: 44px; padding-block: var(--space-3); cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); }

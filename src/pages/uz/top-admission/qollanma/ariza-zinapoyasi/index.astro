@@ -204,7 +204,7 @@ const MISOL = 'turkiye';
   // ---------- Misol va Qoida: Türkiye Bursları ----------
   function chizMisol(n: number) {
     joriy = zina(MISOL);
-    misolN = n;
+    if (qadam === 'animatsiya') misolN = n;
     tozala();
     $('zp-nomi').textContent = joriy.nomi;
     $('zp-kartalar').parentElement!.hidden = true;
