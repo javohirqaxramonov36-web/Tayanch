@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { makeApplication, cleanRecords, blankProfile, deadlineText, effectiveDeadline, deadlineAlertGroups, evaluateRules, progress, priorityFor, trackerCSV, validDate, safeUrl, csvCell, type Program } from '../admissionTracker.ts';
+import { makeApplication, cleanRecords, blankProfile, deadlineText, effectiveDeadline, deadlineAlertGroups, taskQueue, type TaskFilter, evaluateRules, progress, priorityFor, trackerCSV, validDate, safeUrl, csvCell, type Program } from '../admissionTracker.ts';
 import { STARTER_PROGRAMS } from '../admissionTrackerPrograms.ts';
 const kf = STARTER_PROGRAMS.find(p=>p.id==='kfupm-sat')!;
 test('starter catalog is unique and unknown dates stay blank',()=>{
@@ -120,4 +120,19 @@ test('deadline alerts respect catalog changes, personal dates and inactive stage
   assert.deepEqual(groups.upcoming.map(a=>a.id),['personal']);
   assert.deepEqual(groups.unknown.map(a=>a.id),[selected.id]);
   assert.equal(groups.overdue.length,0);
+});
+
+test('task queue filters checklist status without changing applications',()=>{
+  const a=makeApplication(null,'Alpha fixture','Canada','','');
+  const b=makeApplication(null,'Beta fixture','Japan','','');
+  a.tasks=a.tasks.slice(0,2); a.tasks[0]={...a.tasks[0],done:true,completed:'2026-12-20'};
+  b.tasks=b.tasks.slice(0,1); b.tasks[0]={...b.tasks[0],done:true,completed:''};
+  const empty={...makeApplication(null,'Empty fixture','','',''),tasks:[]};
+  const input=[b,empty,a],before=JSON.stringify(input);
+  const summary=(filter:TaskFilter)=>taskQueue(input,filter).map(({application,tasks,done,total})=>[application.name,tasks.map(t=>t.done),done,total]);
+  assert.deepEqual(summary('Open tasks'),[['Alpha fixture',[false],1,2]]);
+  assert.deepEqual(summary('Completed tasks'),[['Beta fixture',[true],1,1],['Alpha fixture',[true],1,2]]);
+  assert.deepEqual(summary('All tasks'),[['Beta fixture',[true],1,1],['Alpha fixture',[true,false],1,2]]);
+  assert.deepEqual(taskQueue([], 'Open tasks'),[]);
+  assert.equal(JSON.stringify(input),before);
 });
