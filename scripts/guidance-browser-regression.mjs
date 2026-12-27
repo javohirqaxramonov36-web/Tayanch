@@ -1121,7 +1121,7 @@ async function quadraticForms(page){
  assert.equal(await rows.count(),3);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.quadratic-forms)');
- assert.equal(await earlier.count(),14,'other Math examples preserved');
+ assert.equal(await earlier.count(),15,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
  const khan=section.locator('a[href="https://www.youtube.com/watch?v=eRbgHCaWQQE"]');
@@ -1188,7 +1188,7 @@ async function rationalDomain(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.rational-domain)');
- assert.equal(await earlier.count(),14,'other Math examples preserved');
+ assert.equal(await earlier.count(),15,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
@@ -1219,7 +1219,7 @@ async function isolateQuantity(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.isolate-quantity)');
- assert.equal(await earlier.count(),14,'other Math examples preserved');
+ assert.equal(await earlier.count(),15,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/practice/student-question-bank/math"]');
@@ -1250,7 +1250,7 @@ async function rateUnits(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.rate-units)');
- assert.equal(await earlier.count(),14,'other Math examples preserved');
+ assert.equal(await earlier.count(),15,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/problem-solving"]');
@@ -1281,7 +1281,7 @@ async function triangleCorrespondence(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.triangle-correspondence)');
- assert.equal(await earlier.count(),14,'other Math examples preserved');
+ assert.equal(await earlier.count(),15,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/geometry-trigonometry"]');
