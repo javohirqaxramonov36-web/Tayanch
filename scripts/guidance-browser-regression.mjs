@@ -19,9 +19,10 @@ const UNIVERSITY_MATCHER='/uz/top-admission/universitetlar/';
 const STATISTICS='/uz/sat/qollanma/math/statistika/';
 const BEAM_LAB='/uz/loyiha-portfeli/balka/';
 const GRAPH_LAB='/uz/sat/qollanma/math/grafik/';
+const UNIT_CIRCLE='/uz/sat/qollanma/math/birlik-aylana/';
 const AU_SLUG='american-university-emerging-global-leader-scholarship';
 const AU_DETAIL=AU_CATALOG+AU_SLUG+'/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER,STATISTICS,BEAM_LAB,GRAPH_LAB]);
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER,STATISTICS,BEAM_LAB,GRAPH_LAB,UNIT_CIRCLE]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -300,9 +301,9 @@ async function ielts(page){
   assert.equal(await page.locator('#mezonlar details.boglanish-namuna').evaluate(el=>el.open),false);
   assert.equal(await page.locator('#mezonlar details.lexical-namuna').evaluate(el=>el.open),false);
  }
- const details=page.locator('#turlar details.reja-namuna');
+ const details=page.locator('#turlar > div.kul > details.reja-namuna');
  const summary=await nativeSummary(details,'Reveal one possible plan');
- const label=page.locator('#turlar > .kul > p.ustki-yorliq');
+ const label=page.locator('#turlar > div.kul > p.ustki-yorliq');
  assert.equal(await label.count(),1);
  assert.equal(await label.isVisible(),true);
  assert.equal(await label.textContent(),'Original Tayanch planning example · not scored');
@@ -316,6 +317,34 @@ async function ielts(page){
  await noOverflow(page);
  await toggle(details,summary,'Space',false);
  assert.equal(await rows.first().isVisible(),false);
+ const twoPart=page.locator('#turlar > aside[aria-labelledby="two-part-prompt-h"]');
+ assert.equal(await twoPart.count(),1);
+ const twoLabel=twoPart.locator(':scope > p.ustki-yorliq');
+ assert.equal(await twoLabel.count(),1);assert.equal(await twoLabel.isVisible(),true);
+ assert.equal(await twoLabel.textContent(),'Original Tayanch planning example · not scored');
+ assert.equal(await twoLabel.innerText(),'ORIGINAL TAYANCH PLANNING EXAMPLE · NOT SCORED');
+ assert.equal(await twoPart.locator(':scope > h3').innerText(),'Answer both direct questions, not just the topic');
+ assert.equal(await twoPart.locator(':scope > p[lang="en"]').innerText(),'Some people throw away usable clothes instead of passing them on to others. Why might this happen? What could local organisations do to encourage people to reuse clothes?');
+ assert.equal(await twoPart.locator(':scope > p.ikkinchi-m').innerText(),'A plan that only lists reasons would leave the second question unanswered. Can you develop a relevant idea for each question?');
+ const twoDetails=twoPart.locator(':scope > details.two-part-plan'),twoSummary=await nativeSummary(twoDetails,'Reveal a plan that covers both questions');
+ assert(await twoSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'two-part plan summary touch target');
+ const twoRows=twoDetails.locator(':scope > ul > li'),twoNotes=twoDetails.locator(':scope > p.ikkinchi-m');
+ assert.equal(await twoRows.count(),2);assert.equal(await twoNotes.count(),2);
+ for(const item of [...await twoRows.all(),...await twoNotes.all()])assert.equal(await item.isVisible(),false);
+ assert.deepEqual(await twoRows.allTextContents(),['Why it might happen: people may find it inconvenient to donate clothes if collection points are far away or they do not know where to take them.','What local organisations could do: provide clearly marked collection points in accessible places and explain where the clothes will go, making it easier to pass them on.']);
+ const twoSource=twoPart.locator('a[href="https://ielts.org/take-a-test/preparation-resources/writing-test-resources"]');
+ const twoVideo=twoPart.locator('a[href="https://www.youtube.com/watch?v=9__zM_Q6lM8"]');
+ assert.equal(await twoSource.count(),1);assert.equal(await twoSource.isVisible(),true);assert.equal(await twoSource.innerText(),'IELTS Task Response transcript');
+ assert.equal(await twoVideo.count(),1);assert.equal(await twoVideo.isVisible(),true);assert.equal(await twoVideo.innerText(),'IDP IELTS Task Response video');
+ await toggle(twoDetails,twoSummary,'Enter',true);
+ for(const item of [...await twoRows.all(),...await twoNotes.all()])assert.equal(await item.isVisible(),true);
+ assert.equal(await twoNotes.nth(0).innerText(),'The first idea addresses a possible reason, while the second proposes an action and explains how it could help. Check that you develop and support both ideas in your response. Do not replace one answer with a general discussion of waste; the number of paragraphs is flexible.');
+ assert.equal(await twoNotes.nth(1).innerText(),'This is an original planning exercise, not a full essay or an official IELTS question. Write the actual response in connected prose rather than submitting these notes.');
+ for(const old of [details,page.locator('#mezonlar details.boglanish-namuna'),page.locator('#mezonlar details.lexical-namuna'),page.locator('#mezonlar details.grammar-namuna')])assert.equal(await old.evaluate(el=>el.open),false);
+ await noOverflow(page);
+ await toggle(twoDetails,twoSummary,'Space',false);
+ for(const item of [...await twoRows.all(),...await twoNotes.all()])assert.equal(await item.isVisible(),false);
+ assert.equal(await details.evaluate(el=>el.open),false);
 }
 async function task1(page,positive){
  const all=page.locator('.task1-namuna');
@@ -1483,6 +1512,73 @@ async function graphCoefficient(page){
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.graphWrites),0);
  await noOverflow(page);
 }
+async function unitCircleRotation(page){
+ const angle=page.locator('#a-theta'),rotate=page.locator('#anim-boshla'),status=page.locator('#anim-holat');
+ const animation=page.locator('#tab-animatsiya'),manual=page.locator('#tab-sinab');
+ const warning='Rotation stopped. Explore the angle manually.';
+ await page.evaluate(()=>{
+  const q=globalThis.__guidanceQA;q.circleWrites=0;
+  for(const method of ['setItem','removeItem','clear'])Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){q.circleWrites++;throw new DOMException('QA circle storage write blocked','NotAllowedError');}});
+ });
+ assert.equal(await status.getAttribute('aria-live'),'polite');
+ assert(await page.evaluate(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches));
+ await page.clock.pauseAt(new Date((await page.evaluate(()=>Date.now()))+10000));
+ const snapshot=()=>page.evaluate(()=>{
+  const svg=document.querySelector('#aylana');
+  return {angle:Number(document.querySelector('#a-theta').value),output:document.querySelector('#a-theta-o').textContent,
+   labels:[...document.querySelectorAll('#a-qiymatlar dt')].map(n=>n.textContent),
+   values:[...document.querySelectorAll('#a-qiymatlar dd')].map(n=>n.textContent),
+   point:document.querySelector('#a-p').textContent,task:document.querySelector('#vazifa-holat').dataset.ok,
+   geometry:[...svg.querySelectorAll('[cx],[cy],[x1],[x2],[y1],[y2],[d]')].map(n=>[n.getAttribute('cx'),n.getAttribute('cy'),n.getAttribute('x1'),n.getAttribute('x2'),n.getAttribute('y1'),n.getAttribute('y2'),n.getAttribute('d')]),
+   status:document.querySelector('#anim-holat').textContent};
+ });
+ const focus=async el=>assert.equal(await el.evaluate(n=>n===document.activeElement),true,'unit circle keyboard focus');
+ const check=async expected=>{
+  const s=await snapshot();
+  assert.equal(s.angle,expected);assert.equal(s.output,expected+'°');
+  assert.deepEqual(s.labels,['Angle','Quadrant','cos θ (x)','sin θ (y)','tan θ']);
+  assert.equal(s.values.length,5);assert(!/NaN|Infinity|undefined/.test(JSON.stringify(s.geometry)));
+  return s;
+ };
+ const start=async()=>{
+  await animation.press('Enter');assert.equal(await animation.getAttribute('aria-selected'),'true');
+  await rotate.press('Enter');await focus(rotate);
+  await page.clock.runFor(1000);
+  const s=await snapshot();assert(s.angle>0&&s.angle<359,'rotation is in progress');
+ };
+ const stopped=async expected=>{
+  const before=await check(expected);assert.equal(before.status,warning);
+  await page.clock.runFor(6500);
+  assert.deepEqual(await check(expected),before,'stopped rotation cannot overwrite manual angle');
+ };
+ const target=async()=>{
+  const s=await check(135);
+  assert.deepEqual(s.values,['135° = 3π/4','quadrant II','−√2/2','√2/2','−1']);
+  assert.equal(s.point,'(−√2/2, √2/2)');assert.equal(s.task,'1');
+ };
+ await check(30);await start();
+ const coords=await page.locator('#aylana').evaluate(svg=>{
+  svg.scrollIntoView({block:'center',behavior:'instant'});
+  const dot=svg.querySelector('#a-tutqich circle:last-child'),m=svg.getScreenCTM();
+  const a=new DOMPoint(Number(dot.getAttribute('cx')),Number(dot.getAttribute('cy'))).matrixTransform(m);
+  const b=new DOMPoint(200-150/Math.sqrt(2),200-150/Math.sqrt(2)).matrixTransform(m);
+  return {start:[a.x,a.y],end:[b.x,b.y]};
+ });
+ await page.mouse.move(...coords.start);await page.mouse.down();await page.mouse.move(...coords.end,{steps:2});await page.mouse.up();
+ await stopped(135);await target();
+ await start();const departing=(await snapshot()).angle;
+ await manual.press('Enter');await focus(manual);assert.equal(await manual.getAttribute('aria-selected'),'true');
+ await stopped(departing);
+ await angle.press('Home');await focus(angle);await stopped(0);
+ await angle.press('ArrowRight');await focus(angle);await stopped(1);
+ const special=page.locator('button[data-burchak="135"]');
+ await special.press('Enter');await focus(special);await stopped(135);await target();
+ await start();await page.clock.runFor(6100);
+ const final=await check(359);assert.match(final.status,/^359°:/);
+ await page.clock.runFor(6500);assert.deepEqual(await check(359),final,'natural rotation remains complete');
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.circleWrites),0);
+ await noOverflow(page);
+}
 async function bluebook(page){
  const text=page.locator('[data-matn="diagnostika"] > p:first-child');
  assert.equal(await text.count(),1);
@@ -1967,6 +2063,7 @@ async function visit(page,base,route){
  else if(route===STATISTICS)await statisticsAnimation(page);
  else if(route===BEAM_LAB)await beamGuess(page);
  else if(route===GRAPH_LAB)await graphCoefficient(page);
+ else if(route===UNIT_CIRCLE)await unitCircleRotation(page);
  else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);await speakingParaphrase(page);}
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
@@ -1990,6 +2087,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
   if(route===STATISTICS)Object.assign(report,{blockedExternal:0,statisticsWrites:0});
   if(route===BEAM_LAB)Object.assign(report,{blockedExternal:0,beamWrites:0});
   if(route===GRAPH_LAB)Object.assign(report,{blockedExternal:0,graphWrites:0});
+  if(route===UNIT_CIRCLE)Object.assign(report,{blockedExternal:0,circleWrites:0});
   try{
    await bounded((async()=>{
     const c=await browser.newContext({viewport:{width,height:900},permissions:[],serviceWorkers:'block'});
@@ -1997,7 +2095,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     await c.route('**/*',async r=>{
      const req=r.request();if(!['GET','HEAD'].includes(req.method())){report.blockedMutation++;return r.abort();}
      if(req.resourceType()==='media'){report.blockedMedia++;return r.abort();}
-     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER||route===STATISTICS||route===BEAM_LAB||route===GRAPH_LAB)report.blockedExternal++;return r.abort();}
+     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER||route===STATISTICS||route===BEAM_LAB||route===GRAPH_LAB||route===UNIT_CIRCLE)report.blockedExternal++;return r.abort();}
      return r.continue();
     });
     assert.equal(typeof c.routeWebSocket,'function');
@@ -2036,7 +2134,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
      Object.defineProperty(HTMLMediaElement.prototype,'play',{configurable:true,writable:true,value:function(){q.mediaPlayCalls++;return Promise.reject(new DOMException('QA media playback blocked','NotAllowedError'));}});
     },{base,route,extraPath:route===AU_CATALOG?AU_DETAIL:route==='/uz/ielts/listening/'?'/uz/ielts/qollanma/listening/':null});
     const p=await c.newPage();p.on('pageerror',()=>report.errors++);
-    if(route===STATISTICS){await p.emulateMedia({reducedMotion:'no-preference'});await p.clock.install({time:new Date()});}
+    if(route===STATISTICS||route===UNIT_CIRCLE){await p.emulateMedia({reducedMotion:'no-preference'});await p.clock.install({time:new Date()});}
     const counts=await visit(p,base,route);
     if(route===PLANNER){report.plannerWrites=counts.plannerWrites;assert.equal(report.blockedExternal+report.plannerWrites,0,'unexpected planner external or storage attempt');}
     if(route===SPEAKING_GUIDE){report.speakingWrites=counts.speakingWrites;report.recordingAttempts=counts.recordingAttempts;assert.equal(report.blockedExternal+report.speakingWrites+report.recordingAttempts,0,'unexpected speaking external, storage or recording attempt');}
@@ -2045,6 +2143,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     if(route===STATISTICS){report.statisticsWrites=counts.statisticsWrites;assert.equal(report.blockedExternal+report.statisticsWrites,0,'unexpected statistics external or storage attempt');}
     if(route===BEAM_LAB){report.beamWrites=counts.beamWrites;assert.equal(report.blockedExternal+report.beamWrites,0,'unexpected beam external or storage attempt');}
     if(route===GRAPH_LAB){report.graphWrites=counts.graphWrites;assert.equal(report.blockedExternal+report.graphWrites,0,'unexpected graph external or storage attempt');}
+    if(route===UNIT_CIRCLE){report.circleWrites=counts.circleWrites;assert.equal(report.blockedExternal+report.circleWrites,0,'unexpected circle external or storage attempt');}
     assert.equal(report.blockedMutation+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
    })(),LIMIT);
    report.passed=true;

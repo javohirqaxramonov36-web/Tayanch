@@ -56,6 +56,7 @@ const muallifBosh = STRATEGIYA.filter((b) => b.muallif.length === 0).map((b) => 
       <ul class="faktlar">
         <li><span class="yorliq-rasmiy">Official · CB03</span><p>There is a 10-minute break between the Reading and Writing section and the Math section.</p></li>
         <li><span class="yorliq-rasmiy">Official · CB03, CB30</span><p>The test is adaptive. The first module of each section has easy, medium and hard questions. The second module is more or less difficult depending on how you did in the first module.</p></li>
+        <li><span class="yorliq-rasmiy">Official · CB30 and test-day guide</span><p>Each module has its own timer. Review or change answers while that module is still active; once you advance, you cannot return to it. See <a href="https://satsuite.collegeboard.org/sat/what-to-bring-do/what-to-expect" rel="noopener">College Board's test-day instructions</a>.</p></li>
       </ul>
     </section>
 
@@ -76,7 +77,7 @@ const muallifBosh = STRATEGIYA.filter((b) => b.muallif.length === 0).map((b) => 
       tekshirilmagan={[
         ...(muallifBosh.length > 0 ? [`Author's experience is not written yet: ${muallifBosh.join(', ')}.`] : []),
         'The average time per question is a Tayanch calculation (module time divided by questions in the module), not an official number.',
-        'CB30 is a College Board blog post; the page does not show a publication date.',
+        'CB30 is a College Board blog post dated August 14, 2023; the official test-day guide also confirms module navigation.',
         'The Bluebook tools were checked on the tools page only, not inside the app.',
       ]}
     />

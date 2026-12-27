@@ -198,6 +198,12 @@ const maxsus = [0, 30, 45, 60, 90, 120, 135, 150, 180, 270];
   }
 
   function qoy(g: number) { theta = ((Math.round(g) % 360) + 360) % 360; chiz(); }
+  function aylanishniToxtat() {
+    if (!animId) return;
+    cancelAnimationFrame(animId); animId = 0;
+    $('anim-holat').textContent = 'Rotation stopped. Explore the angle manually.';
+  }
+  function qoldaQoy(g: number) { aylanishniToxtat(); qoy(g); }
 
   const t = $('a-tutqich') as unknown as SVGElement;
   sudraladigan(svg, t, (p) => {
@@ -205,12 +211,12 @@ const maxsus = [0, 30, 45, 60, 90, 120, 135, 150, 180, 270];
     if (g < 0) g += 360;
     // Maxsus burchakka 3° dan yaqin bo'lsa, unga yopishadi
     const yaqin = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330, 360].find((m) => Math.abs(m - g) < 3);
-    qoy(yaqin ?? g);
+    qoldaQoy(yaqin ?? g);
   });
   bosishRadiusi(svg, 400, (r) => $('a-tutqich').querySelector('.g-hit')!.setAttribute('r', String(Math.max(12, r))));
 
-  ($('a-theta') as HTMLInputElement).addEventListener('input', (e) => qoy(Number((e.target as HTMLInputElement).value)));
-  document.querySelectorAll<HTMLButtonElement>('[data-burchak]').forEach((b) => b.addEventListener('click', () => qoy(Number(b.dataset.burchak))));
+  ($('a-theta') as HTMLInputElement).addEventListener('input', (e) => qoldaQoy(Number((e.target as HTMLInputElement).value)));
+  document.querySelectorAll<HTMLButtonElement>('[data-burchak]').forEach((b) => b.addEventListener('click', () => qoldaQoy(Number(b.dataset.burchak))));
   document.querySelectorAll<HTMLButtonElement>('[data-birlik]').forEach((b) => b.addEventListener('click', () => {
     birlik = b.dataset.birlik as 'gradus' | 'radian';
     document.querySelectorAll('[data-birlik]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -220,6 +226,9 @@ const maxsus = [0, 30, 45, 60, 90, 120, 135, 150, 180, 270];
   // Animatsiya: 0° → 360°. Harakatsiz rejimda har bosishda keyingi maxsus burchak.
   const QADAMLAR = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330];
   let animId = 0, animI = 0;
+  document.addEventListener('dars:qadam', (e) => {
+    if ((e as CustomEvent).detail.qadam !== 'animatsiya') aylanishniToxtat();
+  });
   $('anim-boshla').addEventListener('click', () => {
     if (kamaytir) {
       animI = (animI + 1) % QADAMLAR.length; qoy(QADAMLAR[animI]);
@@ -234,6 +243,7 @@ const maxsus = [0, 30, 45, 60, 90, 120, 135, 150, 180, 270];
       qoy(k * 359);
       const q = qiymatlar(); $('anim-holat').textContent = `${theta}°: cos ${q.cosM}, sin ${q.sinM}, ${chorakNomi(theta)}`;
       if (k < 1) animId = requestAnimationFrame(qadam);
+      else animId = 0;
     };
     animId = requestAnimationFrame(qadam);
   });
