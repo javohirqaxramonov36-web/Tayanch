@@ -33,6 +33,9 @@ export function belgilashGuruhi(
   };
 
   tugmalar.forEach((t, i) => {
+    t.addEventListener('focus', () => {
+      if (!t.disabled && fokusda !== i) fokusla(i, false);
+    });
     t.addEventListener('click', () => {
       if (t.disabled) return;
       tanla(tanlangan === i ? -1 : i);
