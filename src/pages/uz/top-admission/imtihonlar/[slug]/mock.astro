@@ -1,0 +1,29 @@
+---
+import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
+import AdmHero from '../../../../../components/topAdmission/AdmHero.astro';
+import ExamQuiz from '../../../../../components/topAdmission/ExamQuiz.astro';
+import { EXAM_PREP, examPrepPath, type ExamPrep } from '../../../../../data/topAdmission/imtihonlar';
+import { yol } from '../../../../../lib/yol';
+import '../../../../../styles/adm.css';
+import '../../../../../styles/exam-prep.css';
+
+export function getStaticPaths() {
+  return EXAM_PREP.map(exam => ({ params: { slug: exam.id }, props: { exam } }));
+}
+interface Props { exam: ExamPrep; }
+const { exam } = Astro.props;
+const course = examPrepPath(exam.id);
+---
+<BolimQobiq title={`${exam.title} mixed mock · Exam Prep`} description="Original untimed mixed-topic mathematics practice with answer explanations." til="en" turi="mashq" bolim="top-admission" holat="chop-etilgan" yol={['Exam Prep', exam.title]} ota={yol(course)}>
+  <div class="ichki ep-page" lang="en">
+    <AdmHero id="exam-mock-h" yorliq="Exam Prep · Original practice" sarlavha={`${exam.title} mixed mock`} katta={false}>
+      <p>{exam.mockQuestions.length} original mixed-topic questions. This untimed practice has no official score or pass mark. Finish when you are ready to see correct, incorrect and unanswered questions with explanations.</p>
+      <a class="ep-link" href={yol(course)}>Back to the course</a>
+    </AdmHero>
+    <section class="adm-karta ep-card" aria-labelledby="mixed-practice-h">
+      <h2 id="mixed-practice-h" class="adm-h2">Mixed practice</h2>
+      <ExamQuiz id={`mock-${exam.id}`} title="Choose your answers" questions={exam.mockQuestions} actionLabel="Finish mock" />
+    </section>
+    <a class="ep-link" href={yol(course)}>Review lessons and official syllabus</a>
+  </div>
+</BolimQobiq>
