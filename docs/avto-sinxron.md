@@ -41,7 +41,7 @@ Qo'lda hozir ishga tushirish: `launchctl kickstart gui/$(id -u)/uz.tayanch.sinxr
 
 `.github/workflows/avto-merge.yml`, GitHub'da ishlaydi (Mac o'chiq bo'lsa ham).
 
-PR'ga `avto-merge` yorlig'ini qo'yish = muallif tasdig'i. Shart: qoralama emas, `main` ga, shu repodan, konfliktsiz, boshqa hamma tekshiruv yashil. Keyin workflow PR'ni `main` bilan birlashgan holda `repo-tekshir`, `npm test`, `npm run build` dan o'tkazadi, merge qiladi (`--match-head-commit`: tekshiruvdan keyin yangi commit tushsa merge bo'lmaydi), `deploy.yml` ni ishga tushiradi va PR'ga izoh yozadi.
+PR'ga `avto-merge` yorlig'ini qo'yish = muallif tasdig'i. Shart: qoralama emas, `main` ga, shu repodan, GitHub'da merge holati `CLEAN` va boshqa hamma tekshiruv yashil. `main` dan ortda qolgan PR yangilanguncha navbatdagi tayyor PR ko'rib chiqiladi. Workflow tanlangan PR'ni `main` bilan birlashgan holda `repo-tekshir`, `npm test` va `npm run build` dan o'tkazadi. Merge oldidan PR holati va commit yana tekshiriladi. Merge muvaffaqiyatli bo'lsa, `deploy.yml` ishga tushadi va PR'ga izoh yoziladi.
 
 - Bir ishga tushishda bitta PR; `deploy.yml` ishlayotgan bo'lsa kutadi. Ishga tushish: har 15 daqiqada, CI yoki deploy tugaganda, qo'lda. Yorliq qo'yilishi o'zi ishga tushirmaydi: `pull_request_target` ochiq repoda GitHub tomonidan bloklangan (startup_failure, 2026-12-05 da olib tashlandi). CI yashil bo'lgach yorliq qo'yilsa, PR ko'pi bilan 15 daqiqada jadval bilan olinadi; tezroq kerak bo'lsa: `gh workflow run avto-merge.yml`.
 - Yorliqsiz PR'larga tegmaydi. Lokal, push qilinmagan ish saytga hech qachon o'zi chiqmaydi.

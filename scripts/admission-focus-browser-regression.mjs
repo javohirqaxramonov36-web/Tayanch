@@ -72,6 +72,14 @@ async function verifyDashboard(page,report){
  await next.waitFor({state:'visible'});
  await page.waitForFunction(()=>document.activeElement?.dataset.detailOrigin==='next-deadline');
  const search=page.getByLabel('Search applications'),cards=page.locator('.at-cards [data-app]');
+ await next.press('Enter');
+ await modal.waitFor({state:'visible'});
+ await modal.evaluate(dialog=>new Promise(resolve=>{
+  dialog.addEventListener('close',()=>resolve(),{once:true});
+  dialog.querySelector('.at-dialog-head button').click();
+  document.querySelector('[data-dashboard-search]').focus();
+ }));
+ assert.equal(await search.evaluate(n=>n===document.activeElement),true,'dialog close preserves subsequent search focus');
  const check=async(q,ids)=>{
   await search.fill(q);
   assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.app)),ids);

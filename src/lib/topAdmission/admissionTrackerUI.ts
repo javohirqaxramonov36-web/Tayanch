@@ -62,12 +62,13 @@ export function initTracker() {
     if (!dialog.open) opener = trigger ?? document.activeElement as HTMLElement;
     const titleEl = el('h2', '', title); titleEl.id = 'at-dialog-title';
     const message = el('p','at-status');message.dataset.dialogStatus='';message.setAttribute('role','status');
-    body.replaceChildren(append(el('div','at-dialog-head'),titleEl,button('Close',() => dialog.close())), message, contents);
+    body.replaceChildren(append(el('div','at-dialog-head'),titleEl,button('Close',closeDialog)), message, contents);
     if (!dialog.open) dialog.showModal();
     titleEl.tabIndex = -1; titleEl.focus();
   }
-  // Saving details rebuilds the active view. Restore the same logical opener, not the global Add button.
-  dialog.addEventListener('close', () => {
+  function closeDialog() {
+    dialog.close();
+    // Saving can rebuild the opener. Restore focus before the next interaction.
     const appId = opener?.dataset.detailApp;
     const origin = opener?.dataset.detailOrigin;
     const candidates = appId ? Array.from(main.querySelectorAll<HTMLButtonElement>('button[data-detail-app]'))
@@ -75,6 +76,10 @@ export function initTracker() {
     const restored = opener?.isConnected ? opener : candidates.find(b => b.dataset.detailOrigin === origin) ?? candidates[0];
     (restored ?? (view==='tasks'?main.querySelector<HTMLSelectElement>('[data-task-filter]'):null) ?? $<HTMLButtonElement>('[data-action="add"]')).focus();
     opener = null;
+  }
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeDialog();
   });
   function detailButton(a: Application, label: string, origin: string, cls = '') {
     const b = button(label, () => details(a.id, b), cls);
@@ -258,7 +263,7 @@ export function initTracker() {
     form.append(field('Choose from Tayanch catalog or add manually',picker),fields,info,websiteArea,submit);
     form.addEventListener('submit',e=>{e.preventDefault();readLatest();const p=catalog.get(picker.value);if(appList().length>=50||(!p&&!name.value.trim())){say('Enter an application name or remove an existing application.');return;}
       if(p&&appList().some(a=>a.programId===p.id)){info.textContent='This program is already in your tracker.';return;}
-      if(save([...records,makeApplication(p??null,name.value,country.value,d.value,url.value)],'Application added.'))dialog.close();});
+      if(save([...records,makeApplication(p??null,name.value,country.value,d.value,url.value)],'Application added.'))closeDialog();});
     open('Add application',form);
   }
   function details(id:string, trigger: HTMLButtonElement) {
@@ -268,7 +273,7 @@ export function initTracker() {
     const form=el('form','at-form');const submit=el('button','at-primary','Save details');submit.type='submit';
     form.append(append(el('div','at-form-grid'),field('Name',name),field('Country',country),field('Stage',stage),field('Priority',priority),field('Deadline',d),field('Website URL',url)),field('Notes (optional, no sensitive document contents)',notes),submit);
     form.addEventListener('submit',e=>{e.preventDefault();readLatest();const current=appList().find(x=>x.id===id);if(!current)return;
-      if(update({...current,name:name.value.trim(),country:country.value.trim(),source:safeUrl(url.value),stage:stage.value as Stage,priority:priority.value as Priority,deadline:validDate(d.value),manualDate:!p||d.value!==p.deadline,notes:notes.value}))dialog.close();});
+      if(update({...current,name:name.value.trim(),country:country.value.trim(),source:safeUrl(url.value),stage:stage.value as Stage,priority:priority.value as Priority,deadline:validDate(d.value),manualDate:!p||d.value!==p.deadline,notes:notes.value}))closeDialog();});
     const timeline=el('ol','at-timeline');STAGES.forEach((s,i)=>{const li=el('li',i<=STAGES.indexOf(a.stage)?'at-current':'',s);if(s===a.stage)li.setAttribute('aria-current','step');timeline.append(li);});
     wrap.append(timeline,bar(a));
     if(p){wrap.append(el('p','at-muted',p.funding),el('p','at-muted',(p.deadlineNote||'')+' '+(p.reviewed?'Source reviewed '+p.reviewed+'.':'')));
@@ -300,7 +305,7 @@ export function initTracker() {
     const newTask=input('text',''), group=select(groups,'Application'), taskForm=el('form','at-form-grid'), taskSubmit=el('button','','Add task');taskSubmit.type='submit';newTask.required=true;
     taskForm.append(field('New checklist task',newTask),field('Group',group),taskSubmit);
     taskForm.addEventListener('submit',e=>{e.preventDefault();readLatest();const cur=appList().find(x=>x.id===id);if(!cur||!newTask.value.trim())return;if(cur.tasks.length>=30){say('Task limit: 30 per application.');return;}if(update({...cur,tasks:[...cur.tasks,{id:newId(),group:group.value,title:newTask.value.trim(),done:false,completed:''}]},'Task added.')){newTask.value='';refreshTasks();}});
-    wrap.append(taskForm,button('Remove application',()=>{if(!window.confirm('Remove this application and its checklist?'))return;readLatest();if(save(records.filter(r=>r.id!==id),'Application removed.'))dialog.close();},'at-danger'));
+    wrap.append(taskForm,button('Remove application',()=>{if(!window.confirm('Remove this application and its checklist?'))return;readLatest();if(save(records.filter(r=>r.id!==id),'Application removed.'))closeDialog();},'at-danger'));
     open(a.name,wrap,trigger);
   }
   function editProfile() {
@@ -309,7 +314,7 @@ export function initTracker() {
     const fields=specs.map(([key,label,min,max])=>{const i=input('number',String(p[key]));i.min=String(min);i.max=String(max);i.step=key==='ielts'?'0.5':key==='average'?'0.1':'1';if(key==='weeklyGoal')i.required=true;row.append(field(label,i));return [key,i] as const;});
     const interests=input('text',p.interests,300), submit=el('button','at-primary','Save profile');submit.type='submit';
     form.append(el('p','at-muted','All academic fields are optional. Stored privately using the workspace storage described above.'),row,field('Study interests',interests),submit);
-    form.addEventListener('submit',e=>{e.preventDefault();const next={...p,interests:interests.value};fields.forEach(([k,i])=>{if(k==='weeklyGoal')next.weeklyGoal=Number(i.value);else next[k]=i.value;});readLatest();if(save([next,...records.filter(r=>r.id!=='_profile')],'Profile saved.'))dialog.close();});open('Profile & weekly goals',form);
+    form.addEventListener('submit',e=>{e.preventDefault();const next={...p,interests:interests.value};fields.forEach(([k,i])=>{if(k==='weeklyGoal')next.weeklyGoal=Number(i.value);else next[k]=i.value;});readLatest();if(save([next,...records.filter(r=>r.id!=='_profile')],'Profile saved.'))closeDialog();});open('Profile & weekly goals',form);
   }
   root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view!;render();}));
   root.querySelectorAll<HTMLButtonElement>('[data-action]').forEach(b=>b.addEventListener('click',()=>{
