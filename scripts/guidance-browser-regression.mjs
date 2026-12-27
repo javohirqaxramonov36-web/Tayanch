@@ -1042,7 +1042,7 @@ async function quadraticForms(page){
  assert.equal(await rows.count(),3);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.quadratic-forms)');
- assert.equal(await earlier.count(),13,'other Math examples preserved');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
  const khan=section.locator('a[href="https://www.youtube.com/watch?v=eRbgHCaWQQE"]');
@@ -1109,7 +1109,7 @@ async function rationalDomain(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.rational-domain)');
- assert.equal(await earlier.count(),13,'other Math examples preserved');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
@@ -1140,7 +1140,7 @@ async function isolateQuantity(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.isolate-quantity)');
- assert.equal(await earlier.count(),13,'other Math examples preserved');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/practice/student-question-bank/math"]');
@@ -1171,7 +1171,7 @@ async function rateUnits(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.rate-units)');
- assert.equal(await earlier.count(),13,'other Math examples preserved');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/problem-solving"]');
@@ -1190,6 +1190,37 @@ async function rateUnits(page){
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
+async function triangleCorrespondence(page){
+ const section=page.locator('section[aria-labelledby="triangle-correspondence-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Triangle similarity: match the vertices before setting up a ratio');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.equal(await section.locator(':scope > p').nth(1).innerText(),'Two triangles, JKL and RST, have equal corresponding angles: angle J equals angle T, and angle K equals angle R. In triangle JKL, JK = 9, KL = 12 and JL = 15. In triangle RST, TR = 15.');
+ assert.equal(await section.locator(':scope > p').nth(2).innerText(),'Think: Find RS and TS. Are the triangles necessarily congruent?');
+ const details=section.locator(':scope > details.triangle-correspondence'),summary=await nativeSummary(details,'Show the vertex matches and side ratios');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'triangle correspondence summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ const earlier=page.locator('section.keyingi > details.data-claims:not(.triangle-correspondence)');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/geometry-trigonometry"]');
+ const ka=section.locator('a[href="https://www.khanacademy.org/test-prep/v2-sat-math/x0fcc98a58ba3bea7%3Ageometry-and-trigonometry-medium/x0fcc98a58ba3bea7%3Acongruence-similarity-and-angle-relationships-medium/a/v2-sat-lesson-congruence-similarity-and-angle-relationships"]');
+ assert.equal(await cb.count(),1);assert.equal(await cb.isVisible(),true);assert.equal(await cb.innerText(),'Official SAT Geometry and Trigonometry topics (College Board)');
+ assert.equal(await ka.count(),1);assert.equal(await ka.isVisible(),true);assert.equal(await ka.innerText(),'Khan Academy triangle similarity guide');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ assert.equal(await rows.nth(0).innerText(),'Match angles: the third angles must also be equal because each triangle has an angle sum of 180°. The matches are J to T, K to R and L to S, so the triangles are similar by angle-angle similarity.');
+ assert.equal(await rows.nth(1).innerText(),'Match sides: JK corresponds to TR, KL to RS and JL to TS. The scale factor from JKL to RST is TR / JK = 15 / 9 = 5 / 3.');
+ assert.equal(await rows.nth(2).innerText(),'Calculate: RS = 12 × 5 / 3 = 20 and TS = 15 × 5 / 3 = 25. The triangles are similar but not congruent because their corresponding sides have different lengths.');
+ assert.equal(await details.locator(':scope > p').innerText(),'Check all three ratios: 15 / 9 = 20 / 12 = 25 / 15 = 5 / 3. Corresponding endpoints determine which sides match, regardless of the order in which the triangle names were first given or how the triangles are drawn.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+}
 async function probability(page){
  await marginError(page);
  await growthModels(page);
@@ -1202,6 +1233,7 @@ async function probability(page){
  await rationalDomain(page);
  await isolateQuantity(page);
  await rateUnits(page);
+ await triangleCorrespondence(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
