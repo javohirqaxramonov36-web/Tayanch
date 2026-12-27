@@ -1776,6 +1776,41 @@ async function ladderDemoPosition(page){
  assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-pressed'))),selected);
  await tryTab.press('Home');await focus(animation);
  assert.equal(await animation.getAttribute('aria-selected'),'true');await check(0);
+ const modifiedKeys=async active=>{
+  await focus(active);
+  const before=await snapshot(),url=page.url();
+  const result=await active.evaluate(tab=>{
+   const flags=['altKey','ctrlKey','metaKey','shiftKey','isComposing'],keys=['ArrowLeft','ArrowRight','Home','End'];
+   const tabs=[...document.querySelectorAll('.qadamlar [role="tab"]')];
+   const baseline=tabs.map(n=>[n.getAttribute('aria-selected'),n.tabIndex]);
+   let changes=0;
+   const listener=()=>changes++;
+   document.addEventListener('dars:qadam',listener);
+   const results=[];
+   try{
+    for(const flag of flags)for(const key of keys){
+     const event=new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,[flag]:true});
+     const accepted=tab.dispatchEvent(event);
+     results.push({flag,key,accepted,prevented:event.defaultPrevented,focus:document.activeElement===tab,
+      tabs:tabs.map(n=>[n.getAttribute('aria-selected'),n.tabIndex])});
+    }
+   }finally{document.removeEventListener('dars:qadam',listener);}
+   return {baseline,changes,results};
+  });
+  assert.equal(result.results.length,20);
+  assert.equal(result.changes,0,'modified keys must not change lesson step');
+  for(const row of result.results){
+   assert.equal(row.accepted,true);assert.equal(row.prevented,false);assert.equal(row.focus,true);
+   assert.deepEqual(row.tabs,result.baseline);
+  }
+  assert.equal(page.url(),url,'synthetic keyboard events must not navigate');
+  assert.deepEqual(await snapshot(),before);
+  await focus(active);
+ };
+ await modifiedKeys(animation);
+ await animation.press('ArrowRight');await focus(formula);await check(4);
+ await modifiedKeys(formula);
+ await formula.press('ArrowLeft');await focus(animation);await check(0);
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.ladderWrites),0);
  await noOverflow(page);
 }
@@ -2354,6 +2389,42 @@ async function listeningCompletion(page,base){
   assert.equal(await answers.nth(0).innerText(),'A and C: Gloves and tools. The notice says that the workshop provides both items.');
   assert.equal(await answers.nth(1).innerText(),'Helmets are mentioned, but participants must bring their own. Drinks are available from a nearby shop, not provided by the workshop. Hearing an option does not make it a correct answer.');
   assert.equal(await answers.nth(2).innerText(),'Check how many answers the question requests before listening. Match each selected option to the information requested, rather than choosing every item mentioned.');
+  await noOverflow(page);
+  await toggle(details,trigger,'Space',false);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
+ }
+ {
+  const example=section.locator(':scope > aside[aria-labelledby="short-answer-h"]');
+  assert.equal(await example.count(),1);
+  const label=example.locator(':scope > p.ustki-yorliq');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch short-answer example · text-only · not scored');
+  assert.equal(await label.innerText(),'ORIGINAL TAYANCH SHORT-ANSWER EXAMPLE · TEXT-ONLY · NOT SCORED');
+  assert.equal(await example.locator(':scope > h3').innerText(),'Answer the fact the question asks for');
+  const prompts=example.locator(':scope > p');
+  assert.equal(await prompts.nth(1).innerText(),'Read this fictional model-building workshop notice as a study aid, not a recording or an official IELTS question.');
+  assert.equal(await prompts.nth(2).innerText(),'The workshop takes place in the craft room, but registration is in the main hall. Each participant receives 3 wooden blocks; extra materials are shared.');
+  assert.equal(await prompts.nth(3).innerText(),'Instructions: Write no more than two words and/or a number from the notice for each answer.');
+  const questions=example.locator(':scope > ol');
+  assert.equal(await questions.count(),1);assert.equal(await questions.isVisible(),true);
+  assert.equal(await questions.evaluate(el=>getComputedStyle(el).listStyleType),'decimal');
+  assert.deepEqual(await questions.locator(':scope > li').allTextContents(),['Which room or hall is used for registration?','How many wooden blocks does each participant receive?']);
+  const details=example.locator(':scope > details.short-answer'),trigger=await nativeSummary(details,'Reveal two short answers');
+  assert(await trigger.evaluate(el=>el.getBoundingClientRect().height>=44),'short-answer summary touch target');
+  const answers=details.locator(':scope > p');
+  assert.equal(await answers.count(),3);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  const source=example.locator('a[href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening/"]');
+  assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);
+  assert.equal(await source.innerText(),'official IELTS Listening short-answer guidance');
+  const earlier=[outer,nested,page.locator('details.map-orientation'),page.locator('details.lecture-signpost'),page.locator('details.multiple-answer'),page.locator('details.mundarija-tel')];
+  for(const prior of earlier){assert.equal(await prior.count(),1);assert.equal(await prior.evaluate(el=>el.open),false);}
+  await toggle(details,trigger,'Enter',true);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+  assert.equal(await answers.nth(0).innerText(),'1. main hall. Registration happens there, not in the craft room where the workshop takes place. The answer uses two words.');
+  assert.equal(await answers.nth(1).innerText(),'2. 3. The question asks how many blocks, so the number provides the requested fact. There is no need to repeat “wooden blocks” or describe the shared materials.');
+  assert.equal(await answers.nth(2).innerText(),'Read the question and its limit before listening. Give the requested information rather than a full sentence. Check each answer against its own instruction; the example limit is not a universal IELTS word limit.');
   await noOverflow(page);
   await toggle(details,trigger,'Space',false);
   for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
