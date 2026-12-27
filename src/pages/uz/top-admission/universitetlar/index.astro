@@ -315,7 +315,7 @@ const OGOH = "Bu roʻyxat rasmiy talablar boʻyicha saralash, qabul ehtimoli ema
       const b = byudjetniOqi(v);
       const xato = v !== '' && b === null;
       byudjetMaydon.setAttribute('aria-invalid', String(xato));
-      byudjetIzoh.textContent = xato ? 'Faqat raqam kiriting, masalan 20000.' : byudjetIzohMatn;
+      byudjetIzoh.textContent = xato ? 'Masalan 20000, 20 000 yoki 20,000 shaklida kiriting. Kasr uchun nuqta ishlating.' : byudjetIzohMatn;
       byudjetIzoh.classList.toggle('um-izoh-xato', xato);
       h = { ...h, byudjet: b };
       chiz();
