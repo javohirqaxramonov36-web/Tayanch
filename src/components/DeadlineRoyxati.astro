@@ -102,7 +102,13 @@ const royxat = korinadiganDeadlinelar({ bolim });
   }
   [hidden] { display: none !important; }
   details:not([hidden]) { margin-top: var(--b-3); }
-  summary { cursor: pointer; }
+  summary {
+    cursor: pointer;
+    display: list-item;
+    min-height: var(--size-touch-min);
+    padding-block: var(--space-2);
+    align-content: center;
+  }
   .muddat-sana { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--b-1) var(--b-3); }
   .muddat-sana .yorliq { font-size: var(--matn-kichik); color: var(--matn-ikkinchi); }
   .bosh {
