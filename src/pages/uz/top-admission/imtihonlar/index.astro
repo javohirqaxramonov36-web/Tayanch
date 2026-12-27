@@ -11,7 +11,7 @@ import '../../../../styles/exam-prep.css';
 <BolimQobiq title="Exam Prep · Top Admission" description="Free admission exam preparation with official syllabus links and original practice." til="en" turi="qollanma" bolim="top-admission" holat="chop-etilgan">
   <div class="ichki ep-page" lang="en">
     <AdmHero id="exam-prep-h" yorliq="Top Admission · Learning" sarlavha="Exam" urgu="Prep">
-      <p>Study the topics required for university entrance examinations. Open an official syllabus, learn at your own pace, and check your understanding with original Tayanch practice.</p>
+      <p>Choose a course for topic-by-topic learning or try an untimed mixed practice first. Check your answers, revisit mistakes and study official requirement notes at your own pace.</p>
     </AdmHero>
     <section aria-labelledby="available-exams-h">
       <h2 id="available-exams-h" class="adm-h2">Available now</h2>
@@ -23,6 +23,7 @@ import '../../../../styles/exam-prep.css';
           <p>{exam.groups.length} topic groups · {exam.groups.reduce((n, g) => n + g.units.length, 0)} units · {exam.mockQuestions.length}-question mixed practice</p>
           <p class="ep-muted">{exam.topicQuestions.length + exam.mockQuestions.length + (exam.id === 'kfupm-math' ? KFUPM_PDF_PRACTICES.reduce((sum, p) => sum + p.questions.length, 0) : 0)} original interactive questions</p>
           <a class="t-tugma adm-tugma--urgu" href={yol(examPrepPath(exam.id))}>Open {exam.title} course</a>
+          <a class="t-tugma t-tugma--ikkinchi ep-mock-entry" href={yol(examPrepPath(exam.id) + 'mock/')}>Start {exam.title} mixed mock</a>
         </article>)}
       </div>
     </section>
