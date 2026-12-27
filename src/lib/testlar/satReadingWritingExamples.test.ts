@@ -17,7 +17,7 @@ test('original examples use closed native disclosures with one reasoning disclos
   assert.doesNotMatch(block, /<details[^>]*\bopen\b/);
   assert.doesNotMatch(block, /<script|<form|<button|<input|<audio|localStorage|\bonclick\s*=|\baria-expanded\s*=/);
   for (const link of block.match(/<a\s[^>]*>/g) ?? []) {
-    assert.equal(link, '<a href="https://satsuite.collegeboard.org/k12-educators/about/alignment/reading" rel="noopener">');
+    assert.match(link, /^<a href="https:\/\/(?:satsuite\.collegeboard\.org|www\.khanacademy\.org)\/[^"<>]+" rel="noopener">$/);
   }
 });
 

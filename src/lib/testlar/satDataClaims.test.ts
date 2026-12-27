@@ -8,7 +8,7 @@ const guide = source.match(/<section class="keyingi" aria-labelledby="data-claim
 test('the guide has optional native disclosures with two separately revealed original explanations', () => {
   assert.match(guide, /Original illustrative scenarios, not official test questions/);
   assert.match(guide, /<details class="data-claims">\s*<summary>Try two study-design examples<\/summary>/);
-  assert.equal((guide.match(/<details>/g) ?? []).length, 2);
+  assert.equal((guide.match(/<details>\s*<summary>Show reasoning<\/summary>/g) ?? []).length, 2);
   assert.equal((guide.match(/<summary>Show reasoning<\/summary>/g) ?? []).length, 2);
   assert.match(guide, /<li><strong>Who\?/);
   assert.match(guide, /<li><strong>What\?/);
@@ -39,8 +39,11 @@ test('random assignment example has correct group rates and avoids certainty or 
   assert.match(guide, /observed association alone would not establish a causal effect/);
 });
 
-test('scaffold adds no forms, links, scripts, scoring or storage; existing bank and lessons remain', () => {
-  assert.doesNotMatch(guide, /<(?:script|input|button|a|form|iframe)\b|\sdata-[\w-]+\s*=|\son[a-z]+\s*=/i);
+test('scaffold uses static source links and retains existing bank and lesson links', () => {
+  assert.doesNotMatch(guide, /<(?:script|input|button|form|iframe)\b|\sdata-[\w-]+\s*=|\son[a-z]+\s*=/i);
+  for (const link of guide.match(/<a\s[^>]*>/g) ?? []) {
+    assert.match(link, /^<a href="https:\/\/satsuite\.collegeboard\.org\/media\/pdf\/[^"<>]+">$/);
+  }
   assert.match(source, /MATH_DESMOS_BOLIMLAR\.map/);
   assert.match(source, /\/uz\/sat\/mashq\/bank\//);
   assert.match(source, /\/uz\/sat\/qollanma\/math\/statistika\//);
