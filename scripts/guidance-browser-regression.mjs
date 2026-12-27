@@ -16,9 +16,10 @@ const MATH_DESMOS='/uz/sat/qollanma/math-desmos/';
 const AU_CATALOG='/uz/top-admission/grantlar/';
 const COUNTRY_COMPARE='/uz/top-admission/davlatlar/';
 const UNIVERSITY_MATCHER='/uz/top-admission/universitetlar/';
+const STATISTICS='/uz/sat/qollanma/math/statistika/';
 const AU_SLUG='american-university-emerging-global-leader-scholarship';
 const AU_DETAIL=AU_CATALOG+AU_SLUG+'/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER]);
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER,STATISTICS]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -292,8 +293,8 @@ async function ielts(page){
 async function task1(page,positive){
  const all=page.locator('.task1-namuna');
  if(!positive){assert.equal(await all.count(),0,'Task 1 example absent outside Writing');return;}
- assert.equal(await all.count(),2,'Writing-only Task 1 examples');
- const example=page.locator('li[aria-labelledby="b-qollanma"] .task1-namuna:not(.task1-data-namuna)');
+ assert.equal(await all.count(),3,'Writing-only Task 1 examples');
+ const example=page.locator('li[aria-labelledby="b-qollanma"] .task1-namuna:not(.task1-data-namuna):not(.task1-map-namuna)');
  assert.equal(await example.count(),1);
  const label=example.locator(':scope > p.ustki');
  assert.equal(await label.count(),1);
@@ -356,6 +357,52 @@ async function task1(page,positive){
  await toggle(dataDetails,dataSummary,'Space',false);
  for(const row of await dataRows.all())assert.equal(await row.isVisible(),false);
  assert.equal(await details.evaluate(el=>el.open),false);
+ {
+  const map=page.locator('li[aria-labelledby="b-qollanma"] .task1-namuna.task1-map-namuna');
+  assert.equal(await map.count(),1);
+  const label=map.locator(':scope > p.ustki');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch Task 1 map example · not scored');
+  assert.equal(await map.locator(':scope > h3').innerText(),'Academic Writing: distinguish an introduction from a map overview');
+  const table=map.locator(':scope > table.task1-data-table');
+  assert.equal(await table.count(),1);assert.equal(await table.isVisible(),true);
+  assert.equal(await table.locator(':scope > caption').innerText(),'Fictional community centre plan facts (2015 and 2025)');
+  assert.deepEqual(await table.locator(':scope > thead > tr > th[scope="col"]').allTextContents(),['Position on plan','2015','2025']);
+  assert.deepEqual(await table.locator(':scope > tbody > tr > th[scope="row"]').allTextContents(),['North edge','West side','East side']);
+  assert.equal(await table.locator('th').count(),6);
+  const body=table.locator(':scope > tbody > tr');
+  assert.equal(await body.count(),3);
+  const values=[['Entrance','Entrance'],['Car park','Garden'],['Grass area','Study pavilion']];
+  for(let i=0;i<values.length;i++)assert.deepEqual(await body.nth(i).locator(':scope > td').allTextContents(),values[i]);
+  const tree=await table.ariaSnapshot();
+  assert(tree.includes('table "Fictional community centre plan facts (2015 and 2025)"'),'accessible plan caption');
+  assert(tree.includes('columnheader "2015"')&&tree.includes('rowheader "West side"'),'accessible plan row and column headers');
+  const prompts=map.locator(':scope > p.kichik');
+  assert.equal(await prompts.count(),3);
+  assert.equal(await prompts.nth(0).innerText(),'These fictional plan facts provide a short writing exercise. First introduce what is being compared, then identify the main changes and use the stated locations as supporting details.');
+  assert.equal(await prompts.nth(1).innerText(),'This is an original planning exercise, not a full response or an official IELTS question. In the actual Academic Task 1, write connected prose rather than reproducing the table.');
+  const sources=prompts.nth(2).locator('a');
+  assert.equal(await sources.count(),2);
+  assert.deepEqual(await sources.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['https://ielts.org/take-a-test/preparation-resources/writing-test-resources','https://www.youtube.com/watch?v=3Ct_uwcj_Rg']);
+  assert.deepEqual(await sources.allTextContents(),['IELTS Task Achievement transcript','IDP IELTS Academic Task 1 video']);
+  for(const source of await sources.all())assert.equal(await source.isVisible(),true);
+  const mapDetails=map.locator(':scope > details'),mapSummary=await nativeSummary(mapDetails,'Reveal the introduction, overview and spatial detail');
+  assert(await mapSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'map summary touch target');
+  const mapRows=mapDetails.locator(':scope > p');
+  assert.equal(await mapRows.count(),4);
+  for(const row of await mapRows.all())assert.equal(await row.isVisible(),false);
+  for(const prior of [details,dataDetails])assert.equal(await prior.evaluate(el=>el.open),false);
+  await toggle(mapDetails,mapSummary,'Enter',true);
+  for(const row of await mapRows.all())assert.equal(await row.isVisible(),true);
+  assert.equal(await mapRows.nth(0).innerText(),'Introduction: The plans show the layout of a community centre site in 2015 and 2025.');
+  assert.equal(await mapRows.nth(1).innerText(),'Overview: Overall, the site gained a garden and a study pavilion, while the original entrance was retained.');
+  assert.equal(await mapRows.nth(2).innerText(),'Supporting detail: On the west side, the car park was replaced by a garden; on the east side, a study pavilion replaced the grass area.');
+  assert.equal(await mapRows.nth(3).innerText(),'The introduction identifies the subject and years, but does not summarise the changes. The overview captures the main differences and continuity; the supporting detail locates the changes. Do not invent a reason for redevelopment, or measurements, if the plans do not provide them.');
+  await noOverflow(page);
+  await toggle(mapDetails,mapSummary,'Space',false);
+  for(const row of await mapRows.all())assert.equal(await row.isVisible(),false);
+  for(const prior of [details,dataDetails])assert.equal(await prior.evaluate(el=>el.open),false);
+ }
 }
 async function portfolio(page){
  const details=page.locator('section[aria-labelledby="portfolio-ideas"] > details.portfolio-digital-twin');
@@ -1172,6 +1219,83 @@ async function universityBudget(page){
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.matcherWrites),0);
  await noOverflow(page);
 }
+async function statisticsAnimation(page){
+ const points=page.locator('#s-nuqtalar > g[role="slider"]'),show=page.locator('#anim-boshla'),status=page.locator('#anim-holat');
+ const sample=[4,6,7,7,8,9,10,11,12],warning='Animation stopped. Explore the points manually.';
+ await points.last().waitFor({state:'visible'});
+ assert.equal(await points.count(),9);
+ assert.equal(await status.getAttribute('aria-live'),'polite');
+ await page.evaluate(()=>{
+  const q=globalThis.__guidanceQA;q.statisticsWrites=0;
+  for(const method of ['setItem','removeItem','clear'])Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){q.statisticsWrites++;throw new DOMException('QA statistics storage write blocked','NotAllowedError');}});
+ });
+ assert(await page.evaluate(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches));
+ await page.clock.pauseAt(new Date((await page.evaluate(()=>Date.now()))+10000));
+ const snapshot=()=>page.evaluate(()=>{
+  const svg=document.querySelector('#stat');
+  return {
+   values:[...svg.querySelectorAll('#s-nuqtalar > g')].map(n=>n.getAttribute('aria-valuenow')),
+   labels:[...document.querySelectorAll('#s-qiymatlar dt')].map(n=>n.textContent),
+   valuesText:[...document.querySelectorAll('#s-qiymatlar dd')].map(n=>n.textContent),
+   mean:document.querySelector('#f-ortacha').textContent,median:document.querySelector('#f-mediana').textContent,
+   animation:document.querySelector('#anim-holat').textContent,
+   geometry:[...svg.querySelectorAll('[cx],[cy],[x1],[x2],[width],[d]')].map(n=>[n.getAttribute('cx'),n.getAttribute('cy'),n.getAttribute('x1'),n.getAttribute('x2'),n.getAttribute('width'),n.getAttribute('d')])
+  };
+ });
+ async function check(expected){
+  const result=await snapshot();
+  assert.deepEqual(result.values,expected.map(String),'SVG points stay in sync with sample');
+  assert.deepEqual(result.labels,['n','Mean','Median','Standard deviation','Range']);
+  assert.equal(result.valuesText.length,5);
+  assert.equal(Number(result.valuesText[0]),expected.length,'table sample count');
+  const mean=expected.reduce((a,v)=>a+v,0)/expected.length;
+  const sorted=[...expected].sort((a,b)=>a-b),mid=Math.floor(sorted.length/2);
+  const median=sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;
+  const sd=Math.sqrt(expected.reduce((a,v)=>a+(v-mean)**2,0)/expected.length);
+  for(const [i,v] of [[1,mean],[2,median],[3,sd],[4,sorted.at(-1)-sorted[0]]]){
+   const actual=Number(result.valuesText[i]);assert(Number.isFinite(actual)&&Math.abs(actual-v)<0.00501,'finite displayed statistic matches the sample');
+  }
+  assert(!/NaN|undefined|Infinity|—/.test(result.mean+result.median+JSON.stringify(result.geometry)),'finite formula and SVG geometry');
+  return result;
+ }
+ async function start(ticks=0){
+  await show.press('Enter');await check(sample);
+  if(ticks){await page.clock.runFor(ticks*300);await check([...sample.slice(0,-1),12+ticks]);}
+ }
+ async function stopped(expected){
+  assert.equal(await status.innerText(),warning);assert.equal(await status.isVisible(),true);
+  const before=await check(expected);
+  await page.clock.runFor(6000);
+  assert.deepEqual(await check(expected),before,'20 former timer opportunities cannot alter the manual result');
+ }
+ await check(sample);
+ await start();
+ await page.locator('#s-ayir').press('Enter');await stopped(sample.slice(0,-1));
+ await start(1);
+ await page.locator('#s-ayir').press('Enter');await stopped(sample.slice(0,-1));
+ await start(1);
+ const last=points.last();
+ await last.press('ArrowDown');assert.equal(await last.evaluate(n=>n===document.activeElement),true,'keyboard slider focus');
+ await stopped(sample);
+ await start(1);
+ const coords=await page.locator('#stat').evaluate(svg=>{
+  svg.scrollIntoView({block:'center',behavior:'instant'});
+  const dot=svg.querySelector('#s-nuqtalar > g:first-child .s-doira'),m=svg.getScreenCTM();
+  const a=new DOMPoint(Number(dot.getAttribute('cx')),Number(dot.getAttribute('cy'))).matrixTransform(m);
+  const b=new DOMPoint(39,Number(dot.getAttribute('cy'))).matrixTransform(m);
+  return {start:[a.x,a.y],end:[b.x,b.y]};
+ });
+ await page.mouse.move(...coords.start);await page.mouse.down();await page.mouse.move(...coords.end,{steps:2});await page.mouse.up();
+ await stopped([1,...sample.slice(1,-1),13]);
+ await start();
+ await page.clock.runFor(2700);
+ const final=await check([...sample.slice(0,-1),20]);
+ assert.match(await status.innerText(),/^Point at 20:/);
+ await page.clock.runFor(6000);
+ assert.deepEqual(await check([...sample.slice(0,-1),20]),final,'natural animation stays complete');
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.statisticsWrites),0);
+ await noOverflow(page);
+}
 async function bluebook(page){
  const text=page.locator('[data-matn="diagnostika"] > p:first-child');
  assert.equal(await text.count(),1);
@@ -1624,6 +1748,7 @@ async function visit(page,base,route){
  else if(route===AU_CATALOG)await auGrant(page,base);
  else if(route===COUNTRY_COMPARE)await countryCompare(page);
  else if(route===UNIVERSITY_MATCHER)await universityBudget(page);
+ else if(route===STATISTICS)await statisticsAnimation(page);
  else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);}
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
@@ -1644,6 +1769,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
   if(route===SPEAKING_GUIDE)Object.assign(report,{blockedExternal:0,speakingWrites:0,recordingAttempts:0});
   if(route===COUNTRY_COMPARE)Object.assign(report,{blockedExternal:0,countryWrites:0});
   if(route===UNIVERSITY_MATCHER)Object.assign(report,{blockedExternal:0,matcherWrites:0});
+  if(route===STATISTICS)Object.assign(report,{blockedExternal:0,statisticsWrites:0});
   try{
    await bounded((async()=>{
     const c=await browser.newContext({viewport:{width,height:900},permissions:[],serviceWorkers:'block'});
@@ -1651,7 +1777,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     await c.route('**/*',async r=>{
      const req=r.request();if(!['GET','HEAD'].includes(req.method())){report.blockedMutation++;return r.abort();}
      if(req.resourceType()==='media'){report.blockedMedia++;return r.abort();}
-     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER)report.blockedExternal++;return r.abort();}
+     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER||route===STATISTICS)report.blockedExternal++;return r.abort();}
      return r.continue();
     });
     assert.equal(typeof c.routeWebSocket,'function');
@@ -1686,11 +1812,13 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
      Object.defineProperty(HTMLMediaElement.prototype,'play',{configurable:true,writable:true,value:function(){q.mediaPlayCalls++;return Promise.reject(new DOMException('QA media playback blocked','NotAllowedError'));}});
     },{base,route,extraPath:route===AU_CATALOG?AU_DETAIL:route==='/uz/ielts/listening/'?'/uz/ielts/qollanma/listening/':null});
     const p=await c.newPage();p.on('pageerror',()=>report.errors++);
+    if(route===STATISTICS){await p.emulateMedia({reducedMotion:'no-preference'});await p.clock.install({time:new Date()});}
     const counts=await visit(p,base,route);
     if(route===PLANNER){report.plannerWrites=counts.plannerWrites;assert.equal(report.blockedExternal+report.plannerWrites,0,'unexpected planner external or storage attempt');}
     if(route===SPEAKING_GUIDE){report.speakingWrites=counts.speakingWrites;report.recordingAttempts=counts.recordingAttempts;assert.equal(report.blockedExternal+report.speakingWrites+report.recordingAttempts,0,'unexpected speaking external, storage or recording attempt');}
     if(route===COUNTRY_COMPARE){report.countryWrites=counts.countryWrites;assert.equal(report.blockedExternal+report.countryWrites,0,'unexpected country comparison external or storage attempt');}
     if(route===UNIVERSITY_MATCHER){report.matcherWrites=counts.matcherWrites;assert.equal(report.blockedExternal+report.matcherWrites,0,'unexpected university matcher external or storage attempt');}
+    if(route===STATISTICS){report.statisticsWrites=counts.statisticsWrites;assert.equal(report.blockedExternal+report.statisticsWrites,0,'unexpected statistics external or storage attempt');}
     assert.equal(report.blockedMutation+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
    })(),LIMIT);
    report.passed=true;

@@ -107,6 +107,12 @@ const X = (v: number) => 20 + 19 * v;
   const NAMUNA = [4, 6, 7, 7, 8, 9, 10, 11, 12];
   let qiymat = [...NAMUNA];
   let bosishR = 14;
+  let animT = 0;
+  function stopManualAnimation() {
+    if (!animT) return;
+    clearInterval(animT); animT = 0;
+    $('anim-holat').textContent = 'Animation stopped. Explore the points manually.';
+  }
 
   const ortacha = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length;
   const mediana = (a: number[]) => { const b = [...a].sort((x, y) => x - y), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
@@ -131,12 +137,13 @@ const X = (v: number) => 20 + 19 * v;
       const c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 's-doira'); c.setAttribute('r', '9');
       g.append(hit, c);
       guruh.append(g);
-      sudraladigan(svg, g as unknown as SVGElement, (p) => { qiymat[i] = Math.max(0, Math.min(20, Math.round((p.x - 20) / 19))); chiz(); }, () => ozgarishniElon());
+      sudraladigan(svg, g as unknown as SVGElement, (p) => { stopManualAnimation(); qiymat[i] = Math.max(0, Math.min(20, Math.round((p.x - 20) / 19))); chiz(); }, () => ozgarishniElon());
       g.addEventListener('keydown', (e) => {
         const k: Record<string, number> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5 };
         let v = qiymat[i];
         if (e.key in k) v += k[e.key]; else if (e.key === 'Home') v = 0; else if (e.key === 'End') v = 20; else return;
         e.preventDefault();
+        stopManualAnimation();
         qiymat[i] = Math.max(0, Math.min(20, v)); chiz(); ozgarishniElon();
       });
     });
@@ -194,15 +201,15 @@ const X = (v: number) => 20 + 19 * v;
     elon(t);
   }
 
-  $('s-chetga').addEventListener('click', () => { const i = qiymat.indexOf(Math.max(...qiymat)); qiymat[i] = 20; chiz(); ozgarishniElon(); });
-  $('s-qosh').addEventListener('click', () => { qiymat.push(Math.round(ortacha(qiymat))); nuqtalarniQur(); chiz(); ozgarishniElon(); });
-  $('s-ayir').addEventListener('click', () => { qiymat.pop(); nuqtalarniQur(); chiz(); ozgarishniElon(); });
-  $('s-tikla').addEventListener('click', () => { qiymat = [...NAMUNA]; nuqtalarniQur(); chiz(); ozgarishniElon(); });
+  $('s-chetga').addEventListener('click', () => { stopManualAnimation(); const i = qiymat.indexOf(Math.max(...qiymat)); qiymat[i] = 20; chiz(); ozgarishniElon(); });
+  $('s-qosh').addEventListener('click', () => { stopManualAnimation(); qiymat.push(Math.round(ortacha(qiymat))); nuqtalarniQur(); chiz(); ozgarishniElon(); });
+  $('s-ayir').addEventListener('click', () => { stopManualAnimation(); qiymat.pop(); nuqtalarniQur(); chiz(); ozgarishniElon(); });
+  $('s-tikla').addEventListener('click', () => { stopManualAnimation(); qiymat = [...NAMUNA]; nuqtalarniQur(); chiz(); ozgarishniElon(); });
 
   // Animatsiya: eng katta nuqta 20 gacha suriladi
-  let animT = 0, animBosqich = 0;
+  let animBosqich = 0;
   $('anim-boshla').addEventListener('click', () => {
-    clearInterval(animT);
+    clearInterval(animT); animT = 0;
     qiymat = [...NAMUNA]; nuqtalarniQur();
     const i = qiymat.length - 1, boshO = ortacha(qiymat), boshM = mediana(qiymat);
     const holat = () => `Point at ${qiymat[i]}: mean ${son(boshO)} → ${son(ortacha(qiymat))}, median ${son(boshM)} → ${son(mediana(qiymat))}.`;
@@ -215,7 +222,7 @@ const X = (v: number) => 20 + 19 * v;
     }
     chiz();
     animT = window.setInterval(() => {
-      if (qiymat[i] >= 20) { clearInterval(animT); return; }
+      if (qiymat[i] >= 20) { clearInterval(animT); animT = 0; return; }
       qiymat[i]++; chiz(); $('anim-holat').textContent = holat();
     }, 300);
   });
