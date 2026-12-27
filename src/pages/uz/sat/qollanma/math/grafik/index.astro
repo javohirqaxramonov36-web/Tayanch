@@ -138,6 +138,15 @@ const Y = (y: number) => 210 - 20 * y;
       const inp = qator.querySelector('input')!; inp.value = String(h[k]);
       const out = qator.querySelector('output')!; out.textContent = son(h[k] as number);
       inp.addEventListener('input', () => { (h as Record<string, unknown>)[k] = chegarala(k, Number(inp.value)); chiz(); });
+      // A parabola's coefficient cannot be zero; let arrow keys cross the skipped value.
+      if (k === 'a') inp.addEventListener('keydown', (e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+        if (h.a === 0.5 && (e.key === 'ArrowLeft' || e.key === 'ArrowDown')) {
+          e.preventDefault(); h.a = -0.5; chiz();
+        } else if (h.a === -0.5 && (e.key === 'ArrowRight' || e.key === 'ArrowUp')) {
+          e.preventDefault(); h.a = 0.5; chiz();
+        }
+      });
       quti.append(qator);
     });
   }
