@@ -20,9 +20,10 @@ const STATISTICS='/uz/sat/qollanma/math/statistika/';
 const BEAM_LAB='/uz/loyiha-portfeli/balka/';
 const GRAPH_LAB='/uz/sat/qollanma/math/grafik/';
 const UNIT_CIRCLE='/uz/sat/qollanma/math/birlik-aylana/';
+const LADDER_DEMO='/uz/top-admission/qollanma/ariza-zinapoyasi/';
 const AU_SLUG='american-university-emerging-global-leader-scholarship';
 const AU_DETAIL=AU_CATALOG+AU_SLUG+'/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER,STATISTICS,BEAM_LAB,GRAPH_LAB,UNIT_CIRCLE]);
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER,STATISTICS,BEAM_LAB,GRAPH_LAB,UNIT_CIRCLE,LADDER_DEMO]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -74,9 +75,9 @@ async function ravon(page){
 }
 async function sat(page){
  const all=page.locator('section.rw-examples > details.rw-example');
- assert.equal(await all.count(),7,'seven independent original examples');
+ assert.equal(await all.count(),8,'eight independent original examples');
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
- assert.equal(await page.locator('#rw-examples-h').innerText(),'Seven skills: practise the reasoning');
+ assert.equal(await page.locator('#rw-examples-h').innerText(),'Eight skills: practise the reasoning');
  const details=all.nth(2),summary=await nativeSummary(details,'Command of Evidence: compare changes, not just totals');
  const reasoning=details.locator(':scope > details.rw-reasoning');
  assert.equal(await reasoning.count(),1);
@@ -205,6 +206,31 @@ async function sat(page){
  assert.equal(await seventhAnswer.isVisible(),false);
  await toggle(seventh,seventhSummary,'Space',false);
  assert.equal(await seventhReasoning.isVisible(),false);
+ for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
+ const eighth=all.nth(7),eighthSummary=await nativeSummary(eighth,'Words in Context: use the contrast to predict a precise word');
+ assert(await eighthSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'words in context summary touch target');
+ const eighthReasoning=eighth.locator(':scope > details.rw-reasoning');
+ assert.equal(await eighthReasoning.count(),1);assert.equal(await eighthReasoning.isVisible(),false);
+ await toggle(eighth,eighthSummary,'Enter',true);
+ for(let index=0;index<7;index++)assert.equal(await all.nth(index).evaluate(el=>el.open),false);
+ assert.equal(await eighth.locator(':scope > p').nth(0).innerText(),"Text: An early trial of a classroom scheduling app produced encouraging results. A larger trial found that the app was useful in only two of six classrooms. These later findings __ the team's enthusiasm without eliminating it.");
+ assert.equal(await eighth.locator(':scope > p').nth(1).innerText(),'Try: Before choosing a word, predict the meaning the blank needs. Which fits best: strengthened, tempered, erased, or documented?');
+ const wordsGuide=eighth.locator('a[href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-craft-and-structure/x0d47bcec73eb6c4b%3Awords-in-context/a/words-in-context-top-tips"]');
+ const wordsCB=eighth.locator('a[href="https://satsuite.collegeboard.org/practice/student-question-bank/reading-writing"]');
+ assert.equal(await wordsGuide.count(),1);assert.equal(await wordsGuide.isVisible(),true);assert.equal(await wordsGuide.innerText(),'Khan Academy words in context tips');
+ assert.equal(await wordsCB.count(),1);assert.equal(await wordsCB.isVisible(),true);assert.equal(await wordsCB.innerText(),'College Board Reading and Writing skills');
+ const eighthInner=await nativeSummary(eighthReasoning,'Show reasoning');
+ assert(await eighthInner.evaluate(el=>el.getBoundingClientRect().height>=44),'words in context reasoning touch target');
+ const eighthAnswer=eighthReasoning.locator(':scope > p');
+ assert.equal(await eighthAnswer.count(),1);assert.equal(await eighthAnswer.isVisible(),false);
+ await toggle(eighthReasoning,eighthInner,'Space',true);
+ assert.equal(await eighthAnswer.isVisible(),true);
+ assert.equal(await eighthAnswer.innerText(),'Tempered is the answer: here it means moderated or reduced. The later findings were less encouraging, but the phrase without eliminating it shows that some enthusiasm remained. Strengthened points in the opposite direction, erased is too absolute, and documented does not express a change in enthusiasm. Use both the contrast and the degree of change to choose the most precise word.');
+ await noOverflow(page);
+ await toggle(eighthReasoning,eighthInner,'Enter',false);
+ assert.equal(await eighthAnswer.isVisible(),false);
+ await toggle(eighth,eighthSummary,'Space',false);
+ assert.equal(await eighthReasoning.isVisible(),false);
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
 async function cohesion(page){
@@ -1579,6 +1605,54 @@ async function unitCircleRotation(page){
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.circleWrites),0);
  await noOverflow(page);
 }
+async function ladderDemoPosition(page){
+ const animation=page.locator('#tab-animatsiya'),formula=page.locator('#tab-formula'),next=page.locator('#zp-keyingi'),reset=page.locator('#zp-boshidan');
+ await page.waitForFunction(()=>!!document.querySelector('#zp-holat')?.textContent);
+ await page.evaluate(()=>{
+  const q=globalThis.__guidanceQA;q.ladderWrites=0;
+  for(const method of ['setItem','removeItem','clear'])Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){q.ladderWrites++;throw new DOMException('QA ladder storage write blocked','NotAllowedError');}});
+ });
+ assert.equal(await page.locator('#zp-nomi').innerText(),'Türkiye Bursları');
+ const labels=['Portalda ariza: 10-yanvar – 20-fevral','Baholash: mart–aprel','Intervyu: aprel–iyun','Natija: avgust boshi'];
+ const snapshot=()=>page.evaluate(()=>({
+  steps:[...document.querySelectorAll('[data-pogona]')].map(n=>({label:n.querySelector('[data-pogona-matn]').textContent,filled:n.classList.contains('zp-tola'),correct:n.classList.contains('zp-togri'),disabled:n.disabled})),
+  explain:document.querySelector('#zp-misol-izoh').textContent,status:document.querySelector('#zp-holat').textContent,nextDisabled:document.querySelector('#zp-keyingi').disabled
+ }));
+ const focus=async el=>assert.equal(await el.evaluate(n=>n===document.activeElement),true,'ladder keyboard focus');
+ const check=async n=>{
+  const s=await snapshot();
+  assert.equal(s.steps.length,4);
+  assert.deepEqual(s.steps.map(x=>x.label),labels.map((label,i)=>i<n?label:"Bo'sh pog'ona"));
+  assert.deepEqual(s.steps.map(x=>x.filled),labels.map((_,i)=>i<n));
+  assert.deepEqual(s.steps.map(x=>x.correct),labels.map((_,i)=>i<n));
+  assert(s.steps.every(x=>x.disabled===true),'reference does not allow assignment');
+  assert.equal(s.nextDisabled,n===4);
+  return s;
+ };
+ const roundTrip=async n=>{
+  const before=await check(n);
+  await animation.press('ArrowRight');await focus(formula);
+  assert.equal(await formula.getAttribute('aria-selected'),'true');
+  assert.equal(await animation.getAttribute('aria-selected'),'false');
+  assert.equal(await page.locator('#panel-formula').isVisible(),true);
+  assert.equal(await page.locator('#panel-animatsiya').isVisible(),false);
+  await check(4);
+  await formula.press('ArrowLeft');await focus(animation);
+  assert.equal(await animation.getAttribute('aria-selected'),'true');
+  assert.equal(await formula.getAttribute('aria-selected'),'false');
+  assert.equal(await page.locator('#panel-animatsiya').isVisible(),true);
+  assert.equal(await page.locator('#panel-formula').isVisible(),false);
+  assert.deepEqual(await check(n),before,'example step retained after reading the rule');
+ };
+ for(let n=0;n<=4;n++){
+  await roundTrip(n);
+  if(n<4)await next.press('Enter');
+ }
+ await reset.press('Enter');await focus(reset);await check(0);
+ await roundTrip(0);
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.ladderWrites),0);
+ await noOverflow(page);
+}
 async function bluebook(page){
  const text=page.locator('[data-matn="diagnostika"] > p:first-child');
  assert.equal(await text.count(),1);
@@ -2039,6 +2113,42 @@ async function listeningCompletion(page,base){
   for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
   for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
  }
+ {
+  const example=section.locator(':scope > aside[aria-labelledby="multiple-answer-h"]');
+  assert.equal(await example.count(),1);
+  const label=example.locator(':scope > p.ustki-yorliq');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch multiple-choice example · text-only · not scored');
+  assert.equal(await label.innerText(),'ORIGINAL TAYANCH MULTIPLE-CHOICE EXAMPLE · TEXT-ONLY · NOT SCORED');
+  assert.equal(await example.locator(':scope > h3').innerText(),'Choose the exact number of answers requested');
+  const prompts=example.locator(':scope > p');
+  assert.equal(await prompts.nth(1).innerText(),'Read this fictional bicycle workshop notice as a study aid, not a recording or an official IELTS question.');
+  assert.equal(await prompts.nth(2).innerText(),'We provide tools and protective gloves at the workshop. Please bring your own helmet. If you want a drink, there is a shop nearby.');
+  assert.equal(await prompts.nth(3).innerText(),'Choose TWO answers: Which items does the workshop provide?');
+  const options=example.locator(':scope > ol[type="A"]');
+  assert.equal(await options.count(),1);assert.equal(await options.isVisible(),true);
+  assert.equal(await options.evaluate(el=>getComputedStyle(el).listStyleType),'upper-alpha');
+  assert.deepEqual(await options.locator(':scope > li').allTextContents(),['Gloves','Helmets','Tools','Drinks']);
+  const details=example.locator(':scope > details.multiple-answer'),trigger=await nativeSummary(details,'Reveal the two supported choices');
+  assert(await trigger.evaluate(el=>el.getBoundingClientRect().height>=44),'multiple-answer summary touch target');
+  const answers=details.locator(':scope > p');
+  assert.equal(await answers.count(),3);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  const source=example.locator('a[href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening/"]');
+  assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);
+  assert.equal(await source.innerText(),'official IELTS Listening multiple-choice guidance');
+  const earlier=[outer,nested,page.locator('details.map-orientation'),page.locator('details.lecture-signpost'),page.locator('details.mundarija-tel')];
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
+  await toggle(details,trigger,'Enter',true);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+  assert.equal(await answers.nth(0).innerText(),'A and C: Gloves and tools. The notice says that the workshop provides both items.');
+  assert.equal(await answers.nth(1).innerText(),'Helmets are mentioned, but participants must bring their own. Drinks are available from a nearby shop, not provided by the workshop. Hearing an option does not make it a correct answer.');
+  assert.equal(await answers.nth(2).innerText(),'Check how many answers the question requests before listening. Match each selected option to the information requested, rather than choosing every item mentioned.');
+  await noOverflow(page);
+  await toggle(details,trigger,'Space',false);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
+ }
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.listeningWrites),0);
 }
 async function visit(page,base,route){
@@ -2064,6 +2174,7 @@ async function visit(page,base,route){
  else if(route===BEAM_LAB)await beamGuess(page);
  else if(route===GRAPH_LAB)await graphCoefficient(page);
  else if(route===UNIT_CIRCLE)await unitCircleRotation(page);
+ else if(route===LADDER_DEMO)await ladderDemoPosition(page);
  else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);await speakingParaphrase(page);}
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
@@ -2088,6 +2199,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
   if(route===BEAM_LAB)Object.assign(report,{blockedExternal:0,beamWrites:0});
   if(route===GRAPH_LAB)Object.assign(report,{blockedExternal:0,graphWrites:0});
   if(route===UNIT_CIRCLE)Object.assign(report,{blockedExternal:0,circleWrites:0});
+  if(route===LADDER_DEMO)Object.assign(report,{blockedExternal:0,ladderWrites:0});
   try{
    await bounded((async()=>{
     const c=await browser.newContext({viewport:{width,height:900},permissions:[],serviceWorkers:'block'});
@@ -2095,7 +2207,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     await c.route('**/*',async r=>{
      const req=r.request();if(!['GET','HEAD'].includes(req.method())){report.blockedMutation++;return r.abort();}
      if(req.resourceType()==='media'){report.blockedMedia++;return r.abort();}
-     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER||route===STATISTICS||route===BEAM_LAB||route===GRAPH_LAB||route===UNIT_CIRCLE)report.blockedExternal++;return r.abort();}
+     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER||route===STATISTICS||route===BEAM_LAB||route===GRAPH_LAB||route===UNIT_CIRCLE||route===LADDER_DEMO)report.blockedExternal++;return r.abort();}
      return r.continue();
     });
     assert.equal(typeof c.routeWebSocket,'function');
@@ -2144,6 +2256,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     if(route===BEAM_LAB){report.beamWrites=counts.beamWrites;assert.equal(report.blockedExternal+report.beamWrites,0,'unexpected beam external or storage attempt');}
     if(route===GRAPH_LAB){report.graphWrites=counts.graphWrites;assert.equal(report.blockedExternal+report.graphWrites,0,'unexpected graph external or storage attempt');}
     if(route===UNIT_CIRCLE){report.circleWrites=counts.circleWrites;assert.equal(report.blockedExternal+report.circleWrites,0,'unexpected circle external or storage attempt');}
+    if(route===LADDER_DEMO){report.ladderWrites=counts.ladderWrites;assert.equal(report.blockedExternal+report.ladderWrites,0,'unexpected ladder external or storage attempt');}
     assert.equal(report.blockedMutation+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
    })(),LIMIT);
    report.passed=true;
