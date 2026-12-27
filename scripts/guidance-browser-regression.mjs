@@ -790,6 +790,39 @@ async function reading(page){
   for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
   for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
  }
+ {
+  const example=page.locator('#skim > aside[aria-labelledby="summary-order-h"]');
+  assert.equal(await example.count(),1);
+  const label=example.locator(':scope > p.ustki-yorliq');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch summary completion example · not scored');
+  assert.equal(await label.innerText(),'ORIGINAL TAYANCH SUMMARY COMPLETION EXAMPLE · NOT SCORED');
+  assert.equal(await example.locator(':scope > h3').innerText(),'Summary completion: evidence may appear in a different order');
+  const passages=example.locator(':scope > p[lang="en"]');
+  assert.equal(await passages.count(),2);
+  assert.equal(await passages.nth(0).innerText(),'A research team selected discarded ceramic tiles as a filler. They crushed the tiles into powder before adding it to a mixture. At the end, samples were tested for water absorption.');
+  assert.equal(await example.locator(':scope > p.ikkinchi-m').innerText(),'Complete the summary with no more than two words from the passage for each gap.');
+  assert.equal(await passages.nth(1).innerText(),'The final samples were tested for (1) ____. The filler was made from discarded (2) ____.');
+  assert.deepEqual(await passages.nth(1).locator('strong').allTextContents(),['(1) ____','(2) ____']);
+  const order=example.locator(':scope > details.summary-order'),trigger=await nativeSummary(order,'Reveal both answers and their evidence order');
+  assert(await trigger.evaluate(el=>el.getBoundingClientRect().height>=44),'summary order touch target');
+  const answers=order.locator(':scope > p');
+  assert.equal(await answers.count(),3);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  const official=example.locator('a[href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading/"]');
+  assert.equal(await official.count(),1);assert.equal(await official.isVisible(),true);assert.equal(await official.innerText(),'official IELTS Reading summary completion guidance');
+  const earlier=[details,page.locator('#skim > aside[aria-labelledby="completion-contrast-h"] > details.completion-contrast'),page.locator('#turlar > aside[aria-labelledby="matching-features-h"] > details.matching-features'),page.locator('#tfng > div.kul > details.ynng-namuna'),page.locator('details.mundarija-tel')];
+  for(const prior of earlier){assert.equal(await prior.count(),1);assert.equal(await prior.evaluate(el=>el.open),false);}
+  await toggle(order,trigger,'Enter',true);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+  assert.equal(await answers.nth(0).innerText(),'1. water absorption: the final sentence gives the test that was performed on the samples.');
+  assert.equal(await answers.nth(1).innerText(),'2. ceramic tiles: the first sentence identifies the filler. Do not keep searching only after the evidence for gap 1.');
+  assert.equal(await answers.nth(2).innerText(),'In this example, the second answer appears earlier in the passage than the first. In IELTS summary, note, table or flow-chart completion, the answers may not follow the text order and will usually be in one part of the passage. Follow the meaning and word limit for each gap, rather than assuming every completion task uses the same order.');
+  await noOverflow(page);
+  await toggle(order,trigger,'Space',false);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
+ }
 }
 async function marginError(page){
  const section=page.locator('section[aria-labelledby="margin-error-h"]');
@@ -1009,7 +1042,7 @@ async function quadraticForms(page){
  assert.equal(await rows.count(),3);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.quadratic-forms)');
- assert.equal(await earlier.count(),12,'other Math examples preserved');
+ assert.equal(await earlier.count(),13,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
  const khan=section.locator('a[href="https://www.youtube.com/watch?v=eRbgHCaWQQE"]');
@@ -1076,7 +1109,7 @@ async function rationalDomain(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.rational-domain)');
- assert.equal(await earlier.count(),12,'other Math examples preserved');
+ assert.equal(await earlier.count(),13,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
@@ -1107,7 +1140,7 @@ async function isolateQuantity(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.isolate-quantity)');
- assert.equal(await earlier.count(),12,'other Math examples preserved');
+ assert.equal(await earlier.count(),13,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/practice/student-question-bank/math"]');
@@ -1126,6 +1159,37 @@ async function isolateQuantity(page){
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
+async function rateUnits(page){
+ const section=page.locator('section[aria-labelledby="rate-units-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Rate conversion: make both units match before comparing');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.equal(await section.locator(':scope > p').nth(1).innerText(),'In a fictional classroom demonstration, dispenser A pours liquid at a constant rate of 1.8 litres per minute. Dispenser B pours at 28 millilitres per second. Use 1 L = 1,000 mL and 1 min = 60 s.');
+ assert.equal(await section.locator(':scope > p').nth(2).innerText(),'Think: Which dispenser pours faster, and how many more millilitres does it pour in 45 seconds?');
+ const details=section.locator(':scope > details.rate-units'),summary=await nativeSummary(details,'Show the unit cancellation and comparison');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'rate conversion summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ const earlier=page.locator('section.keyingi > details.data-claims:not(.rate-units)');
+ assert.equal(await earlier.count(),13,'other Math examples preserved');
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/problem-solving"]');
+ const ka=section.locator('a[href="https://en.khanacademy.org/test-prep/v2-sat-math/x0fcc98a58ba3bea7%3Aproblem-solving-and-data-analysis-harder/x0fcc98a58ba3bea7%3Aunit-conversion-harder/a/v2-sat-lesson-unit-conversion"]');
+ assert.equal(await cb.count(),1);assert.equal(await cb.isVisible(),true);assert.equal(await cb.innerText(),'Official SAT Problem-Solving and Data Analysis topics (College Board)');
+ assert.equal(await ka.count(),1);assert.equal(await ka.isVisible(),true);assert.equal(await ka.innerText(),'Khan Academy unit conversion guide');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ assert.equal(await rows.nth(0).innerText(),'Convert: 1.8 L/min × (1,000 mL / 1 L) × (1 min / 60 s) = 30 mL/s. Litres and minutes cancel, leaving millilitres per second.');
+ assert.equal(await rows.nth(1).innerText(),'Compare: A delivers 30 mL/s and B delivers 28 mL/s, so A is faster by 2 mL/s. Comparing 1.8 with 28 before converting would be misleading.');
+ assert.equal(await rows.nth(2).innerText(),'Use the rate: in 45 seconds, A delivers 30 × 45 = 1,350 mL and B delivers 28 × 45 = 1,260 mL. The difference is 90 mL, also equal to 2 mL/s × 45 s.');
+ assert.equal(await details.locator(':scope > p').innerText(),'Choose the direction of each conversion factor by writing the units. If the unwanted unit does not cancel, reverse that factor before calculating.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+}
 async function probability(page){
  await marginError(page);
  await growthModels(page);
@@ -1137,6 +1201,7 @@ async function probability(page){
  await modelPrediction(page);
  await rationalDomain(page);
  await isolateQuantity(page);
+ await rateUnits(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
@@ -1771,6 +1836,27 @@ async function ladderDemoPosition(page){
  await cards.nth(0).focus();await roving(0);
  await cards.nth(0).press('ArrowRight');await roving(1);
  await cards.nth(1).press('ArrowLeft');await roving(0);
+ const groupStatus=await page.locator('#zp-sinab-holat').textContent();
+ const groupURL=page.url();
+ const modifiedGroup=await cards.nth(0).evaluate(button=>{
+  const flags=['altKey','ctrlKey','metaKey','shiftKey','isComposing'],keys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];
+  const nodes=[...button.closest('#zp-kartalar').querySelectorAll('button[data-bolak]')],results=[];
+  for(const flag of flags)for(const key of keys){
+   const event=new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,[flag]:true});
+   const accepted=button.dispatchEvent(event);
+   results.push({accepted,prevented:event.defaultPrevented,focus:document.activeElement===button,
+    tabs:nodes.map(n=>n.tabIndex),pressed:nodes.map(n=>n.getAttribute('aria-pressed'))});
+  }
+  return results;
+ });
+ assert.equal(modifiedGroup.length,30);
+ for(const row of modifiedGroup){
+  assert.equal(row.accepted,true);assert.equal(row.prevented,false);assert.equal(row.focus,true);
+  assert.deepEqual(row.tabs,[0,-1,-1,-1]);assert.deepEqual(row.pressed,selected);
+ }
+ assert.equal(await page.locator('#zp-sinab-holat').textContent(),groupStatus,'modified keys must not activate card selection');
+ assert.equal(page.url(),groupURL,'synthetic group key events must not navigate');
+ await roving(0);
  await cards.nth(0).press('Tab');
  assert.equal(await group.evaluate(el=>el.contains(document.activeElement)),false,'one Tab stop for a button group');
  assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-pressed'))),selected);
