@@ -33,16 +33,27 @@ export type YaratishNatijasi =
   | { ok: true; tolov: InpayTolov }
   | { ok: false; httpStatus: number; code: string; requestId?: string };
 
+export type FiskalSozlama = { mxik: string; package_code: string; vat_percent: 0 | 12 };
+
+export function fiskalSozlamaniOl(mxik?: string, paket?: string, qqs?: string): FiskalSozlama | null {
+  mxik = mxik?.trim();
+  paket = paket?.trim();
+  qqs = qqs?.trim();
+  if (!mxik || !/^\d{17}$/.test(mxik) || !paket || (qqs !== '0' && qqs !== '12')) return null;
+  return { mxik, package_code: paket, vat_percent: qqs === '0' ? 0 : 12 };
+}
+
 export interface YaratishSozlamasi {
   /** sk_test_… yoki sk_live_… (Supabase secret INPAY_SECRET_KEY). */
   secretKey: string;
+  fiscal?: FiskalSozlama | null;
   fetchFn?: FetchFn;
   timeoutMs?: number;
   /** Qayta urinishdan oldingi kutish (testda 0). */
   kutishMs?: number;
 }
 
-export function tolovTanasi(s: TolovSorovi): Record<string, unknown> {
+export function tolovTanasi(s: TolovSorovi, fiscal?: FiskalSozlama): Record<string, unknown> {
   return {
     amount: s.amountUzs,
     currency: 'UZS',
@@ -50,6 +61,7 @@ export function tolovTanasi(s: TolovSorovi): Record<string, unknown> {
     return_url: s.returnUrl,
     webhook_url: s.webhookUrl,
     metadata: { payment_id: s.paymentId, plan_code: s.planCode },
+    ...fiscal,
   };
 }
 
@@ -73,7 +85,8 @@ function tolovniTekshir(data: unknown): InpayTolov | null {
  */
 export async function inpayTolovYarat(s: TolovSorovi, o: YaratishSozlamasi): Promise<YaratishNatijasi> {
   const fetchFn = o.fetchFn ?? fetch;
-  const tana = JSON.stringify(tolovTanasi(s));
+  if (o.fiscal === null) return { ok: false, httpStatus: 400, code: 'fiscal_not_configured' };
+  const tana = JSON.stringify(tolovTanasi(s, o.fiscal));
   let oxirgi: YaratishNatijasi = { ok: false, httpStatus: 0, code: 'network_error' };
 
   for (let urinish = 1; urinish <= 2; urinish++) {

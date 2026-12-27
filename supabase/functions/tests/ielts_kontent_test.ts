@@ -79,6 +79,8 @@ Deno.test("Faol Pro HTML, test JSON va ajratilgan build assetini oladi", async (
       ["uz/ielts/reading/index.html", "text/html; charset=utf-8"],
       ["ielts-mock/katalog.json", "application/json; charset=utf-8"],
       ["_ielts-pro/Test.2a.js", "text/javascript; charset=utf-8"],
+      ["_ielts-pro/font.ttf", "font/ttf"],
+      ["_ielts-pro/asset.wasm", "application/wasm"],
     ]
   ) {
     const r = await ieltsKontent(sorov(fayl, sessiya), d);

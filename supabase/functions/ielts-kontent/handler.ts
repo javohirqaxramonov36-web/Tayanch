@@ -18,6 +18,8 @@ const turlar = new Map([
   ["svg", "image/svg+xml"],
   ["woff", "font/woff"],
   ["woff2", "font/woff2"],
+  ["ttf", "font/ttf"],
+  ["wasm", "application/wasm"],
 ]);
 
 const andozalar = ["uz/ielts/", "ielts-mock/", "_ielts-pro/"];
