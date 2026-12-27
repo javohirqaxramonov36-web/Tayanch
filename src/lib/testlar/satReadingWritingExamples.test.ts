@@ -22,9 +22,10 @@ test('original examples use closed native disclosures with one reasoning disclos
     ['Words in Context: use the contrast to predict a precise word', ['<a href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-craft-and-structure/x0d47bcec73eb6c4b%3Awords-in-context/a/words-in-context-top-tips" rel="noopener">', cbBank]],
     ['Central Ideas and Details: separate the main point from a true detail', ['<a href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-information-and-ideas/x0d47bcec73eb6c4b%3Acentral-ideas-and-details/a/central-ideas-and-details-top-tips" rel="noopener">', cbBank]],
     ['Subject-modifier placement: identify who performs the opening action', ['<a href="https://owl.purdue.edu/owl/general_writing/mechanics/dangling_modifiers_and_how_to_correct_them.html" rel="noopener">', cbBank]],
+    ['Inferences: choose the conclusion supported by the evidence', ['<a href="https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-digital-sat-suite.pdf" rel="noopener">', '<a href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-information-and-ideas/x0d47bcec73eb6c4b%3Ainferences/v/inferences-worked-example" rel="noopener">']],
   ] as const;
   assert.equal(examples.length, expectedLinks.length);
-  assert.equal(examples.length, 10);
+  assert.equal(examples.length, 11);
   for (const [i, [title, links]] of expectedLinks.entries()) {
     assert.equal(examples[i].match(/<summary>([^<]+)<\/summary>/)?.[1], title);
     assert.deepEqual(examples[i].match(/<a\b[^>]*>/gi) ?? [], [...links]);
@@ -53,4 +54,12 @@ test('synthesis example selects facts for the stated goal and avoids unsupported
   assert.match(block, /shared span is irrelevant/);
   assert.match(block, /do not establish that either model is cheaper or easier to maintain/);
   assert.match(block, /not official SAT questions/);
+});
+
+test('inference example distinguishes a limited conclusion from an unsupported universal claim', () => {
+  assert.match(block, /Inferences: choose the conclusion supported by the evidence/);
+  assert.match(block, /The film was the only planned difference/);
+  assert.match(block, /A is the best inference/);
+  assert.match(block, /does not prove a universal rule/);
+  assert.match(block, /D contradicts the passage/);
 });

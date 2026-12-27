@@ -82,9 +82,9 @@ async function ravon(page){
 }
 async function sat(page){
  const all=page.locator('section.rw-examples > details.rw-example');
- assert.equal(await all.count(),10,'ten independent original examples');
+ assert.equal(await all.count(),11,'eleven independent original examples');
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
- assert.equal(await page.locator('#rw-examples-h').innerText(),'Ten skills: practise the reasoning');
+ assert.equal(await page.locator('#rw-examples-h').innerText(),'Eleven skills: practise the reasoning');
  const details=all.nth(2),summary=await nativeSummary(details,'Command of Evidence: compare changes, not just totals');
  const reasoning=details.locator(':scope > details.rw-reasoning');
  assert.equal(await reasoning.count(),1);
@@ -289,6 +289,22 @@ async function sat(page){
  assert.equal(await tenthAnswer.isVisible(),false);
  await toggle(tenth,tenthSummary,'Space',false);
  assert.equal(await tenthReasoning.isVisible(),false);
+ for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
+ const eleventh=all.nth(10),eleventhSummary=await nativeSummary(eleventh,'Inferences: choose the conclusion supported by the evidence');
+ const inferenceReasoning=eleventh.locator(':scope > details.rw-reasoning');
+ assert.equal(await inferenceReasoning.isVisible(),false);
+ await toggle(eleventh,eleventhSummary,'Enter',true);
+ assert.equal(await eleventh.locator(':scope > ol > li').count(),4);
+ assert.match(await eleventh.locator(':scope > p').first().innerText(),/same room/);
+ assert.equal(await eleventh.locator('a[href="https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-digital-sat-suite.pdf"]').count(),1);
+ assert.equal(await eleventh.locator('a[href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-information-and-ideas/x0d47bcec73eb6c4b%3Ainferences/v/inferences-worked-example"]').count(),1);
+ const inferenceInner=await nativeSummary(inferenceReasoning,'Show reasoning');
+ await toggle(inferenceReasoning,inferenceInner,'Space',true);
+ assert.match(await inferenceReasoning.innerText(),/A is the best inference/);
+ assert.match(await inferenceReasoning.innerText(),/does not prove a universal rule/);
+ await noOverflow(page);
+ await toggle(inferenceReasoning,inferenceInner,'Enter',false);
+ await toggle(eleventh,eleventhSummary,'Space',false);
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
 async function cohesion(page){
@@ -2848,6 +2864,24 @@ async function listeningCompletion(page,base){
   await toggle(details,summary,'Space',false);
   for(const row of [...await rows.all(),explanation])assert.equal(await row.isVisible(),false);
   for(const prior of [outer,nested,page.locator('details.mundarija-tel')])assert.equal(await prior.evaluate(el=>el.open),false);
+ }
+ {
+  const example=page.locator('#listening-attitude-example');
+  assert.equal(await example.count(),1);
+  assert.equal(await example.locator('h3').innerText(),'Distinguish a suggestion from a confirmed decision');
+  assert.equal(await example.locator(':scope > ol > li').count(),3);
+  assert.match(await example.locator('p[lang="en"]').innerText(),/Our tutor has already agreed/);
+  const details=example.locator(':scope > details.listening-attitude');
+  const summary=await nativeSummary(details,'Reveal the confirmed choice');
+  assert.equal(await details.locator(':scope > p').first().isVisible(),false);
+  await toggle(details,summary,'Enter',true);
+  assert.match(await details.innerText(),/C is supported/);
+  assert.match(await details.innerText(),/not an audio test or score prediction/);
+  assert.equal(await example.locator('a[href="https://takeielts.britishcouncil.org/teach-ielts/teaching-resources/lesson-plans-listening"]').count(),1);
+  assert.equal(await example.locator('a[href="https://ielts.idp.com/prepare/article-ielts-listening-test-multiple-choice-questions"]').count(),1);
+  await noOverflow(page);
+  await toggle(details,summary,'Space',false);
+  assert.equal(await details.locator(':scope > p').first().isVisible(),false);
  }
  {
   const example=section.locator(':scope > aside[aria-labelledby="map-orientation-h"]');
