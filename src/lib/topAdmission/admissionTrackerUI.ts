@@ -2,7 +2,7 @@ import { officialAdmissionLinks, officialLinkLabel, safeOfficialUrl } from './ad
 import { holatOqi, holatYoz, sinxronHolati, sinxronSoroviniKut, importQil } from '../holat';
 import { hisobniUla } from '../holatHisob';
 import { toshkentBugun, kunFarqi } from '../muddat';
-import { TRACKER_KEY, STAGES, PRIORITIES, groups, cleanRecords, appsOnly, blankProfile, makeApplication, progress, active, effectiveDeadline, deadlineAlertGroups, deadlineText, priorityFor, evaluateRules, trackerCSV, newId, safeUrl, validDate, type Program, type Application, type Profile, type TrackerRecord, type Stage, type Priority } from './admissionTracker';
+import { TRACKER_KEY, STAGES, PRIORITIES, groups, cleanRecords, appsOnly, blankProfile, makeApplication, progress, active, effectiveDeadline, deadlineAlertGroups, TASK_FILTERS, taskQueue, type TaskFilter, deadlineText, priorityFor, evaluateRules, trackerCSV, newId, safeUrl, validDate, type Program, type Application, type Profile, type TrackerRecord, type Stage, type Priority } from './admissionTracker';
 
 export function initTracker() {
   const root = document.querySelector<HTMLElement>('[data-admission-tracker]');
@@ -14,6 +14,7 @@ export function initTracker() {
   let records = cleanRecords(holatOqi<unknown>(TRACKER_KEY, []));
   let view = 'dashboard', today = toshkentBugun(), month = today.slice(0, 7);
   let dashboardQuery = '';
+  let taskFilter: TaskFilter = 'Open tasks';
   let opener: HTMLElement | null = null;
   const appList = () => appsOnly(records);
   const profile = (): Profile => records.find((r): r is Profile => r.id === '_profile') ?? blankProfile();
@@ -72,7 +73,7 @@ export function initTracker() {
     const candidates = appId ? Array.from(main.querySelectorAll<HTMLButtonElement>('button[data-detail-app]'))
       .filter(b => b.dataset.detailApp === appId) : [];
     const restored = opener?.isConnected ? opener : candidates.find(b => b.dataset.detailOrigin === origin) ?? candidates[0];
-    (restored ?? $<HTMLButtonElement>('[data-action="add"]')).focus();
+    (restored ?? (view==='tasks'?main.querySelector<HTMLSelectElement>('[data-task-filter]'):null) ?? $<HTMLButtonElement>('[data-action="add"]')).focus();
     opener = null;
   });
   function detailButton(a: Application, label: string, origin: string, cls = '') {
@@ -164,6 +165,29 @@ export function initTracker() {
       main.append(searchField,results,cards);filterCards();
     }
   }
+  function taskWorkspace() {
+    const apps = ordered(appList()), total = apps.reduce((n,a)=>n+a.tasks.length,0), completed = apps.reduce((n,a)=>n+a.tasks.filter(t=>t.done).length,0);
+    const controls = append(el('div','at-row at-task-head'),el('h2','','Tasks'));
+    const filter = select(TASK_FILTERS,taskFilter);
+    filter.dataset.taskFilter='';
+    filter.addEventListener('change',()=>{taskFilter=filter.value as TaskFilter;render();main.querySelector<HTMLSelectElement>('[data-task-filter]')?.focus();});
+    controls.append(field('Task status',filter));
+    main.append(controls,el('p','at-muted',`${total-completed} open · ${completed} completed · ${total} total tasks`));
+    const queue = taskQueue(apps,taskFilter);
+    if (!queue.length) { main.append(el('p','at-muted','No tasks match this view. Add an application or change the task status filter.')); return; }
+    const list = el('div','at-list');
+    for (const {application:a,tasks,done,total} of queue) {
+      const c = el('section','at-card'); c.dataset.app=a.id;
+      c.append(el('h3','',a.name),el('p','at-muted',`${a.stage} · ${done} of ${total} tasks completed`));
+      const d=deadline(a);
+      c.append(el('p','at-date',d ? dateLabel(d)+(a.manualDate?' · Personal':' · Catalog — verify official date') : 'Deadline unconfirmed'));
+      const items=el('ul','at-task-preview'); items.setAttribute('role','list');
+      for(const t of tasks) items.append(append(el('li'),el('strong','',t.title),el('span','at-muted',t.group+' · '+(t.done?(t.completed?'Completed '+dateLabel(t.completed):'Completed'):'Open'))));
+      c.append(items,detailButton(a,'Open application: '+a.name,'task-queue'));
+      list.append(c);
+    }
+    main.append(list);
+  }
   function board() {
     const board = el('div','at-board'); board.setAttribute('aria-label','Application board');
     STAGES.forEach(stage=>{
@@ -207,12 +231,15 @@ export function initTracker() {
     if(!appList().length)main.append(el('p','at-muted','Add applications to compare them.'));
   }
   function render() {
+    const oldTaskFilter=main.querySelector<HTMLSelectElement>('[data-task-filter]');
+    const taskFilterFocused=!!oldTaskFilter&&document.activeElement===oldTaskFilter;
     const oldSearch=main.querySelector<HTMLInputElement>('[data-dashboard-search]');
     const searchFocused=!!oldSearch && document.activeElement===oldSearch;
     const selection=searchFocused?[oldSearch!.selectionStart,oldSearch!.selectionEnd] as const:null;
     today=toshkentBugun();main.replaceChildren();
     root!.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
-    if(view==='board')board();else if(view==='calendar')calendar();else if(view==='compare')compare();else dashboard();
+    if(view==='board')board();else if(view==='tasks')taskWorkspace();else if(view==='calendar')calendar();else if(view==='compare')compare();else dashboard();
+    if(taskFilterFocused&&view==='tasks')main.querySelector<HTMLSelectElement>('[data-task-filter]')?.focus();
     if(searchFocused&&view==='dashboard'){
       const search=main.querySelector<HTMLInputElement>('[data-dashboard-search]');
       if(search){search.focus();if(selection&&selection[0]!==null&&selection[1]!==null)search.setSelectionRange(selection[0],selection[1]);}
