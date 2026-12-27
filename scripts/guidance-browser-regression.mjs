@@ -17,9 +17,10 @@ const AU_CATALOG='/uz/top-admission/grantlar/';
 const COUNTRY_COMPARE='/uz/top-admission/davlatlar/';
 const UNIVERSITY_MATCHER='/uz/top-admission/universitetlar/';
 const STATISTICS='/uz/sat/qollanma/math/statistika/';
+const BEAM_LAB='/uz/loyiha-portfeli/balka/';
 const AU_SLUG='american-university-emerging-global-leader-scholarship';
 const AU_DETAIL=AU_CATALOG+AU_SLUG+'/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER,STATISTICS]);
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER,STATISTICS,BEAM_LAB]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -71,9 +72,9 @@ async function ravon(page){
 }
 async function sat(page){
  const all=page.locator('section.rw-examples > details.rw-example');
- assert.equal(await all.count(),6,'six independent original examples');
+ assert.equal(await all.count(),7,'seven independent original examples');
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
- assert.equal(await page.locator('#rw-examples-h').innerText(),'Six skills: practise the reasoning');
+ assert.equal(await page.locator('#rw-examples-h').innerText(),'Seven skills: practise the reasoning');
  const details=all.nth(2),summary=await nativeSummary(details,'Command of Evidence: compare changes, not just totals');
  const reasoning=details.locator(':scope > details.rw-reasoning');
  assert.equal(await reasoning.count(),1);
@@ -177,6 +178,31 @@ async function sat(page){
  assert.equal(await sixthAnswer.isVisible(),false);
  await toggle(sixth,sixthSummary,'Space',false);
  assert.equal(await sixthReasoning.isVisible(),false);
+ for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
+ const seventh=all.nth(6),seventhSummary=await nativeSummary(seventh,'Form, Structure, and Sense: find the subject before choosing the verb');
+ assert(await seventhSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'agreement summary touch target');
+ const seventhReasoning=seventh.locator(':scope > details.rw-reasoning');
+ assert.equal(await seventhReasoning.count(),1);assert.equal(await seventhReasoning.isVisible(),false);
+ await toggle(seventh,seventhSummary,'Enter',true);
+ for(let index=0;index<6;index++)assert.equal(await all.nth(index).evaluate(el=>el.open),false);
+ assert.equal(await seventh.locator(':scope > p').nth(0).innerText(),'Text: The inventory of spare parts for the repair stations __ one page.');
+ assert.equal(await seventh.locator(':scope > p').nth(1).innerText(),'Try: Which present-tense verb fits: occupies or occupy?');
+ const agreementGuide=seventh.locator('a[href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Adigital-sat-grammar-practice/x0d47bcec73eb6c4b%3Afss-sva/a/fss-grammar-guide-subject-verb-agreement"]');
+ const agreementCB=seventh.locator('a[href="https://satsuite.collegeboard.org/k12-educators/about/alignment/reading"]');
+ assert.equal(await agreementGuide.count(),1);assert.equal(await agreementGuide.isVisible(),true);assert.equal(await agreementGuide.innerText(),'Khan Academy subject-verb agreement guide');
+ assert.equal(await agreementCB.count(),1);assert.equal(await agreementCB.isVisible(),true);assert.equal(await agreementCB.innerText(),'College Board Reading and Writing specifications');
+ const seventhInner=await nativeSummary(seventhReasoning,'Show reasoning');
+ assert(await seventhInner.evaluate(el=>el.getBoundingClientRect().height>=44),'agreement reasoning touch target');
+ const seventhAnswer=seventhReasoning.locator(':scope > p');
+ assert.equal(await seventhAnswer.count(),1);assert.equal(await seventhAnswer.isVisible(),false);
+ await toggle(seventhReasoning,seventhInner,'Space',true);
+ assert.equal(await seventhAnswer.isVisible(),true);
+ assert.equal(await seventhAnswer.innerText(),'Occupies is the answer. The subject is the inventory, whose main noun is singular. The words of spare parts for the repair stations describe the inventory; the plural nouns parts and stations are not the subject. Reduce the sentence to The inventory occupies one page, then restore the description. With a plural subject, The inventories occupy two pages would be correct instead.');
+ await noOverflow(page);
+ await toggle(seventhReasoning,seventhInner,'Enter',false);
+ assert.equal(await seventhAnswer.isVisible(),false);
+ await toggle(seventh,seventhSummary,'Space',false);
+ assert.equal(await seventhReasoning.isVisible(),false);
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
 async function cohesion(page){
@@ -1296,6 +1322,47 @@ async function statisticsAnimation(page){
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.statisticsWrites),0);
  await noOverflow(page);
 }
+async function beamGuess(page){
+ const result=page.locator('#beam-result'),feedback=page.locator('#beam-feedback'),check=page.locator('#beam-check'),reset=page.locator('#beam-reset');
+ const radios=page.locator('input[type="radio"][name="beam-guess"]');
+ assert.equal(await radios.count(),3);
+ const a=page.locator('input[name="beam-guess"][value="A"]'),b=page.locator('input[name="beam-guess"][value="B"]');
+ assert.equal(await a.count(),1);assert.equal(await b.count(),1);
+ assert.equal(await result.count(),1);assert.equal(await feedback.getAttribute('role'),'status');assert.equal(await feedback.getAttribute('aria-atomic'),'true');
+ const initial='Avval taxmin qiling, keyin natijani tekshiring.',changed='Yangi taxminni tekshiring.';
+ const focus=async el=>assert.equal(await el.evaluate(n=>n===document.activeElement),true,'beam guess keyboard focus');
+ const neutral=async message=>{
+  assert.equal(await result.isVisible(),false);
+  assert.equal(await feedback.innerText(),message);
+  assert.equal(await feedback.evaluate(n=>n.classList.contains('ok')||n.classList.contains('warn')),false);
+ };
+ const select=async el=>{
+  await el.focus();await el.press('Space');await focus(el);
+  assert.equal(await el.isChecked(),true);assert.equal(await page.locator('input[name="beam-guess"]:checked').count(),1);
+  assert.equal(await check.isEnabled(),true);
+ };
+ const checked=async correct=>{
+  await check.press('Enter');await focus(check);
+  assert.equal(await result.isVisible(),true);
+  assert.equal(await feedback.innerText(),(correct?'To‘g‘ri! ':'Bu safar mos kelmadi. ')+'Yuk A ga yaqin, shuning uchun A ko‘proq yuk ko‘taradi.');
+  assert.equal(await feedback.evaluate(n=>n.classList.contains('ok')),correct);
+  assert.equal(await feedback.evaluate(n=>n.classList.contains('warn')),!correct);
+  assert.equal(await page.locator('#beam-ra').innerText(),'7.8 kN');
+  assert.equal(await page.locator('#beam-rb').innerText(),'4.2 kN');
+ };
+ await neutral(initial);
+ assert.equal(await check.isEnabled(),false);assert.equal(await page.locator('input[name="beam-guess"]:checked').count(),0);
+ await select(b);await checked(false);
+ await select(a);await neutral(changed);await checked(true);
+ await select(a);
+ assert.equal(await result.isVisible(),true);
+ assert.equal(await feedback.innerText(),'To‘g‘ri! Yuk A ga yaqin, shuning uchun A ko‘proq yuk ko‘taradi.');
+ await select(b);await neutral(changed);await checked(false);
+ await reset.press('Enter');await focus(reset);await neutral(initial);
+ assert.equal(await check.isEnabled(),false);assert.equal(await page.locator('input[name="beam-guess"]:checked').count(),0);
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.beamWrites),0);
+ await noOverflow(page);
+}
 async function bluebook(page){
  const text=page.locator('[data-matn="diagnostika"] > p:first-child');
  assert.equal(await text.count(),1);
@@ -1427,6 +1494,35 @@ async function planner(page){
  assert.equal(await page.locator('#ekran-natija').isVisible(),false,'no synthetic plan finalized');
  assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);
  await page.evaluate(()=>{delete globalThis.__guidanceQA.plannerNodes;});
+}
+async function speakingParaphrase(page){
+ const example=page.locator('#mezonlar > #speaking-paraphrase-example');
+ assert.equal(await example.count(),1);
+ const label=example.locator(':scope > p.ustki-yorliq');
+ assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+ assert.equal(await label.textContent(),'Original Tayanch vocabulary example · text-only · not scored');
+ assert.equal(await label.innerText(),'ORIGINAL TAYANCH VOCABULARY EXAMPLE · TEXT-ONLY · NOT SCORED');
+ assert.equal(await example.locator(':scope > h3').innerText(),'Keep the meaning when a word does not come to mind');
+ assert.equal(await example.locator(':scope > p[lang="en"]').innerText(),'Imagine you are asked what you take on a long journey. You want to mention a flask but cannot remember the word. How could you describe its purpose instead of stopping your answer?');
+ const details=example.locator(':scope > details.speaking-paraphrase'),summary=await nativeSummary(details,'Reveal one way to paraphrase it');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'speaking paraphrase summary touch target');
+ const answers=details.locator(':scope > p');
+ assert.equal(await answers.count(),3);
+ for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+ const source=example.locator('a[href="https://www.ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking"]');
+ assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);
+ assert.equal(await source.innerText(),'official IELTS Speaking assessment criteria');
+ const earlier=[page.locator('details.part1-contrast'),page.locator('details.part2-notes'),page.locator('details.part3-namuna'),page.locator('details.mundarija-tel')];
+ for(const prior of earlier){assert.equal(await prior.count(),1);assert.equal(await prior.evaluate(el=>el.open),false);}
+ await toggle(details,summary,'Enter',true);
+ for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+ assert.equal(await answers.nth(0).innerText(),'One possible answer: I take a bottle that keeps drinks hot for hours, so I can have warm tea during the journey.');
+ assert.equal(await answers.nth(1).innerText(),'The description communicates the intended object by explaining what it is and what it does. The reason also continues the answer naturally. There is no need to search for an impressive synonym or force a memorised phrase.');
+ assert.equal(await answers.nth(2).innerText(),'Try the same skill with another familiar object: describe its purpose or appearance accurately, then continue your own idea. This is a text-based planning aid, not a speaking recording or a score prediction.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+ for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
 }
 async function speakingPart1(page){
  const section=page.locator('#qismlar > aside[aria-labelledby="part1-contrast-h"]');
@@ -1749,7 +1845,8 @@ async function visit(page,base,route){
  else if(route===COUNTRY_COMPARE)await countryCompare(page);
  else if(route===UNIVERSITY_MATCHER)await universityBudget(page);
  else if(route===STATISTICS)await statisticsAnimation(page);
- else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);}
+ else if(route===BEAM_LAB)await beamGuess(page);
+ else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);await speakingParaphrase(page);}
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
  const counts=await page.evaluate(()=>globalThis.__guidanceQA);
@@ -1770,6 +1867,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
   if(route===COUNTRY_COMPARE)Object.assign(report,{blockedExternal:0,countryWrites:0});
   if(route===UNIVERSITY_MATCHER)Object.assign(report,{blockedExternal:0,matcherWrites:0});
   if(route===STATISTICS)Object.assign(report,{blockedExternal:0,statisticsWrites:0});
+  if(route===BEAM_LAB)Object.assign(report,{blockedExternal:0,beamWrites:0});
   try{
    await bounded((async()=>{
     const c=await browser.newContext({viewport:{width,height:900},permissions:[],serviceWorkers:'block'});
@@ -1777,7 +1875,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     await c.route('**/*',async r=>{
      const req=r.request();if(!['GET','HEAD'].includes(req.method())){report.blockedMutation++;return r.abort();}
      if(req.resourceType()==='media'){report.blockedMedia++;return r.abort();}
-     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER||route===STATISTICS)report.blockedExternal++;return r.abort();}
+     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER||route===STATISTICS||route===BEAM_LAB)report.blockedExternal++;return r.abort();}
      return r.continue();
     });
     assert.equal(typeof c.routeWebSocket,'function');
@@ -1786,6 +1884,10 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
      if(location.origin!==base||(location.pathname!==route&&location.pathname!==extraPath))return;
      const q={microphoneCalls:0,mediaPlayCalls:0};
      Object.defineProperty(globalThis,'__guidanceQA',{value:q});
+     if(route==='/uz/loyiha-portfeli/balka/'){
+      q.beamWrites=0;
+      for(const method of ['setItem','removeItem','clear'])Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){q.beamWrites++;throw new DOMException('QA beam storage write blocked','NotAllowedError');}});
+     }
      if(route==='/uz/ielts/vosita/reja/'){
       q.plannerWrites=0;
       for(const method of ['setItem','removeItem','clear']){
@@ -1819,6 +1921,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     if(route===COUNTRY_COMPARE){report.countryWrites=counts.countryWrites;assert.equal(report.blockedExternal+report.countryWrites,0,'unexpected country comparison external or storage attempt');}
     if(route===UNIVERSITY_MATCHER){report.matcherWrites=counts.matcherWrites;assert.equal(report.blockedExternal+report.matcherWrites,0,'unexpected university matcher external or storage attempt');}
     if(route===STATISTICS){report.statisticsWrites=counts.statisticsWrites;assert.equal(report.blockedExternal+report.statisticsWrites,0,'unexpected statistics external or storage attempt');}
+    if(route===BEAM_LAB){report.beamWrites=counts.beamWrites;assert.equal(report.blockedExternal+report.beamWrites,0,'unexpected beam external or storage attempt');}
     assert.equal(report.blockedMutation+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
    })(),LIMIT);
    report.passed=true;
