@@ -8,6 +8,7 @@ export interface ExamQuestion {
   options: readonly string[];
   correct: number;
   explanation: string;
+  source?: { family: string; pages: string; scope: 'syllabus-overlap' | 'supplementary-extension' };
 }
 export interface ExamUnit {
   id: string;
