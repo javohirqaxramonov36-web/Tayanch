@@ -3,6 +3,7 @@ import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
 import AdmHero from '../../../../../components/topAdmission/AdmHero.astro';
 import ExamQuiz from '../../../../../components/topAdmission/ExamQuiz.astro';
 import { EXAM_PREP, examPrepPath, type ExamPrep } from '../../../../../data/topAdmission/imtihonlar';
+import { KFUPM_PDF_BASE, KFUPM_PDF_PRACTICES } from '../../../../../data/topAdmission/kfupmPdfPractice';
 import { yol } from '../../../../../lib/yol';
 import '../../../../../styles/adm.css';
 import '../../../../../styles/exam-prep.css';
@@ -13,29 +14,13 @@ export function getStaticPaths() {
 interface Props { exam: ExamPrep; }
 const { exam } = Astro.props;
 const course = examPrepPath(exam.id);
-const prepPdfBase = 'https://pyp.kfupm.edu.sa/docs/mathlibraries/secwise/';
-const prepPdfs: Readonly<Record<string, readonly string[]>> = {
-  '01-real-numbers': ['p-2-.pdf'],
-  '02-integer-exponents': ['p-3-.pdf'],
-  '03-polynomials': ['p-5.pdf'],
-  '04-factoring': ['p-6.pdf'],
-  '05-rational-expressions': ['p-7-.pdf'],
-  '06-radicals': ['p-4.pdf'],
-  '07-linear-equations': ['p-8.pdf'],
-  '08-quadratic-equations': ['1.4.pdf'],
-  '09-complex-numbers': ['1.5.pdf'],
-  '10-general-equations': ['1.6.pdf'],
-  '11-inequalities': ['1.7.pdf'],
-  '12-absolute-value': ['1.8.pdf'],
-  '13-coordinates-circles': ['1.1-.pdf', '1.2-.pdf'],
-  '14-lines': ['1.3.pdf'],
-  '15-functions': ['2.1.pdf', '2.2-2.3.pdf'],
-};
+const pdfQuestionCount = KFUPM_PDF_PRACTICES.reduce((total, practice) => total + practice.questions.length, 0);
 ---
 <BolimQobiq title={`${exam.title} · Exam Prep`} description={exam.description} til="en" turi="qollanma" bolim="top-admission" holat="chop-etilgan" yol={['Exam Prep']} ota={yol('/uz/top-admission/imtihonlar/')}>
   <div class="ichki ep-page" lang="en">
     <AdmHero id="exam-course-h" yorliq="Exam Prep · Official syllabus checked" sarlavha={exam.title} katta={false}>
       <p>{exam.description}</p>
+      {exam.id === 'kfupm-math' && <p class="ep-muted"><strong>{KFUPM_PDF_PRACTICES.length} interactive PDF-based sets · {pdfQuestionCount} original exercises</strong> · Practise on this page.</p>}
       <a slot="tugmalar" class="t-tugma adm-tugma--urgu" href={yol(course + 'mock/')}>Try the mixed mock</a>
     </AdmHero>
     <section class="adm-karta ep-card" aria-labelledby="exam-sources-h">
@@ -44,7 +29,7 @@ const prepPdfs: Readonly<Record<string, readonly string[]>> = {
       <p>{exam.officialNote}</p>
       <p>All examples and practice questions below are independently authored by Tayanch. They are not official examination questions or a prediction of admission results.</p>
       <h3>Supplementary official KFUPM resources</h3>
-      <p>The following materials are from KFUPM's MATH 001 preparatory-year course, not SAT Track admissions past papers. Use only the topics that overlap with the official entrance syllabus. Tayanch links to the publisher's resources rather than reproducing their questions.</p>
+      <p>Practise directly in Tayanch: all {KFUPM_PDF_PRACTICES.length} MATH 001 topicwise PDFs were analysed for their problem families. The {pdfQuestionCount} new original interactive questions below cover those families; each gives an explanation and PDF page reference. The PDFs are preparatory-year course material, not SAT Track admissions past papers. Extra PYP topics are labelled separately; prioritise the published entrance syllabus.</p>
       <a class="ep-link" href="https://pyp.kfupm.edu.sa/pmp/resorces/old-exams/math" rel="noopener">KFUPM MATH 001 topicwise old course exams</a>
       <a class="ep-link" href="https://pyp.kfupm.edu.sa/docs/mathlibraries/files/c_Mistakes.pdf" rel="noopener">KFUPM Math Common Mistakes (PDF)</a>
       <a class="ep-link" href={yol('/uz/top-admission/grantlar/' + exam.grantSlug + '/')}>View the scholarship and application guide</a>
@@ -61,8 +46,15 @@ const prepPdfs: Readonly<Record<string, readonly string[]>> = {
         <p>{unit.lesson}</p>
         <div><strong>Worked example</strong><p>{unit.worked.prompt}</p><details><summary>Show worked solution</summary><p>{unit.worked.solution}</p></details></div>
         <div><strong>Try it yourself</strong><p>{unit.practice.prompt}</p><details><summary>Show practice solution</summary><p>{unit.practice.solution}</p></details></div>
-        {exam.id === 'kfupm-math' && (prepPdfs[unit.id] ?? []).map((file, i) => <a class="ep-link" href={prepPdfBase + file} rel="noopener">KFUPM preparatory-course practice PDF{(prepPdfs[unit.id]?.length ?? 0) > 1 ? ` ${i + 1}` : ''}</a>)}
         <ExamQuiz id={`topic-${unit.id}`} title="Topic check" questions={exam.topicQuestions.filter(q => q.topic === unit.id)} compact />
+        {exam.id === 'kfupm-math' && KFUPM_PDF_PRACTICES.filter(practice => practice.topic === unit.id).map((practice, i) => <div class="ep-pdf-block">
+          <details data-pdf-practice={practice.file}>
+            <summary>{practice.title} · Interactive practice ({practice.questions.length} questions)</summary>
+            <p>Answer the original Tayanch questions for each problem family in this PDF. Check your results and review the explanations without leaving Tayanch.</p>
+            <ExamQuiz id={`pdf-${unit.id}-${i}`} title={`${practice.title} practice`} questions={practice.questions} compact actionLabel="Check practice answers" />
+          </details>
+          <a class="ep-link" href={KFUPM_PDF_BASE + practice.file} rel="noopener">Optional source PDF: {practice.title}</a>
+        </div>)}
       </article>)}
     </section>)}
     <section class="adm-karta ep-card" aria-labelledby="next-mock-h">
