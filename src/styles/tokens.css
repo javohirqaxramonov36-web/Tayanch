@@ -745,6 +745,19 @@
 :root{ --google-fon:#ffffff; --google-chiziq:#747775; --google-matn:#1f1f1f; --google-hover:rgba(31, 31, 31, 0.08); }
 :root[data-mavzu='qorongi']{ --google-fon:#131314; --google-chiziq:#8e918f; --google-matn:#e3e3e3; --google-hover:rgba(227, 227, 227, 0.08); }
 
+/* Tayanch logotipi: qalqon va akademik shapka. */
+:root {
+  --tayanch-logo-asos: #1b3b87;
+  --tayanch-logo-shapka: #65a1f8;
+  --tayanch-logo-izoh: #386dd9;
+}
+
+:root[data-mavzu='qorongi'] {
+  --tayanch-logo-asos: #fff;
+  --tayanch-logo-shapka: #668ce8;
+  --tayanch-logo-izoh: #a4c3fa;
+}
+
 /* Homepage/header brief, 2026-11-21. Existing semantic surfaces follow both themes. */
 :root {
   --header-height: 76px;
