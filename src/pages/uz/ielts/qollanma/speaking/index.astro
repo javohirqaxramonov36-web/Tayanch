@@ -126,6 +126,18 @@ const tuzoqlar = [
           <ul class="turlar">
             {mezonlar.map(([n, t]) => <li><span class="t-nom" lang="en">{n}</span><span class="t-matn">{t}</span></li>)}
           </ul>
+          <div class="kul" id="speaking-paraphrase-example">
+            <p class="ustki-yorliq">Original Tayanch vocabulary example · text-only · not scored</p>
+            <h3>Keep the meaning when a word does not come to mind</h3>
+            <p lang="en">Imagine you are asked what you take on a long journey. You want to mention a flask but cannot remember the word. How could you describe its purpose instead of stopping your answer?</p>
+            <details class="speaking-paraphrase">
+              <summary>Reveal one way to paraphrase it</summary>
+              <p lang="en"><b>One possible answer:</b> I take a bottle that keeps drinks hot for hours, so I can have warm tea during the journey.</p>
+              <p class="ikkinchi-m">The description communicates the intended object by explaining what it is and what it does. The reason also continues the answer naturally. There is no need to search for an impressive synonym or force a memorised phrase.</p>
+              <p class="ikkinchi-m">Try the same skill with another familiar object: describe its purpose or appearance accurately, then continue your own idea. This is a text-based planning aid, not a speaking recording or a score prediction.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://www.ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking" rel="noopener">official IELTS Speaking assessment criteria</a> (Lexical resource).</p>
+          </div>
         </section>
 
         <section id="part2" aria-labelledby="part2-h">
@@ -256,6 +268,7 @@ const tuzoqlar = [
   .part1-contrast > dl { margin-block: var(--space-3); display: grid; gap: var(--space-2); overflow-wrap: anywhere; }
   .part1-contrast > dl > dt { font-weight: var(--font-weight-bold); }
   .part1-contrast > dl > dd { margin: 0 0 var(--space-3); }
+  .speaking-paraphrase > summary,
   .part1-contrast > summary,
   .part2-notes > summary,
   .part3-namuna > summary { min-height: 44px; cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); padding-block: var(--space-3); }

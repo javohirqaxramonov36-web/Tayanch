@@ -18,7 +18,8 @@ const radios=[...document.querySelectorAll('input[name=beam-guess]')];
 let state={...defaults},invalid=new Set();
 const keys=Object.keys(limits);
 function setText(id,t){el(id).textContent=t;}
-function clearPrediction(){radios.forEach(r=>{r.checked=false});el('result').hidden=true;el('check').disabled=true;el('feedback').className=el('feedback').className.replace(/\s+(ok|warn)\b/g,'');setText('feedback','Avval taxmin qiling, keyin natijani tekshiring.');}
+function clearFeedback(message){el('result').hidden=true;el('feedback').className=el('feedback').className.replace(/\s+(ok|warn)\b/g,'');setText('feedback',message);}
+function clearPrediction(){radios.forEach(r=>{r.checked=false});el('check').disabled=true;clearFeedback('Avval taxmin qiling, keyin natijani tekshiring.');}
 function draw(){
  const r=solveBeam(state);if(!r)return;
  const x=45+270*state.position/100;
@@ -39,7 +40,7 @@ function update(key,source){
  invalid.delete(key);source.removeAttribute('aria-invalid');source.removeAttribute('aria-describedby');other.value=String(v);other.removeAttribute('aria-invalid');other.removeAttribute('aria-describedby');state[key]=v;draw();updateValidity();
 }
 for(const k of keys)for(const id of [k,k+'-number'])el(id).addEventListener('input',e=>update(k,e.currentTarget));
-radios.forEach(r=>r.addEventListener('change',updateValidity));
+radios.forEach(r=>r.addEventListener('change',()=>{if(!el('result').hidden)clearFeedback('Yangi taxminni tekshiring.');updateValidity();}));
 el('reset').addEventListener('click',()=>{state={...defaults};invalid.clear();for(const k of keys)for(const id of [k,k+'-number']){el(id).value=String(state[k]);el(id).removeAttribute('aria-invalid');el(id).removeAttribute('aria-describedby');}clearPrediction();draw();updateValidity();});
 el('check').addEventListener('click',()=>{if(invalid.size)return;const checked=radios.find(r=>r.checked);if(!checked)return;const v=compareGuess(state,checked.value);if(!v)return;const r=v.solution;const msg=(v.correct?'To‘g‘ri! ':'Bu safar mos kelmadi. ')+describe(r);el('feedback').className=el('feedback').className.replace(/\s+(ok|warn)\b/g,'')+' '+(v.correct?'ok':'warn');setText('feedback',msg);
  setText('ra',fmt(r.RA)+' kN');setText('rb',fmt(r.RB)+' kN');setText('fbd-A',fmt(r.RA)+' kN');setText('fbd-B',fmt(r.RB)+' kN');setText('fbd-desc','Pastga P '+fmt(r.P)+' kN. Yuqoriga R A '+fmt(r.RA)+' kN va R B '+fmt(r.RB)+' kN. A dan yuk masofasi '+fmt(r.x)+' m.');
