@@ -69,6 +69,27 @@ const tuzoqlar = [
           <ul class="turlar">
             {turlar.map(([n, t]) => <li><span class="t-nom">{n}</span><span class="t-matn">{t}</span></li>)}
           </ul>
+          <aside class="kul" aria-labelledby="matching-features-h">
+            <p class="ustki-yorliq">Original Tayanch reading example · not scored</p>
+            <h3 id="matching-features-h">Matching features: can you use a letter twice?</h3>
+            <p lang="en"><b>A — North team:</b> They measured noise levels beside a road and interviewed residents about their experience.</p>
+            <p lang="en"><b>B — East team:</b> They photographed empty plots of land for an archive.</p>
+            <p lang="en"><b>C — South team:</b> They counted people using a walking path before and after it was widened.</p>
+            <p class="ikkinchi-m">Match each statement to A, B or C. For this example, you may use any letter more than once.</p>
+            <ol lang="en">
+              <li>Gathered people's opinions directly.</li>
+              <li>Measured how loud an area was.</li>
+              <li>Recorded the number of pedestrians.</li>
+            </ol>
+            <details class="matching-features">
+              <summary>Reveal the three matches</summary>
+              <p><b>1. A:</b> the North team interviewed residents.</p>
+              <p><b>2. A:</b> the same team measured noise levels. There is no need to choose B just because A was already used.</p>
+              <p><b>3. C:</b> the South team counted people using the path. B is unused in these statements.</p>
+              <p class="ikkinchi-m">Check the exact instructions before matching features. Some options may be unused, and reuse is allowed when the instructions say so. Matching headings has a different rule: do not reuse a heading. Follow the evidence instead of trying to use every option exactly once.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading/" rel="noopener">official IELTS Reading question types</a> (Matching features and Matching headings).</p>
+          </aside>
         </section>
 
         <section id="skim" aria-labelledby="skim-h">
@@ -322,6 +343,8 @@ const tuzoqlar = [
   .kul h3 { font-size: var(--text-h3-size); font-weight: var(--font-weight-extrabold); }
   .kul p { line-height: 1.6; }
   aside[aria-labelledby="completion-contrast-h"] > ol { list-style: upper-alpha; padding-inline-start: var(--space-6); margin: 0; overflow-wrap: anywhere; }
+  aside[aria-labelledby="matching-features-h"] > ol { list-style: decimal; padding-inline-start: var(--space-6); margin: 0; overflow-wrap: anywhere; }
+  .matching-features > summary,
   .completion-contrast > summary,
   .skim-namuna > summary { min-height: var(--size-touch-min); padding-block: var(--space-3); cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); }
   .skim-namuna > p { margin-block: var(--space-2); }

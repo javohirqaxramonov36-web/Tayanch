@@ -18,9 +18,10 @@ const COUNTRY_COMPARE='/uz/top-admission/davlatlar/';
 const UNIVERSITY_MATCHER='/uz/top-admission/universitetlar/';
 const STATISTICS='/uz/sat/qollanma/math/statistika/';
 const BEAM_LAB='/uz/loyiha-portfeli/balka/';
+const GRAPH_LAB='/uz/sat/qollanma/math/grafik/';
 const AU_SLUG='american-university-emerging-global-leader-scholarship';
 const AU_DETAIL=AU_CATALOG+AU_SLUG+'/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER,STATISTICS,BEAM_LAB]);
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER,STATISTICS,BEAM_LAB,GRAPH_LAB]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -621,6 +622,46 @@ async function reading(page){
   for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
   assert.equal(await details.evaluate(el=>el.open),false);
  }
+ {
+  const example=page.locator('#turlar > aside[aria-labelledby="matching-features-h"]');
+  assert.equal(await example.count(),1);
+  const label=example.locator(':scope > p.ustki-yorliq');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch reading example · not scored');
+  assert.equal(await label.innerText(),'ORIGINAL TAYANCH READING EXAMPLE · NOT SCORED');
+  assert.equal(await example.locator(':scope > h3').innerText(),'Matching features: can you use a letter twice?');
+  const options=example.locator(':scope > p[lang="en"]');
+  assert.equal(await options.count(),3);
+  assert.deepEqual(await options.allTextContents(),['A — North team: They measured noise levels beside a road and interviewed residents about their experience.','B — East team: They photographed empty plots of land for an archive.','C — South team: They counted people using a walking path before and after it was widened.']);
+  for(const option of await options.all())assert.equal(await option.isVisible(),true);
+  assert.equal(await example.locator(':scope > p.ikkinchi-m').innerText(),'Match each statement to A, B or C. For this example, you may use any letter more than once.');
+  const list=example.locator(':scope > ol');
+  assert.equal(await list.count(),1);assert.equal(await list.isVisible(),true);
+  assert.equal(await list.evaluate(el=>getComputedStyle(el).listStyleType),'decimal');
+  const statements=list.locator(':scope > li');
+  assert.deepEqual(await statements.allTextContents(),["Gathered people's opinions directly.",'Measured how loud an area was.','Recorded the number of pedestrians.']);
+  for(const statement of await statements.all())assert.equal(await statement.isVisible(),true);
+  const match=example.locator(':scope > details.matching-features'),trigger=await nativeSummary(match,'Reveal the three matches');
+  assert(await trigger.evaluate(el=>el.getBoundingClientRect().height>=44),'matching features summary touch target');
+  const answers=match.locator(':scope > p');
+  assert.equal(await answers.count(),4);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  const official=example.locator('a[href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading/"]');
+  assert.equal(await official.count(),1);assert.equal(await official.isVisible(),true);
+  assert.equal(await official.innerText(),'official IELTS Reading question types');
+  const earlier=[details,page.locator('#skim > aside[aria-labelledby="completion-contrast-h"] > details.completion-contrast'),page.locator('#tfng > div.kul > details.ynng-namuna'),page.locator('details.mundarija-tel')];
+  for(const prior of earlier){assert.equal(await prior.count(),1);assert.equal(await prior.evaluate(el=>el.open),false);}
+  await toggle(match,trigger,'Enter',true);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+  assert.equal(await answers.nth(0).innerText(),'1. A: the North team interviewed residents.');
+  assert.equal(await answers.nth(1).innerText(),'2. A: the same team measured noise levels. There is no need to choose B just because A was already used.');
+  assert.equal(await answers.nth(2).innerText(),'3. C: the South team counted people using the path. B is unused in these statements.');
+  assert.equal(await answers.nth(3).innerText(),'Check the exact instructions before matching features. Some options may be unused, and reuse is allowed when the instructions say so. Matching headings has a different rule: do not reuse a heading. Follow the evidence instead of trying to use every option exactly once.');
+  await noOverflow(page);
+  await toggle(match,trigger,'Space',false);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
+ }
 }
 async function marginError(page){
  const section=page.locator('section[aria-labelledby="margin-error-h"]');
@@ -840,7 +881,7 @@ async function quadraticForms(page){
  assert.equal(await rows.count(),3);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.quadratic-forms)');
- assert.equal(await earlier.count(),10,'other Math examples preserved');
+ assert.equal(await earlier.count(),11,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
  const khan=section.locator('a[href="https://www.youtube.com/watch?v=eRbgHCaWQQE"]');
@@ -895,6 +936,37 @@ async function modelPrediction(page){
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  for(const old of [prior,probabilityDetails])assert.equal(await old.evaluate(el=>el.open),false);
 }
+async function rationalDomain(page){
+ const section=page.locator('section[aria-labelledby="rational-domain-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Rational expressions: simplify without losing the restriction');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.equal(await section.locator(':scope > p').nth(1).innerText(),'Consider the expression (x² + 2x − 35) / (x − 5).');
+ assert.equal(await section.locator(':scope > p').nth(2).innerText(),'Think: How can you simplify it for permitted values of x? Which value must still be excluded?');
+ const details=section.locator(':scope > details.rational-domain'),summary=await nativeSummary(details,'Show the simplified expression and its restriction');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'rational expression summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ const earlier=page.locator('section.keyingi > details.data-claims:not(.rational-domain)');
+ assert.equal(await earlier.count(),11,'other Math examples preserved');
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
+ const ka=section.locator('a[href="https://www.khanacademy.org/math/algebra-home/alg-rational-expr-eq-func/alg-simplify-rational-expressions/a/reducing-rational-expressions-to-lowest-terms"]');
+ assert.equal(await cb.count(),1);assert.equal(await cb.isVisible(),true);assert.equal(await cb.innerText(),'Official SAT Advanced Math topics (College Board)');
+ assert.equal(await ka.count(),1);assert.equal(await ka.isVisible(),true);assert.equal(await ka.innerText(),'Khan Academy rational expression guide');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ assert.equal(await rows.nth(0).innerText(),'Restriction: the original denominator is zero at x = 5. Division by zero is undefined, so x must not equal 5.');
+ assert.equal(await rows.nth(1).innerText(),'Factor: x² + 2x − 35 = (x + 7)(x − 5). For x not equal to 5, cancel the common nonzero factor x − 5 to obtain x + 7.');
+ assert.equal(await rows.nth(2).innerText(),'Check: at x = 3 the original expression gives (9 + 6 − 35) / (−2) = 10, and x + 7 gives 10. At x = 5, x + 7 gives 12, but the original fraction is undefined. Keep the restriction.');
+ assert.equal(await details.locator(':scope > p').innerText(),'If you graph the two expressions, they agree at every permitted input. The original has a missing point at (5, 12), so a graph alone may conceal the restriction. Cancel factors, not individual terms.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+}
 async function probability(page){
  await marginError(page);
  await growthModels(page);
@@ -904,6 +976,7 @@ async function probability(page){
  await systemModel(page);
  await quadraticForms(page);
  await modelPrediction(page);
+ await rationalDomain(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
@@ -1361,6 +1434,53 @@ async function beamGuess(page){
  await reset.press('Enter');await focus(reset);await neutral(initial);
  assert.equal(await check.isEnabled(),false);assert.equal(await page.locator('input[name="beam-guess"]:checked').count(),0);
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.beamWrites),0);
+ await noOverflow(page);
+}
+async function graphCoefficient(page){
+ await page.evaluate(()=>{
+  const q=globalThis.__guidanceQA;q.graphWrites=0;
+  for(const method of ['setItem','removeItem','clear'])Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){q.graphWrites++;throw new DOMException('QA graph storage write blocked','NotAllowedError');}});
+ });
+ const mode=page.locator('button[data-rejim="parabola"]'),tab=page.locator('#tab-sinab');
+ await mode.press('Enter');
+ assert.equal(await mode.getAttribute('aria-pressed'),'true');
+ await tab.press('Enter');
+ assert.equal(await tab.getAttribute('aria-selected'),'true');
+ const a=page.getByRole('slider',{name:'a',exact:true}),ph=page.locator('#g-ph'),pk=page.locator('#g-pk');
+ assert.equal(await a.count(),1);assert.equal(await a.getAttribute('id'),'g-a');
+ const output=page.locator('output[for="g-a"]');
+ const check=async value=>{
+  assert.equal(await a.evaluate(n=>Number(n.value)),value);
+  assert.equal(await output.innerText(),String(value).replace('-','−'));
+  assert.equal(await a.evaluate(n=>n===document.activeElement),true,'coefficient keyboard focus retained');
+  assert.equal(await page.locator('#formula-qiymat > div').last().locator('dd').textContent(),value>0?'upward':'downward');
+  assert.equal(await ph.evaluate(n=>n.value),'2');
+  assert.equal(await pk.evaluate(n=>n.value),'-3');
+  const d=await page.locator('#g-egri1').getAttribute('d');
+  assert(d&&d.startsWith('M')&&!/NaN|Infinity|undefined/.test(d),'finite graph path');
+ };
+ const press=async(key,value)=>{await a.press(key);await check(value);};
+ await a.focus();await check(1);
+ await press('ArrowLeft',0.5);await press('ArrowLeft',-0.5);
+ await press('ArrowLeft',-1);await press('ArrowRight',-0.5);
+ await press('ArrowRight',0.5);await press('ArrowDown',-0.5);
+ await press('ArrowUp',0.5);
+ for(const flag of ['altKey','ctrlKey','metaKey','shiftKey','isComposing']){
+  const uncanceled=await a.evaluate((n,flag)=>n.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true,[flag]:true})),flag);
+  assert.equal(uncanceled,true,'modified/composition event must not be intercepted');
+  await check(0.5);
+ }
+ await press('Home',-3);await press('End',3);
+ const straight=page.locator('button[data-rejim="chiziq"]');
+ await straight.press('Enter');
+ assert.equal(await straight.getAttribute('aria-pressed'),'true');
+ const m=page.getByRole('slider',{name:'m',exact:true});
+ assert.equal(await m.count(),1);
+ await m.press('ArrowLeft');assert.equal(await m.evaluate(n=>n.value),'0.5');
+ await m.press('ArrowLeft');assert.equal(await m.evaluate(n=>n.value),'0');
+ assert.equal(await m.evaluate(n=>n===document.activeElement),true);
+ assert.equal(await page.locator('output[for="g-m"]').innerText(),'0');
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.graphWrites),0);
  await noOverflow(page);
 }
 async function bluebook(page){
@@ -1846,6 +1966,7 @@ async function visit(page,base,route){
  else if(route===UNIVERSITY_MATCHER)await universityBudget(page);
  else if(route===STATISTICS)await statisticsAnimation(page);
  else if(route===BEAM_LAB)await beamGuess(page);
+ else if(route===GRAPH_LAB)await graphCoefficient(page);
  else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);await speakingParaphrase(page);}
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
@@ -1868,6 +1989,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
   if(route===UNIVERSITY_MATCHER)Object.assign(report,{blockedExternal:0,matcherWrites:0});
   if(route===STATISTICS)Object.assign(report,{blockedExternal:0,statisticsWrites:0});
   if(route===BEAM_LAB)Object.assign(report,{blockedExternal:0,beamWrites:0});
+  if(route===GRAPH_LAB)Object.assign(report,{blockedExternal:0,graphWrites:0});
   try{
    await bounded((async()=>{
     const c=await browser.newContext({viewport:{width,height:900},permissions:[],serviceWorkers:'block'});
@@ -1875,7 +1997,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     await c.route('**/*',async r=>{
      const req=r.request();if(!['GET','HEAD'].includes(req.method())){report.blockedMutation++;return r.abort();}
      if(req.resourceType()==='media'){report.blockedMedia++;return r.abort();}
-     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER||route===STATISTICS||route===BEAM_LAB)report.blockedExternal++;return r.abort();}
+     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER||route===STATISTICS||route===BEAM_LAB||route===GRAPH_LAB)report.blockedExternal++;return r.abort();}
      return r.continue();
     });
     assert.equal(typeof c.routeWebSocket,'function');
@@ -1922,6 +2044,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     if(route===UNIVERSITY_MATCHER){report.matcherWrites=counts.matcherWrites;assert.equal(report.blockedExternal+report.matcherWrites,0,'unexpected university matcher external or storage attempt');}
     if(route===STATISTICS){report.statisticsWrites=counts.statisticsWrites;assert.equal(report.blockedExternal+report.statisticsWrites,0,'unexpected statistics external or storage attempt');}
     if(route===BEAM_LAB){report.beamWrites=counts.beamWrites;assert.equal(report.blockedExternal+report.beamWrites,0,'unexpected beam external or storage attempt');}
+    if(route===GRAPH_LAB){report.graphWrites=counts.graphWrites;assert.equal(report.blockedExternal+report.graphWrites,0,'unexpected graph external or storage attempt');}
     assert.equal(report.blockedMutation+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
    })(),LIMIT);
    report.passed=true;
