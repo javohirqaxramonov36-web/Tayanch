@@ -13,11 +13,11 @@ import logo from '../assets/tayanch-logo.svg?raw';
     max-inline-size: 100%;
   }
 
-  :global(:root[data-mavzu='qorongi']) .tayanch-logo {
+  :global(:root:is([lang='en'], [data-mavzu='qorongi'])) .tayanch-logo {
     --tayanch-logo-domen: inline;
   }
 
-  :global(:root[data-mavzu='qorongi']) .tayanch-logo :global(.tayanch-logo-markaz) {
+  :global(:root:is([lang='en'], [data-mavzu='qorongi'])) .tayanch-logo :global(.tayanch-logo-markaz) {
     display: none;
   }
 
