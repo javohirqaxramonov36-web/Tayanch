@@ -305,13 +305,18 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
   // --- Mavzu ---
   const mavzuTugma = document.getElementById('mavzu-tugma') as HTMLButtonElement;
   const desktop = matchMedia('(min-width: 768px)');
-  const kengHeader = matchMedia('(min-width: 1024px)');
   const mavzuJoyla = () => {
-    const joy = kengHeader.matches ? document.querySelector('[data-header-amallar]') : document.querySelector('.yon-past');
-    joy?.prepend(mavzuTugma);
+    const joy = desktop.matches ? document.querySelector('[data-header-amallar]') : document.querySelector('.yon-past');
+    if (!joy || joy.firstElementChild === mavzuTugma) return;
+    const fokus = document.activeElement === mavzuTugma;
+    joy.prepend(mavzuTugma);
+    if (!fokus) return;
+    const panel = joy.closest('details');
+    if (panel && !panel.open) panel.querySelector('summary')?.focus({ preventScroll: true });
+    else mavzuTugma.focus({ preventScroll: true });
   };
   mavzuJoyla();
-  kengHeader.addEventListener('change', mavzuJoyla);
+  desktop.addEventListener('change', mavzuJoyla);
   const tizimQorongi = window.matchMedia('(prefers-color-scheme: dark)');
   const mavzuQoy = (m: 'yorug' | 'qorongi') => {
     d.setAttribute('data-mavzu', m);
@@ -653,8 +658,6 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
   @media (width < 1024px) {
     .ustki-qator { padding-inline: var(--space-4); gap: var(--space-2); }
     .ustki-qator > .logo { width: calc(var(--space-10) * 2); }
-    .mavzu-tugma { display: none; }
-    .yon-past .mavzu-tugma { display: flex; }
   }
   @media (768px <= width < 1440px) {
     .ustki-qator { flex-wrap: wrap; row-gap: 0; reading-flow: flex-visual; }
@@ -667,6 +670,8 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
     .ustki-qator > .logo { margin-right: auto; width: var(--header-logo-mobile); }
     .desktop-nav { display: none; }
     .yon-orami > summary { display: inline-flex; }
+    .mavzu-tugma:not(:focus) { display: none; }
+    .yon-past .mavzu-tugma { display: flex; }
     .ustki-qator { flex-wrap: wrap; row-gap: 0; }
     .yon { overflow-y: auto; width: min(var(--header-menu-width), calc(100% - var(--space-4))); }
     .yon-nav { flex: none; overflow: visible; border-top: var(--border-width-1) solid var(--color-border); }
