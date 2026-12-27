@@ -785,6 +785,43 @@ async function quadraticForms(page){
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
+async function modelPrediction(page){
+ const section=page.locator('section[aria-labelledby="data-model-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Models and data: compare a prediction with an observation');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.match(await section.locator(':scope > p').nth(1).innerText(),/y = 3x \+ 2, where x is shift length in hours and y is the predicted number of repairs\./);
+ const table=section.locator(':scope > table.probability-table');
+ assert.equal(await table.count(),1);assert.equal(await table.isVisible(),true);
+ assert.equal(await table.locator(':scope > caption').innerText(),'Fictional shift records');
+ assert.deepEqual(await table.locator(':scope > thead > tr > th[scope="col"]').allTextContents(),['Hours (x)','Observed repairs']);
+ assert.deepEqual(await table.locator(':scope > tbody > tr > th[scope="row"]').allTextContents(),['2','4','6']);
+ const data=table.locator(':scope > tbody > tr > td');
+ assert.deepEqual(await data.allTextContents(),['9','11','20']);
+ const tree=await table.ariaSnapshot();
+ assert(tree.includes('table "Fictional shift records"'),'accessible data caption');
+ assert(tree.includes('columnheader "Observed repairs"')&&tree.includes('rowheader "4"'),'accessible row and column headers');
+ const prior=page.locator('section[aria-labelledby="quadratic-forms-h"] > details.quadratic-forms');
+ const probabilityDetails=page.locator('section[aria-labelledby="conditional-probability-h"] > details.conditional-probability');
+ for(const old of [prior,probabilityDetails]){assert.equal(await old.count(),1);assert.equal(await old.evaluate(el=>el.open),false);}
+ const details=section.locator(':scope > details.data-model'),summary=await nativeSummary(details,'Show predictions and compare with observations');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'model summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const source=section.locator(':scope > p.kichik > a[href="https://satsuite.collegeboard.org/practice/student-question-bank/math"]');
+ assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);assert.equal(await source.innerText(),'Official Math skills: models and scatterplots (College Board)');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await rows.nth(0).innerText(),'Prediction: at x = 4, the model gives 3 × 4 + 2 = 14 repairs. The prediction is not the observed value of 11.');
+ assert.equal(await rows.nth(1).innerText(),'Difference: observed − predicted = 11 − 14 = −3 repairs. The workshop completed 3 fewer repairs than predicted for that shift.');
+ assert.equal(await rows.nth(2).innerText(),'Rate: the model predicts 3 additional repairs for each additional hour. It does not say every actual shift follows that rate.');
+ assert.equal(await details.locator(':scope > p').innerText(),'On a scatterplot of these records, the point for the 4-hour shift would be (4, 11), below the model line at (4, 14). A model is an estimate, not a guarantee; predictions outside the observed range of 2–6 hours need particular caution.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ for(const old of [prior,probabilityDetails])assert.equal(await old.evaluate(el=>el.open),false);
+}
 async function probability(page){
  await marginError(page);
  await growthModels(page);
@@ -793,6 +830,7 @@ async function probability(page){
  await reversePercent(page);
  await systemModel(page);
  await quadraticForms(page);
+ await modelPrediction(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
@@ -1521,6 +1559,49 @@ async function listeningCompletion(page,base){
   await toggle(details,summary,'Space',false);
   for(const row of [...await rows.all(),explanation])assert.equal(await row.isVisible(),false);
   for(const prior of [outer,nested,page.locator('details.mundarija-tel')])assert.equal(await prior.evaluate(el=>el.open),false);
+ }
+ {
+  const example=section.locator(':scope > aside[aria-labelledby="map-orientation-h"]');
+  assert.equal(await example.count(),1);
+  const label=example.locator(':scope > p.ustki-yorliq');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch map example · text-only · not scored');
+  assert.equal(await label.innerText(),'ORIGINAL TAYANCH MAP EXAMPLE · TEXT-ONLY · NOT SCORED');
+  assert.equal(await example.locator(':scope > h3').innerText(),'Find the starting point before following directions');
+  assert.equal(await example.locator(':scope > p.ikkinchi-m').innerText(),'This fictional courtyard is a reading aid for map language, not a recording or official IELTS question. The entrance is at the south end of a straight path running between the west and east columns.');
+  const table=example.locator(':scope > table.map-orientation-table');
+  assert.equal(await table.count(),1);assert.equal(await table.isVisible(),true);
+  assert.equal(await table.locator(':scope > caption').innerText(),'Courtyard plan (north is at the top)');
+  const columns=table.locator('thead > tr > th');
+  assert.deepEqual(await columns.allTextContents(),['Position','West','East']);
+  for(const head of await columns.all())assert.equal(await head.getAttribute('scope'),'col');
+  const rows=table.locator('tbody > tr');
+  assert.equal(await rows.count(),2);
+  assert.deepEqual(await rows.nth(0).locator('th,td').allTextContents(),['Far end (north)','B','C']);
+  assert.deepEqual(await rows.nth(1).locator('th,td').allTextContents(),['Near entrance (south)','Information desk','A']);
+  for(const row of await rows.all())assert.equal(await row.locator(':scope > th').getAttribute('scope'),'row');
+  const prompts=example.locator(':scope > p');
+  assert.equal(await prompts.nth(2).innerText(),'Read the directions: "Start at the entrance, facing north. Walk straight along the path, past the information desk, to the far end. The workshop is on your left. The café is directly opposite the workshop."');
+  assert.equal(await prompts.nth(3).innerText(),'Think: Which letters mark the workshop and café?');
+  const details=example.locator(':scope > details.map-orientation'),trigger=await nativeSummary(details,'Reveal both locations');
+  assert(await trigger.evaluate(el=>el.getBoundingClientRect().height>=44),'map orientation summary touch target');
+  const answers=details.locator(':scope > p');
+  assert.equal(await answers.count(),3);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  const source=example.locator('a[href="https://ielts.org/news-and-insights/10-tips-for-answering-map-or-plan-questions-in-ielts-listening"]');
+  assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);
+  assert.equal(await source.innerText(),'official IELTS map and plan strategies');
+  const earlier=[outer,nested,page.locator('details.lecture-signpost'),page.locator('details.mundarija-tel')];
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
+  await toggle(details,trigger,'Enter',true);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+  assert.equal(await answers.nth(0).innerText(),'Workshop: B. Facing north, west is on your left. The phrase "past the information desk" and the far-end instruction place you in the north row, not the near entrance row.');
+  assert.equal(await answers.nth(1).innerText(),'Café: C. Opposite the workshop means across the path at the same far-end position. A is on the east side too, but it is opposite the information desk, not the workshop.');
+  assert.equal(await answers.nth(2).innerText(),'Before listening, locate the starting point and any landmarks or compass directions. As you follow the speaker, use the current direction of travel and nearby landmarks instead of relying on a single word such as "right".');
+  await noOverflow(page);
+  await toggle(details,trigger,'Space',false);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
  }
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.listeningWrites),0);
 }
