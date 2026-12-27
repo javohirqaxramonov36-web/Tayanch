@@ -1,0 +1,75 @@
+---
+import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
+import AdmHero from '../../../../../components/topAdmission/AdmHero.astro';
+import ExamQuiz from '../../../../../components/topAdmission/ExamQuiz.astro';
+import { EXAM_PREP, examPrepPath, type ExamPrep } from '../../../../../data/topAdmission/imtihonlar';
+import { yol } from '../../../../../lib/yol';
+import '../../../../../styles/adm.css';
+import '../../../../../styles/exam-prep.css';
+
+export function getStaticPaths() {
+  return EXAM_PREP.map(exam => ({ params: { slug: exam.id }, props: { exam } }));
+}
+interface Props { exam: ExamPrep; }
+const { exam } = Astro.props;
+const course = examPrepPath(exam.id);
+const prepPdfBase = 'https://pyp.kfupm.edu.sa/docs/mathlibraries/secwise/';
+const prepPdfs: Readonly<Record<string, readonly string[]>> = {
+  '01-real-numbers': ['p-2-.pdf'],
+  '02-integer-exponents': ['p-3-.pdf'],
+  '03-polynomials': ['p-5.pdf'],
+  '04-factoring': ['p-6.pdf'],
+  '05-rational-expressions': ['p-7-.pdf'],
+  '06-radicals': ['p-4.pdf'],
+  '07-linear-equations': ['p-8.pdf'],
+  '08-quadratic-equations': ['1.4.pdf'],
+  '09-complex-numbers': ['1.5.pdf'],
+  '10-general-equations': ['1.6.pdf'],
+  '11-inequalities': ['1.7.pdf'],
+  '12-absolute-value': ['1.8.pdf'],
+  '13-coordinates-circles': ['1.1-.pdf', '1.2-.pdf'],
+  '14-lines': ['1.3.pdf'],
+  '15-functions': ['2.1.pdf', '2.2-2.3.pdf'],
+};
+---
+<BolimQobiq title={`${exam.title} · Exam Prep`} description={exam.description} til="en" turi="qollanma" bolim="top-admission" holat="chop-etilgan" yol={['Exam Prep']} ota={yol('/uz/top-admission/imtihonlar/')}>
+  <div class="ichki ep-page" lang="en">
+    <AdmHero id="exam-course-h" yorliq="Exam Prep · Official syllabus checked" sarlavha={exam.title} katta={false}>
+      <p>{exam.description}</p>
+      <a slot="tugmalar" class="t-tugma adm-tugma--urgu" href={yol(course + 'mock/')}>Try the mixed mock</a>
+    </AdmHero>
+    <section class="adm-karta ep-card" aria-labelledby="exam-sources-h">
+      <h2 id="exam-sources-h" class="adm-h2">Official sources</h2>
+      {exam.sources.map(source => <div class="ep-source"><a class="ep-link" href={source.url} rel="noopener">{source.title}</a><span class="ep-muted">Checked {source.checked}</span></div>)}
+      <p>{exam.officialNote}</p>
+      <p>All examples and practice questions below are independently authored by Tayanch. They are not official examination questions or a prediction of admission results.</p>
+      <h3>Supplementary official KFUPM resources</h3>
+      <p>The following materials are from KFUPM's MATH 001 preparatory-year course, not SAT Track admissions past papers. Use only the topics that overlap with the official entrance syllabus. Tayanch links to the publisher's resources rather than reproducing their questions.</p>
+      <a class="ep-link" href="https://pyp.kfupm.edu.sa/pmp/resorces/old-exams/math" rel="noopener">KFUPM MATH 001 topicwise old course exams</a>
+      <a class="ep-link" href="https://pyp.kfupm.edu.sa/docs/mathlibraries/files/c_Mistakes.pdf" rel="noopener">KFUPM Math Common Mistakes (PDF)</a>
+      <a class="ep-link" href={yol('/uz/top-admission/grantlar/' + exam.grantSlug + '/')}>View the scholarship and application guide</a>
+    </section>
+    <nav class="adm-karta ep-card" aria-label="Course topics">
+      <h2 class="adm-h2">Topic groups</h2>
+      <div class="ep-nav">{exam.groups.map(group => <a class="ep-link" href={`#${group.id}`}>{group.title}</a>)}</div>
+    </nav>
+    {exam.groups.map(group => <section id={group.id} class="adm-karta ep-card ep-group" aria-labelledby={`${group.id}-h`}>
+      <h2 id={`${group.id}-h`} class="adm-h2">{group.title}</h2>
+      {group.units.map(unit => <article id={unit.id} class="ep-unit" aria-labelledby={`${unit.id}-h`}>
+        <h3 id={`${unit.id}-h`}>{unit.title}</h3>
+        <p class="ep-muted"><strong>Syllabus topics:</strong> {unit.topics}</p>
+        <p>{unit.lesson}</p>
+        <div><strong>Worked example</strong><p>{unit.worked.prompt}</p><details><summary>Show worked solution</summary><p>{unit.worked.solution}</p></details></div>
+        <div><strong>Try it yourself</strong><p>{unit.practice.prompt}</p><details><summary>Show practice solution</summary><p>{unit.practice.solution}</p></details></div>
+        {exam.id === 'kfupm-math' && (prepPdfs[unit.id] ?? []).map((file, i) => <a class="ep-link" href={prepPdfBase + file} rel="noopener">KFUPM preparatory-course practice PDF{(prepPdfs[unit.id]?.length ?? 0) > 1 ? ` ${i + 1}` : ''}</a>)}
+        <ExamQuiz id={`topic-${unit.id}`} title="Topic check" questions={exam.topicQuestions.filter(q => q.topic === unit.id)} compact />
+      </article>)}
+    </section>)}
+    <section class="adm-karta ep-card" aria-labelledby="next-mock-h">
+      <h2 id="next-mock-h" class="adm-h2">Ready to mix the topics?</h2>
+      <p>Try the independent, untimed mixed practice and review the answer explanations.</p>
+      <a class="t-tugma adm-tugma--urgu" href={yol(course + 'mock/')}>Open mixed mock</a>
+      <a class="ep-link" href={yol('/uz/top-admission/imtihonlar/')}>Back to Exam Prep</a>
+    </section>
+  </div>
+</BolimQobiq>

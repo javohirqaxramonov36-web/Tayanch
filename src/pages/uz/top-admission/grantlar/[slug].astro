@@ -22,6 +22,7 @@ import { type QabulSikli, type QabulOyna } from '../../../../lib/topAdmission/ar
 import { EHTIYOJ_IZOHI } from '../../../../lib/topAdmission/universitetMoslik';
 import { toshkentBugun } from '../../../../lib/muddat';
 import { yol } from '../../../../lib/yol';
+import { examForGrant, examPrepPath } from '../../../../data/topAdmission/imtihonlar';
 import GrantYonalishlar from '../../../../components/topAdmission/GrantYonalishlar.astro';
 import { routeNormalize } from '../../../../lib/topAdmission/grantYonalish';
 import GrantVaqt from '../../../../components/topAdmission/GrantVaqt.astro';
@@ -40,6 +41,7 @@ const { id } = Astro.props as { id: string };
 const kirish = await getEntry('grantlar', id);
 if (!kirish) throw new Error(`grantlar: '${id}' topilmadi`);
 const g = kirish.data;
+const examPrep = examForGrant(g.slug);
 const q = (g.qollanma ?? { kim_topshira_oladi: [], nimani_qoplaydi_batafsil: [], hujjatlar: [], bosqichlar: [], ariza_yoli: {turi:'muddatli',holat:'topilmadi'}, rasmiy_havolalar: [] }) as unknown as Qollanma;
 const requirements = q.kim_topshira_oladi.length ? q.kim_topshira_oladi : g.tadqiqot?.talablar?.holat === 'tasdiqlangan' ? [g.tadqiqot.talablar as FaktT] : [];
 const davlatId = typeof g.davlat === 'object' && g.davlat && 'id' in g.davlat ? String(g.davlat.id) : String(g.davlat);
@@ -163,6 +165,7 @@ const tracker = yol('/uz/top-admission/admission-tracker/');
     <ArizaQadam slug={g.slug} daraja={g.daraja as Daraja} today={bugun}
       deadline={deadline} universityDeadline={g.qabul_muddati as FaktT | undefined} fee={g.ariza_toifasi as FaktT | undefined} grant={g.qabul_holati as QabulSikli | undefined} university={g.universitet_qabuli as QabulSikli | undefined}
       watch={kuzatuv} requirements={requirements} documents={q.hujjatlar} routes={routes} source={g.rasmiy_havola} links={q.rasmiy_havolalar}/>
+    {examPrep && <p lang="en"><a class="gq-havola gq-havola-katta" href={yol(examPrepPath(examPrep.id))}>Exam Prep: {examPrep.title}</a></p>}
     {g.slug === 'turkiye-burslari' && <p><a class="gq-havola" href={yol('/uz/top-admission/turkiye-burslari/')}>Türkiye Bursları batafsil qoʻllanmasi</a></p>}
 
     <details class="gq-mund-telefon">
