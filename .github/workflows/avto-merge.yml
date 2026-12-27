@@ -1,5 +1,5 @@
 # Yorliqli PR'larni avtomatik merge qilib saytga joylaydi (docs/avto-sinxron.md).
-# PR'ga `avto-merge` yorlig'i qo'yilsa va u qoralama emas, main'ga, shu repodan, konfliktsiz, CI yashil bo'lsa:
+# PR'ga `avto-merge` yorlig'i qo'yilsa va u qoralama emas, main'ga, shu repodan, main'dan ortda qolmagan va CI yashil bo'lsa:
 # PR main bilan birlashgan holda repo tekshiruvi, test va build'dan o'tkaziladi, keyin merge qilinadi
 # va deploy.yml ishga tushiriladi. Bir ishga tushishda faqat bitta PR, deploy tugaguncha keyingisi kutadi
 # (loyiha qoidasi: bittadan, har biridan keyin deploy).
@@ -50,9 +50,10 @@ jobs:
           if [ "$holat" != "completed" ]; then echo "Deploy davom etmoqda: keyingi ishga tushishda."; exit 0; fi
           for n in $(gh pr list --label "$YORLIQ" --base main --state open --json number,isDraft,isCrossRepository \
                        --jq 'sort_by(.number) | .[] | select(.isDraft == false and .isCrossRepository == false) | .number'); do
-            pr=$(gh pr view "$n" --json mergeable,headRefOid,statusCheckRollup)
-            mergeable=$(jq -r .mergeable <<<"$pr")
-            if [ "$mergeable" != "MERGEABLE" ]; then echo "#$n: mergeable=$mergeable, o'tkazildi"; continue; fi
+            pr=$(gh pr view "$n" --json mergeStateStatus,headRefOid,statusCheckRollup)
+            holat=$(jq -r .mergeStateStatus <<<"$pr")
+            # Konflikt bo'lmasa ham, main'dan ortda qolgan PR'ni branch himoyasi merge qilmaydi.
+            if [ "$holat" != "CLEAN" ]; then echo "#$n: mergeStateStatus=$holat, o'tkazildi"; continue; fi
             # Avto-merge'ning o'zidan tashqari hamma tekshiruv tugagan va yashil bo'lishi kerak.
             yomon=$(jq -r '[.statusCheckRollup[]
                 | select((.workflowName // "") != "Avto-merge")
@@ -111,6 +112,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          pr=$(gh pr view "$PR" --json state,mergeStateStatus,headRefOid)
+          if ! jq -e --arg sha "$SHA" '.state == "OPEN" and .mergeStateStatus == "CLEAN" and .headRefOid == $sha' <<<"$pr" > /dev/null; then
+            echo "#$PR: tekshiruv vaqtida PR yoki main holati o'zgardi, o'tkazildi."
+            exit 0
+          fi
           # Tekshiruvdan keyin PR'ga yangi commit tushgan bo'lsa, --match-head-commit merge'ni to'xtatadi.
           gh pr merge "$PR" --merge --match-head-commit "$SHA"
           gh workflow run deploy.yml --ref main

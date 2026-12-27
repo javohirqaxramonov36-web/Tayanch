@@ -111,7 +111,7 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
   </button>
   </HeaderAmallar>
   <details class="yon-orami" name="tayanch-navigatsiya">
-    <summary class="belgi-tugma" id="panel-ochish" role="button" aria-expanded="false" aria-controls="bolim-yon" aria-label={M.navigatsiya(NOM)}>
+    <summary class="belgi-tugma" id="panel-ochish" aria-expanded="false" aria-controls="bolim-yon" aria-label={M.navigatsiya(NOM)}>
     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
     </summary>
     <div class="yon nav-shisha" id="bolim-yon" data-bolim={bolim}>
@@ -269,7 +269,7 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
     {cbSayt && (
       <ul class="royxat tashqi" aria-label={M.tashqi}>
         <li>
-          <a href={cbSayt.havola} target="_blank" rel="noopener noreferrer" aria-label={cbNom} title={cbNom}>
+          <a href={cbSayt.havola} target="_blank" rel="noopener noreferrer" title={cbNom}>
             <svg class="ikonka" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6" /><path d="M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
             <span class="yon-matn tashqi-matn">
               <span>College Board</span>
@@ -351,11 +351,48 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
     if (panel) panelniYop(panel);
   });
   const menyuDetails = document.querySelector<HTMLDetailsElement>('.yon-orami')!;
+  const panelOchish = menyuDetails.querySelector<HTMLElement>('#panel-ochish')!;
   menyuDetails.querySelectorAll<HTMLAnchorElement>('a[href*="/ravon-nutq/#"]').forEach(a => {
     a.addEventListener('click', () => { if (menyuDetails.open) panelniYop(menyuDetails); });
   });
-  menyuDetails.addEventListener('toggle', () => { document.getElementById('panel-ochish')?.setAttribute('aria-expanded', String(menyuDetails.open)); });
   const ustki = document.querySelector<HTMLElement>('header.ustki-qator')!;
+  // Mobil panel ochiq paytda sahifaning qolgan qismi inert bo'ladi, fokus panel ichida aylanadi.
+  // Faqat o'zimiz inert qilgan elementlarni qaytaramiz (boshqa skriptlar holatiga tegmaymiz).
+  const inertElementlar: HTMLElement[] = [];
+  const inertniQoy = () => {
+    if (desktop.matches) return;
+    const tashqarida = [...document.body.children].filter(
+      (el): el is HTMLElement => el instanceof HTMLElement && el !== ustki && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE',
+    );
+    const ustkiIchida = [...ustki.children].filter(
+      (el): el is HTMLElement => el instanceof HTMLElement && el !== menyuDetails,
+    );
+    for (const el of [...tashqarida, ...ustkiIchida]) {
+      if (el.inert) continue;
+      el.inert = true;
+      inertElementlar.push(el);
+    }
+  };
+  const inertniOch = () => {
+    for (const el of inertElementlar) el.inert = false;
+    inertElementlar.length = 0;
+  };
+  const panelFokuslari = () => {
+    const ichida = [...menyuDetails.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+      .filter((el) => !el.hasAttribute('hidden') && (typeof el.checkVisibility === 'function' ? el.checkVisibility() : true));
+    return [panelOchish, ...ichida];
+  };
+  menyuDetails.addEventListener('toggle', () => {
+    const ochiq = menyuDetails.open;
+    panelOchish.setAttribute('aria-expanded', String(ochiq));
+    if (ochiq && !desktop.matches) inertniQoy();
+    else inertniOch();
+  });
+  desktop.addEventListener('change', (e) => {
+    if (!menyuDetails.open) return;
+    if (e.matches) menyuDetails.open = false;
+    else inertniQoy();
+  });
   // CSS reading-flow yoʻq brauzerlarda DOM tartibini planshet qatorlariga mosla.
   if (!CSS.supports('reading-flow', 'flex-visual')) {
     const planshet = matchMedia('(768px <= width < 1440px)');
@@ -371,6 +408,21 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
     planshet.addEventListener('change', menyuniJoyla);
   }
   ustki.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab' && menyuDetails.open && !desktop.matches) {
+      const fokuslar = panelFokuslari();
+      if (!fokuslar.length) return;
+      const birinchi = fokuslar[0];
+      const oxirgi = fokuslar[fokuslar.length - 1];
+      const joriy = document.activeElement;
+      if (event.shiftKey && (joriy === birinchi || !fokuslar.includes(joriy as HTMLElement))) {
+        event.preventDefault();
+        oxirgi.focus();
+      } else if (!event.shiftKey && (joriy === oxirgi || !fokuslar.includes(joriy as HTMLElement))) {
+        event.preventDefault();
+        birinchi.focus();
+      }
+      return;
+    }
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
     const panel = ochiqPanel();
@@ -386,7 +438,9 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
   });
   ustki.addEventListener('focusout', (event) => {
     const panel = ochiqPanel();
-    if (panel && event.relatedTarget instanceof Node && !panel.contains(event.relatedTarget)) panel.open = false;
+    if (!panel || !(event.relatedTarget instanceof Node)) return;
+    if (panel.contains(event.relatedTarget) || panelOchish.contains(event.relatedTarget)) return;
+    panel.open = false;
   });
 </script>
 
