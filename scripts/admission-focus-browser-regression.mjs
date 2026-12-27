@@ -63,6 +63,26 @@ async function verifyDashboard(page,report){
   assert.equal(await page.locator('.at-dashboard-focus').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),2);
   await page.setViewportSize({width:report.width,height:900});
  }
+ const index=page.locator('[data-app-index]'),indexSummary=index.locator('summary'),indexSearch=page.getByLabel('Find application'),indexButtons=index.locator('[data-detail-origin="workspace-index"]');
+ assert.equal(await page.locator('[data-view]').count(),5);assert.equal(await page.locator('[data-action="profile"]').count(),1);assert.equal(await page.locator('[data-action="csv"]').count(),1);assert.equal(await page.locator('[data-action="print"]').count(),1);
+ await page.setViewportSize({width:1800,height:900});
+ await page.waitForFunction(()=>document.querySelector('[data-app-index]')?.open===true);
+ assert.equal(await page.locator('.at-workspace').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),2);
+ assert.deepEqual(await indexButtons.allTextContents(),['QA checklist example','QA second example']);
+ await indexSearch.fill(' JAPAN ');assert.deepEqual(await indexButtons.allTextContents(),['QA second example']);
+ assert.equal(await page.locator('.at-cards [data-app]').count(),2,'index search does not filter dashboard');
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('tayanch:holat-yangilandi',{detail:{kalitlar:['tayanch:admission-tracker:v1']}})));
+ assert.equal(await indexSearch.inputValue(),' JAPAN ');assert.equal(await indexSearch.evaluate(n=>n===document.activeElement),true);
+ await indexButtons.first().press('Enter');const indexModal=page.locator('[data-dialog][open]');await indexModal.waitFor({state:'visible'});
+ await page.keyboard.press('Escape');await indexModal.waitFor({state:'detached'});
+ await page.waitForFunction(()=>document.activeElement?.dataset.detailOrigin==='workspace-index');
+ await indexSearch.focus();await page.setViewportSize({width:390,height:900});
+ await page.waitForFunction(()=>document.querySelector('[data-app-index]')?.open===false);
+ assert.equal(await indexSummary.evaluate(n=>n===document.activeElement),true,'collapse restores summary focus');
+ assert.equal(await page.locator('.at-workspace').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),1);
+ await indexSummary.press('Enter');assert.equal(await index.evaluate(n=>n.open),true);assert.equal(await indexSearch.inputValue(),' JAPAN ');
+ await indexSearch.fill('');assert.deepEqual(await indexButtons.allTextContents(),['QA checklist example','QA second example']);
+ await page.setViewportSize({width:report.width,height:900});
  const weekly=page.getByRole('progressbar',{name:'Weekly task goal'});
  assert.equal(await weekly.count(),1);assert.equal(await weekly.evaluate(n=>n.value),1);assert.equal(await weekly.evaluate(n=>n.max),5);
  const next=page.locator('[data-detail-origin="next-deadline"]');

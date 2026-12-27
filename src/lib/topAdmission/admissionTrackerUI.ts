@@ -10,6 +10,7 @@ export function initTracker() {
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const main = $<HTMLElement>('[data-main]'), dialog = $<HTMLDialogElement>('[data-dialog]'), body = $<HTMLElement>('[data-dialog-body]');
   const status = $<HTMLElement>('[data-status]');
+  const index=$<HTMLDetailsElement>('[data-app-index]'), indexSummary=index.querySelector<HTMLElement>('summary')!, indexSearch=$<HTMLInputElement>('[data-index-search]'), indexList=$<HTMLElement>('[data-index-list]');
   const catalog = new Map<string, Program>((JSON.parse($('[data-catalog]').textContent || '[]') as Program[]).map(p => [p.id, p]));
   let records = cleanRecords(holatOqi<unknown>(TRACKER_KEY, []));
   let view = 'dashboard', today = toshkentBugun(), month = today.slice(0, 7);
@@ -71,10 +72,12 @@ export function initTracker() {
     // Saving can rebuild the opener. Restore focus before the next interaction.
     const appId = opener?.dataset.detailApp;
     const origin = opener?.dataset.detailOrigin;
-    const candidates = appId ? Array.from(main.querySelectorAll<HTMLButtonElement>('button[data-detail-app]'))
-      .filter(b => b.dataset.detailApp === appId) : [];
-    const restored = opener?.isConnected ? opener : candidates.find(b => b.dataset.detailOrigin === origin) ?? candidates[0];
-    (restored ?? (view==='tasks'?main.querySelector<HTMLSelectElement>('[data-task-filter]'):null) ?? $<HTMLButtonElement>('[data-action="add"]')).focus();
+    const fromIndex=origin==='workspace-index';
+    const visible=(b: HTMLElement)=>b.isConnected&&(!fromIndex||index.open)&&!!b.getClientRects().length;
+    const candidates = appId ? Array.from((fromIndex?indexList:main).querySelectorAll<HTMLButtonElement>('button[data-detail-app]'))
+      .filter(b => b.dataset.detailApp === appId&&visible(b)) : [];
+    const restored = opener&&visible(opener) ? opener : candidates.find(b => b.dataset.detailOrigin === origin) ?? candidates[0];
+    (restored ?? (fromIndex?(index.open?indexSearch:indexSummary):view==='tasks'?main.querySelector<HTMLSelectElement>('[data-task-filter]'):null) ?? $<HTMLButtonElement>('[data-action="add"]')).focus();
     opener = null;
   }
   dialog.addEventListener('cancel', event => {
@@ -113,6 +116,18 @@ export function initTracker() {
   }
   function ordered(list: Application[]) {
     return [...list].sort((a,b) => Number(active(b))-Number(active(a)) || (deadline(a)||'9999').localeCompare(deadline(b)||'9999') || a.name.localeCompare(b.name));
+  }
+  function renderIndex() {
+    const focused=indexList.contains(document.activeElement)?(document.activeElement as HTMLElement).dataset.detailApp:undefined;
+    const apps=ordered(appList()), q=indexSearch.value.trim().toLocaleLowerCase();
+    const matches=apps.filter(a=>!q||[a.name,a.country,a.stage].some(v=>v.toLocaleLowerCase().includes(q)));
+    $<HTMLElement>('[data-index-results]').textContent=`${matches.length} of ${apps.length} applications`;
+    indexList.replaceChildren(...matches.map(a=>append(el('div','at-index-item'),detailButton(a,a.name,'workspace-index'),el('span','at-muted',[a.country,a.stage].filter(Boolean).join(' · ')))));
+    if(!matches.length)indexList.append(el('p','at-muted',apps.length?'No applications match your search.':'No tracked applications. Add an application to begin.'));
+    if(focused&&!dialog.open&&index.open){
+      const target=Array.from(indexList.querySelectorAll<HTMLButtonElement>('button[data-detail-app]')).find(b=>b.dataset.detailApp===focused);
+      (target??indexSearch).focus();
+    }
   }
   function dashboard() {
     const apps = appList(), total = apps.reduce((n,a)=>n+a.tasks.length,0), done = apps.reduce((n,a)=>n+a.tasks.filter(t=>t.done).length,0);
@@ -241,7 +256,7 @@ export function initTracker() {
     const oldSearch=main.querySelector<HTMLInputElement>('[data-dashboard-search]');
     const searchFocused=!!oldSearch && document.activeElement===oldSearch;
     const selection=searchFocused?[oldSearch!.selectionStart,oldSearch!.selectionEnd] as const:null;
-    today=toshkentBugun();main.replaceChildren();
+    today=toshkentBugun();main.replaceChildren();renderIndex();
     root!.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
     if(view==='board')board();else if(view==='tasks')taskWorkspace();else if(view==='calendar')calendar();else if(view==='compare')compare();else dashboard();
     if(taskFilterFocused&&view==='tasks')main.querySelector<HTMLSelectElement>('[data-task-filter]')?.focus();
@@ -322,6 +337,15 @@ export function initTracker() {
   }));
   window.addEventListener('tayanch:holat-yangilandi',e=>{if((e as CustomEvent).detail?.kalitlar?.includes(TRACKER_KEY)){readLatest();render();say('Account copy updated.');}});
   window.addEventListener('storage',e=>{if(e.key===TRACKER_KEY){readLatest();render();}});
+  indexSearch.addEventListener('input',renderIndex);
+  let wideIndex: boolean | undefined;
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(([entry])=>{
+    const wide=entry.contentRect.width>=1040;
+    if(wideIndex===wide)return;
+    wideIndex=wide;
+    if(!wide&&index.open&&index.contains(document.activeElement)&&document.activeElement!==indexSummary)indexSummary.focus();
+    index.open=wide;
+  }).observe(root);
   $<HTMLElement>('[data-toolbar]').hidden=false;render();
   const syncButton=$<HTMLButtonElement>('[data-sync]'), syncStatus=$<HTMLElement>('[data-sync-status]');
   const syncUI=()=>{const s=sinxronHolati();syncButton.hidden=!(s==='sorov'||s==='keyin');

@@ -42,7 +42,8 @@ const catalog = [...STARTER_PROGRAMS, ...approved].map(p=>({...p,links:officialA
     </header>
     <p class="at-storage"><strong>Private workspace.</strong> Saved in this browser and, when Tayanch account sync is enabled, in your account. Do not enter passport numbers or confidential document contents. No documents are uploaded.</p>
     <noscript>Enable JavaScript to use the tracker.</noscript>
-    <div class="at-toolbar" hidden data-toolbar>
+    <div class="at-workspace">
+    <aside class="at-toolbar" aria-label="Admission Tracker workspace" hidden data-toolbar>
       <nav aria-label="Tracker views" class="at-tabs">
         <button type="button" data-view="dashboard" aria-pressed="true">Dashboard</button>
         <button type="button" data-view="board" aria-pressed="false">Board</button>
@@ -51,10 +52,19 @@ const catalog = [...STARTER_PROGRAMS, ...approved].map(p=>({...p,links:officialA
         <button type="button" data-view="compare" aria-pressed="false">Compare</button>
       </nav>
       <div class="at-actions"><button type="button" data-action="profile">Profile & goals</button><button type="button" data-action="csv">Export CSV</button><button type="button" data-action="print">Print / PDF</button></div>
-    </div>
+      <details class="at-app-index" data-app-index>
+        <summary>My applications</summary>
+        <label class="at-field">Find application<input type="search" maxlength="180" placeholder="Name, country or stage" data-index-search /></label>
+        <p class="at-muted" role="status" data-index-results></p>
+        <div class="at-index-list" data-index-list></div>
+      </details>
+    </aside>
+    <div class="at-workspace-main">
     <div class="at-row at-sync"><p class="at-muted" data-sync-status>Saved in this browser.</p><button type="button" data-sync hidden>Save to account</button></div>
     <p class="at-status" role="status" data-status></p>
     <div data-main></div>
+    </div>
+    </div>
     <dialog data-dialog class="at-dialog" aria-labelledby="at-dialog-title"><div data-dialog-body></div></dialog>
     <script type="application/json" data-catalog set:html={jsonSkript(catalog)} />
   </div>
