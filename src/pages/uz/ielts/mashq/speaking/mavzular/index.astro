@@ -182,7 +182,7 @@ const tema = (id: string) => SPEAKING_TEMALAR.find((t) => t.id === id)!.nomi;
   .qidiruv { display: grid; gap: var(--space-1); max-width: 420px; font-size: var(--text-small-size); color: var(--color-text-secondary); }
   .qidiruv input { min-height: 44px; padding: 0 var(--space-3); border: var(--border-width-1) solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-primary); font: inherit; }
   .filtr { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .filtr button { min-height: 40px; padding: 0 var(--space-4); border: var(--border-width-1) solid var(--color-border-strong); border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-text-primary); font: inherit; cursor: pointer; }
+  .filtr button { min-height: var(--size-touch-min); padding: 0 var(--space-4); border: var(--border-width-1) solid var(--color-border-strong); border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-text-primary); font: inherit; cursor: pointer; }
   .filtr button[aria-pressed='true'] { background: var(--color-floor-ielts-fill); border-color: var(--color-floor-ielts-fill); color: var(--floor-on-fill, var(--color-text-inverse)); }
   .royxat { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
   .mavzu { border: var(--border-width-1) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
