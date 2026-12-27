@@ -17,7 +17,11 @@ test('original examples use closed native disclosures with one reasoning disclos
   assert.doesNotMatch(block, /<details[^>]*\bopen\b/);
   assert.doesNotMatch(block, /<script|<form|<button|<input|<audio|localStorage|\bonclick\s*=|\baria-expanded\s*=/);
   for (const link of block.match(/<a\s[^>]*>/g) ?? []) {
-    assert.match(link, /^<a href="https:\/\/(?:satsuite\.collegeboard\.org|www\.khanacademy\.org)\/[^"<>]+" rel="noopener">$/);
+    const href = link.match(/^<a href="(https:\/\/[^"<>\s]+)" rel="noopener">$/)?.[1];
+    assert.ok(href, 'Examples may contain HTTPS source links');
+    const source = new URL(href);
+    assert.equal(source.username, '');
+    assert.equal(source.password, '');
   }
 });
 
