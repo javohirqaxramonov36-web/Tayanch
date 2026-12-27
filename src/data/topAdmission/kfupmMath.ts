@@ -407,5 +407,245 @@ export const KFUPM_TOPIC_QUESTIONS = [
     ],
     "correct": 1,
     "explanation": "Require 9−x²≥0, so −3≤x≤3. Principal square root is nonnegative and maximum 3 at x=0. A negative output is impossible."
+  },
+  {
+    "id": "q-syllabus-01",
+    "topic": "02-integer-exponents",
+    "question": "Express (7.2×10⁻⁵)+(8.9×10⁻⁴) in normalized scientific notation.",
+    "options": [
+      "1.61×10⁻⁴",
+      "9.62×10⁻⁴",
+      "9.62×10⁻⁵",
+      "16.1×10⁻⁴"
+    ],
+    "correct": 1,
+    "explanation": "Rewrite 7.2×10⁻⁵ as 0.72×10⁻⁴. Then add coefficients: (0.72+8.9)×10⁻⁴=9.62×10⁻⁴.",
+    "source": {
+      "family": "Scientific notation",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-02",
+    "topic": "03-polynomials",
+    "question": "If the coefficient of x in (2x+1)(x−k)+4x is −3, what is k?",
+    "options": [
+      "3",
+      "5",
+      "6",
+      "4"
+    ],
+    "correct": 3,
+    "explanation": "Expand: (2x+1)(x−k)+4x=2x²+(5−2k)x−k. Set 5−2k=−3 and solve k=4.",
+    "source": {
+      "family": "Polynomial multiplication and coefficients",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-03",
+    "topic": "05-rational-expressions",
+    "question": "Simplify [(x²−4x+3)/(x²−1)]÷[(x−3)/(x+1)] and retain all original exclusions.",
+    "options": [
+      "1, x≠−1,1,3",
+      "1, x≠−1,1",
+      "1, x≠−1,3",
+      "x+1, x≠−1,1,3"
+    ],
+    "correct": 0,
+    "explanation": "Factor x²−4x+3=(x−1)(x−3), and x²−1=(x−1)(x+1). Both fractions simplify to the same expression (x−3)/(x+1), so the quotient is 1 where defined. Original denominators exclude x=−1,1 and the divisor must not equal zero, so x=3 is also excluded.",
+    "source": {
+      "family": "Rational expression division and exclusions",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-04",
+    "topic": "06-radicals",
+    "question": "Evaluate 32^(2/5) × 8^(−1/3).",
+    "options": [
+      "4",
+      "8",
+      "2",
+      "1/2"
+    ],
+    "correct": 2,
+    "explanation": "The fifth root of 32 is 2, so 32^(2/5)=2²=4. Also 8^(−1/3)=1/2. Their product is 4×1/2=2.",
+    "source": {
+      "family": "Rational exponents and roots",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-05",
+    "topic": "07-linear-equations",
+    "question": "A print shop charges $24 setup plus $6 per item. A second charges $54 setup plus $3 per item. For how many items do the total prices agree?",
+    "options": [
+      "5",
+      "10",
+      "15",
+      "30"
+    ],
+    "correct": 1,
+    "explanation": "Equate the totals: 24+6n=54+3n. Subtract 24 and 3n to get 3n=30, so n=10.",
+    "source": {
+      "family": "Linear application",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-06",
+    "topic": "08-quadratic-equations",
+    "question": "A rectangular floor is 5 m longer than it is wide. The diagonal is 25 m. What is the width?",
+    "options": [
+      "5 m",
+      "10 m",
+      "20 m",
+      "15 m"
+    ],
+    "correct": 3,
+    "explanation": "Let width w>0. Pythagoras gives w²+(w+5)²=625, so w²+5w−300=0. Factor (w−15)(w+20)=0. Only the positive root w=15 m is physically possible.",
+    "source": {
+      "family": "Quadratic application",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-07",
+    "topic": "09-complex-numbers",
+    "question": "If a is real and (a+2i)(3−i)=14+2i, where i²=−1, find a.",
+    "options": [
+      "4",
+      "2",
+      "6",
+      "8"
+    ],
+    "correct": 0,
+    "explanation": "Expand (a+2i)(3−i)=3a+2+(6−a)i. Match real parts 3a+2=14, so a=4. The imaginary part becomes 6−4=2, confirming the equality.",
+    "source": {
+      "family": "Complex number operations",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-08",
+    "topic": "10-general-equations",
+    "question": "Solve 3/(x−2)+2/(x+1)=5/[(x−2)(x+1)] over the reals.",
+    "options": [
+      "1",
+      "5/6",
+      "6/5",
+      "−6/5"
+    ],
+    "correct": 2,
+    "explanation": "Original denominators require x≠2,−1. Multiply by (x−2)(x+1): 3(x+1)+2(x−2)=5. Simplify to 5x−1=5, giving x=6/5; it is permitted.",
+    "source": {
+      "family": "Rational equation",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-09",
+    "topic": "11-inequalities",
+    "question": "Find all real x satisfying x²−5x+6≤0 and x>5/2.",
+    "options": [
+      "[2,3]",
+      "(5/2,3]",
+      "[5/2,3]",
+      "(3,∞)"
+    ],
+    "correct": 1,
+    "explanation": "Factor (x−2)(x−3)≤0, so x belongs to [2,3]. Intersect this with x>5/2 to get (5/2,3].",
+    "source": {
+      "family": "Nonlinear and compound inequalities",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-10",
+    "topic": "12-absolute-value",
+    "question": "A sensor reading T is accepted if its distance from 22.4°C is at most 1.5°C. Which is the full interval of accepted temperatures?",
+    "options": [
+      "(20.9,23.9)",
+      "[21.4,23.4]",
+      "[20.9,22.4]",
+      "[20.9,23.9]"
+    ],
+    "correct": 3,
+    "explanation": "Represent the condition as |T−22.4|≤1.5. Subtract and add the maximum distance: 22.4−1.5=20.9 and 22.4+1.5=23.9. Endpoints are included because the distance may equal 1.5.",
+    "source": {
+      "family": "Absolute-value distance model",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-11",
+    "topic": "13-coordinates-circles",
+    "question": "A circle passes through (0,0) and (6,0), and its centre has y-coordinate 4. Find its radius.",
+    "options": [
+      "5",
+      "4",
+      "3",
+      "√52"
+    ],
+    "correct": 0,
+    "explanation": "Equal distances to the two given points imply the centre lies on their perpendicular bisector x=3. Thus the centre is (3,4); radius=√(3²+4²)=5.",
+    "source": {
+      "family": "Circles and distance",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-12",
+    "topic": "15-functions",
+    "question": "Let g(x)=∛(x−5)+2. For which real x is g(x)=−1?",
+    "options": [
+      "−2",
+      "32",
+      "−22",
+      "2"
+    ],
+    "correct": 2,
+    "explanation": "Subtract 2: ∛(x−5)=−3. Cube both sides: x−5=−27. Thus x=−22, and substitution confirms g(−22)=−1.",
+    "source": {
+      "family": "Cube-root function",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
   }
 ] as const;
