@@ -2084,7 +2084,55 @@ async function examRetry(form){
  assert.equal(await form.locator('[data-exam-check]').isEnabled(),true);
  assert.equal(await form.locator('[data-exam-result]').isVisible(),false);
  assert.equal(await form.locator('[data-exam-retry]').isVisible(),false);
+ assert.equal(await form.locator('[data-exam-review]').isVisible(),false);
+ assert.equal(await form.locator('[data-exam-all]').isVisible(),false);
+ assert.equal(await form.locator('[data-exam-mode]').isVisible(),false);
+ assert.equal(await form.locator('fieldset[hidden]').count(),0);
  for(const feedback of await form.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
+}
+async function examMissedRound(form,keys){
+ const fields=form.locator('fieldset[data-exam-question]'), mode=form.locator('[data-exam-mode]');
+ const review=form.locator('[data-exam-review]'), all=form.locator('[data-exam-all]');
+ const active=()=>form.locator('fieldset[data-exam-question]:not([hidden])');
+ assert(keys.length>=3,'requires mixed round of three or more');
+ assert.equal(await review.isVisible(),false);assert.equal(await all.isVisible(),false);
+ await fields.nth(0).locator('input[type="radio"]').nth(keys[0]).press('Space');
+ await fields.nth(1).locator('input[type="radio"]').nth((keys[1]+1)%4).press('Space');
+ await form.locator('[data-exam-check]').press('Enter');
+ await examQuizState(form,'1 correct · 1 incorrect · '+(keys.length-2)+' unanswered');
+ assert.equal(await review.isVisible(),true);
+ assert(await review.evaluate(el=>el.getBoundingClientRect().height>=44),'missed review touch target');
+ await review.press('Enter');
+ assert.equal(await active().count(),keys.length-1);
+ assert.equal(await fields.nth(0).isVisible(),false);
+ assert.equal(await fields.nth(0).locator('input').first().isDisabled(),true);
+ assert.equal(await fields.nth(1).locator('input').first().isEnabled(),true);
+ assert.equal(await fields.nth(1).locator('input').first().evaluate(el=>el===document.activeElement),true,'first missed focus');
+ assert.equal(await form.locator('input:checked').count(),0);
+ assert.equal(await form.locator('[data-exam-result]').isVisible(),false);
+ assert.equal(await review.isVisible(),false);assert.equal(await all.isVisible(),true);
+ assert.equal(await mode.innerText(),'Review round · '+(keys.length-1)+' of '+keys.length+' questions. This result counts this round only.');
+ for(const feedback of await form.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
+ await fields.nth(1).locator('input[type="radio"]').nth(keys[1]).press('Space');
+ await form.locator('[data-exam-check]').press('Enter');
+ assert.equal(await form.locator('[data-exam-result-heading]').innerText(),'1 correct · 0 incorrect · '+(keys.length-2)+' unanswered');
+ assert.equal(await form.locator('[data-exam-result-heading]').evaluate(el=>el===document.activeElement),true);
+ assert.equal(await fields.nth(0).locator('[data-exam-feedback]').isVisible(),false,'correct prior item is not part of review');
+ assert.equal(await fields.nth(1).locator('[data-exam-outcome]').innerText(),'Correct');
+ assert.equal(await fields.nth(2).locator('[data-exam-outcome]').innerText(),'Unanswered');
+ assert.equal(await review.isVisible(),true);
+ await review.press('Space');
+ assert.equal(await active().count(),keys.length-2);
+ assert.equal(await fields.nth(0).isVisible(),false);assert.equal(await fields.nth(1).isVisible(),false);
+ assert.equal(await fields.nth(2).locator('input').first().evaluate(el=>el===document.activeElement),true,'focus next outstanding question');
+ assert.equal(await mode.innerText(),'Review round · '+(keys.length-2)+' of '+keys.length+' questions. This result counts this round only.');
+ await all.press('Enter');
+ assert.equal(await active().count(),keys.length);
+ assert.equal(await mode.isVisible(),false);assert.equal(await all.isVisible(),false);
+ assert.equal(await form.locator('input:checked').count(),0);
+ assert.equal(await form.locator('[data-exam-check]').isEnabled(),true);
+ for(const input of await form.locator('input[type="radio"]').all())assert.equal(await input.isEnabled(),true);
+ assert.equal(await fields.first().locator('input').first().evaluate(el=>el===document.activeElement),true,'restored full set focus');
 }
 async function examPdfPractices(page){
  const practiceFixtures=[["p-2-.pdf","Real numbers and properties",[0,2,3,1,2],["syllabus-overlap","syllabus-overlap","syllabus-overlap","supplementary-extension","syllabus-overlap"],["2–5","6–9","10–15","16–20","21–23"]],["p-3-.pdf","Integer exponents",[3,0,1],["syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–7","8–11","12–14"]],["p-5.pdf","Polynomials and products",[2,1,3],["syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–5","6–11","12–15"]],["p-6.pdf","Factoring",[1,2,0,3],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–5","6–9","10–15","16–21"]],["p-7-.pdf","Rational expressions",[2,0,1],["syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–7","8–15","16–24"]],["p-4.pdf","Radicals and rational exponents",[3,0,1],["syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–8","9–15","16–18"]],["p-8.pdf","Linear equations and applications",[0,2,1,3,0],["syllabus-overlap","supplementary-extension","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2","9","13","17","21"]],["1.4.pdf","Quadratic equations",[2,0,3,1],["syllabus-overlap","supplementary-extension","supplementary-extension","syllabus-overlap"],["2","6","9","11"]],["1.5.pdf","Complex numbers",[3,0,1,2],["syllabus-overlap","syllabus-overlap","syllabus-overlap","supplementary-extension"],["2","6","11","13"]],["1.6.pdf","Other equation types",[1,0,3,2,0],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2","6","8","11","14"]],["1.7.pdf","Inequalities",[2,3,0,1,2],["syllabus-overlap","syllabus-overlap","supplementary-extension","syllabus-overlap","supplementary-extension"],["2","4","6","8","11"]],["1.8.pdf","Absolute-value equations and inequalities",[0,3,1,2,3],["syllabus-overlap","supplementary-extension","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2","6","10","14","19"]],["1.1-.pdf","Coordinate plane, distance and midpoint",[1,2,0,3,1],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–3","4–6","7–9","10–12","13–15"]],["1.2-.pdf","Graphs and circles",[2,0,2,1,3],["supplementary-extension","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–4","5–7","8–10","11–12","13–15"]],["1.3.pdf","Lines and slopes",[0,2,1,3,0],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–4","5–7","8–11","12–14","15–17"]],["2.1.pdf","Functions, domain and range",[2,1,3,0],["supplementary-extension","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–5","6–9","10–11","12–14"]],["2.2-2.3.pdf","Graphs of functions",[1,2,3,0,1,2],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","supplementary-extension"],["2–3","4–8","9–12","13–16","17–19","20–22"]]];
@@ -2172,6 +2220,7 @@ async function extraExamMock(page,e){
  assert.equal(await page.locator('.ep-page a[href="'+EXAM_CENTRAL+e.id+'/"]').count(),2);
  assert.equal(await form.locator('[data-exam-check]').innerText(),'Finish mock');
  await extraQuizInteraction(form,e.mock);
+ await examMissedRound(form,e.mock);
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.examWrites),0);
 }
 async function examPrepCourse(page){
@@ -2230,6 +2279,7 @@ async function examPrepCourse(page){
  await radios.nth(2).press('Space');await first.locator('[data-exam-check]').press('Enter');
  await examQuizState(first,'1 correct · 0 incorrect · 0 unanswered');
  assert.equal(await first.locator('[data-exam-outcome]').innerText(),'Correct');
+ assert.equal(await first.locator('[data-exam-review]').isVisible(),false,'perfect topic check needs no missed review');
  await second.locator('[data-exam-check]').press('Enter');
  await examQuizState(second,'0 correct · 0 incorrect · 1 unanswered');
  assert.equal(await second.locator('[data-exam-outcome]').innerText(),'Unanswered');
@@ -2264,6 +2314,7 @@ async function examPrepMock(page){
  assert.match(await fields.nth(0).locator('[data-exam-feedback]').innerText(),/Correct answer: A\. √18/);
  assert.match(await fields.nth(1).locator('[data-exam-feedback]').innerText(),/Correct answer: B\. \(−1,6\)/);
  await examRetry(form);
+ await examMissedRound(form,[0,1,0,3,2,3,1,0,2,3,1,2]);
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.examWrites),0);
 }
 async function bluebook(page){
