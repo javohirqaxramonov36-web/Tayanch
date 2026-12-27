@@ -168,6 +168,24 @@ const strategiyalar = [
             </details>
             <p class="izoh-m">See <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening/" rel="noopener">official IELTS Listening multiple-choice guidance</a>.</p>
           </aside>
+          <aside class="kul" aria-labelledby="short-answer-h">
+            <p class="ustki-yorliq">Original Tayanch short-answer example · text-only · not scored</p>
+            <h3 id="short-answer-h">Answer the fact the question asks for</h3>
+            <p class="ikkinchi-m">Read this fictional model-building workshop notice as a study aid, not a recording or an official IELTS question.</p>
+            <p>The workshop takes place in the craft room, but registration is in the main hall. Each participant receives 3 wooden blocks; extra materials are shared.</p>
+            <p><strong>Instructions:</strong> Write no more than two words and/or a number from the notice for each answer.</p>
+            <ol>
+              <li>Which room or hall is used for registration?</li>
+              <li>How many wooden blocks does each participant receive?</li>
+            </ol>
+            <details class="short-answer">
+              <summary>Reveal two short answers</summary>
+              <p><strong>1. main hall.</strong> Registration happens there, not in the craft room where the workshop takes place. The answer uses two words.</p>
+              <p><strong>2. 3.</strong> The question asks how many blocks, so the number provides the requested fact. There is no need to repeat “wooden blocks” or describe the shared materials.</p>
+              <p class="ikkinchi-m">Read the question and its limit before listening. Give the requested information rather than a full sentence. Check each answer against its own instruction; the example limit is not a universal IELTS word limit.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening/" rel="noopener">official IELTS Listening short-answer guidance</a>.</p>
+          </aside>
         </section>
 
         <section id="cheklov" aria-labelledby="cheklov-h">
@@ -348,6 +366,8 @@ const strategiyalar = [
   .map-orientation-table caption { text-align: start; font-weight: var(--font-weight-bold); margin-block-end: var(--space-2); }
   .map-orientation-table th, .map-orientation-table td { border: 1px solid var(--color-ielts-text); padding: var(--space-2); text-align: start; overflow-wrap: anywhere; }
   aside[aria-labelledby="multiple-answer-h"] > ol { list-style: upper-alpha; padding-inline-start: var(--space-6); margin: 0; overflow-wrap: anywhere; }
+  aside[aria-labelledby="short-answer-h"] > ol { list-style: decimal; padding-inline-start: var(--space-6); margin: 0; overflow-wrap: anywhere; }
+  .short-answer > summary,
   .multiple-answer > summary,
   .map-orientation > summary,
   .lecture-signpost > summary,
