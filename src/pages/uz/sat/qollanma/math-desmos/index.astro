@@ -126,6 +126,23 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
       <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/k12-educators/about/alignment/math">Official SAT Math specifications (College Board)</a>.</p>
     </section>
 
+    <section class="keyingi" aria-labelledby="rate-units-h">
+      <h2 id="rate-units-h" class="h3">Rate conversion: make both units match before comparing</h2>
+      <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
+      <p>In a fictional classroom demonstration, dispenser A pours liquid at a constant rate of 1.8 litres per minute. Dispenser B pours at 28 millilitres per second. Use 1 L = 1,000 mL and 1 min = 60 s.</p>
+      <p><strong>Think:</strong> Which dispenser pours faster, and how many more millilitres does it pour in 45 seconds?</p>
+      <details class="data-claims rate-units">
+        <summary>Show the unit cancellation and comparison</summary>
+        <ol>
+          <li><strong>Convert:</strong> 1.8 L/min × (1,000 mL / 1 L) × (1 min / 60 s) = 30 mL/s. Litres and minutes cancel, leaving millilitres per second.</li>
+          <li><strong>Compare:</strong> A delivers 30 mL/s and B delivers 28 mL/s, so A is faster by 2 mL/s. Comparing 1.8 with 28 before converting would be misleading.</li>
+          <li><strong>Use the rate:</strong> in 45 seconds, A delivers 30 × 45 = 1,350 mL and B delivers 28 × 45 = 1,260 mL. The difference is 90 mL, also equal to 2 mL/s × 45 s.</li>
+        </ol>
+        <p>Choose the direction of each conversion factor by writing the units. If the unwanted unit does not cancel, reverse that factor before calculating.</p>
+      </details>
+      <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/problem-solving">Official SAT Problem-Solving and Data Analysis topics (College Board)</a> and <a href="https://en.khanacademy.org/test-prep/v2-sat-math/x0fcc98a58ba3bea7%3Aproblem-solving-and-data-analysis-harder/x0fcc98a58ba3bea7%3Aunit-conversion-harder/a/v2-sat-lesson-unit-conversion">Khan Academy unit conversion guide</a>.</p>
+    </section>
+
     <section class="keyingi" aria-labelledby="percent-reversal-h">
       <h2 id="percent-reversal-h" class="h3">Percentage change: find the original amount</h2>
       <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
@@ -157,6 +174,32 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
         <p>The margin is measured in percentage points, not 4% of 62%. The interval expresses uncertainty about the proportion among registered riders; it does not guarantee the true value is inside, show the views of every resident, or correct bias in how a survey is run.</p>
       </details>
       <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/practice/student-question-bank/math">Official Math skills: inference and margin of error (College Board)</a>.</p>
+    </section>
+
+    <section class="keyingi" aria-labelledby="data-model-h">
+      <h2 id="data-model-h" class="h3">Models and data: compare a prediction with an observation</h2>
+      <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
+      <p>A fictional bicycle workshop records the number of repairs completed during three shifts of different lengths. Its estimated linear model is y = 3x + 2, where x is shift length in hours and y is the predicted number of repairs.</p>
+      <table class="probability-table">
+        <caption>Fictional shift records</caption>
+        <thead><tr><th scope="col">Hours (x)</th><th scope="col">Observed repairs</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">2</th><td>9</td></tr>
+          <tr><th scope="row">4</th><td>11</td></tr>
+          <tr><th scope="row">6</th><td>20</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Think:</strong> What does the model predict for a 4-hour shift? How many more or fewer repairs were observed than predicted? What does 3 mean in the model?</p>
+      <details class="data-claims data-model">
+        <summary>Show predictions and compare with observations</summary>
+        <ol>
+          <li><strong>Prediction:</strong> at x = 4, the model gives 3 × 4 + 2 = 14 repairs. The prediction is not the observed value of 11.</li>
+          <li><strong>Difference:</strong> observed − predicted = 11 − 14 = −3 repairs. The workshop completed 3 fewer repairs than predicted for that shift.</li>
+          <li><strong>Rate:</strong> the model predicts 3 additional repairs for each additional hour. It does not say every actual shift follows that rate.</li>
+        </ol>
+        <p>On a scatterplot of these records, the point for the 4-hour shift would be (4, 11), below the model line at (4, 14). A model is an estimate, not a guarantee; predictions outside the observed range of 2–6 hours need particular caution.</p>
+      </details>
+      <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/practice/student-question-bank/math">Official Math skills: models and scatterplots (College Board)</a>.</p>
     </section>
 
     <section class="keyingi" aria-labelledby="conditional-probability-h">
@@ -202,6 +245,23 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
       <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/algebra">Official SAT Algebra topics (College Board)</a> and <a href="https://www.youtube.com/watch?v=Q0tTfe2lKIc">Khan Academy system-of-equations modeling video</a>.</p>
     </section>
 
+    <section class="keyingi" aria-labelledby="isolate-quantity-h">
+      <h2 id="isolate-quantity-h" class="h3">Isolating a quantity: collect the target variable first</h2>
+      <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
+      <p>Consider the equation u = 3v + w(v − 2), where u, v and w are real numbers.</p>
+      <p><strong>Think:</strong> Express v in terms of u and w. What happens if w = −3?</p>
+      <details class="data-claims isolate-quantity">
+        <summary>Show how to isolate v and check the exceptional case</summary>
+        <ol>
+          <li><strong>Expand:</strong> u = 3v + wv − 2w. Add 2w to both sides: u + 2w = 3v + wv.</li>
+          <li><strong>Factor:</strong> u + 2w = v(3 + w). Now v appears only once. If w is not −3, divide both sides by 3 + w to obtain v = (u + 2w) / (3 + w).</li>
+          <li><strong>Check:</strong> with u = 21 and w = 2, the new formula gives v = 25 / 5 = 5. Substitution in the original gives 3 × 5 + 2(5 − 2) = 21.</li>
+        </ol>
+        <p>When w = −3, the original equation becomes u = 6, independent of v. If u = 6, every real v works; otherwise no real v works. There is no unique isolated value in that exceptional case. Collect all terms containing the target before dividing, and check the divisor.</p>
+      </details>
+      <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/practice/student-question-bank/math">Official SAT Math skills (College Board)</a> and <a href="https://www.khanacademy.org/test-prep/v2-sat-math/x0fcc98a58ba3bea7%3Aadvanced-math-harder/x0fcc98a58ba3bea7%3Aisolating-quantities-harder/a/v2-sat-lesson-isolating-quantities">Khan Academy isolating quantities guide</a>.</p>
+    </section>
+
     <section class="keyingi" aria-labelledby="quadratic-forms-h">
       <h2 id="quadratic-forms-h" class="h3">Quadratic functions: choose the form that reveals the feature</h2>
       <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
@@ -219,6 +279,23 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
       <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced">Official SAT Advanced Math topics (College Board)</a> and <a href="https://www.youtube.com/watch?v=eRbgHCaWQQE">Khan Academy quadratic forms video</a>.</p>
     </section>
 
+    <section class="keyingi" aria-labelledby="rational-domain-h">
+      <h2 id="rational-domain-h" class="h3">Rational expressions: simplify without losing the restriction</h2>
+      <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
+      <p>Consider the expression (x² + 2x − 35) / (x − 5).</p>
+      <p><strong>Think:</strong> How can you simplify it for permitted values of x? Which value must still be excluded?</p>
+      <details class="data-claims rational-domain">
+        <summary>Show the simplified expression and its restriction</summary>
+        <ol>
+          <li><strong>Restriction:</strong> the original denominator is zero at x = 5. Division by zero is undefined, so x must not equal 5.</li>
+          <li><strong>Factor:</strong> x² + 2x − 35 = (x + 7)(x − 5). For x not equal to 5, cancel the common nonzero factor x − 5 to obtain x + 7.</li>
+          <li><strong>Check:</strong> at x = 3 the original expression gives (9 + 6 − 35) / (−2) = 10, and x + 7 gives 10. At x = 5, x + 7 gives 12, but the original fraction is undefined. Keep the restriction.</li>
+        </ol>
+        <p>If you graph the two expressions, they agree at every permitted input. The original has a missing point at (5, 12), so a graph alone may conceal the restriction. Cancel factors, not individual terms.</p>
+      </details>
+      <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced">Official SAT Advanced Math topics (College Board)</a> and <a href="https://www.khanacademy.org/math/algebra-home/alg-rational-expr-eq-func/alg-simplify-rational-expressions/a/reducing-rational-expressions-to-lowest-terms">Khan Academy rational expression guide</a>.</p>
+    </section>
+
     <section class="keyingi" aria-labelledby="radical-check-h">
       <h2 id="radical-check-h" class="h3">Radical equations: check the original equation</h2>
       <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
@@ -234,6 +311,23 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
         <p>Squaring can lose information about signs. Use the original equation to verify a graph or algebra result, and enter the value the question actually asks for.</p>
       </details>
       <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced">Official SAT Advanced Math topics (College Board)</a> and <a href="https://www.khanacademy.org/v/extraneous-solutions-to-radical-equations">Khan Academy lesson on extraneous solutions</a>.</p>
+    </section>
+
+    <section class="keyingi" aria-labelledby="triangle-correspondence-h">
+      <h2 id="triangle-correspondence-h" class="h3">Triangle similarity: match the vertices before setting up a ratio</h2>
+      <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
+      <p>Two triangles, JKL and RST, have equal corresponding angles: angle J equals angle T, and angle K equals angle R. In triangle JKL, JK = 9, KL = 12 and JL = 15. In triangle RST, TR = 15.</p>
+      <p><strong>Think:</strong> Find RS and TS. Are the triangles necessarily congruent?</p>
+      <details class="data-claims triangle-correspondence">
+        <summary>Show the vertex matches and side ratios</summary>
+        <ol>
+          <li><strong>Match angles:</strong> the third angles must also be equal because each triangle has an angle sum of 180°. The matches are J to T, K to R and L to S, so the triangles are similar by angle-angle similarity.</li>
+          <li><strong>Match sides:</strong> JK corresponds to TR, KL to RS and JL to TS. The scale factor from JKL to RST is TR / JK = 15 / 9 = 5 / 3.</li>
+          <li><strong>Calculate:</strong> RS = 12 × 5 / 3 = 20 and TS = 15 × 5 / 3 = 25. The triangles are similar but not congruent because their corresponding sides have different lengths.</li>
+        </ol>
+        <p>Check all three ratios: 15 / 9 = 20 / 12 = 25 / 15 = 5 / 3. Corresponding endpoints determine which sides match, regardless of the order in which the triangle names were first given or how the triangles are drawn.</p>
+      </details>
+      <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/geometry-trigonometry">Official SAT Geometry and Trigonometry topics (College Board)</a> and <a href="https://www.khanacademy.org/test-prep/v2-sat-math/x0fcc98a58ba3bea7%3Ageometry-and-trigonometry-medium/x0fcc98a58ba3bea7%3Acongruence-similarity-and-angle-relationships-medium/a/v2-sat-lesson-congruence-similarity-and-angle-relationships">Khan Academy triangle similarity guide</a>.</p>
     </section>
 
     <section class="keyingi" aria-labelledby="circle-coordinates-h">

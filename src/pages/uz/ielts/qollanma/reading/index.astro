@@ -20,7 +20,7 @@ const turlar = [
   ['Yes / No / Not Given', "The same, but about the writer's views"],
   ['Matching information', 'Find which paragraph or section contains a particular detail, example or explanation'],
   ['Matching headings', "The main idea of a paragraph or section"],
-  ['Multiple choice', 'Confirm one option with evidence and rule out the rest'],
+  ['Multiple choice', 'Check how many answers are requested: choose one or, for some questions, more than one, using evidence from the passage'],
   ['Completion', "A gap in a sentence, table or summary: read the word limit"],
 ];
 const tuzoqlar = [
@@ -48,7 +48,7 @@ const tuzoqlar = [
 
     <section class="format" aria-label="Format card">
       <div><span class="f-yorliq"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={IKONKA.reading} />Section</span><span class="f-qiymat">Reading</span><span class="f-izoh">IELTS Academic</span></div>
-      <div><span class="f-yorliq"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 6v6l4 2" /></svg>Time</span><span class="f-qiymat">60 minutes</span><span class="f-izoh">including transfer time</span></div>
+      <div><span class="f-yorliq"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 6v6l4 2" /></svg>Time</span><span class="f-qiymat">60 minutes</span><span class="f-izoh">no extra transfer time</span></div>
       <div><span class="f-yorliq"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>Questions</span><span class="f-qiymat">40</span></div>
       <div><span class="f-yorliq"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6" /></svg>Passages</span><span class="f-qiymat">3 sections</span><span class="f-izoh">2,150–2,750 words in total</span></div>
     </section>
@@ -69,6 +69,27 @@ const tuzoqlar = [
           <ul class="turlar">
             {turlar.map(([n, t]) => <li><span class="t-nom">{n}</span><span class="t-matn">{t}</span></li>)}
           </ul>
+          <aside class="kul" aria-labelledby="matching-features-h">
+            <p class="ustki-yorliq">Original Tayanch reading example · not scored</p>
+            <h3 id="matching-features-h">Matching features: can you use a letter twice?</h3>
+            <p lang="en"><b>A — North team:</b> They measured noise levels beside a road and interviewed residents about their experience.</p>
+            <p lang="en"><b>B — East team:</b> They photographed empty plots of land for an archive.</p>
+            <p lang="en"><b>C — South team:</b> They counted people using a walking path before and after it was widened.</p>
+            <p class="ikkinchi-m">Match each statement to A, B or C. For this example, you may use any letter more than once.</p>
+            <ol lang="en">
+              <li>Gathered people's opinions directly.</li>
+              <li>Measured how loud an area was.</li>
+              <li>Recorded the number of pedestrians.</li>
+            </ol>
+            <details class="matching-features">
+              <summary>Reveal the three matches</summary>
+              <p><b>1. A:</b> the North team interviewed residents.</p>
+              <p><b>2. A:</b> the same team measured noise levels. There is no need to choose B just because A was already used.</p>
+              <p><b>3. C:</b> the South team counted people using the path. B is unused in these statements.</p>
+              <p class="ikkinchi-m">Check the exact instructions before matching features. Some options may be unused, and reuse is allowed when the instructions say so. Matching headings has a different rule: do not reuse a heading. Follow the evidence instead of trying to use every option exactly once.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading/" rel="noopener">official IELTS Reading question types</a> (Matching features and Matching headings).</p>
+          </aside>
         </section>
 
         <section id="skim" aria-labelledby="skim-h">
@@ -118,6 +139,20 @@ const tuzoqlar = [
               <p class="ikkinchi-m">In both task types, the questions follow the order of the relevant information in the text. Read the instructions first: matching means choosing an option; sentence completion means selecting the required words from the passage.</p>
             </details>
             <p class="izoh-m">See <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading/" rel="noopener">official IELTS Reading question types</a> and the <a href="https://www.youtube.com/watch?v=m9x9fZCBIMY" rel="noopener">British Council Academic Reading video</a>.</p>
+          </aside>
+          <aside class="kul" aria-labelledby="summary-order-h">
+            <p class="ustki-yorliq">Original Tayanch summary completion example · not scored</p>
+            <h3 id="summary-order-h">Summary completion: evidence may appear in a different order</h3>
+            <p lang="en">A research team selected discarded ceramic tiles as a filler. They crushed the tiles into powder before adding it to a mixture. At the end, samples were tested for water absorption.</p>
+            <p class="ikkinchi-m">Complete the summary with no more than two words from the passage for each gap.</p>
+            <p lang="en">The final samples were tested for <strong>(1) ____</strong>. The filler was made from discarded <strong>(2) ____</strong>.</p>
+            <details class="summary-order">
+              <summary>Reveal both answers and their evidence order</summary>
+              <p><b>1. water absorption:</b> the final sentence gives the test that was performed on the samples.</p>
+              <p><b>2. ceramic tiles:</b> the first sentence identifies the filler. Do not keep searching only after the evidence for gap 1.</p>
+              <p class="ikkinchi-m">In this example, the second answer appears earlier in the passage than the first. In IELTS summary, note, table or flow-chart completion, the answers may not follow the text order and will usually be in one part of the passage. Follow the meaning and word limit for each gap, rather than assuming every completion task uses the same order.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading/" rel="noopener">official IELTS Reading summary completion guidance</a>.</p>
           </aside>
         </section>
 
@@ -193,7 +228,7 @@ const tuzoqlar = [
 
         <section id="vaqt" aria-labelledby="vaqt-h">
           <h2 id="vaqt-h">Time strategy</h2>
-          <p class="izoh-m">Total time: 60 minutes for 3 sections, and transferring your answers is included (<a href={ie02.havola} rel="noopener">ielts.org</a>). Split it between the passages in advance and keep an eye on the clock.</p>
+          <p class="izoh-m">Total time: 60 minutes for 3 sections (<a href={ie02.havola} rel="noopener">ielts.org</a>). On computer, enter your Reading answers directly on screen. If taking a paper Reading test, transfer answers within those same 60 minutes; there is no extra transfer time. See the <a href="https://takeielts.britishcouncil.org/what-is-ielts/how-it-works/test-format/reading" rel="noopener">British Council Reading format</a> and <a href="https://takeielts.britishcouncil.org/what-is-ielts/how-it-works/test-modes" rel="noopener">test modes</a>. Split the time between the passages in advance and keep an eye on the clock.</p>
           <div class="vaqt-karta">
             <div class="chiziqlar" aria-hidden="true"><span></span><span></span><span class="qora"></span></div>
             <div class="ulushlar">
@@ -322,6 +357,9 @@ const tuzoqlar = [
   .kul h3 { font-size: var(--text-h3-size); font-weight: var(--font-weight-extrabold); }
   .kul p { line-height: 1.6; }
   aside[aria-labelledby="completion-contrast-h"] > ol { list-style: upper-alpha; padding-inline-start: var(--space-6); margin: 0; overflow-wrap: anywhere; }
+  aside[aria-labelledby="matching-features-h"] > ol { list-style: decimal; padding-inline-start: var(--space-6); margin: 0; overflow-wrap: anywhere; }
+  .summary-order > summary,
+  .matching-features > summary,
   .completion-contrast > summary,
   .skim-namuna > summary { min-height: var(--size-touch-min); padding-block: var(--space-3); cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); }
   .skim-namuna > p { margin-block: var(--space-2); }

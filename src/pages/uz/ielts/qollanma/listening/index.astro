@@ -126,6 +126,66 @@ const strategiyalar = [
             </details>
             <p class="izoh-m">Read more: <a href="https://ielts.org/organisations/ielts-for-organisations/test-types/ielts-academic-test">Official Academic Listening question types (IELTS)</a>.</p>
           </details>
+          <aside class="kul" aria-labelledby="map-orientation-h">
+            <p class="ustki-yorliq">Original Tayanch map example · text-only · not scored</p>
+            <h3 id="map-orientation-h">Find the starting point before following directions</h3>
+            <p class="ikkinchi-m">This fictional courtyard is a reading aid for map language, not a recording or official IELTS question. The entrance is at the south end of a straight path running between the west and east columns.</p>
+            <table class="map-orientation-table">
+              <caption>Courtyard plan (north is at the top)</caption>
+              <thead><tr><th scope="col">Position</th><th scope="col">West</th><th scope="col">East</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Far end (north)</th><td>B</td><td>C</td></tr>
+                <tr><th scope="row">Near entrance (south)</th><td>Information desk</td><td>A</td></tr>
+              </tbody>
+            </table>
+            <p>Read the directions: "Start at the entrance, facing north. Walk straight along the path, past the information desk, to the far end. The workshop is on your left. The café is directly opposite the workshop."</p>
+            <p><strong>Think:</strong> Which letters mark the workshop and café?</p>
+            <details class="map-orientation">
+              <summary>Reveal both locations</summary>
+              <p><strong>Workshop: B.</strong> Facing north, west is on your left. The phrase "past the information desk" and the far-end instruction place you in the north row, not the near entrance row.</p>
+              <p><strong>Café: C.</strong> Opposite the workshop means across the path at the same far-end position. A is on the east side too, but it is opposite the information desk, not the workshop.</p>
+              <p class="ikkinchi-m">Before listening, locate the starting point and any landmarks or compass directions. As you follow the speaker, use the current direction of travel and nearby landmarks instead of relying on a single word such as "right".</p>
+            </details>
+            <p class="izoh-m">See <a href="https://ielts.org/news-and-insights/10-tips-for-answering-map-or-plan-questions-in-ielts-listening" rel="noopener">official IELTS map and plan strategies</a>.</p>
+          </aside>
+          <aside class="kul" aria-labelledby="multiple-answer-h">
+            <p class="ustki-yorliq">Original Tayanch multiple-choice example · text-only · not scored</p>
+            <h3 id="multiple-answer-h">Choose the exact number of answers requested</h3>
+            <p class="ikkinchi-m">Read this fictional bicycle workshop notice as a study aid, not a recording or an official IELTS question.</p>
+            <p>We provide tools and protective gloves at the workshop. Please bring your own helmet. If you want a drink, there is a shop nearby.</p>
+            <p><strong>Choose TWO answers:</strong> Which items does the workshop provide?</p>
+            <ol type="A">
+              <li>Gloves</li>
+              <li>Helmets</li>
+              <li>Tools</li>
+              <li>Drinks</li>
+            </ol>
+            <details class="multiple-answer">
+              <summary>Reveal the two supported choices</summary>
+              <p><strong>A and C: Gloves and tools.</strong> The notice says that the workshop provides both items.</p>
+              <p>Helmets are mentioned, but participants must bring their own. Drinks are available from a nearby shop, not provided by the workshop. Hearing an option does not make it a correct answer.</p>
+              <p class="ikkinchi-m">Check how many answers the question requests before listening. Match each selected option to the information requested, rather than choosing every item mentioned.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening/" rel="noopener">official IELTS Listening multiple-choice guidance</a>.</p>
+          </aside>
+          <aside class="kul" aria-labelledby="short-answer-h">
+            <p class="ustki-yorliq">Original Tayanch short-answer example · text-only · not scored</p>
+            <h3 id="short-answer-h">Answer the fact the question asks for</h3>
+            <p class="ikkinchi-m">Read this fictional model-building workshop notice as a study aid, not a recording or an official IELTS question.</p>
+            <p>The workshop takes place in the craft room, but registration is in the main hall. Each participant receives 3 wooden blocks; extra materials are shared.</p>
+            <p><strong>Instructions:</strong> Write no more than two words and/or a number from the notice for each answer.</p>
+            <ol>
+              <li>Which room or hall is used for registration?</li>
+              <li>How many wooden blocks does each participant receive?</li>
+            </ol>
+            <details class="short-answer">
+              <summary>Reveal two short answers</summary>
+              <p><strong>1. main hall.</strong> Registration happens there, not in the craft room where the workshop takes place. The answer uses two words.</p>
+              <p><strong>2. 3.</strong> The question asks how many blocks, so the number provides the requested fact. There is no need to repeat “wooden blocks” or describe the shared materials.</p>
+              <p class="ikkinchi-m">Read the question and its limit before listening. Give the requested information rather than a full sentence. Check each answer against its own instruction; the example limit is not a universal IELTS word limit.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening/" rel="noopener">official IELTS Listening short-answer guidance</a>.</p>
+          </aside>
         </section>
 
         <section id="cheklov" aria-labelledby="cheklov-h">
@@ -302,6 +362,14 @@ const strategiyalar = [
   .izoh-m, .ikkinchi-m { line-height: 1.6; color: var(--color-ielts-text-muted); }
   .izoh-m a, .q-chap a { color: var(--color-link); }
   .lecture-signpost > ul { padding-inline-start: var(--space-6); margin-block: var(--space-3); overflow-wrap: anywhere; }
+  .map-orientation-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  .map-orientation-table caption { text-align: start; font-weight: var(--font-weight-bold); margin-block-end: var(--space-2); }
+  .map-orientation-table th, .map-orientation-table td { border: 1px solid var(--color-ielts-text); padding: var(--space-2); text-align: start; overflow-wrap: anywhere; }
+  aside[aria-labelledby="multiple-answer-h"] > ol { list-style: upper-alpha; padding-inline-start: var(--space-6); margin: 0; overflow-wrap: anywhere; }
+  aside[aria-labelledby="short-answer-h"] > ol { list-style: decimal; padding-inline-start: var(--space-6); margin: 0; overflow-wrap: anywhere; }
+  .short-answer > summary,
+  .multiple-answer > summary,
+  .map-orientation > summary,
   .lecture-signpost > summary,
   .completion-example summary { min-height: 44px; padding-block: var(--space-3); cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); }
   h2 { font-size: var(--text-h1-size); font-weight: var(--font-weight-extrabold); line-height: 1.2; }

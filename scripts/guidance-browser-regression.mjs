@@ -16,9 +16,15 @@ const MATH_DESMOS='/uz/sat/qollanma/math-desmos/';
 const AU_CATALOG='/uz/top-admission/grantlar/';
 const COUNTRY_COMPARE='/uz/top-admission/davlatlar/';
 const UNIVERSITY_MATCHER='/uz/top-admission/universitetlar/';
+const STATISTICS='/uz/sat/qollanma/math/statistika/';
+const BEAM_LAB='/uz/loyiha-portfeli/balka/';
+const GRAPH_LAB='/uz/sat/qollanma/math/grafik/';
+const UNIT_CIRCLE='/uz/sat/qollanma/math/birlik-aylana/';
+const LADDER_DEMO='/uz/top-admission/qollanma/ariza-zinapoyasi/';
+const APPLICATION_PATH='/uz/top-admission/vosita/topshirish-yoli/';
 const AU_SLUG='american-university-emerging-global-leader-scholarship';
 const AU_DETAIL=AU_CATALOG+AU_SLUG+'/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER]);
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER,STATISTICS,BEAM_LAB,GRAPH_LAB,UNIT_CIRCLE,LADDER_DEMO,APPLICATION_PATH]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -70,9 +76,9 @@ async function ravon(page){
 }
 async function sat(page){
  const all=page.locator('section.rw-examples > details.rw-example');
- assert.equal(await all.count(),6,'six independent original examples');
+ assert.equal(await all.count(),9,'nine independent original examples');
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
- assert.equal(await page.locator('#rw-examples-h').innerText(),'Six skills: practise the reasoning');
+ assert.equal(await page.locator('#rw-examples-h').innerText(),'Nine skills: practise the reasoning');
  const details=all.nth(2),summary=await nativeSummary(details,'Command of Evidence: compare changes, not just totals');
  const reasoning=details.locator(':scope > details.rw-reasoning');
  assert.equal(await reasoning.count(),1);
@@ -177,6 +183,81 @@ async function sat(page){
  await toggle(sixth,sixthSummary,'Space',false);
  assert.equal(await sixthReasoning.isVisible(),false);
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
+ const seventh=all.nth(6),seventhSummary=await nativeSummary(seventh,'Form, Structure, and Sense: find the subject before choosing the verb');
+ assert(await seventhSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'agreement summary touch target');
+ const seventhReasoning=seventh.locator(':scope > details.rw-reasoning');
+ assert.equal(await seventhReasoning.count(),1);assert.equal(await seventhReasoning.isVisible(),false);
+ await toggle(seventh,seventhSummary,'Enter',true);
+ for(let index=0;index<6;index++)assert.equal(await all.nth(index).evaluate(el=>el.open),false);
+ assert.equal(await seventh.locator(':scope > p').nth(0).innerText(),'Text: The inventory of spare parts for the repair stations __ one page.');
+ assert.equal(await seventh.locator(':scope > p').nth(1).innerText(),'Try: Which present-tense verb fits: occupies or occupy?');
+ const agreementGuide=seventh.locator('a[href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Adigital-sat-grammar-practice/x0d47bcec73eb6c4b%3Afss-sva/a/fss-grammar-guide-subject-verb-agreement"]');
+ const agreementCB=seventh.locator('a[href="https://satsuite.collegeboard.org/k12-educators/about/alignment/reading"]');
+ assert.equal(await agreementGuide.count(),1);assert.equal(await agreementGuide.isVisible(),true);assert.equal(await agreementGuide.innerText(),'Khan Academy subject-verb agreement guide');
+ assert.equal(await agreementCB.count(),1);assert.equal(await agreementCB.isVisible(),true);assert.equal(await agreementCB.innerText(),'College Board Reading and Writing specifications');
+ const seventhInner=await nativeSummary(seventhReasoning,'Show reasoning');
+ assert(await seventhInner.evaluate(el=>el.getBoundingClientRect().height>=44),'agreement reasoning touch target');
+ const seventhAnswer=seventhReasoning.locator(':scope > p');
+ assert.equal(await seventhAnswer.count(),1);assert.equal(await seventhAnswer.isVisible(),false);
+ await toggle(seventhReasoning,seventhInner,'Space',true);
+ assert.equal(await seventhAnswer.isVisible(),true);
+ assert.equal(await seventhAnswer.innerText(),'Occupies is the answer. The subject is the inventory, whose main noun is singular. The words of spare parts for the repair stations describe the inventory; the plural nouns parts and stations are not the subject. Reduce the sentence to The inventory occupies one page, then restore the description. With a plural subject, The inventories occupy two pages would be correct instead.');
+ await noOverflow(page);
+ await toggle(seventhReasoning,seventhInner,'Enter',false);
+ assert.equal(await seventhAnswer.isVisible(),false);
+ await toggle(seventh,seventhSummary,'Space',false);
+ assert.equal(await seventhReasoning.isVisible(),false);
+ for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
+ const eighth=all.nth(7),eighthSummary=await nativeSummary(eighth,'Words in Context: use the contrast to predict a precise word');
+ assert(await eighthSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'words in context summary touch target');
+ const eighthReasoning=eighth.locator(':scope > details.rw-reasoning');
+ assert.equal(await eighthReasoning.count(),1);assert.equal(await eighthReasoning.isVisible(),false);
+ await toggle(eighth,eighthSummary,'Enter',true);
+ for(let index=0;index<7;index++)assert.equal(await all.nth(index).evaluate(el=>el.open),false);
+ assert.equal(await eighth.locator(':scope > p').nth(0).innerText(),"Text: An early trial of a classroom scheduling app produced encouraging results. A larger trial found that the app was useful in only two of six classrooms. These later findings __ the team's enthusiasm without eliminating it.");
+ assert.equal(await eighth.locator(':scope > p').nth(1).innerText(),'Try: Before choosing a word, predict the meaning the blank needs. Which fits best: strengthened, tempered, erased, or documented?');
+ const wordsGuide=eighth.locator('a[href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-craft-and-structure/x0d47bcec73eb6c4b%3Awords-in-context/a/words-in-context-top-tips"]');
+ const wordsCB=eighth.locator('a[href="https://satsuite.collegeboard.org/practice/student-question-bank/reading-writing"]');
+ assert.equal(await wordsGuide.count(),1);assert.equal(await wordsGuide.isVisible(),true);assert.equal(await wordsGuide.innerText(),'Khan Academy words in context tips');
+ assert.equal(await wordsCB.count(),1);assert.equal(await wordsCB.isVisible(),true);assert.equal(await wordsCB.innerText(),'College Board Reading and Writing skills');
+ const eighthInner=await nativeSummary(eighthReasoning,'Show reasoning');
+ assert(await eighthInner.evaluate(el=>el.getBoundingClientRect().height>=44),'words in context reasoning touch target');
+ const eighthAnswer=eighthReasoning.locator(':scope > p');
+ assert.equal(await eighthAnswer.count(),1);assert.equal(await eighthAnswer.isVisible(),false);
+ await toggle(eighthReasoning,eighthInner,'Space',true);
+ assert.equal(await eighthAnswer.isVisible(),true);
+ assert.equal(await eighthAnswer.innerText(),'Tempered is the answer: here it means moderated or reduced. The later findings were less encouraging, but the phrase without eliminating it shows that some enthusiasm remained. Strengthened points in the opposite direction, erased is too absolute, and documented does not express a change in enthusiasm. Use both the contrast and the degree of change to choose the most precise word.');
+ await noOverflow(page);
+ await toggle(eighthReasoning,eighthInner,'Enter',false);
+ assert.equal(await eighthAnswer.isVisible(),false);
+ await toggle(eighth,eighthSummary,'Space',false);
+ assert.equal(await eighthReasoning.isVisible(),false);
+ for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
+ const ninth=all.nth(8),ninthSummary=await nativeSummary(ninth,'Central Ideas and Details: separate the main point from a true detail');
+ assert(await ninthSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'central ideas summary touch target');
+ const ninthReasoning=ninth.locator(':scope > details.rw-reasoning');
+ assert.equal(await ninthReasoning.count(),1);assert.equal(await ninthReasoning.isVisible(),false);
+ await toggle(ninth,ninthSummary,'Enter',true);
+ for(let index=0;index<8;index++)assert.equal(await all.nth(index).evaluate(el=>el.open),false);
+ assert.equal(await ninth.locator(':scope > p').nth(0).innerText(),'Text: A town museum moved fragile maps from a bright hall into low-light display cases. To keep fine details accessible, it provided enlarged digital images nearby. Visitors could examine the drawings without exposing the original maps to bright light.');
+ assert.equal(await ninth.locator(':scope > p').nth(1).innerText(),'Try: Summarize the passage in one sentence before reading these two statements: A. The museum moved maps into low-light cases. B. The museum combined preservation with continued access to map details. Which is the main idea? Which action helped visitors examine the details?');
+ const centralGuide=ninth.locator('a[href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-information-and-ideas/x0d47bcec73eb6c4b%3Acentral-ideas-and-details/a/central-ideas-and-details-top-tips"]');
+ const centralCB=ninth.locator('a[href="https://satsuite.collegeboard.org/practice/student-question-bank/reading-writing"]');
+ assert.equal(await centralGuide.count(),1);assert.equal(await centralGuide.isVisible(),true);assert.equal(await centralGuide.innerText(),'Khan Academy central ideas and details tips');
+ assert.equal(await centralCB.count(),1);assert.equal(await centralCB.isVisible(),true);assert.equal(await centralCB.innerText(),'College Board Reading and Writing skills');
+ const ninthInner=await nativeSummary(ninthReasoning,'Show reasoning');
+ assert(await ninthInner.evaluate(el=>el.getBoundingClientRect().height>=44),'central ideas reasoning touch target');
+ const ninthAnswer=ninthReasoning.locator(':scope > p');
+ assert.equal(await ninthAnswer.count(),1);assert.equal(await ninthAnswer.isVisible(),false);
+ await toggle(ninthReasoning,ninthInner,'Space',true);
+ assert.equal(await ninthAnswer.isVisible(),true);
+ assert.equal(await ninthAnswer.innerText(),'B is the main idea. A is accurate, but it covers only the display change. B connects that change with the digital images and explains the overall approach. For the detail question, the passage specifically identifies the enlarged digital images. Do not reject a true statement simply because it is too narrow for a main-idea question; the same statement may answer a different question about a detail.');
+ await noOverflow(page);
+ await toggle(ninthReasoning,ninthInner,'Enter',false);
+ assert.equal(await ninthAnswer.isVisible(),false);
+ await toggle(ninth,ninthSummary,'Space',false);
+ assert.equal(await ninthReasoning.isVisible(),false);
+ for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
 async function cohesion(page){
  const wrapper=page.locator('#mezonlar > div.kul:has(details.boglanish-namuna)');
@@ -272,9 +353,9 @@ async function ielts(page){
   assert.equal(await page.locator('#mezonlar details.boglanish-namuna').evaluate(el=>el.open),false);
   assert.equal(await page.locator('#mezonlar details.lexical-namuna').evaluate(el=>el.open),false);
  }
- const details=page.locator('#turlar details.reja-namuna');
+ const details=page.locator('#turlar > div.kul > details.reja-namuna');
  const summary=await nativeSummary(details,'Reveal one possible plan');
- const label=page.locator('#turlar > .kul > p.ustki-yorliq');
+ const label=page.locator('#turlar > div.kul > p.ustki-yorliq');
  assert.equal(await label.count(),1);
  assert.equal(await label.isVisible(),true);
  assert.equal(await label.textContent(),'Original Tayanch planning example · not scored');
@@ -288,12 +369,40 @@ async function ielts(page){
  await noOverflow(page);
  await toggle(details,summary,'Space',false);
  assert.equal(await rows.first().isVisible(),false);
+ const twoPart=page.locator('#turlar > aside[aria-labelledby="two-part-prompt-h"]');
+ assert.equal(await twoPart.count(),1);
+ const twoLabel=twoPart.locator(':scope > p.ustki-yorliq');
+ assert.equal(await twoLabel.count(),1);assert.equal(await twoLabel.isVisible(),true);
+ assert.equal(await twoLabel.textContent(),'Original Tayanch planning example · not scored');
+ assert.equal(await twoLabel.innerText(),'ORIGINAL TAYANCH PLANNING EXAMPLE · NOT SCORED');
+ assert.equal(await twoPart.locator(':scope > h3').innerText(),'Answer both direct questions, not just the topic');
+ assert.equal(await twoPart.locator(':scope > p[lang="en"]').innerText(),'Some people throw away usable clothes instead of passing them on to others. Why might this happen? What could local organisations do to encourage people to reuse clothes?');
+ assert.equal(await twoPart.locator(':scope > p.ikkinchi-m').innerText(),'A plan that only lists reasons would leave the second question unanswered. Can you develop a relevant idea for each question?');
+ const twoDetails=twoPart.locator(':scope > details.two-part-plan'),twoSummary=await nativeSummary(twoDetails,'Reveal a plan that covers both questions');
+ assert(await twoSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'two-part plan summary touch target');
+ const twoRows=twoDetails.locator(':scope > ul > li'),twoNotes=twoDetails.locator(':scope > p.ikkinchi-m');
+ assert.equal(await twoRows.count(),2);assert.equal(await twoNotes.count(),2);
+ for(const item of [...await twoRows.all(),...await twoNotes.all()])assert.equal(await item.isVisible(),false);
+ assert.deepEqual(await twoRows.allTextContents(),['Why it might happen: people may find it inconvenient to donate clothes if collection points are far away or they do not know where to take them.','What local organisations could do: provide clearly marked collection points in accessible places and explain where the clothes will go, making it easier to pass them on.']);
+ const twoSource=twoPart.locator('a[href="https://ielts.org/take-a-test/preparation-resources/writing-test-resources"]');
+ const twoVideo=twoPart.locator('a[href="https://www.youtube.com/watch?v=9__zM_Q6lM8"]');
+ assert.equal(await twoSource.count(),1);assert.equal(await twoSource.isVisible(),true);assert.equal(await twoSource.innerText(),'IELTS Task Response transcript');
+ assert.equal(await twoVideo.count(),1);assert.equal(await twoVideo.isVisible(),true);assert.equal(await twoVideo.innerText(),'IDP IELTS Task Response video');
+ await toggle(twoDetails,twoSummary,'Enter',true);
+ for(const item of [...await twoRows.all(),...await twoNotes.all()])assert.equal(await item.isVisible(),true);
+ assert.equal(await twoNotes.nth(0).innerText(),'The first idea addresses a possible reason, while the second proposes an action and explains how it could help. Check that you develop and support both ideas in your response. Do not replace one answer with a general discussion of waste; the number of paragraphs is flexible.');
+ assert.equal(await twoNotes.nth(1).innerText(),'This is an original planning exercise, not a full essay or an official IELTS question. Write the actual response in connected prose rather than submitting these notes.');
+ for(const old of [details,page.locator('#mezonlar details.boglanish-namuna'),page.locator('#mezonlar details.lexical-namuna'),page.locator('#mezonlar details.grammar-namuna')])assert.equal(await old.evaluate(el=>el.open),false);
+ await noOverflow(page);
+ await toggle(twoDetails,twoSummary,'Space',false);
+ for(const item of [...await twoRows.all(),...await twoNotes.all()])assert.equal(await item.isVisible(),false);
+ assert.equal(await details.evaluate(el=>el.open),false);
 }
 async function task1(page,positive){
  const all=page.locator('.task1-namuna');
  if(!positive){assert.equal(await all.count(),0,'Task 1 example absent outside Writing');return;}
- assert.equal(await all.count(),2,'Writing-only Task 1 examples');
- const example=page.locator('li[aria-labelledby="b-qollanma"] .task1-namuna:not(.task1-data-namuna)');
+ assert.equal(await all.count(),4,'Writing-only Task 1 examples');
+ const example=page.locator('li[aria-labelledby="b-qollanma"] .task1-namuna:not(.task1-data-namuna):not(.task1-map-namuna):not(.task1-share-namuna)');
  assert.equal(await example.count(),1);
  const label=example.locator(':scope > p.ustki');
  assert.equal(await label.count(),1);
@@ -356,6 +465,99 @@ async function task1(page,positive){
  await toggle(dataDetails,dataSummary,'Space',false);
  for(const row of await dataRows.all())assert.equal(await row.isVisible(),false);
  assert.equal(await details.evaluate(el=>el.open),false);
+ {
+  const map=page.locator('li[aria-labelledby="b-qollanma"] .task1-namuna.task1-map-namuna');
+  assert.equal(await map.count(),1);
+  const label=map.locator(':scope > p.ustki');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch Task 1 map example · not scored');
+  assert.equal(await map.locator(':scope > h3').innerText(),'Academic Writing: distinguish an introduction from a map overview');
+  const table=map.locator(':scope > table.task1-data-table');
+  assert.equal(await table.count(),1);assert.equal(await table.isVisible(),true);
+  assert.equal(await table.locator(':scope > caption').innerText(),'Fictional community centre plan facts (2015 and 2025)');
+  assert.deepEqual(await table.locator(':scope > thead > tr > th[scope="col"]').allTextContents(),['Position on plan','2015','2025']);
+  assert.deepEqual(await table.locator(':scope > tbody > tr > th[scope="row"]').allTextContents(),['North edge','West side','East side']);
+  assert.equal(await table.locator('th').count(),6);
+  const body=table.locator(':scope > tbody > tr');
+  assert.equal(await body.count(),3);
+  const values=[['Entrance','Entrance'],['Car park','Garden'],['Grass area','Study pavilion']];
+  for(let i=0;i<values.length;i++)assert.deepEqual(await body.nth(i).locator(':scope > td').allTextContents(),values[i]);
+  const tree=await table.ariaSnapshot();
+  assert(tree.includes('table "Fictional community centre plan facts (2015 and 2025)"'),'accessible plan caption');
+  assert(tree.includes('columnheader "2015"')&&tree.includes('rowheader "West side"'),'accessible plan row and column headers');
+  const prompts=map.locator(':scope > p.kichik');
+  assert.equal(await prompts.count(),3);
+  assert.equal(await prompts.nth(0).innerText(),'These fictional plan facts provide a short writing exercise. First introduce what is being compared, then identify the main changes and use the stated locations as supporting details.');
+  assert.equal(await prompts.nth(1).innerText(),'This is an original planning exercise, not a full response or an official IELTS question. In the actual Academic Task 1, write connected prose rather than reproducing the table.');
+  const sources=prompts.nth(2).locator('a');
+  assert.equal(await sources.count(),2);
+  assert.deepEqual(await sources.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['https://ielts.org/take-a-test/preparation-resources/writing-test-resources','https://www.youtube.com/watch?v=3Ct_uwcj_Rg']);
+  assert.deepEqual(await sources.allTextContents(),['IELTS Task Achievement transcript','IDP IELTS Academic Task 1 video']);
+  for(const source of await sources.all())assert.equal(await source.isVisible(),true);
+  const mapDetails=map.locator(':scope > details'),mapSummary=await nativeSummary(mapDetails,'Reveal the introduction, overview and spatial detail');
+  assert(await mapSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'map summary touch target');
+  const mapRows=mapDetails.locator(':scope > p');
+  assert.equal(await mapRows.count(),4);
+  for(const row of await mapRows.all())assert.equal(await row.isVisible(),false);
+  for(const prior of [details,dataDetails])assert.equal(await prior.evaluate(el=>el.open),false);
+  await toggle(mapDetails,mapSummary,'Enter',true);
+  for(const row of await mapRows.all())assert.equal(await row.isVisible(),true);
+  assert.equal(await mapRows.nth(0).innerText(),'Introduction: The plans show the layout of a community centre site in 2015 and 2025.');
+  assert.equal(await mapRows.nth(1).innerText(),'Overview: Overall, the site gained a garden and a study pavilion, while the original entrance was retained.');
+  assert.equal(await mapRows.nth(2).innerText(),'Supporting detail: On the west side, the car park was replaced by a garden; on the east side, a study pavilion replaced the grass area.');
+  assert.equal(await mapRows.nth(3).innerText(),'The introduction identifies the subject and years, but does not summarise the changes. The overview captures the main differences and continuity; the supporting detail locates the changes. Do not invent a reason for redevelopment, or measurements, if the plans do not provide them.');
+  await noOverflow(page);
+  await toggle(mapDetails,mapSummary,'Space',false);
+  for(const row of await mapRows.all())assert.equal(await row.isVisible(),false);
+  for(const prior of [details,dataDetails])assert.equal(await prior.evaluate(el=>el.open),false);
+ }
+ {
+  const share=page.locator('li[aria-labelledby="b-qollanma"] .task1-namuna.task1-share-namuna');
+  assert.equal(await share.count(),1);
+  const label=share.locator(':scope > p.ustki');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch Task 1 percentage example · not scored');
+  assert.equal(await share.locator(':scope > h3').innerText(),'Academic Writing: describe a change in percentages accurately');
+  const table=share.locator(':scope > table.task1-data-table');
+  assert.equal(await table.count(),1);assert.equal(await table.isVisible(),true);
+  assert.equal(await table.locator(':scope > caption').innerText(),'Fictional workshop enrolments completed online (share of all enrolments)');
+  assert.deepEqual(await table.locator(':scope > thead > tr > th[scope="col"]').allTextContents(),['Year','Online share']);
+  assert.deepEqual(await table.locator(':scope > tbody > tr > th[scope="row"]').allTextContents(),['2024','2025']);
+  assert.equal(await table.locator('th').count(),4);
+  const body=table.locator(':scope > tbody > tr');
+  assert.equal(await body.count(),2);
+  assert.deepEqual(await body.nth(0).locator(':scope > td').allTextContents(),['40%']);
+  assert.deepEqual(await body.nth(1).locator(':scope > td').allTextContents(),['50%']);
+  const tree=await table.ariaSnapshot();
+  assert(tree.includes('table "Fictional workshop enrolments completed online (share of all enrolments)"'),'accessible percentage table caption');
+  assert(tree.includes('columnheader "Online share"')&&tree.includes('rowheader "2024"'),'accessible percentage row and column headers');
+  const prompts=share.locator(':scope > p.kichik');
+  assert.equal(await prompts.count(),3);
+  assert.equal(await prompts.nth(0).innerText(),'Try describing the change without confusing a percentage with a percentage-point difference.');
+  assert.equal(await prompts.nth(1).innerText(),'This is an original short accuracy exercise, not a full response or an official IELTS question.');
+  const sources=prompts.nth(2).locator('a');
+  assert.equal(await sources.count(),2);
+  assert.deepEqual(await sources.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['https://ielts.org/take-a-test/preparation-resources/writing-test-resources','https://service-manual.ons.gov.uk/content/numbers/percentages']);
+  assert.deepEqual(await sources.allTextContents(),['IELTS Task Achievement transcript','Office for National Statistics: percentages and percentage points']);
+  for(const source of await sources.all())assert.equal(await source.isVisible(),true);
+  const shareDetails=share.locator(':scope > details'),shareSummary=await nativeSummary(shareDetails,'Reveal two accurate descriptions');
+  assert(await shareSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'percentage summary touch target');
+  const shareRows=shareDetails.locator(':scope > p');
+  assert.equal(await shareRows.count(),4);
+  for(const row of await shareRows.all())assert.equal(await row.isVisible(),false);
+  const earlier=[details,dataDetails,page.locator('li[aria-labelledby="b-qollanma"] .task1-namuna.task1-map-namuna > details')];
+  for(const prior of earlier){assert.equal(await prior.count(),1);assert.equal(await prior.evaluate(el=>el.open),false);}
+  await toggle(shareDetails,shareSummary,'Enter',true);
+  for(const row of await shareRows.all())assert.equal(await row.isVisible(),true);
+  assert.equal(await shareRows.nth(0).innerText(),'Direct description: The proportion of workshop enrolments completed online rose from 40% in 2024 to 50% in 2025.');
+  assert.equal(await shareRows.nth(1).innerText(),'Difference: The online share increased by 10 percentage points.');
+  assert.equal(await shareRows.nth(2).innerText(),'The difference is 50 − 40 = 10 percentage points. A relative increase in the share is 10 ÷ 40 = 25%, not 10%. You do not need to calculate a relative change to describe these figures accurately. If you are unsure, report the two original values.');
+  assert.equal(await shareRows.nth(3).innerText(),'The total numbers of enrolments are not given, so this table does not establish whether the number of online enrolments increased. Do not invent missing totals or causes.');
+  await noOverflow(page);
+  await toggle(shareDetails,shareSummary,'Space',false);
+  for(const row of await shareRows.all())assert.equal(await row.isVisible(),false);
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
+ }
 }
 async function portfolio(page){
  const details=page.locator('section[aria-labelledby="portfolio-ideas"] > details.portfolio-digital-twin');
@@ -547,6 +749,79 @@ async function reading(page){
   await toggle(contrast,trigger,'Space',false);
   for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
   assert.equal(await details.evaluate(el=>el.open),false);
+ }
+ {
+  const example=page.locator('#turlar > aside[aria-labelledby="matching-features-h"]');
+  assert.equal(await example.count(),1);
+  const label=example.locator(':scope > p.ustki-yorliq');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch reading example · not scored');
+  assert.equal(await label.innerText(),'ORIGINAL TAYANCH READING EXAMPLE · NOT SCORED');
+  assert.equal(await example.locator(':scope > h3').innerText(),'Matching features: can you use a letter twice?');
+  const options=example.locator(':scope > p[lang="en"]');
+  assert.equal(await options.count(),3);
+  assert.deepEqual(await options.allTextContents(),['A — North team: They measured noise levels beside a road and interviewed residents about their experience.','B — East team: They photographed empty plots of land for an archive.','C — South team: They counted people using a walking path before and after it was widened.']);
+  for(const option of await options.all())assert.equal(await option.isVisible(),true);
+  assert.equal(await example.locator(':scope > p.ikkinchi-m').innerText(),'Match each statement to A, B or C. For this example, you may use any letter more than once.');
+  const list=example.locator(':scope > ol');
+  assert.equal(await list.count(),1);assert.equal(await list.isVisible(),true);
+  assert.equal(await list.evaluate(el=>getComputedStyle(el).listStyleType),'decimal');
+  const statements=list.locator(':scope > li');
+  assert.deepEqual(await statements.allTextContents(),["Gathered people's opinions directly.",'Measured how loud an area was.','Recorded the number of pedestrians.']);
+  for(const statement of await statements.all())assert.equal(await statement.isVisible(),true);
+  const match=example.locator(':scope > details.matching-features'),trigger=await nativeSummary(match,'Reveal the three matches');
+  assert(await trigger.evaluate(el=>el.getBoundingClientRect().height>=44),'matching features summary touch target');
+  const answers=match.locator(':scope > p');
+  assert.equal(await answers.count(),4);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  const official=example.locator('a[href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading/"]');
+  assert.equal(await official.count(),1);assert.equal(await official.isVisible(),true);
+  assert.equal(await official.innerText(),'official IELTS Reading question types');
+  const earlier=[details,page.locator('#skim > aside[aria-labelledby="completion-contrast-h"] > details.completion-contrast'),page.locator('#tfng > div.kul > details.ynng-namuna'),page.locator('details.mundarija-tel')];
+  for(const prior of earlier){assert.equal(await prior.count(),1);assert.equal(await prior.evaluate(el=>el.open),false);}
+  await toggle(match,trigger,'Enter',true);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+  assert.equal(await answers.nth(0).innerText(),'1. A: the North team interviewed residents.');
+  assert.equal(await answers.nth(1).innerText(),'2. A: the same team measured noise levels. There is no need to choose B just because A was already used.');
+  assert.equal(await answers.nth(2).innerText(),'3. C: the South team counted people using the path. B is unused in these statements.');
+  assert.equal(await answers.nth(3).innerText(),'Check the exact instructions before matching features. Some options may be unused, and reuse is allowed when the instructions say so. Matching headings has a different rule: do not reuse a heading. Follow the evidence instead of trying to use every option exactly once.');
+  await noOverflow(page);
+  await toggle(match,trigger,'Space',false);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
+ }
+ {
+  const example=page.locator('#skim > aside[aria-labelledby="summary-order-h"]');
+  assert.equal(await example.count(),1);
+  const label=example.locator(':scope > p.ustki-yorliq');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch summary completion example · not scored');
+  assert.equal(await label.innerText(),'ORIGINAL TAYANCH SUMMARY COMPLETION EXAMPLE · NOT SCORED');
+  assert.equal(await example.locator(':scope > h3').innerText(),'Summary completion: evidence may appear in a different order');
+  const passages=example.locator(':scope > p[lang="en"]');
+  assert.equal(await passages.count(),2);
+  assert.equal(await passages.nth(0).innerText(),'A research team selected discarded ceramic tiles as a filler. They crushed the tiles into powder before adding it to a mixture. At the end, samples were tested for water absorption.');
+  assert.equal(await example.locator(':scope > p.ikkinchi-m').innerText(),'Complete the summary with no more than two words from the passage for each gap.');
+  assert.equal(await passages.nth(1).innerText(),'The final samples were tested for (1) ____. The filler was made from discarded (2) ____.');
+  assert.deepEqual(await passages.nth(1).locator('strong').allTextContents(),['(1) ____','(2) ____']);
+  const order=example.locator(':scope > details.summary-order'),trigger=await nativeSummary(order,'Reveal both answers and their evidence order');
+  assert(await trigger.evaluate(el=>el.getBoundingClientRect().height>=44),'summary order touch target');
+  const answers=order.locator(':scope > p');
+  assert.equal(await answers.count(),3);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  const official=example.locator('a[href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading/"]');
+  assert.equal(await official.count(),1);assert.equal(await official.isVisible(),true);assert.equal(await official.innerText(),'official IELTS Reading summary completion guidance');
+  const earlier=[details,page.locator('#skim > aside[aria-labelledby="completion-contrast-h"] > details.completion-contrast'),page.locator('#turlar > aside[aria-labelledby="matching-features-h"] > details.matching-features'),page.locator('#tfng > div.kul > details.ynng-namuna'),page.locator('details.mundarija-tel')];
+  for(const prior of earlier){assert.equal(await prior.count(),1);assert.equal(await prior.evaluate(el=>el.open),false);}
+  await toggle(order,trigger,'Enter',true);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+  assert.equal(await answers.nth(0).innerText(),'1. water absorption: the final sentence gives the test that was performed on the samples.');
+  assert.equal(await answers.nth(1).innerText(),'2. ceramic tiles: the first sentence identifies the filler. Do not keep searching only after the evidence for gap 1.');
+  assert.equal(await answers.nth(2).innerText(),'In this example, the second answer appears earlier in the passage than the first. In IELTS summary, note, table or flow-chart completion, the answers may not follow the text order and will usually be in one part of the passage. Follow the meaning and word limit for each gap, rather than assuming every completion task uses the same order.');
+  await noOverflow(page);
+  await toggle(order,trigger,'Space',false);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
  }
 }
 async function marginError(page){
@@ -767,7 +1042,7 @@ async function quadraticForms(page){
  assert.equal(await rows.count(),3);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.quadratic-forms)');
- assert.equal(await earlier.count(),9,'other Math examples preserved');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
  const khan=section.locator('a[href="https://www.youtube.com/watch?v=eRbgHCaWQQE"]');
@@ -785,6 +1060,167 @@ async function quadraticForms(page){
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
+async function modelPrediction(page){
+ const section=page.locator('section[aria-labelledby="data-model-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Models and data: compare a prediction with an observation');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.match(await section.locator(':scope > p').nth(1).innerText(),/y = 3x \+ 2, where x is shift length in hours and y is the predicted number of repairs\./);
+ const table=section.locator(':scope > table.probability-table');
+ assert.equal(await table.count(),1);assert.equal(await table.isVisible(),true);
+ assert.equal(await table.locator(':scope > caption').innerText(),'Fictional shift records');
+ assert.deepEqual(await table.locator(':scope > thead > tr > th[scope="col"]').allTextContents(),['Hours (x)','Observed repairs']);
+ assert.deepEqual(await table.locator(':scope > tbody > tr > th[scope="row"]').allTextContents(),['2','4','6']);
+ const data=table.locator(':scope > tbody > tr > td');
+ assert.deepEqual(await data.allTextContents(),['9','11','20']);
+ const tree=await table.ariaSnapshot();
+ assert(tree.includes('table "Fictional shift records"'),'accessible data caption');
+ assert(tree.includes('columnheader "Observed repairs"')&&tree.includes('rowheader "4"'),'accessible row and column headers');
+ const prior=page.locator('section[aria-labelledby="quadratic-forms-h"] > details.quadratic-forms');
+ const probabilityDetails=page.locator('section[aria-labelledby="conditional-probability-h"] > details.conditional-probability');
+ for(const old of [prior,probabilityDetails]){assert.equal(await old.count(),1);assert.equal(await old.evaluate(el=>el.open),false);}
+ const details=section.locator(':scope > details.data-model'),summary=await nativeSummary(details,'Show predictions and compare with observations');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'model summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const source=section.locator(':scope > p.kichik > a[href="https://satsuite.collegeboard.org/practice/student-question-bank/math"]');
+ assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);assert.equal(await source.innerText(),'Official Math skills: models and scatterplots (College Board)');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.equal(await rows.nth(0).innerText(),'Prediction: at x = 4, the model gives 3 × 4 + 2 = 14 repairs. The prediction is not the observed value of 11.');
+ assert.equal(await rows.nth(1).innerText(),'Difference: observed − predicted = 11 − 14 = −3 repairs. The workshop completed 3 fewer repairs than predicted for that shift.');
+ assert.equal(await rows.nth(2).innerText(),'Rate: the model predicts 3 additional repairs for each additional hour. It does not say every actual shift follows that rate.');
+ assert.equal(await details.locator(':scope > p').innerText(),'On a scatterplot of these records, the point for the 4-hour shift would be (4, 11), below the model line at (4, 14). A model is an estimate, not a guarantee; predictions outside the observed range of 2–6 hours need particular caution.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ for(const old of [prior,probabilityDetails])assert.equal(await old.evaluate(el=>el.open),false);
+}
+async function rationalDomain(page){
+ const section=page.locator('section[aria-labelledby="rational-domain-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Rational expressions: simplify without losing the restriction');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.equal(await section.locator(':scope > p').nth(1).innerText(),'Consider the expression (x² + 2x − 35) / (x − 5).');
+ assert.equal(await section.locator(':scope > p').nth(2).innerText(),'Think: How can you simplify it for permitted values of x? Which value must still be excluded?');
+ const details=section.locator(':scope > details.rational-domain'),summary=await nativeSummary(details,'Show the simplified expression and its restriction');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'rational expression summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ const earlier=page.locator('section.keyingi > details.data-claims:not(.rational-domain)');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
+ const ka=section.locator('a[href="https://www.khanacademy.org/math/algebra-home/alg-rational-expr-eq-func/alg-simplify-rational-expressions/a/reducing-rational-expressions-to-lowest-terms"]');
+ assert.equal(await cb.count(),1);assert.equal(await cb.isVisible(),true);assert.equal(await cb.innerText(),'Official SAT Advanced Math topics (College Board)');
+ assert.equal(await ka.count(),1);assert.equal(await ka.isVisible(),true);assert.equal(await ka.innerText(),'Khan Academy rational expression guide');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ assert.equal(await rows.nth(0).innerText(),'Restriction: the original denominator is zero at x = 5. Division by zero is undefined, so x must not equal 5.');
+ assert.equal(await rows.nth(1).innerText(),'Factor: x² + 2x − 35 = (x + 7)(x − 5). For x not equal to 5, cancel the common nonzero factor x − 5 to obtain x + 7.');
+ assert.equal(await rows.nth(2).innerText(),'Check: at x = 3 the original expression gives (9 + 6 − 35) / (−2) = 10, and x + 7 gives 10. At x = 5, x + 7 gives 12, but the original fraction is undefined. Keep the restriction.');
+ assert.equal(await details.locator(':scope > p').innerText(),'If you graph the two expressions, they agree at every permitted input. The original has a missing point at (5, 12), so a graph alone may conceal the restriction. Cancel factors, not individual terms.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+}
+async function isolateQuantity(page){
+ const section=page.locator('section[aria-labelledby="isolate-quantity-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Isolating a quantity: collect the target variable first');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.equal(await section.locator(':scope > p').nth(1).innerText(),'Consider the equation u = 3v + w(v − 2), where u, v and w are real numbers.');
+ assert.equal(await section.locator(':scope > p').nth(2).innerText(),'Think: Express v in terms of u and w. What happens if w = −3?');
+ const details=section.locator(':scope > details.isolate-quantity'),summary=await nativeSummary(details,'Show how to isolate v and check the exceptional case');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'isolating quantity summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ const earlier=page.locator('section.keyingi > details.data-claims:not(.isolate-quantity)');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const cb=section.locator('a[href="https://satsuite.collegeboard.org/practice/student-question-bank/math"]');
+ const ka=section.locator('a[href="https://www.khanacademy.org/test-prep/v2-sat-math/x0fcc98a58ba3bea7%3Aadvanced-math-harder/x0fcc98a58ba3bea7%3Aisolating-quantities-harder/a/v2-sat-lesson-isolating-quantities"]');
+ assert.equal(await cb.count(),1);assert.equal(await cb.isVisible(),true);assert.equal(await cb.innerText(),'Official SAT Math skills (College Board)');
+ assert.equal(await ka.count(),1);assert.equal(await ka.isVisible(),true);assert.equal(await ka.innerText(),'Khan Academy isolating quantities guide');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ assert.equal(await rows.nth(0).innerText(),'Expand: u = 3v + wv − 2w. Add 2w to both sides: u + 2w = 3v + wv.');
+ assert.equal(await rows.nth(1).innerText(),'Factor: u + 2w = v(3 + w). Now v appears only once. If w is not −3, divide both sides by 3 + w to obtain v = (u + 2w) / (3 + w).');
+ assert.equal(await rows.nth(2).innerText(),'Check: with u = 21 and w = 2, the new formula gives v = 25 / 5 = 5. Substitution in the original gives 3 × 5 + 2(5 − 2) = 21.');
+ assert.equal(await details.locator(':scope > p').innerText(),'When w = −3, the original equation becomes u = 6, independent of v. If u = 6, every real v works; otherwise no real v works. There is no unique isolated value in that exceptional case. Collect all terms containing the target before dividing, and check the divisor.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+}
+async function rateUnits(page){
+ const section=page.locator('section[aria-labelledby="rate-units-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Rate conversion: make both units match before comparing');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.equal(await section.locator(':scope > p').nth(1).innerText(),'In a fictional classroom demonstration, dispenser A pours liquid at a constant rate of 1.8 litres per minute. Dispenser B pours at 28 millilitres per second. Use 1 L = 1,000 mL and 1 min = 60 s.');
+ assert.equal(await section.locator(':scope > p').nth(2).innerText(),'Think: Which dispenser pours faster, and how many more millilitres does it pour in 45 seconds?');
+ const details=section.locator(':scope > details.rate-units'),summary=await nativeSummary(details,'Show the unit cancellation and comparison');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'rate conversion summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ const earlier=page.locator('section.keyingi > details.data-claims:not(.rate-units)');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/problem-solving"]');
+ const ka=section.locator('a[href="https://en.khanacademy.org/test-prep/v2-sat-math/x0fcc98a58ba3bea7%3Aproblem-solving-and-data-analysis-harder/x0fcc98a58ba3bea7%3Aunit-conversion-harder/a/v2-sat-lesson-unit-conversion"]');
+ assert.equal(await cb.count(),1);assert.equal(await cb.isVisible(),true);assert.equal(await cb.innerText(),'Official SAT Problem-Solving and Data Analysis topics (College Board)');
+ assert.equal(await ka.count(),1);assert.equal(await ka.isVisible(),true);assert.equal(await ka.innerText(),'Khan Academy unit conversion guide');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ assert.equal(await rows.nth(0).innerText(),'Convert: 1.8 L/min × (1,000 mL / 1 L) × (1 min / 60 s) = 30 mL/s. Litres and minutes cancel, leaving millilitres per second.');
+ assert.equal(await rows.nth(1).innerText(),'Compare: A delivers 30 mL/s and B delivers 28 mL/s, so A is faster by 2 mL/s. Comparing 1.8 with 28 before converting would be misleading.');
+ assert.equal(await rows.nth(2).innerText(),'Use the rate: in 45 seconds, A delivers 30 × 45 = 1,350 mL and B delivers 28 × 45 = 1,260 mL. The difference is 90 mL, also equal to 2 mL/s × 45 s.');
+ assert.equal(await details.locator(':scope > p').innerText(),'Choose the direction of each conversion factor by writing the units. If the unwanted unit does not cancel, reverse that factor before calculating.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+}
+async function triangleCorrespondence(page){
+ const section=page.locator('section[aria-labelledby="triangle-correspondence-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Triangle similarity: match the vertices before setting up a ratio');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.equal(await section.locator(':scope > p').nth(1).innerText(),'Two triangles, JKL and RST, have equal corresponding angles: angle J equals angle T, and angle K equals angle R. In triangle JKL, JK = 9, KL = 12 and JL = 15. In triangle RST, TR = 15.');
+ assert.equal(await section.locator(':scope > p').nth(2).innerText(),'Think: Find RS and TS. Are the triangles necessarily congruent?');
+ const details=section.locator(':scope > details.triangle-correspondence'),summary=await nativeSummary(details,'Show the vertex matches and side ratios');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'triangle correspondence summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ const earlier=page.locator('section.keyingi > details.data-claims:not(.triangle-correspondence)');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/geometry-trigonometry"]');
+ const ka=section.locator('a[href="https://www.khanacademy.org/test-prep/v2-sat-math/x0fcc98a58ba3bea7%3Ageometry-and-trigonometry-medium/x0fcc98a58ba3bea7%3Acongruence-similarity-and-angle-relationships-medium/a/v2-sat-lesson-congruence-similarity-and-angle-relationships"]');
+ assert.equal(await cb.count(),1);assert.equal(await cb.isVisible(),true);assert.equal(await cb.innerText(),'Official SAT Geometry and Trigonometry topics (College Board)');
+ assert.equal(await ka.count(),1);assert.equal(await ka.isVisible(),true);assert.equal(await ka.innerText(),'Khan Academy triangle similarity guide');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ assert.equal(await rows.nth(0).innerText(),'Match angles: the third angles must also be equal because each triangle has an angle sum of 180°. The matches are J to T, K to R and L to S, so the triangles are similar by angle-angle similarity.');
+ assert.equal(await rows.nth(1).innerText(),'Match sides: JK corresponds to TR, KL to RS and JL to TS. The scale factor from JKL to RST is TR / JK = 15 / 9 = 5 / 3.');
+ assert.equal(await rows.nth(2).innerText(),'Calculate: RS = 12 × 5 / 3 = 20 and TS = 15 × 5 / 3 = 25. The triangles are similar but not congruent because their corresponding sides have different lengths.');
+ assert.equal(await details.locator(':scope > p').innerText(),'Check all three ratios: 15 / 9 = 20 / 12 = 25 / 15 = 5 / 3. Corresponding endpoints determine which sides match, regardless of the order in which the triangle names were first given or how the triangles are drawn.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+}
 async function probability(page){
  await marginError(page);
  await growthModels(page);
@@ -793,6 +1229,11 @@ async function probability(page){
  await reversePercent(page);
  await systemModel(page);
  await quadraticForms(page);
+ await modelPrediction(page);
+ await rationalDomain(page);
+ await isolateQuantity(page);
+ await rateUnits(page);
+ await triangleCorrespondence(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
@@ -1134,6 +1575,413 @@ async function universityBudget(page){
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.matcherWrites),0);
  await noOverflow(page);
 }
+async function statisticsAnimation(page){
+ const points=page.locator('#s-nuqtalar > g[role="slider"]'),show=page.locator('#anim-boshla'),status=page.locator('#anim-holat');
+ const sample=[4,6,7,7,8,9,10,11,12],warning='Animation stopped. Explore the points manually.';
+ await points.last().waitFor({state:'visible'});
+ assert.equal(await points.count(),9);
+ assert.equal(await status.getAttribute('aria-live'),'polite');
+ await page.evaluate(()=>{
+  const q=globalThis.__guidanceQA;q.statisticsWrites=0;
+  for(const method of ['setItem','removeItem','clear'])Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){q.statisticsWrites++;throw new DOMException('QA statistics storage write blocked','NotAllowedError');}});
+ });
+ assert(await page.evaluate(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches));
+ await page.clock.pauseAt(new Date((await page.evaluate(()=>Date.now()))+10000));
+ const snapshot=()=>page.evaluate(()=>{
+  const svg=document.querySelector('#stat');
+  return {
+   values:[...svg.querySelectorAll('#s-nuqtalar > g')].map(n=>n.getAttribute('aria-valuenow')),
+   labels:[...document.querySelectorAll('#s-qiymatlar dt')].map(n=>n.textContent),
+   valuesText:[...document.querySelectorAll('#s-qiymatlar dd')].map(n=>n.textContent),
+   mean:document.querySelector('#f-ortacha').textContent,median:document.querySelector('#f-mediana').textContent,
+   animation:document.querySelector('#anim-holat').textContent,
+   geometry:[...svg.querySelectorAll('[cx],[cy],[x1],[x2],[width],[d]')].map(n=>[n.getAttribute('cx'),n.getAttribute('cy'),n.getAttribute('x1'),n.getAttribute('x2'),n.getAttribute('width'),n.getAttribute('d')])
+  };
+ });
+ async function check(expected){
+  const result=await snapshot();
+  assert.deepEqual(result.values,expected.map(String),'SVG points stay in sync with sample');
+  assert.deepEqual(result.labels,['n','Mean','Median','Standard deviation','Range']);
+  assert.equal(result.valuesText.length,5);
+  assert.equal(Number(result.valuesText[0]),expected.length,'table sample count');
+  const mean=expected.reduce((a,v)=>a+v,0)/expected.length;
+  const sorted=[...expected].sort((a,b)=>a-b),mid=Math.floor(sorted.length/2);
+  const median=sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;
+  const sd=Math.sqrt(expected.reduce((a,v)=>a+(v-mean)**2,0)/expected.length);
+  for(const [i,v] of [[1,mean],[2,median],[3,sd],[4,sorted.at(-1)-sorted[0]]]){
+   const actual=Number(result.valuesText[i]);assert(Number.isFinite(actual)&&Math.abs(actual-v)<0.00501,'finite displayed statistic matches the sample');
+  }
+  assert(!/NaN|undefined|Infinity|—/.test(result.mean+result.median+JSON.stringify(result.geometry)),'finite formula and SVG geometry');
+  return result;
+ }
+ async function start(ticks=0){
+  await show.press('Enter');await check(sample);
+  if(ticks){await page.clock.runFor(ticks*300);await check([...sample.slice(0,-1),12+ticks]);}
+ }
+ async function stopped(expected){
+  assert.equal(await status.innerText(),warning);assert.equal(await status.isVisible(),true);
+  const before=await check(expected);
+  await page.clock.runFor(6000);
+  assert.deepEqual(await check(expected),before,'20 former timer opportunities cannot alter the manual result');
+ }
+ await check(sample);
+ await start();
+ await page.locator('#s-ayir').press('Enter');await stopped(sample.slice(0,-1));
+ await start(1);
+ await page.locator('#s-ayir').press('Enter');await stopped(sample.slice(0,-1));
+ await start(1);
+ const last=points.last();
+ await last.press('ArrowDown');assert.equal(await last.evaluate(n=>n===document.activeElement),true,'keyboard slider focus');
+ await stopped(sample);
+ await start(1);
+ const coords=await page.locator('#stat').evaluate(svg=>{
+  svg.scrollIntoView({block:'center',behavior:'instant'});
+  const dot=svg.querySelector('#s-nuqtalar > g:first-child .s-doira'),m=svg.getScreenCTM();
+  const a=new DOMPoint(Number(dot.getAttribute('cx')),Number(dot.getAttribute('cy'))).matrixTransform(m);
+  const b=new DOMPoint(39,Number(dot.getAttribute('cy'))).matrixTransform(m);
+  return {start:[a.x,a.y],end:[b.x,b.y]};
+ });
+ await page.mouse.move(...coords.start);await page.mouse.down();await page.mouse.move(...coords.end,{steps:2});await page.mouse.up();
+ await stopped([1,...sample.slice(1,-1),13]);
+ await start();
+ await page.clock.runFor(2700);
+ const final=await check([...sample.slice(0,-1),20]);
+ assert.match(await status.innerText(),/^Point at 20:/);
+ await page.clock.runFor(6000);
+ assert.deepEqual(await check([...sample.slice(0,-1),20]),final,'natural animation stays complete');
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.statisticsWrites),0);
+ await noOverflow(page);
+}
+async function beamGuess(page){
+ const result=page.locator('#beam-result'),feedback=page.locator('#beam-feedback'),check=page.locator('#beam-check'),reset=page.locator('#beam-reset');
+ const radios=page.locator('input[type="radio"][name="beam-guess"]');
+ assert.equal(await radios.count(),3);
+ const a=page.locator('input[name="beam-guess"][value="A"]'),b=page.locator('input[name="beam-guess"][value="B"]');
+ assert.equal(await a.count(),1);assert.equal(await b.count(),1);
+ assert.equal(await result.count(),1);assert.equal(await feedback.getAttribute('role'),'status');assert.equal(await feedback.getAttribute('aria-atomic'),'true');
+ const initial='Avval taxmin qiling, keyin natijani tekshiring.',changed='Yangi taxminni tekshiring.';
+ const focus=async el=>assert.equal(await el.evaluate(n=>n===document.activeElement),true,'beam guess keyboard focus');
+ const neutral=async message=>{
+  assert.equal(await result.isVisible(),false);
+  assert.equal(await feedback.innerText(),message);
+  assert.equal(await feedback.evaluate(n=>n.classList.contains('ok')||n.classList.contains('warn')),false);
+ };
+ const select=async el=>{
+  await el.focus();await el.press('Space');await focus(el);
+  assert.equal(await el.isChecked(),true);assert.equal(await page.locator('input[name="beam-guess"]:checked').count(),1);
+  assert.equal(await check.isEnabled(),true);
+ };
+ const checked=async correct=>{
+  await check.press('Enter');await focus(check);
+  assert.equal(await result.isVisible(),true);
+  assert.equal(await feedback.innerText(),(correct?'To‘g‘ri! ':'Bu safar mos kelmadi. ')+'Yuk A ga yaqin, shuning uchun A ko‘proq yuk ko‘taradi.');
+  assert.equal(await feedback.evaluate(n=>n.classList.contains('ok')),correct);
+  assert.equal(await feedback.evaluate(n=>n.classList.contains('warn')),!correct);
+  assert.equal(await page.locator('#beam-ra').innerText(),'7.8 kN');
+  assert.equal(await page.locator('#beam-rb').innerText(),'4.2 kN');
+ };
+ await neutral(initial);
+ assert.equal(await check.isEnabled(),false);assert.equal(await page.locator('input[name="beam-guess"]:checked').count(),0);
+ await select(b);await checked(false);
+ await select(a);await neutral(changed);await checked(true);
+ await select(a);
+ assert.equal(await result.isVisible(),true);
+ assert.equal(await feedback.innerText(),'To‘g‘ri! Yuk A ga yaqin, shuning uchun A ko‘proq yuk ko‘taradi.');
+ await select(b);await neutral(changed);await checked(false);
+ await reset.press('Enter');await focus(reset);await neutral(initial);
+ assert.equal(await check.isEnabled(),false);assert.equal(await page.locator('input[name="beam-guess"]:checked').count(),0);
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.beamWrites),0);
+ await noOverflow(page);
+}
+async function graphCoefficient(page){
+ await page.evaluate(()=>{
+  const q=globalThis.__guidanceQA;q.graphWrites=0;
+  for(const method of ['setItem','removeItem','clear'])Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){q.graphWrites++;throw new DOMException('QA graph storage write blocked','NotAllowedError');}});
+ });
+ const mode=page.locator('button[data-rejim="parabola"]'),tab=page.locator('#tab-sinab');
+ await mode.press('Enter');
+ assert.equal(await mode.getAttribute('aria-pressed'),'true');
+ await tab.press('Enter');
+ assert.equal(await tab.getAttribute('aria-selected'),'true');
+ const a=page.getByRole('slider',{name:'a',exact:true}),ph=page.locator('#g-ph'),pk=page.locator('#g-pk');
+ assert.equal(await a.count(),1);assert.equal(await a.getAttribute('id'),'g-a');
+ const output=page.locator('output[for="g-a"]');
+ const check=async value=>{
+  assert.equal(await a.evaluate(n=>Number(n.value)),value);
+  assert.equal(await output.innerText(),String(value).replace('-','−'));
+  assert.equal(await a.evaluate(n=>n===document.activeElement),true,'coefficient keyboard focus retained');
+  assert.equal(await page.locator('#formula-qiymat > div').last().locator('dd').textContent(),value>0?'upward':'downward');
+  assert.equal(await ph.evaluate(n=>n.value),'2');
+  assert.equal(await pk.evaluate(n=>n.value),'-3');
+  const d=await page.locator('#g-egri1').getAttribute('d');
+  assert(d&&d.startsWith('M')&&!/NaN|Infinity|undefined/.test(d),'finite graph path');
+ };
+ const press=async(key,value)=>{await a.press(key);await check(value);};
+ await a.focus();await check(1);
+ await press('ArrowLeft',0.5);await press('ArrowLeft',-0.5);
+ await press('ArrowLeft',-1);await press('ArrowRight',-0.5);
+ await press('ArrowRight',0.5);await press('ArrowDown',-0.5);
+ await press('ArrowUp',0.5);
+ for(const flag of ['altKey','ctrlKey','metaKey','shiftKey','isComposing']){
+  const uncanceled=await a.evaluate((n,flag)=>n.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true,[flag]:true})),flag);
+  assert.equal(uncanceled,true,'modified/composition event must not be intercepted');
+  await check(0.5);
+ }
+ await press('Home',-3);await press('End',3);
+ const straight=page.locator('button[data-rejim="chiziq"]');
+ await straight.press('Enter');
+ assert.equal(await straight.getAttribute('aria-pressed'),'true');
+ const m=page.getByRole('slider',{name:'m',exact:true});
+ assert.equal(await m.count(),1);
+ await m.press('ArrowLeft');assert.equal(await m.evaluate(n=>n.value),'0.5');
+ await m.press('ArrowLeft');assert.equal(await m.evaluate(n=>n.value),'0');
+ assert.equal(await m.evaluate(n=>n===document.activeElement),true);
+ assert.equal(await page.locator('output[for="g-m"]').innerText(),'0');
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.graphWrites),0);
+ await noOverflow(page);
+}
+async function unitCircleRotation(page){
+ const angle=page.locator('#a-theta'),rotate=page.locator('#anim-boshla'),status=page.locator('#anim-holat');
+ const animation=page.locator('#tab-animatsiya'),manual=page.locator('#tab-sinab');
+ const warning='Rotation stopped. Explore the angle manually.';
+ await page.evaluate(()=>{
+  const q=globalThis.__guidanceQA;q.circleWrites=0;
+  for(const method of ['setItem','removeItem','clear'])Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){q.circleWrites++;throw new DOMException('QA circle storage write blocked','NotAllowedError');}});
+ });
+ assert.equal(await status.getAttribute('aria-live'),'polite');
+ assert(await page.evaluate(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches));
+ await page.clock.pauseAt(new Date((await page.evaluate(()=>Date.now()))+10000));
+ const snapshot=()=>page.evaluate(()=>{
+  const svg=document.querySelector('#aylana');
+  return {angle:Number(document.querySelector('#a-theta').value),output:document.querySelector('#a-theta-o').textContent,
+   labels:[...document.querySelectorAll('#a-qiymatlar dt')].map(n=>n.textContent),
+   values:[...document.querySelectorAll('#a-qiymatlar dd')].map(n=>n.textContent),
+   point:document.querySelector('#a-p').textContent,task:document.querySelector('#vazifa-holat').dataset.ok,
+   geometry:[...svg.querySelectorAll('[cx],[cy],[x1],[x2],[y1],[y2],[d]')].map(n=>[n.getAttribute('cx'),n.getAttribute('cy'),n.getAttribute('x1'),n.getAttribute('x2'),n.getAttribute('y1'),n.getAttribute('y2'),n.getAttribute('d')]),
+   status:document.querySelector('#anim-holat').textContent};
+ });
+ const focus=async el=>assert.equal(await el.evaluate(n=>n===document.activeElement),true,'unit circle keyboard focus');
+ const check=async expected=>{
+  const s=await snapshot();
+  assert.equal(s.angle,expected);assert.equal(s.output,expected+'°');
+  assert.deepEqual(s.labels,['Angle','Quadrant','cos θ (x)','sin θ (y)','tan θ']);
+  assert.equal(s.values.length,5);assert(!/NaN|Infinity|undefined/.test(JSON.stringify(s.geometry)));
+  return s;
+ };
+ const start=async()=>{
+  await animation.press('Enter');assert.equal(await animation.getAttribute('aria-selected'),'true');
+  await rotate.press('Enter');await focus(rotate);
+  await page.clock.runFor(1000);
+  const s=await snapshot();assert(s.angle>0&&s.angle<359,'rotation is in progress');
+ };
+ const stopped=async expected=>{
+  const before=await check(expected);assert.equal(before.status,warning);
+  await page.clock.runFor(6500);
+  assert.deepEqual(await check(expected),before,'stopped rotation cannot overwrite manual angle');
+ };
+ const target=async()=>{
+  const s=await check(135);
+  assert.deepEqual(s.values,['135° = 3π/4','quadrant II','−√2/2','√2/2','−1']);
+  assert.equal(s.point,'(−√2/2, √2/2)');assert.equal(s.task,'1');
+ };
+ await check(30);await start();
+ const coords=await page.locator('#aylana').evaluate(svg=>{
+  svg.scrollIntoView({block:'center',behavior:'instant'});
+  const dot=svg.querySelector('#a-tutqich circle:last-child'),m=svg.getScreenCTM();
+  const a=new DOMPoint(Number(dot.getAttribute('cx')),Number(dot.getAttribute('cy'))).matrixTransform(m);
+  const b=new DOMPoint(200-150/Math.sqrt(2),200-150/Math.sqrt(2)).matrixTransform(m);
+  return {start:[a.x,a.y],end:[b.x,b.y]};
+ });
+ await page.mouse.move(...coords.start);await page.mouse.down();await page.mouse.move(...coords.end,{steps:2});await page.mouse.up();
+ await stopped(135);await target();
+ await start();const departing=(await snapshot()).angle;
+ await manual.press('Enter');await focus(manual);assert.equal(await manual.getAttribute('aria-selected'),'true');
+ await stopped(departing);
+ await angle.press('Home');await focus(angle);await stopped(0);
+ await angle.press('ArrowRight');await focus(angle);await stopped(1);
+ const special=page.locator('button[data-burchak="135"]');
+ await special.press('Enter');await focus(special);await stopped(135);await target();
+ await start();await page.clock.runFor(6100);
+ const final=await check(359);assert.match(final.status,/^359°:/);
+ await page.clock.runFor(6500);assert.deepEqual(await check(359),final,'natural rotation remains complete');
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.circleWrites),0);
+ await noOverflow(page);
+}
+async function ladderDemoPosition(page){
+ const animation=page.locator('#tab-animatsiya'),formula=page.locator('#tab-formula'),next=page.locator('#zp-keyingi'),reset=page.locator('#zp-boshidan');
+ await page.waitForFunction(()=>!!document.querySelector('#zp-holat')?.textContent);
+ await page.evaluate(()=>{
+  const q=globalThis.__guidanceQA;q.ladderWrites=0;
+  for(const method of ['setItem','removeItem','clear'])Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){q.ladderWrites++;throw new DOMException('QA ladder storage write blocked','NotAllowedError');}});
+ });
+ assert.equal(await page.locator('#zp-nomi').innerText(),'Türkiye Bursları');
+ const labels=['Portalda ariza: 10-yanvar – 20-fevral','Baholash: mart–aprel','Intervyu: aprel–iyun','Natija: avgust boshi'];
+ const snapshot=()=>page.evaluate(()=>({
+  steps:[...document.querySelectorAll('[data-pogona]')].map(n=>({label:n.querySelector('[data-pogona-matn]').textContent,filled:n.classList.contains('zp-tola'),correct:n.classList.contains('zp-togri'),disabled:n.disabled})),
+  explain:document.querySelector('#zp-misol-izoh').textContent,status:document.querySelector('#zp-holat').textContent,nextDisabled:document.querySelector('#zp-keyingi').disabled
+ }));
+ const focus=async el=>assert.equal(await el.evaluate(n=>n===document.activeElement),true,'ladder keyboard focus');
+ const check=async n=>{
+  const s=await snapshot();
+  assert.equal(s.steps.length,4);
+  assert.deepEqual(s.steps.map(x=>x.label),labels.map((label,i)=>i<n?label:"Bo'sh pog'ona"));
+  assert.deepEqual(s.steps.map(x=>x.filled),labels.map((_,i)=>i<n));
+  assert.deepEqual(s.steps.map(x=>x.correct),labels.map((_,i)=>i<n));
+  assert(s.steps.every(x=>x.disabled===true),'reference does not allow assignment');
+  assert.equal(s.nextDisabled,n===4);
+  return s;
+ };
+ const roundTrip=async n=>{
+  const before=await check(n);
+  await animation.press('ArrowRight');await focus(formula);
+  assert.equal(await formula.getAttribute('aria-selected'),'true');
+  assert.equal(await animation.getAttribute('aria-selected'),'false');
+  assert.equal(await page.locator('#panel-formula').isVisible(),true);
+  assert.equal(await page.locator('#panel-animatsiya').isVisible(),false);
+  await check(4);
+  await formula.press('ArrowLeft');await focus(animation);
+  assert.equal(await animation.getAttribute('aria-selected'),'true');
+  assert.equal(await formula.getAttribute('aria-selected'),'false');
+  assert.equal(await page.locator('#panel-animatsiya').isVisible(),true);
+  assert.equal(await page.locator('#panel-formula').isVisible(),false);
+  assert.deepEqual(await check(n),before,'example step retained after reading the rule');
+ };
+ for(let n=0;n<=4;n++){
+  await roundTrip(n);
+  if(n<4)await next.press('Enter');
+ }
+ await reset.press('Enter');await focus(reset);await check(0);
+ await roundTrip(0);
+ const tryTab=page.locator('#tab-sinab');
+ await animation.press('End');await focus(tryTab);
+ assert.equal(await tryTab.getAttribute('aria-selected'),'true');
+ const group=page.locator('#zp-kartalar'),cards=group.locator('button[data-bolak]');
+ assert.equal(await group.isVisible(),true);assert.equal(await cards.count(),4);
+ const selected=await cards.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-pressed')));
+ assert.deepEqual(selected,['true','false','false','false']);
+ const roving=async index=>{
+  await focus(cards.nth(index));
+  assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.tabIndex)),[0,1,2,3].map(i=>i===index?0:-1));
+  assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-pressed'))),selected,'focus must not change selection');
+ };
+ await cards.nth(2).focus();await roving(2);
+ await cards.nth(0).focus();await roving(0);
+ await cards.nth(0).press('ArrowRight');await roving(1);
+ await cards.nth(1).press('ArrowLeft');await roving(0);
+ const groupStatus=await page.locator('#zp-sinab-holat').textContent();
+ const groupURL=page.url();
+ const modifiedGroup=await cards.nth(0).evaluate(button=>{
+  const flags=['altKey','ctrlKey','metaKey','shiftKey','isComposing'],keys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];
+  const nodes=[...button.closest('#zp-kartalar').querySelectorAll('button[data-bolak]')],results=[];
+  for(const flag of flags)for(const key of keys){
+   const event=new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,[flag]:true});
+   const accepted=button.dispatchEvent(event);
+   results.push({accepted,prevented:event.defaultPrevented,focus:document.activeElement===button,
+    tabs:nodes.map(n=>n.tabIndex),pressed:nodes.map(n=>n.getAttribute('aria-pressed'))});
+  }
+  return results;
+ });
+ assert.equal(modifiedGroup.length,30);
+ for(const row of modifiedGroup){
+  assert.equal(row.accepted,true);assert.equal(row.prevented,false);assert.equal(row.focus,true);
+  assert.deepEqual(row.tabs,[0,-1,-1,-1]);assert.deepEqual(row.pressed,selected);
+ }
+ assert.equal(await page.locator('#zp-sinab-holat').textContent(),groupStatus,'modified keys must not activate card selection');
+ assert.equal(page.url(),groupURL,'synthetic group key events must not navigate');
+ await roving(0);
+ await cards.nth(0).press('Tab');
+ assert.equal(await group.evaluate(el=>el.contains(document.activeElement)),false,'one Tab stop for a button group');
+ assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-pressed'))),selected);
+ await tryTab.press('Home');await focus(animation);
+ assert.equal(await animation.getAttribute('aria-selected'),'true');await check(0);
+ const modifiedKeys=async active=>{
+  await focus(active);
+  const before=await snapshot(),url=page.url();
+  const result=await active.evaluate(tab=>{
+   const flags=['altKey','ctrlKey','metaKey','shiftKey','isComposing'],keys=['ArrowLeft','ArrowRight','Home','End'];
+   const tabs=[...document.querySelectorAll('.qadamlar [role="tab"]')];
+   const baseline=tabs.map(n=>[n.getAttribute('aria-selected'),n.tabIndex]);
+   let changes=0;
+   const listener=()=>changes++;
+   document.addEventListener('dars:qadam',listener);
+   const results=[];
+   try{
+    for(const flag of flags)for(const key of keys){
+     const event=new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,[flag]:true});
+     const accepted=tab.dispatchEvent(event);
+     results.push({flag,key,accepted,prevented:event.defaultPrevented,focus:document.activeElement===tab,
+      tabs:tabs.map(n=>[n.getAttribute('aria-selected'),n.tabIndex])});
+    }
+   }finally{document.removeEventListener('dars:qadam',listener);}
+   return {baseline,changes,results};
+  });
+  assert.equal(result.results.length,20);
+  assert.equal(result.changes,0,'modified keys must not change lesson step');
+  for(const row of result.results){
+   assert.equal(row.accepted,true);assert.equal(row.prevented,false);assert.equal(row.focus,true);
+   assert.deepEqual(row.tabs,result.baseline);
+  }
+  assert.equal(page.url(),url,'synthetic keyboard events must not navigate');
+  assert.deepEqual(await snapshot(),before);
+  await focus(active);
+ };
+ await modifiedKeys(animation);
+ await animation.press('ArrowRight');await focus(formula);await check(4);
+ await modifiedKeys(formula);
+ await formula.press('ArrowLeft');await focus(animation);await check(0);
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.ladderWrites),0);
+ await noOverflow(page);
+}
+async function admissionCardFocus(page){
+ const root=page.locator('[data-topshirish-yoli]');
+ await page.locator('#namuna-yorliq').waitFor({state:'visible'});
+ assert.equal(await page.locator('#ty-royxat').isVisible(),false,'anonymous sample, not applicant answers');
+ await page.evaluate(()=>{
+  const q=globalThis.__guidanceQA;q.flipWrites=0;
+  for(const method of ['setItem','removeItem','clear'])Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){q.flipWrites++;throw new DOMException('QA flip storage write blocked','NotAllowedError');}});
+ });
+ const cards=root.locator('#yollar > article.karta');
+ assert.equal(await cards.count(),4,'default public sample routes');
+ const originalURL=page.url();
+ const focus=async el=>assert.equal(await el.evaluate(n=>n===document.activeElement),true,'card keyboard focus');
+ const check=async(index,title,count)=>{
+  const card=cards.nth(index),front=card.locator(':scope > .karta-ichi > .old'),back=card.locator(':scope > .karta-ichi > .orqa');
+  assert.equal(await front.locator('h3').innerText(),title);
+  const open=front.locator('button.tugma'),close=back.locator('button.qayt-tugma'),heading=back.locator('.pasport-bosh > h3');
+  const links=back.locator('.faktlar a');
+  assert.equal(await links.count(),count);
+  assert.equal(await back.getAttribute('aria-hidden'),'true');
+  assert.equal(await back.evaluate(n=>n.inert),true);
+  await open.press('Enter');await focus(heading);
+  assert.equal(await heading.getAttribute('tabindex'),'-1');
+  assert.equal(await heading.innerText(),title);
+  assert.equal(await heading.isVisible(),true);
+  await page.waitForFunction(()=>{
+   const n=document.querySelector('#yollar > article.karta.ochiq .pasport-bosh > h3');
+   if(!n)return false;
+   const b=n.getBoundingClientRect();
+   return b.width>0&&b.height>0&&b.top>=0&&b.left>=0&&b.bottom<=innerHeight&&b.right<=innerWidth;
+  });
+  assert.equal(await front.getAttribute('aria-hidden'),'true');assert.equal(await front.evaluate(n=>n.inert),true);
+  assert.equal(await back.getAttribute('aria-hidden'),'false');assert.equal(await back.evaluate(n=>n.inert),false);
+  for(const link of await links.all()){
+   await page.keyboard.press('Tab');await focus(link);
+   assert.match(await link.getAttribute('href'),/^https:\/\//);
+  }
+  await page.keyboard.press('Tab');await focus(close);
+  assert.equal(page.url(),originalURL,'official links were not followed');
+  await close.press('Enter');await focus(open);
+  assert.equal(await back.getAttribute('aria-hidden'),'true');assert.equal(await back.evaluate(n=>n.inert),true);
+  assert.equal(await front.getAttribute('aria-hidden'),'false');assert.equal(await front.evaluate(n=>n.inert),false);
+ };
+ await check(0,'Common App',4);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await check(2,"Universitetning o'z portali",0);
+ assert.equal(await page.locator('#namuna-yorliq').isVisible(),true);
+ assert.equal(await page.locator('#ty-royxat').isVisible(),false);
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.flipWrites),0);
+ await noOverflow(page);
+}
 async function bluebook(page){
  const text=page.locator('[data-matn="diagnostika"] > p:first-child');
  assert.equal(await text.count(),1);
@@ -1266,6 +2114,35 @@ async function planner(page){
  assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);
  await page.evaluate(()=>{delete globalThis.__guidanceQA.plannerNodes;});
 }
+async function speakingParaphrase(page){
+ const example=page.locator('#mezonlar > #speaking-paraphrase-example');
+ assert.equal(await example.count(),1);
+ const label=example.locator(':scope > p.ustki-yorliq');
+ assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+ assert.equal(await label.textContent(),'Original Tayanch vocabulary example · text-only · not scored');
+ assert.equal(await label.innerText(),'ORIGINAL TAYANCH VOCABULARY EXAMPLE · TEXT-ONLY · NOT SCORED');
+ assert.equal(await example.locator(':scope > h3').innerText(),'Keep the meaning when a word does not come to mind');
+ assert.equal(await example.locator(':scope > p[lang="en"]').innerText(),'Imagine you are asked what you take on a long journey. You want to mention a flask but cannot remember the word. How could you describe its purpose instead of stopping your answer?');
+ const details=example.locator(':scope > details.speaking-paraphrase'),summary=await nativeSummary(details,'Reveal one way to paraphrase it');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'speaking paraphrase summary touch target');
+ const answers=details.locator(':scope > p');
+ assert.equal(await answers.count(),3);
+ for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+ const source=example.locator('a[href="https://www.ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking"]');
+ assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);
+ assert.equal(await source.innerText(),'official IELTS Speaking assessment criteria');
+ const earlier=[page.locator('details.part1-contrast'),page.locator('details.part2-notes'),page.locator('details.part3-namuna'),page.locator('details.mundarija-tel')];
+ for(const prior of earlier){assert.equal(await prior.count(),1);assert.equal(await prior.evaluate(el=>el.open),false);}
+ await toggle(details,summary,'Enter',true);
+ for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+ assert.equal(await answers.nth(0).innerText(),'One possible answer: I take a bottle that keeps drinks hot for hours, so I can have warm tea during the journey.');
+ assert.equal(await answers.nth(1).innerText(),'The description communicates the intended object by explaining what it is and what it does. The reason also continues the answer naturally. There is no need to search for an impressive synonym or force a memorised phrase.');
+ assert.equal(await answers.nth(2).innerText(),'Try the same skill with another familiar object: describe its purpose or appearance accurately, then continue your own idea. This is a text-based planning aid, not a speaking recording or a score prediction.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+ for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
+}
 async function speakingPart1(page){
  const section=page.locator('#qismlar > aside[aria-labelledby="part1-contrast-h"]');
  assert.equal(await section.count(),1);
@@ -1346,6 +2223,40 @@ async function speakingPart3(page){
  await noOverflow(page);
  await toggle(details,summary,'Space',false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const plan=page.locator('#part2 > div.juft > div.kul');
+ assert.equal(await plan.count(),4);
+ assert.equal(await plan.nth(0).locator('h3').innerText(),'Key words, not sentences');
+ assert.equal(await plan.nth(0).locator('p').innerText(),'In the 1 minute, try writing a few key words for the points you want to cover, rather than spending the time writing full sentences.');
+ assert.equal(await plan.nth(1).locator('h3').innerText(),'Flexible time per point');
+ assert.equal(await plan.nth(1).locator('p').innerText(),'Use the points on the card to plan a talk of up to 2 minutes. Spend more or less time on each point according to what you have to say.');
+ assert.match(await page.locator('#tuzoq > ol.tuzoqlar > li').nth(2).locator('p').innerText(),/Don't stop at "Yes, I do" if a relevant reason or example would develop the answer\. There is no fixed sentence count\./);
+ const comparison=page.locator('#qismlar > aside[aria-labelledby="part3-comparison-h"]');
+ assert.equal(await comparison.count(),1);
+ const comparisonLabel=comparison.locator(':scope > p.ustki-yorliq');
+ assert.equal(await comparisonLabel.count(),1);assert.equal(await comparisonLabel.isVisible(),true);
+ assert.equal(await comparisonLabel.textContent(),'Original Tayanch Part 3 comparison · not scored');
+ assert.equal(await comparisonLabel.innerText(),'ORIGINAL TAYANCH PART 3 COMPARISON · NOT SCORED');
+ assert.equal(await comparison.locator(':scope > h3').innerText(),'Compare two alternatives on the same point');
+ assert.equal(await comparison.locator(':scope > p[lang="en"]').innerText(),'How might travelling by bus differ from cycling for short journeys?');
+ assert.equal(await comparison.locator(':scope > p.ikkinchi-m').innerText(),'Instead of listing unrelated facts about each option, try comparing one shared aspect, such as convenience. Think about the circumstances that might change your answer.');
+ const contrast=comparison.locator(':scope > details.part3-comparison'),trigger=await nativeSummary(contrast,'Reveal one possible comparison');
+ assert(await trigger.evaluate(el=>el.getBoundingClientRect().height>=44),'Part 3 comparison summary touch target');
+ const responses=contrast.locator(':scope > p');
+ assert.equal(await responses.count(),2);
+ for(const p of await responses.all())assert.equal(await p.isVisible(),false);
+ const comparisonSource=comparison.locator('a[href="https://takeielts.britishcouncil.org/prepare/speaking/tips-fluency-coherence?language=en"]');
+ assert.equal(await comparisonSource.count(),1);assert.equal(await comparisonSource.isVisible(),true);
+ assert.equal(await comparisonSource.innerText(),'British Council guidance on developing comparisons in Speaking');
+ const earlier=[details,page.locator('details.part1-contrast'),page.locator('details.part2-notes'),page.locator('details.speaking-paraphrase'),page.locator('details.mundarija-tel')];
+ for(const prior of earlier){assert.equal(await prior.count(),1);assert.equal(await prior.evaluate(el=>el.open),false);}
+ await toggle(contrast,trigger,'Enter',true);
+ for(const p of await responses.all())assert.equal(await p.isVisible(),true);
+ assert.equal(await responses.nth(0).innerText(),'For a short trip, cycling might be more convenient if there is a safe route and the bus service is infrequent. However, taking a bus could be more practical for someone carrying heavy bags, provided the stops are nearby.');
+ assert.equal(await responses.nth(1).innerText(),'Both sides address convenience in different circumstances. The conditions make the comparison more precise than claiming that one option is always better. Choose the aspects that fit the actual question. This fictional text is a planning aid, not an official IELTS question or an answer to memorise.');
+ await noOverflow(page);
+ await toggle(contrast,trigger,'Space',false);
+ for(const p of await responses.all())assert.equal(await p.isVisible(),false);
+ for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
  assert.equal(await page.evaluate(()=>localStorage.getItem('tayanch:ielts-speaking')),null);
 }
 async function listeningDrill(page){
@@ -1522,6 +2433,121 @@ async function listeningCompletion(page,base){
   for(const row of [...await rows.all(),explanation])assert.equal(await row.isVisible(),false);
   for(const prior of [outer,nested,page.locator('details.mundarija-tel')])assert.equal(await prior.evaluate(el=>el.open),false);
  }
+ {
+  const example=section.locator(':scope > aside[aria-labelledby="map-orientation-h"]');
+  assert.equal(await example.count(),1);
+  const label=example.locator(':scope > p.ustki-yorliq');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch map example · text-only · not scored');
+  assert.equal(await label.innerText(),'ORIGINAL TAYANCH MAP EXAMPLE · TEXT-ONLY · NOT SCORED');
+  assert.equal(await example.locator(':scope > h3').innerText(),'Find the starting point before following directions');
+  assert.equal(await example.locator(':scope > p.ikkinchi-m').innerText(),'This fictional courtyard is a reading aid for map language, not a recording or official IELTS question. The entrance is at the south end of a straight path running between the west and east columns.');
+  const table=example.locator(':scope > table.map-orientation-table');
+  assert.equal(await table.count(),1);assert.equal(await table.isVisible(),true);
+  assert.equal(await table.locator(':scope > caption').innerText(),'Courtyard plan (north is at the top)');
+  const columns=table.locator('thead > tr > th');
+  assert.deepEqual(await columns.allTextContents(),['Position','West','East']);
+  for(const head of await columns.all())assert.equal(await head.getAttribute('scope'),'col');
+  const rows=table.locator('tbody > tr');
+  assert.equal(await rows.count(),2);
+  assert.deepEqual(await rows.nth(0).locator('th,td').allTextContents(),['Far end (north)','B','C']);
+  assert.deepEqual(await rows.nth(1).locator('th,td').allTextContents(),['Near entrance (south)','Information desk','A']);
+  for(const row of await rows.all())assert.equal(await row.locator(':scope > th').getAttribute('scope'),'row');
+  const prompts=example.locator(':scope > p');
+  assert.equal(await prompts.nth(2).innerText(),'Read the directions: "Start at the entrance, facing north. Walk straight along the path, past the information desk, to the far end. The workshop is on your left. The café is directly opposite the workshop."');
+  assert.equal(await prompts.nth(3).innerText(),'Think: Which letters mark the workshop and café?');
+  const details=example.locator(':scope > details.map-orientation'),trigger=await nativeSummary(details,'Reveal both locations');
+  assert(await trigger.evaluate(el=>el.getBoundingClientRect().height>=44),'map orientation summary touch target');
+  const answers=details.locator(':scope > p');
+  assert.equal(await answers.count(),3);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  const source=example.locator('a[href="https://ielts.org/news-and-insights/10-tips-for-answering-map-or-plan-questions-in-ielts-listening"]');
+  assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);
+  assert.equal(await source.innerText(),'official IELTS map and plan strategies');
+  const earlier=[outer,nested,page.locator('details.lecture-signpost'),page.locator('details.mundarija-tel')];
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
+  await toggle(details,trigger,'Enter',true);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+  assert.equal(await answers.nth(0).innerText(),'Workshop: B. Facing north, west is on your left. The phrase "past the information desk" and the far-end instruction place you in the north row, not the near entrance row.');
+  assert.equal(await answers.nth(1).innerText(),'Café: C. Opposite the workshop means across the path at the same far-end position. A is on the east side too, but it is opposite the information desk, not the workshop.');
+  assert.equal(await answers.nth(2).innerText(),'Before listening, locate the starting point and any landmarks or compass directions. As you follow the speaker, use the current direction of travel and nearby landmarks instead of relying on a single word such as "right".');
+  await noOverflow(page);
+  await toggle(details,trigger,'Space',false);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
+ }
+ {
+  const example=section.locator(':scope > aside[aria-labelledby="multiple-answer-h"]');
+  assert.equal(await example.count(),1);
+  const label=example.locator(':scope > p.ustki-yorliq');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch multiple-choice example · text-only · not scored');
+  assert.equal(await label.innerText(),'ORIGINAL TAYANCH MULTIPLE-CHOICE EXAMPLE · TEXT-ONLY · NOT SCORED');
+  assert.equal(await example.locator(':scope > h3').innerText(),'Choose the exact number of answers requested');
+  const prompts=example.locator(':scope > p');
+  assert.equal(await prompts.nth(1).innerText(),'Read this fictional bicycle workshop notice as a study aid, not a recording or an official IELTS question.');
+  assert.equal(await prompts.nth(2).innerText(),'We provide tools and protective gloves at the workshop. Please bring your own helmet. If you want a drink, there is a shop nearby.');
+  assert.equal(await prompts.nth(3).innerText(),'Choose TWO answers: Which items does the workshop provide?');
+  const options=example.locator(':scope > ol[type="A"]');
+  assert.equal(await options.count(),1);assert.equal(await options.isVisible(),true);
+  assert.equal(await options.evaluate(el=>getComputedStyle(el).listStyleType),'upper-alpha');
+  assert.deepEqual(await options.locator(':scope > li').allTextContents(),['Gloves','Helmets','Tools','Drinks']);
+  const details=example.locator(':scope > details.multiple-answer'),trigger=await nativeSummary(details,'Reveal the two supported choices');
+  assert(await trigger.evaluate(el=>el.getBoundingClientRect().height>=44),'multiple-answer summary touch target');
+  const answers=details.locator(':scope > p');
+  assert.equal(await answers.count(),3);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  const source=example.locator('a[href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening/"]');
+  assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);
+  assert.equal(await source.innerText(),'official IELTS Listening multiple-choice guidance');
+  const earlier=[outer,nested,page.locator('details.map-orientation'),page.locator('details.lecture-signpost'),page.locator('details.mundarija-tel')];
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
+  await toggle(details,trigger,'Enter',true);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+  assert.equal(await answers.nth(0).innerText(),'A and C: Gloves and tools. The notice says that the workshop provides both items.');
+  assert.equal(await answers.nth(1).innerText(),'Helmets are mentioned, but participants must bring their own. Drinks are available from a nearby shop, not provided by the workshop. Hearing an option does not make it a correct answer.');
+  assert.equal(await answers.nth(2).innerText(),'Check how many answers the question requests before listening. Match each selected option to the information requested, rather than choosing every item mentioned.');
+  await noOverflow(page);
+  await toggle(details,trigger,'Space',false);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
+ }
+ {
+  const example=section.locator(':scope > aside[aria-labelledby="short-answer-h"]');
+  assert.equal(await example.count(),1);
+  const label=example.locator(':scope > p.ustki-yorliq');
+  assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+  assert.equal(await label.textContent(),'Original Tayanch short-answer example · text-only · not scored');
+  assert.equal(await label.innerText(),'ORIGINAL TAYANCH SHORT-ANSWER EXAMPLE · TEXT-ONLY · NOT SCORED');
+  assert.equal(await example.locator(':scope > h3').innerText(),'Answer the fact the question asks for');
+  const prompts=example.locator(':scope > p');
+  assert.equal(await prompts.nth(1).innerText(),'Read this fictional model-building workshop notice as a study aid, not a recording or an official IELTS question.');
+  assert.equal(await prompts.nth(2).innerText(),'The workshop takes place in the craft room, but registration is in the main hall. Each participant receives 3 wooden blocks; extra materials are shared.');
+  assert.equal(await prompts.nth(3).innerText(),'Instructions: Write no more than two words and/or a number from the notice for each answer.');
+  const questions=example.locator(':scope > ol');
+  assert.equal(await questions.count(),1);assert.equal(await questions.isVisible(),true);
+  assert.equal(await questions.evaluate(el=>getComputedStyle(el).listStyleType),'decimal');
+  assert.deepEqual(await questions.locator(':scope > li').allTextContents(),['Which room or hall is used for registration?','How many wooden blocks does each participant receive?']);
+  const details=example.locator(':scope > details.short-answer'),trigger=await nativeSummary(details,'Reveal two short answers');
+  assert(await trigger.evaluate(el=>el.getBoundingClientRect().height>=44),'short-answer summary touch target');
+  const answers=details.locator(':scope > p');
+  assert.equal(await answers.count(),3);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  const source=example.locator('a[href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening/"]');
+  assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);
+  assert.equal(await source.innerText(),'official IELTS Listening short-answer guidance');
+  const earlier=[outer,nested,page.locator('details.map-orientation'),page.locator('details.lecture-signpost'),page.locator('details.multiple-answer'),page.locator('details.mundarija-tel')];
+  for(const prior of earlier){assert.equal(await prior.count(),1);assert.equal(await prior.evaluate(el=>el.open),false);}
+  await toggle(details,trigger,'Enter',true);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+  assert.equal(await answers.nth(0).innerText(),'1. main hall. Registration happens there, not in the craft room where the workshop takes place. The answer uses two words.');
+  assert.equal(await answers.nth(1).innerText(),'2. 3. The question asks how many blocks, so the number provides the requested fact. There is no need to repeat “wooden blocks” or describe the shared materials.');
+  assert.equal(await answers.nth(2).innerText(),'Read the question and its limit before listening. Give the requested information rather than a full sentence. Check each answer against its own instruction; the example limit is not a universal IELTS word limit.');
+  await noOverflow(page);
+  await toggle(details,trigger,'Space',false);
+  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
+ }
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.listeningWrites),0);
 }
 async function visit(page,base,route){
@@ -1543,7 +2569,13 @@ async function visit(page,base,route){
  else if(route===AU_CATALOG)await auGrant(page,base);
  else if(route===COUNTRY_COMPARE)await countryCompare(page);
  else if(route===UNIVERSITY_MATCHER)await universityBudget(page);
- else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);}
+ else if(route===STATISTICS)await statisticsAnimation(page);
+ else if(route===BEAM_LAB)await beamGuess(page);
+ else if(route===GRAPH_LAB)await graphCoefficient(page);
+ else if(route===UNIT_CIRCLE)await unitCircleRotation(page);
+ else if(route===LADDER_DEMO)await ladderDemoPosition(page);
+ else if(route===APPLICATION_PATH)await admissionCardFocus(page);
+ else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);await speakingParaphrase(page);}
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
  const counts=await page.evaluate(()=>globalThis.__guidanceQA);
@@ -1563,6 +2595,12 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
   if(route===SPEAKING_GUIDE)Object.assign(report,{blockedExternal:0,speakingWrites:0,recordingAttempts:0});
   if(route===COUNTRY_COMPARE)Object.assign(report,{blockedExternal:0,countryWrites:0});
   if(route===UNIVERSITY_MATCHER)Object.assign(report,{blockedExternal:0,matcherWrites:0});
+  if(route===STATISTICS)Object.assign(report,{blockedExternal:0,statisticsWrites:0});
+  if(route===BEAM_LAB)Object.assign(report,{blockedExternal:0,beamWrites:0});
+  if(route===GRAPH_LAB)Object.assign(report,{blockedExternal:0,graphWrites:0});
+  if(route===UNIT_CIRCLE)Object.assign(report,{blockedExternal:0,circleWrites:0});
+  if(route===LADDER_DEMO)Object.assign(report,{blockedExternal:0,ladderWrites:0});
+  if(route===APPLICATION_PATH)Object.assign(report,{blockedExternal:0,flipWrites:0});
   try{
    await bounded((async()=>{
     const c=await browser.newContext({viewport:{width,height:900},permissions:[],serviceWorkers:'block'});
@@ -1570,7 +2608,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     await c.route('**/*',async r=>{
      const req=r.request();if(!['GET','HEAD'].includes(req.method())){report.blockedMutation++;return r.abort();}
      if(req.resourceType()==='media'){report.blockedMedia++;return r.abort();}
-     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER)report.blockedExternal++;return r.abort();}
+     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER||route===STATISTICS||route===BEAM_LAB||route===GRAPH_LAB||route===UNIT_CIRCLE||route===LADDER_DEMO||route===APPLICATION_PATH)report.blockedExternal++;return r.abort();}
      return r.continue();
     });
     assert.equal(typeof c.routeWebSocket,'function');
@@ -1579,6 +2617,10 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
      if(location.origin!==base||(location.pathname!==route&&location.pathname!==extraPath))return;
      const q={microphoneCalls:0,mediaPlayCalls:0};
      Object.defineProperty(globalThis,'__guidanceQA',{value:q});
+     if(route==='/uz/loyiha-portfeli/balka/'){
+      q.beamWrites=0;
+      for(const method of ['setItem','removeItem','clear'])Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){q.beamWrites++;throw new DOMException('QA beam storage write blocked','NotAllowedError');}});
+     }
      if(route==='/uz/ielts/vosita/reja/'){
       q.plannerWrites=0;
       for(const method of ['setItem','removeItem','clear']){
@@ -1605,11 +2647,18 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
      Object.defineProperty(HTMLMediaElement.prototype,'play',{configurable:true,writable:true,value:function(){q.mediaPlayCalls++;return Promise.reject(new DOMException('QA media playback blocked','NotAllowedError'));}});
     },{base,route,extraPath:route===AU_CATALOG?AU_DETAIL:route==='/uz/ielts/listening/'?'/uz/ielts/qollanma/listening/':null});
     const p=await c.newPage();p.on('pageerror',()=>report.errors++);
+    if(route===STATISTICS||route===UNIT_CIRCLE){await p.emulateMedia({reducedMotion:'no-preference'});await p.clock.install({time:new Date()});}
     const counts=await visit(p,base,route);
     if(route===PLANNER){report.plannerWrites=counts.plannerWrites;assert.equal(report.blockedExternal+report.plannerWrites,0,'unexpected planner external or storage attempt');}
     if(route===SPEAKING_GUIDE){report.speakingWrites=counts.speakingWrites;report.recordingAttempts=counts.recordingAttempts;assert.equal(report.blockedExternal+report.speakingWrites+report.recordingAttempts,0,'unexpected speaking external, storage or recording attempt');}
     if(route===COUNTRY_COMPARE){report.countryWrites=counts.countryWrites;assert.equal(report.blockedExternal+report.countryWrites,0,'unexpected country comparison external or storage attempt');}
     if(route===UNIVERSITY_MATCHER){report.matcherWrites=counts.matcherWrites;assert.equal(report.blockedExternal+report.matcherWrites,0,'unexpected university matcher external or storage attempt');}
+    if(route===STATISTICS){report.statisticsWrites=counts.statisticsWrites;assert.equal(report.blockedExternal+report.statisticsWrites,0,'unexpected statistics external or storage attempt');}
+    if(route===BEAM_LAB){report.beamWrites=counts.beamWrites;assert.equal(report.blockedExternal+report.beamWrites,0,'unexpected beam external or storage attempt');}
+    if(route===GRAPH_LAB){report.graphWrites=counts.graphWrites;assert.equal(report.blockedExternal+report.graphWrites,0,'unexpected graph external or storage attempt');}
+    if(route===UNIT_CIRCLE){report.circleWrites=counts.circleWrites;assert.equal(report.blockedExternal+report.circleWrites,0,'unexpected circle external or storage attempt');}
+    if(route===LADDER_DEMO){report.ladderWrites=counts.ladderWrites;assert.equal(report.blockedExternal+report.ladderWrites,0,'unexpected ladder external or storage attempt');}
+    if(route===APPLICATION_PATH){report.flipWrites=counts.flipWrites;assert.equal(report.blockedExternal+report.flipWrites,0,'unexpected card external or storage attempt');}
     assert.equal(report.blockedMutation+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
    })(),LIMIT);
    report.passed=true;

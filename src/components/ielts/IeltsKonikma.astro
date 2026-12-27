@@ -109,6 +109,55 @@ const boshqalar = konikmalar.filter((x) => x.id !== k.id);
                 <p class="kichik">Source: <a href="https://ielts.org/news-and-insights/preparing-learners-for-task-1-on-the-ielts-academic-writing-test">IELTS Task 1 preparation guidance</a>.</p>
               </div>
             )}
+            {k.id === 'writing' && b.id === 'qollanma' && (
+              <div class="task1-namuna task1-map-namuna">
+                <p class="ustki">Original Tayanch Task 1 map example · not scored</p>
+                <h3>Academic Writing: distinguish an introduction from a map overview</h3>
+                <table class="task1-data-table">
+                  <caption>Fictional community centre plan facts (2015 and 2025)</caption>
+                  <thead><tr><th scope="col">Position on plan</th><th scope="col">2015</th><th scope="col">2025</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">North edge</th><td>Entrance</td><td>Entrance</td></tr>
+                    <tr><th scope="row">West side</th><td>Car park</td><td>Garden</td></tr>
+                    <tr><th scope="row">East side</th><td>Grass area</td><td>Study pavilion</td></tr>
+                  </tbody>
+                </table>
+                <p class="kichik">These fictional plan facts provide a short writing exercise. First introduce what is being compared, then identify the main changes and use the stated locations as supporting details.</p>
+                <details>
+                  <summary>Reveal the introduction, overview and spatial detail</summary>
+                  <p><b>Introduction:</b> The plans show the layout of a community centre site in 2015 and 2025.</p>
+                  <p><b>Overview:</b> Overall, the site gained a garden and a study pavilion, while the original entrance was retained.</p>
+                  <p><b>Supporting detail:</b> On the west side, the car park was replaced by a garden; on the east side, a study pavilion replaced the grass area.</p>
+                  <p class="kichik">The introduction identifies the subject and years, but does not summarise the changes. The overview captures the main differences and continuity; the supporting detail locates the changes. Do not invent a reason for redevelopment, or measurements, if the plans do not provide them.</p>
+                </details>
+                <p class="kichik">This is an original planning exercise, not a full response or an official IELTS question. In the actual Academic Task 1, write connected prose rather than reproducing the table.</p>
+                <p class="kichik">Sources: <a href="https://ielts.org/take-a-test/preparation-resources/writing-test-resources">IELTS Task Achievement transcript</a> · <a href="https://www.youtube.com/watch?v=3Ct_uwcj_Rg">IDP IELTS Academic Task 1 video</a>.</p>
+              </div>
+            )}
+            {k.id === 'writing' && b.id === 'qollanma' && (
+              <div class="task1-namuna task1-share-namuna">
+                <p class="ustki">Original Tayanch Task 1 percentage example · not scored</p>
+                <h3>Academic Writing: describe a change in percentages accurately</h3>
+                <table class="task1-data-table">
+                  <caption>Fictional workshop enrolments completed online (share of all enrolments)</caption>
+                  <thead><tr><th scope="col">Year</th><th scope="col">Online share</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">2024</th><td>40%</td></tr>
+                    <tr><th scope="row">2025</th><td>50%</td></tr>
+                  </tbody>
+                </table>
+                <p class="kichik">Try describing the change without confusing a percentage with a percentage-point difference.</p>
+                <details>
+                  <summary>Reveal two accurate descriptions</summary>
+                  <p><b>Direct description:</b> The proportion of workshop enrolments completed online rose from 40% in 2024 to 50% in 2025.</p>
+                  <p><b>Difference:</b> The online share increased by 10 percentage points.</p>
+                  <p class="kichik">The difference is 50 − 40 = 10 percentage points. A relative increase in the share is 10 ÷ 40 = 25%, not 10%. You do not need to calculate a relative change to describe these figures accurately. If you are unsure, report the two original values.</p>
+                  <p class="kichik">The total numbers of enrolments are not given, so this table does not establish whether the number of online enrolments increased. Do not invent missing totals or causes.</p>
+                </details>
+                <p class="kichik">This is an original short accuracy exercise, not a full response or an official IELTS question.</p>
+                <p class="kichik">Sources: <a href="https://ielts.org/take-a-test/preparation-resources/writing-test-resources">IELTS Task Achievement transcript</a> · <a href="https://service-manual.ons.gov.uk/content/numbers/percentages">Office for National Statistics: percentages and percentage points</a>.</p>
+              </div>
+            )}
           </div>
         </li>
       ))}

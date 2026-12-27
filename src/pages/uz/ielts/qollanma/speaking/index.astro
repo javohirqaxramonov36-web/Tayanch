@@ -31,15 +31,15 @@ const mezonlar = [
   ['Pronunciation', 'How easily your speech can be understood.'],
 ];
 const part2Reja = [
-  ['Key words, not sentences', 'In the 1 minute, write 2–3 key words for each point. There is no time to write full sentences.'],
-  ['About 30 seconds per point', 'The 3 points on the card and the "explain" part: 4 pieces, about 30 seconds each.'],
+  ['Key words, not sentences', 'In the 1 minute, try writing a few key words for the points you want to cover, rather than spending the time writing full sentences.'],
+  ['Flexible time per point', 'Use the points on the card to plan a talk of up to 2 minutes. Spend more or less time on each point according to what you have to say.'],
   ['Save "explain" for the end', 'Why it matters, how you felt: the most personal and longest part of the talk.'],
   ['If time is left, add an example', 'Don\'t look for a new point: add one specific event or detail to what you said.'],
 ];
 const tuzoqlar = [
   ['Stopping before time is up in Part 2.', 'The card and your notes are designed to last 2 minutes: the examiner will stop you.', 'IE06'],
   ['Freezing when you don\'t know a word.', 'Explain it in other words: this also counts for Lexical resource.', 'IE06'],
-  ['One-word answers in Part 1.', 'Don\'t stop at "Yes, I do": add a reason or an example and say 2–3 sentences.', null],
+  ['One-word answers in Part 1.', 'Don\'t stop at "Yes, I do" if a relevant reason or example would develop the answer. There is no fixed sentence count.', null],
   ['Memorised answers.', 'A prepared text often does not fit the question and does not sound natural. Don\'t memorise; practise the plan.', null],
   ['Going back to personal stories in Part 3.', 'Part 3 is more general: speak from a wider point of view, such as "people in my country" or "in the future".', null],
 ] as const;
@@ -118,6 +118,18 @@ const tuzoqlar = [
             </details>
             <p class="izoh-m">See <a href="https://takeielts.britishcouncil.org/prepare/speaking/tips-fluency-coherence" rel="noopener">British Council guidance on developing Speaking answers</a>.</p>
           </div>
+          <aside class="kul" aria-labelledby="part3-comparison-h">
+            <p class="ustki-yorliq">Original Tayanch Part 3 comparison · not scored</p>
+            <h3 id="part3-comparison-h">Compare two alternatives on the same point</h3>
+            <p lang="en">How might travelling by bus differ from cycling for short journeys?</p>
+            <p class="ikkinchi-m">Instead of listing unrelated facts about each option, try comparing one shared aspect, such as convenience. Think about the circumstances that might change your answer.</p>
+            <details class="part3-comparison">
+              <summary>Reveal one possible comparison</summary>
+              <p lang="en">For a short trip, cycling might be more convenient if there is a safe route and the bus service is infrequent. However, taking a bus could be more practical for someone carrying heavy bags, provided the stops are nearby.</p>
+              <p class="ikkinchi-m">Both sides address convenience in different circumstances. The conditions make the comparison more precise than claiming that one option is always better. Choose the aspects that fit the actual question. This fictional text is a planning aid, not an official IELTS question or an answer to memorise.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://takeielts.britishcouncil.org/prepare/speaking/tips-fluency-coherence?language=en" rel="noopener">British Council guidance on developing comparisons in Speaking</a>.</p>
+          </aside>
         </section>
 
         <section id="mezonlar" aria-labelledby="mezonlar-h">
@@ -126,6 +138,18 @@ const tuzoqlar = [
           <ul class="turlar">
             {mezonlar.map(([n, t]) => <li><span class="t-nom" lang="en">{n}</span><span class="t-matn">{t}</span></li>)}
           </ul>
+          <div class="kul" id="speaking-paraphrase-example">
+            <p class="ustki-yorliq">Original Tayanch vocabulary example · text-only · not scored</p>
+            <h3>Keep the meaning when a word does not come to mind</h3>
+            <p lang="en">Imagine you are asked what you take on a long journey. You want to mention a flask but cannot remember the word. How could you describe its purpose instead of stopping your answer?</p>
+            <details class="speaking-paraphrase">
+              <summary>Reveal one way to paraphrase it</summary>
+              <p lang="en"><b>One possible answer:</b> I take a bottle that keeps drinks hot for hours, so I can have warm tea during the journey.</p>
+              <p class="ikkinchi-m">The description communicates the intended object by explaining what it is and what it does. The reason also continues the answer naturally. There is no need to search for an impressive synonym or force a memorised phrase.</p>
+              <p class="ikkinchi-m">Try the same skill with another familiar object: describe its purpose or appearance accurately, then continue your own idea. This is a text-based planning aid, not a speaking recording or a score prediction.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://www.ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking" rel="noopener">official IELTS Speaking assessment criteria</a> (Lexical resource).</p>
+          </div>
         </section>
 
         <section id="part2" aria-labelledby="part2-h">
@@ -256,6 +280,8 @@ const tuzoqlar = [
   .part1-contrast > dl { margin-block: var(--space-3); display: grid; gap: var(--space-2); overflow-wrap: anywhere; }
   .part1-contrast > dl > dt { font-weight: var(--font-weight-bold); }
   .part1-contrast > dl > dd { margin: 0 0 var(--space-3); }
+  .part3-comparison > summary,
+  .speaking-paraphrase > summary,
   .part1-contrast > summary,
   .part2-notes > summary,
   .part3-namuna > summary { min-height: 44px; cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); padding-block: var(--space-3); }
