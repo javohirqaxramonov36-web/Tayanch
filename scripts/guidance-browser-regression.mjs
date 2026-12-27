@@ -76,9 +76,9 @@ async function ravon(page){
 }
 async function sat(page){
  const all=page.locator('section.rw-examples > details.rw-example');
- assert.equal(await all.count(),9,'nine independent original examples');
+ assert.equal(await all.count(),10,'ten independent original examples');
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
- assert.equal(await page.locator('#rw-examples-h').innerText(),'Nine skills: practise the reasoning');
+ assert.equal(await page.locator('#rw-examples-h').innerText(),'Ten skills: practise the reasoning');
  const details=all.nth(2),summary=await nativeSummary(details,'Command of Evidence: compare changes, not just totals');
  const reasoning=details.locator(':scope > details.rw-reasoning');
  assert.equal(await reasoning.count(),1);
@@ -257,6 +257,32 @@ async function sat(page){
  assert.equal(await ninthAnswer.isVisible(),false);
  await toggle(ninth,ninthSummary,'Space',false);
  assert.equal(await ninthReasoning.isVisible(),false);
+ for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
+ const tenth=all.nth(9),tenthSummary=await nativeSummary(tenth,'Subject-modifier placement: identify who performs the opening action');
+ assert(await tenthSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'modifier summary touch target');
+ const tenthReasoning=tenth.locator(':scope > details.rw-reasoning');
+ assert.equal(await tenthReasoning.count(),1);assert.equal(await tenthReasoning.isVisible(),false);
+ await toggle(tenth,tenthSummary,'Enter',true);
+ for(let index=0;index<9;index++)assert.equal(await all.nth(index).evaluate(el=>el.open),false);
+ assert.equal(await tenth.locator(':scope > p').nth(0).innerText(),'Text A: After comparing the two drafts, the editor revised the introduction.');
+ assert.equal(await tenth.locator(':scope > p').nth(1).innerText(),'Text B: After comparing the two drafts, the introduction was revised by the editor.');
+ assert.equal(await tenth.locator(':scope > p').nth(2).innerText(),'Try: Which version makes the actor of the opening phrase grammatically clear, and why?');
+ const modifierGuide=tenth.locator('a[href="https://owl.purdue.edu/owl/general_writing/mechanics/dangling_modifiers_and_how_to_correct_them.html"]');
+ const modifierCB=tenth.locator('a[href="https://satsuite.collegeboard.org/practice/student-question-bank/reading-writing"]');
+ assert.equal(await modifierGuide.count(),1);assert.equal(await modifierGuide.isVisible(),true);assert.equal(await modifierGuide.innerText(),'Purdue OWL dangling modifiers guide');
+ assert.equal(await modifierCB.count(),1);assert.equal(await modifierCB.isVisible(),true);assert.equal(await modifierCB.innerText(),'College Board Reading and Writing skills');
+ const tenthInner=await nativeSummary(tenthReasoning,'Show reasoning');
+ assert(await tenthInner.evaluate(el=>el.getBoundingClientRect().height>=44),'modifier reasoning touch target');
+ const tenthAnswer=tenthReasoning.locator(':scope > p');
+ assert.equal(await tenthAnswer.count(),1);assert.equal(await tenthAnswer.isVisible(),false);
+ await toggle(tenthReasoning,tenthInner,'Space',true);
+ assert.equal(await tenthAnswer.isVisible(),true);
+ assert.equal(await tenthAnswer.innerText(),'A is correct. Ask who compared the drafts: the editor did. In A, the editor is the subject immediately following the opening phrase. In B, the grammatical subject is the introduction, which cannot compare drafts. Mentioning the editor later does not fix the dangling modifier. Passive voice is not automatically wrong; the problem is the match between this introductory phrase and the following subject.');
+ await noOverflow(page);
+ await toggle(tenthReasoning,tenthInner,'Enter',false);
+ assert.equal(await tenthAnswer.isVisible(),false);
+ await toggle(tenth,tenthSummary,'Space',false);
+ assert.equal(await tenthReasoning.isVisible(),false);
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
 async function cohesion(page){
