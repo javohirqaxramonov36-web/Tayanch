@@ -25,7 +25,7 @@ const APPLICATION_PATH='/uz/top-admission/vosita/topshirish-yoli/';
 const EXAM_CENTRAL='/uz/top-admission/imtihonlar/';
 const EXAM_COURSE=EXAM_CENTRAL+'kfupm-math/';
 const EXAM_MOCK=EXAM_COURSE+'mock/';
-const EXTRA_EXAMS=Object.freeze([{"id":"debrecen-math-physics","title":"University of Debrecen Mathematics & Physics","grant":"stipendium-hungaricum","groups":3,"topics":7,"questions":[["de-numbers",[1,2,0,0,0,1,2,3,0]],["de-equations",[3,1,2,0,3,1,2,0,1,3]],["de-graphs",[3,2]],["de-geometry",[2,0,3,1,0,1,2]],["de-discrete",[2,0,3,1,2,2]],["de-motion",[1,2,0,3,0,1,2,3,0,1,0,1,3,0]],["de-energy",[1,2,3,0,1,2,3,0,1,2,1]]],"mock":[2,1,0,3,1,0,3,2,1,0,3,2],"sources":["https://edu.unideb.hu/p/civil-engineering-bsc","https://edu.unideb.hu/p/exam-topics-and-sample-tests","https://edu.unideb.hu/tartalom/downloads/Examtopics/Mathematics/Admission%20Requirements-Mathematics.pdf","https://edu.unideb.hu/tartalom/dok/physics-szakirodalom_1_1.pdf","https://edu.unideb.hu/tartalom/dok/mathematics_1_1.pdf","https://edu.unideb.hu/tartalom/dok/physics_1_1.pdf"]},{"id":"bme-math-physics","title":"BME Mathematics & Physics","grant":"stipendium-hungaricum","groups":2,"topics":5,"questions":[["bme-algebra",[0,2,1,0,3,1]],["bme-geometry",[3,0,2,1,2,0]],["bme-functions",[2,3]],["bme-matter",[3,0]],["bme-physics",[1,2,3]]],"mock":[1,2,0,3,1,2,0,3,1,2,0,3],"sources":["https://xplore.bme.hu/programme/civil-engineer-bsc/","https://alfa.bme.hu/?lang=en","https://alfa.bme.hu/course/view.php?id=3&lang=en","https://alfa.bme.hu/course/view.php?id=4&lang=en"]},{"id":"turkiye-quantitative","title":"Türkiye Scholarships Quantitative Practice","grant":"turkiye-burslari","groups":2,"topics":4,"questions":[["tr-logic",[1,3,0,2,2,3,1,0,2,3]],["tr-algebra",[0,2,1,3,0,2,1,3,0]],["tr-calculus",[0,2,1,3,0,2,1,3]],["tr-geometry",[0,2,1]]],"mock":[1,0,3,1,2,0,3,1,2,0,3,1],"sources":["https://www.turkiyeburslari.gov.tr/evaluationandselectionprocess","https://tbbsweb.azureedge.net/tbbsweb/Page/TurkiyeScholarhips/EvaluationAndProcess/Sample-Questions.pdf"]}]);
+const EXTRA_EXAMS=Object.freeze([{"id":"debrecen-math-physics","title":"University of Debrecen Mathematics & Physics","grant":"stipendium-hungaricum","groups":3,"topics":7,"questions":[["de-numbers",[1,2,0,0,0,1,2,3,0,0,2]],["de-equations",[3,1,2,0,3,1,2,0,1,3,1,3]],["de-graphs",[3,2,0,2]],["de-geometry",[2,0,3,1,0,1,2,1,3]],["de-discrete",[2,0,3,1,2,2,1,3]],["de-motion",[1,2,0,3,0,1,2,3,0,1,0,1,3,0,0,2]],["de-energy",[1,2,3,0,1,2,3,0,1,2,1,1,3]]],"mock":[2,1,0,3,1,0,3,2,1,0,3,2],"sources":["https://edu.unideb.hu/p/civil-engineering-bsc","https://edu.unideb.hu/p/exam-topics-and-sample-tests","https://edu.unideb.hu/tartalom/downloads/Examtopics/Mathematics/Admission%20Requirements-Mathematics.pdf","https://edu.unideb.hu/tartalom/dok/physics-szakirodalom_1_1.pdf","https://edu.unideb.hu/tartalom/dok/mathematics_1_1.pdf","https://edu.unideb.hu/tartalom/dok/physics_1_1.pdf"]},{"id":"bme-math-physics","title":"BME Mathematics & Physics","grant":"stipendium-hungaricum","groups":2,"topics":5,"questions":[["bme-algebra",[0,2,1,0,3,1,1,3,0]],["bme-geometry",[3,0,2,1,2,0,2,1,3]],["bme-functions",[2,3,0,2,1]],["bme-matter",[3,0,3,0,2]],["bme-physics",[1,2,3,1,3,0]]],"mock":[1,2,0,3,1,2,0,3,1,2,0,3],"sources":["https://xplore.bme.hu/programme/civil-engineer-bsc/","https://alfa.bme.hu/?lang=en","https://alfa.bme.hu/course/view.php?id=3&lang=en","https://alfa.bme.hu/course/view.php?id=4&lang=en"]},{"id":"turkiye-quantitative","title":"Türkiye Scholarships Quantitative Practice","grant":"turkiye-burslari","groups":2,"topics":4,"questions":[["tr-logic",[1,3,0,2,2,3,1,0,2,3,1,2,0]],["tr-algebra",[0,2,1,3,0,2,1,3,0,3,1,2]],["tr-calculus",[0,2,1,3,0,2,1,3,0,3,1]],["tr-geometry",[0,2,1,2,0,3]]],"mock":[1,0,3,1,2,0,3,1,2,0,3,1],"sources":["https://www.turkiyeburslari.gov.tr/evaluationandselectionprocess","https://tbbsweb.azureedge.net/tbbsweb/Page/TurkiyeScholarhips/EvaluationAndProcess/Sample-Questions.pdf"]}]);
 const EXTRA_EXAM_ROUTES=Object.freeze(EXTRA_EXAMS.flatMap(e=>[EXAM_CENTRAL+e.id+'/',EXAM_CENTRAL+e.id+'/mock/']));
 const EXAM_ROUTES=Object.freeze([EXAM_CENTRAL,EXAM_COURSE,EXAM_MOCK,...EXTRA_EXAM_ROUTES]);
 const AU_SLUG='american-university-emerging-global-leader-scholarship';
@@ -2028,7 +2028,7 @@ async function examPrepEntry(page,base){
  assert.equal(await available.count(),4);
  assert.deepEqual(await available.locator('h3').allTextContents(),['KFUPM Mathematics',...EXTRA_EXAMS.map(e=>e.title)]);
  assert.match(await available.first().innerText(),/5 topic groups · 15 units · 12-question mixed practice/);
- assert.match(await available.first().innerText(),/101 original interactive questions/);
+ assert.match(await available.first().innerText(),/113 original interactive questions/);
  const open=available.locator('a[href="'+EXAM_COURSE+'"]');
  assert.equal(await open.count(),1);assert.equal(await open.isVisible(),true);
  for(let i=0;i<EXTRA_EXAMS.length;i++){
@@ -2335,12 +2335,15 @@ async function examPrepCourse(page){
   await toggle(details,summary,'Enter',true);assert.equal(await body.isVisible(),true);
   await toggle(details,summary,'Space',false);assert.equal(await body.isVisible(),false);
  }
- for(const form of await forms.all()){
-  assert.equal(await form.locator('fieldset').count(),1);
-  assert.equal(await form.locator('legend').count(),1);
-  assert.equal(await form.locator('input[type="radio"]').count(),4);
+ const topicKeys=[[2],[0,1],[3,3],[1],[1,0],[3,2],[0,1],[2,3],[3,0],[2,2],[0,1],[1,3],[2,0],[0],[1,2]];
+ for(let index=0;index<topicKeys.length;index++){
+  const form=forms.nth(index),keys=topicKeys[index];
+  assert.equal(await form.locator('fieldset').count(),keys.length);
+  assert.deepEqual(await form.locator('fieldset').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.correct))),keys);
+  assert.equal(await form.locator('legend').count(),keys.length);
+  assert.equal(await form.locator('input[type="radio"]').count(),4*keys.length);
   assert.equal(await form.locator('input:checked').count(),0);
-  assert.equal(await form.locator('[data-exam-feedback]').isVisible(),false);
+  for(const feedback of await form.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
  }
  const first=forms.first(),second=forms.nth(1);
  const radios=first.locator('input[type="radio"]');
@@ -2352,15 +2355,15 @@ async function examPrepCourse(page){
  assert.match(await first.locator('[data-exam-feedback]').innerText(),/Correct answer: C\. 8/);
  assert.equal(await second.locator('[data-exam-check]').isEnabled(),true);
  assert.equal(await second.locator('input:checked').count(),0);
- assert.equal(await second.locator('[data-exam-feedback]').isVisible(),false);
+ for(const feedback of await second.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
  await examRetry(first);
  await radios.nth(2).press('Space');await first.locator('[data-exam-check]').press('Enter');
  await examQuizState(first,'1 correct · 0 incorrect · 0 unanswered');
  assert.equal(await first.locator('[data-exam-outcome]').innerText(),'Correct');
  assert.equal(await first.locator('[data-exam-review]').isVisible(),false,'perfect topic check needs no missed review');
  await second.locator('[data-exam-check]').press('Enter');
- await examQuizState(second,'0 correct · 0 incorrect · 1 unanswered');
- assert.equal(await second.locator('[data-exam-outcome]').innerText(),'Unanswered');
+ await examQuizState(second,'0 correct · 0 incorrect · '+topicKeys[1].length+' unanswered');
+ assert.deepEqual(await second.locator('[data-exam-outcome]').allTextContents(),Array(topicKeys[1].length).fill('Unanswered'));
  assert.equal(await first.locator('[data-exam-result]').isVisible(),true);
  await examRetry(second);assert.equal(await first.locator('[data-exam-result]').isVisible(),true);
  await examRetry(first);
