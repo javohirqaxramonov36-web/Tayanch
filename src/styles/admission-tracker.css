@@ -103,3 +103,7 @@
 @media(min-width:1200px) { .at-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media(max-width:520px) { .at-dashboard-focus { grid-template-columns:1fr; } }
 @media print { .at-dashboard-search-field { display:none!important; } }
+
+.at-task-head { flex-wrap:wrap; align-items:flex-end; }
+.at-task-preview { margin:0; padding-inline-start:var(--space-5); list-style:disc; display:grid; gap:var(--space-2); overflow-wrap:anywhere; }
+.at-task-preview li > span { display:block; }

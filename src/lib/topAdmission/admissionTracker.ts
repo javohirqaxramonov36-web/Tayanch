@@ -54,6 +54,15 @@ export function cleanRecords(raw: unknown): TrackerRecord[] {
   return records;
 }
 export const appsOnly = (records: TrackerRecord[]) => records.filter((r): r is Application => r.id !== '_profile');
+export const TASK_FILTERS = ['Open tasks', 'Completed tasks', 'All tasks'] as const;
+export type TaskFilter = typeof TASK_FILTERS[number];
+export function taskQueue(apps: readonly Application[], filter: TaskFilter) {
+  return apps.flatMap(a => {
+    const tasks = a.tasks.filter(t => filter === 'All tasks' || t.done === (filter === 'Completed tasks'));
+    const done = a.tasks.filter(t => t.done).length;
+    return tasks.length ? [{ application: a, tasks, done, total: a.tasks.length }] : [];
+  });
+}
 export const progress = (a: Application) => a.tasks.length ? Math.round(100 * a.tasks.filter(t => t.done).length / a.tasks.length) : 0;
 export const active = (a: Application) => STAGES.indexOf(a.stage) < STAGES.indexOf('Submitted');
 export function effectiveDeadline(a: Application, p?: Program) { return !a.manualDate && p ? p.deadline : a.deadline; }

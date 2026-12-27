@@ -104,6 +104,34 @@ async function verifyDashboard(page,report){
  assert.equal(await page.locator('html').getAttribute('data-qa-printed-count'),'2');
  assert.equal(await search.inputValue(),'');
  assert.equal(await cards.count(),2);
+ await page.locator('[data-view="tasks"]').press('Enter');
+ assert.equal(await page.locator('[data-view="tasks"]').getAttribute('aria-pressed'),'true');
+ const taskFilter=page.getByLabel('Task status'),taskCards=page.locator('[data-main] .at-card[data-app]');
+ const titles=()=>taskCards.locator('.at-task-preview li > strong').allTextContents();
+ const currentApps=()=>taskCards.evaluateAll(nodes=>nodes.map(n=>n.dataset.app));
+ assert.equal(await taskFilter.inputValue(),'Open tasks');
+ assert.deepEqual(await currentApps(),[ID]);
+ assert.deepEqual(await titles(),['QA first','QA next group','QA last']);
+ assert.equal(await page.getByText('3 open · 2 completed · 5 total tasks',{exact:true}).isVisible(),true);
+ await taskFilter.selectOption('Completed tasks');
+ assert.equal(await taskFilter.evaluate(n=>n===document.activeElement),true);
+ assert.deepEqual(await currentApps(),[ID,'qa-dashboard-second']);
+ assert.deepEqual(await titles(),['QA middle','QA second completed']);
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('tayanch:holat-yangilandi',{detail:{kalitlar:['tayanch:admission-tracker:v1']}})));
+ assert.equal(await taskFilter.inputValue(),'Completed tasks');
+ assert.equal(await taskFilter.evaluate(n=>n===document.activeElement),true,'task filter survives sync render');
+ await page.locator('[data-view="board"]').press('Enter');
+ await page.locator('[data-view="tasks"]').press('Enter');
+ assert.equal(await taskFilter.inputValue(),'Completed tasks');
+ await taskFilter.selectOption('All tasks');
+ assert.deepEqual(await titles(),['QA first','QA middle','QA next group','QA last','QA second completed']);
+ const taskOpen=taskCards.locator('[data-detail-origin="task-queue"]').first();
+ await taskOpen.press('Enter');
+ const taskModal=page.locator('[data-dialog][open]');await taskModal.waitFor({state:'visible'});
+ await page.keyboard.press('Escape');await taskModal.waitFor({state:'detached'});
+ await page.waitForFunction(()=>document.activeElement?.dataset.detailOrigin==='task-queue');
+ await page.locator('[data-view="dashboard"]').press('Enter');
+ assert.equal(await page.getByLabel('Search applications').inputValue(),'');
  await verifyStore(page,0,0,true);
 }
 async function visit(page,base,report){
@@ -132,7 +160,19 @@ async function visit(page,base,report){
   const focused=target===null?modal.getByLabel('New checklist task',{exact:true}):modal.getByRole('checkbox',{name:target,exact:true});
   assert.equal(await focused.count(),1);assert.equal(await focused.evaluate(n=>n===document.activeElement),true,'logical non-destructive focus');
   assert.equal(await modal.locator('[data-dialog-status]').innerText(),'Task removed.');
+  if(i===3){
+   await page.keyboard.press('Escape');await modal.waitFor({state:'detached'});
+   await page.locator('[data-view="tasks"]').press('Enter');
+   const filter=page.getByLabel('Task status');await filter.selectOption('Open tasks');
+   const opener=page.locator('[data-detail-origin="task-queue"][data-detail-app="'+ID+'"]');
+   assert.equal(await opener.count(),1);await opener.press('Enter');await modal.waitFor({state:'visible'});
+  }
  }
+ await page.keyboard.press('Escape');await modal.waitFor({state:'detached'});
+ const fallback=page.getByLabel('Task status');
+ await page.waitForFunction(()=>document.activeElement?.hasAttribute('data-task-filter'));
+ assert.equal(await fallback.evaluate(n=>n===document.activeElement),true,'empty task queue restores task filter');
+ assert.equal(await page.locator('[data-detail-origin="task-queue"][data-detail-app="'+ID+'"]').count(),0);
  const result=await verifyStore(page,4,1,true);
  Object.assign(report,{writes:result.writes,metadata:result.metadata,injectedFailures:result.failures,denied:result.denied,mic:result.mic,media:result.media});
  const reload=await page.reload({waitUntil:'load'});assert.equal(reload?.status(),200);assert.equal(page.url(),base+ADMISSION_FOCUS_ROUTE);
