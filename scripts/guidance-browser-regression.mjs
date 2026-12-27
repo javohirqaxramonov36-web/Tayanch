@@ -2037,6 +2037,12 @@ async function examPrepEntry(page,base){
   assert.equal(await action.count(),1);assert.equal(await action.isVisible(),true);
   assert((await card.innerText()).includes((e.questions.reduce((n,q)=>n+q[1].length,0)+e.mock.length)+' original interactive questions'));
  }
+ for(const [i,id] of ['kfupm-math',...EXTRA_EXAMS.map(e=>e.id)].entries()){
+  const mock=available.nth(i).locator('a.ep-mock-entry');
+  assert.equal(await mock.count(),1);assert.equal(await mock.isVisible(),true);
+  assert.equal(await mock.getAttribute('href'),EXAM_CENTRAL+id+'/mock/');
+  assert.match(await mock.innerText(),/^Start .+ mixed mock$/);
+ }
  const assessment=page.locator('section[aria-labelledby="other-assessments-h"] article');
  assert.equal(await assessment.count(),8);
  assert.equal(await assessment.locator('a.ep-link').count(),8);
@@ -2066,6 +2072,32 @@ async function examPrepEntry(page,base){
   await response.dispose();
  }
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.examWrites),0);
+}
+async function examUnitIndex(page,expected){
+ const nav=page.locator('#study-path');
+ assert.equal(await nav.count(),1);
+ assert.equal(await nav.getByRole('heading',{name:'Choose your study path'}).count(),1);
+ assert.equal(await nav.locator('.ep-study-steps > li').count(),3);
+ assert.equal(await nav.locator('a[href="#exam-sources-h"]').count(),1);
+ const details=nav.locator('details[data-unit-index]');
+ const summary=await nativeSummary(details,'Jump to a specific unit ('+expected+')');
+ const links=details.locator('a.ep-unit-link');
+ assert.equal(await links.count(),expected);
+ assert.equal(await links.first().isVisible(),false);
+ await toggle(details,summary,'Enter',true);
+ const rows=await links.evaluateAll(nodes=>nodes.map(a=>{
+  const href=a.getAttribute('href'),target=document.getElementById(href.slice(1));
+  const n=target?.querySelectorAll('fieldset[data-exam-question]').length;
+  const title=target?.querySelector('h3')?.textContent?.trim();
+  return {href,valid:target?.matches('article.ep-unit')&&a.firstElementChild.textContent.trim()===title,count:a.lastElementChild.textContent.trim(),expected:n+' '+(n===1?'question':'questions')};
+ }));
+ assert.equal(new Set(rows.map(r=>r.href)).size,expected);
+ for(const row of rows){assert.equal(row.valid,true);assert.equal(row.count,row.expected);}
+ assert(await links.first().evaluate(a=>a.getBoundingClientRect().height>=44),'unit link touch target');
+ await links.last().focus();await links.last().press('Enter');
+ await page.waitForFunction(hash=>location.hash===hash,rows.at(-1).href);
+ await toggle(details,summary,'Space',false);
+ assert.equal(await links.first().isVisible(),false);
 }
 async function examQuizState(form,expected,focusResult=true){
  const result=form.locator('[data-exam-result]'),heading=result.locator('[data-exam-result-heading]');
@@ -2197,6 +2229,7 @@ async function extraExamCourse(page,e){
  assert.equal(await page.locator('#exam-course-h').innerText(),e.title);
  assert.equal(await page.locator('section.ep-group').count(),e.groups);
  assert.equal(await forms.count(),e.topics);
+ await examUnitIndex(page,e.topics);
  assert.equal(await page.locator('.ep-page article.ep-unit > div > details').count(),2*e.topics);
  assert.equal(await page.locator('details[data-pdf-practice]').count(),0,'KFUPM-only practice absent');
  const sources=page.locator('section[aria-labelledby="exam-sources-h"] .ep-source a');
@@ -2233,6 +2266,7 @@ async function examPrepCourse(page){
  assert.equal(await page.locator('.ep-page section.ep-group').count(),5);
  const units=page.locator('.ep-page article.ep-unit');
  assert.equal(await units.count(),15);assert.equal(await forms.count(),15);
+ await examUnitIndex(page,15);
  assert.equal(await page.locator('.ep-page article.ep-unit > div:not(.ep-pdf-block) > details').count(),30);
  for(const details of await page.locator('.ep-page article.ep-unit > div:not(.ep-pdf-block) > details').all())assert.equal(await details.evaluate(el=>el.open),false);
  assert.equal(await page.locator('a[href="https://admissions.kfupm.edu.sa/docs/default-source/default-document-library/math-test-syllabus.pdf"]').count(),1);

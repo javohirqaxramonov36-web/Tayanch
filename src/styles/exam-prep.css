@@ -18,3 +18,12 @@
 .ep-page .ep-interview, .ep-page .ep-interview details { padding:var(--space-3); border:1px solid var(--color-border); border-radius:var(--radius-md); }
 .ep-page .ep-interview summary { min-height:var(--size-touch-min); cursor:pointer; padding-block:var(--space-2); font-weight:var(--font-weight-bold); color:var(--color-link); overflow-wrap:anywhere; }
 .ep-page .ep-interview p { margin-block-start:var(--space-2); }
+
+.ep-page #study-path, .ep-page #exam-sources-h { scroll-margin-top:var(--header-height); }
+.ep-page .ep-study-steps { display:grid; gap:var(--space-2); padding-inline-start:var(--space-5); margin:0; }
+.ep-page .ep-unit-index { padding:var(--space-3); border:1px solid var(--color-border); border-radius:var(--radius-md); }
+.ep-page .ep-unit-index summary { min-height:var(--size-touch-min); cursor:pointer; padding-block:var(--space-2); font-weight:var(--font-weight-bold); color:var(--color-link); }
+.ep-page .ep-unit-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:var(--space-4); margin-block-start:var(--space-3); }
+.ep-page .ep-unit-links ul { list-style:none; padding:0; margin:0; }
+.ep-page .ep-unit-link { display:flex; flex-wrap:wrap; gap:var(--space-2); align-items:center; justify-content:space-between; border-block-end:1px solid var(--color-border); width:100%; }
+.ep-page .ep-unit-link span { min-width:0; overflow-wrap:anywhere; }
