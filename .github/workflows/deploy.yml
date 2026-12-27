@@ -105,6 +105,11 @@ jobs:
           test "$(git rev-parse HEAD)" = "$PAGES_ASSET_SHA"
           test -f index.html
           test -f uz/sat/kurs/matematika/algebra/a1/index.html
+          if [ -f uz/ielts/worker.js ]; then
+            grep -q data-ielts-darvoza uz/ielts/index.html
+            test ! -e ielts-mock
+            test ! -e _ielts-pro
+          fi
           git ls-files --stage | awk '$1 != "100644" && $1 != "100755" { invalid=1 } END { exit invalid }'
           if find . -path './.git' -prune -o -type f \
             \( -name '*.sql' -o -name 'questions.json' -o -name 'import-receipt.json' -o -name 'lesson.md' -o -name 'REVIEW.md' -o -name 'tasdiqlash.txt' -o -name '.env*' \) -print | grep -q .; then
@@ -112,7 +117,7 @@ jobs:
             exit 1
           fi
       - name: Statik nashr uchun IELTS paket sozlamasini olish
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.pages_asset_sha != '' && hashFiles('pages-static/uz/ielts/mashq/mock/index.html') != '' && hashFiles('pages-static/ielts-mock/katalog.json') == '' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.pages_asset_sha != '' && hashFiles('pages-static/uz/ielts/mashq/mock/index.html') != '' && hashFiles('pages-static/ielts-mock/katalog.json') == '' && hashFiles('pages-static/uz/ielts/worker.js') == '' }}
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
