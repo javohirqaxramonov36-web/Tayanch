@@ -43,6 +43,7 @@ export function belgilashGuruhi(
       ozgardi(tanlangan);
     });
     t.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
       let j = -1;
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = Math.min(i + 1, tugmalar.length - 1);
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = Math.max(i - 1, 0);
