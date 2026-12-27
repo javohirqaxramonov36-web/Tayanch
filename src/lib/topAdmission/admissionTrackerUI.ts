@@ -13,6 +13,7 @@ export function initTracker() {
   const catalog = new Map<string, Program>((JSON.parse($('[data-catalog]').textContent || '[]') as Program[]).map(p => [p.id, p]));
   let records = cleanRecords(holatOqi<unknown>(TRACKER_KEY, []));
   let view = 'dashboard', today = toshkentBugun(), month = today.slice(0, 7);
+  let dashboardQuery = '';
   let opener: HTMLElement | null = null;
   const appList = () => appsOnly(records);
   const profile = (): Profile => records.find((r): r is Profile => r.id === '_profile') ?? blankProfile();
@@ -89,7 +90,7 @@ export function initTracker() {
   }
   function stageSelect(a: Application) {
     const s = select(STAGES, a.stage); s.setAttribute('aria-label', `Stage for ${a.name}`);
-    s.addEventListener('change', () => { const next=s.value as Stage; if(update({ ...a, stage:next }, `Moved to ${next}.`)) { const target=Array.from(main.querySelectorAll<HTMLElement>('[data-app]')).find(c=>c.dataset.app===a.id);target?.querySelector('select')?.focus(); } });
+    s.addEventListener('change', () => { const next=s.value as Stage; if(update({ ...a, stage:next }, `Moved to ${next}.`)) { const target=Array.from(main.querySelectorAll<HTMLElement>('[data-app]')).find(c=>c.dataset.app===a.id);(target?.querySelector('select') ?? main.querySelector<HTMLInputElement>('[data-dashboard-search]'))?.focus(); } });
     return s;
   }
   function card(a: Application, drag = false) {
@@ -112,6 +113,7 @@ export function initTracker() {
     const { upcoming, overdue, unknown } = deadlineAlertGroups(apps, catalog, today);
     const mismatches=apps.filter(a=>active(a)&&evaluateRules(program(a),profile()).some(r=>r.result==='Check mismatch'));
     const weekly = apps.reduce((n,a)=>n+a.tasks.filter(t=>t.done&&t.completed&&kunFarqi(t.completed,today)>=0&&kunFarqi(t.completed,today)<7).length,0);
+    let alertsPanel: HTMLElement | null = null;
     if (upcoming.length || overdue.length || unknown.length || mismatches.length) {
       const alerts = append(el('section','at-alerts'),el('h2','','Action needed'));
       const deadlineGroup = (title: string, items: Application[]) => {
@@ -126,17 +128,41 @@ export function initTracker() {
       mismatches.slice(0,3).forEach(a=>alerts.append(detailButton(a,a.name+' · Check eligibility mismatch','eligibility-alert','at-alert')));
       if(mismatches.length > 3) alerts.append(el('p','at-muted',`${mismatches.length-3} more eligibility checks in All applications.`));
       if(unknown.length) alerts.append(el('p','at-muted',`${unknown.length} active application(s) have an unconfirmed deadline. Check the official source.`));
-      main.append(alerts);
+      alertsPanel=alerts;
     }
-    const grid = append(el('div','at-metrics'),metric('Applications',String(apps.length),`${apps.filter(active).length} in preparation`),metric('Due within 14 days',String(upcoming.length),`${overdue.length} overdue`),metric('Overall checklist',total ? Math.round(done*100/total)+'%' : '0%',`${done} of ${total} tasks`),metric('Weekly goal',`${weekly}/${profile().weeklyGoal}`,'Tasks completed in the last 7 days'));
+    const grid = append(el('div','at-metrics'),metric('Applications',String(apps.length),`${apps.filter(active).length} in preparation`),metric('Submitted or later',String(apps.filter(a=>!active(a)).length),'Submitted, interview or decision'),metric('Overall checklist',total ? Math.round(done*100/total)+'%' : '0%',`${done} of ${total} tasks`),metric('Due within 14 days',String(upcoming.length),`${overdue.length} overdue`));
     main.append(grid);
+    const goal=profile().weeklyGoal, weeklyBar=el('progress'); weeklyBar.max=goal; weeklyBar.value=Math.min(weekly,goal); weeklyBar.setAttribute('aria-label','Weekly task goal');
+    const weeklyCard=append(el('section','at-card at-weekly'),el('h2','','Weekly goal'),el('strong','at-number',`${weekly} / ${goal}`),weeklyBar,el('p','at-muted','Tasks completed in the last 7 days'));
+    const next=ordered(apps.filter(a=>active(a)&&deadline(a)&&kunFarqi(today,deadline(a))>=0))[0];
+    const nextCard=append(el('section','at-card'),el('h2','','Next deadline'));
+    if(next) nextCard.append(detailButton(next,next.name,'next-deadline','at-card-title'),el('strong','at-due',deadlineText(deadline(next),today)),el('p','at-date',dateLabel(deadline(next))+(next.manualDate?' · Personal':' · Catalog — verify official date')));
+    else nextCard.append(el('p','at-muted','No upcoming recorded deadline. Review past or missing dates separately.'));
+    main.append(append(el('div','at-dashboard-focus'),weeklyCard,nextCard));
+    if(alertsPanel)main.append(alertsPanel);
     const heading = append(el('div','at-row at-section-head'),el('h2','','All applications'),el('span','at-muted',`${apps.length} tracked`)); main.append(heading);
     if(!apps.length) {
+      dashboardQuery='';
       const empty = append(el('section','at-empty'),el('h3','','Start with a scholarship'),el('p','at-muted','Add an opportunity from the catalog or create a custom application.'),button('Browse opportunities',()=>addDialog(),'at-primary')); main.append(empty);
       const suggestions = el('div','at-suggestions');
       Array.from(catalog.values()).slice(0,6).forEach(p=>suggestions.append(button(`${p.name} — ${p.country}`,()=>addDialog(p.id))));
       main.append(suggestions);
-    } else { const grid = el('div','at-cards'); ordered(apps).forEach(a=>grid.append(card(a))); main.append(grid); }
+    } else {
+      const search=input('search',dashboardQuery); search.placeholder='Name, country or stage'; search.dataset.dashboardSearch='';
+      const results=el('p','at-muted'); results.setAttribute('role','status');
+      const cards=el('div','at-cards');
+      const filterCards=()=>{
+        dashboardQuery=search.value;
+        const q=dashboardQuery.trim().toLocaleLowerCase();
+        const visible=ordered(apps.filter(a=>!q||[a.name,a.country,a.stage].some(v=>v.toLocaleLowerCase().includes(q))));
+        results.textContent=`${visible.length} of ${apps.length} applications`;
+        cards.replaceChildren(...visible.map(a=>card(a)));
+        if(!visible.length)cards.append(el('p','at-muted','No applications match your search.'));
+      };
+      search.addEventListener('input',filterCards);
+      const searchField=field('Search applications',search);searchField.classList.add('at-dashboard-search-field');
+      main.append(searchField,results,cards);filterCards();
+    }
   }
   function board() {
     const board = el('div','at-board'); board.setAttribute('aria-label','Application board');
@@ -181,9 +207,17 @@ export function initTracker() {
     if(!appList().length)main.append(el('p','at-muted','Add applications to compare them.'));
   }
   function render() {
+    const oldSearch=main.querySelector<HTMLInputElement>('[data-dashboard-search]');
+    const searchFocused=!!oldSearch && document.activeElement===oldSearch;
+    const selection=searchFocused?[oldSearch!.selectionStart,oldSearch!.selectionEnd] as const:null;
     today=toshkentBugun();main.replaceChildren();
     root!.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
     if(view==='board')board();else if(view==='calendar')calendar();else if(view==='compare')compare();else dashboard();
+    if(searchFocused&&view==='dashboard'){
+      const search=main.querySelector<HTMLInputElement>('[data-dashboard-search]');
+      if(search){search.focus();if(selection&&selection[0]!==null&&selection[1]!==null)search.setSelectionRange(selection[0],selection[1]);}
+      else $<HTMLButtonElement>('[data-action="add"]').focus();
+    }
   }
   function addDialog(initial='') {
     if(appList().length>=50){say('You can track up to 50 applications.');return;}
@@ -252,7 +286,7 @@ export function initTracker() {
   }
   root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view!;render();}));
   root.querySelectorAll<HTMLButtonElement>('[data-action]').forEach(b=>b.addEventListener('click',()=>{
-    switch(b.dataset.action){case 'add':addDialog();break;case 'profile':editProfile();break;case 'csv':{const blob=new Blob(['\uFEFF',trackerCSV(appList(),catalog)],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(blob), a=el('a');a.href=u;a.download='admission-tracker.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);break;}case 'print':view='dashboard';render();window.print();break;}
+    switch(b.dataset.action){case 'add':addDialog();break;case 'profile':editProfile();break;case 'csv':{const blob=new Blob(['\uFEFF',trackerCSV(appList(),catalog)],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(blob), a=el('a');a.href=u;a.download='admission-tracker.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);break;}case 'print':view='dashboard';dashboardQuery='';render();window.print();break;}
   }));
   window.addEventListener('tayanch:holat-yangilandi',e=>{if((e as CustomEvent).detail?.kalitlar?.includes(TRACKER_KEY)){readLatest();render();say('Account copy updated.');}});
   window.addEventListener('storage',e=>{if(e.key===TRACKER_KEY){readLatest();render();}});
