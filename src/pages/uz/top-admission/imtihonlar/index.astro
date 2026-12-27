@@ -1,0 +1,38 @@
+---
+import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
+import AdmHero from '../../../../components/topAdmission/AdmHero.astro';
+import { EXAM_PREP, PLANNED_EXAM_PREP, examPrepPath } from '../../../../data/topAdmission/imtihonlar';
+import { yol } from '../../../../lib/yol';
+import '../../../../styles/adm.css';
+import '../../../../styles/exam-prep.css';
+---
+<BolimQobiq title="Exam Prep · Top Admission" description="Free admission exam preparation with official syllabus links and original practice." til="en" turi="qollanma" bolim="top-admission" holat="chop-etilgan">
+  <div class="ichki ep-page" lang="en">
+    <AdmHero id="exam-prep-h" yorliq="Top Admission · Learning" sarlavha="Exam" urgu="Prep">
+      <p>Study the topics required for university entrance examinations. Open an official syllabus, learn at your own pace, and check your understanding with original Tayanch practice.</p>
+    </AdmHero>
+    <section aria-labelledby="available-exams-h">
+      <h2 id="available-exams-h" class="adm-h2">Available now</h2>
+      <div class="ep-grid">
+        {EXAM_PREP.map(exam => <article class="adm-karta ep-card">
+          <span class="ep-badge">Official syllabus checked</span>
+          <h3>{exam.title}</h3>
+          <p>{exam.description}</p>
+          <p>{exam.groups.length} topic groups · {exam.groups.reduce((n, g) => n + g.units.length, 0)} units · {exam.mockQuestions.length}-question mixed practice</p>
+          <a class="t-tugma adm-tugma--urgu" href={yol(examPrepPath(exam.id))}>Open {exam.title} course</a>
+        </article>)}
+      </div>
+    </section>
+    <section aria-labelledby="planned-exams-h">
+      <h2 id="planned-exams-h" class="adm-h2">Planned courses</h2>
+      <p>These courses are not available yet. Examination requirements will be verified before publication.</p>
+      <div class="ep-grid">
+        {PLANNED_EXAM_PREP.map(exam => <article class="adm-karta ep-card">
+          <span class="ep-badge">Planned · no course available yet</span>
+          <h3>{exam.title}</h3>
+          <p class="ep-muted">{exam.description}</p>
+        </article>)}
+      </div>
+    </section>
+  </div>
+</BolimQobiq>
