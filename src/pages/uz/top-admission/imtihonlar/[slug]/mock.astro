@@ -13,6 +13,19 @@ export function getStaticPaths() {
 interface Props { exam: ExamPrep; }
 const { exam } = Astro.props;
 const course = examPrepPath(exam.id);
+const kfupmReviewMap: Record<string, string> = {
+  M01: '01-real-numbers', M02: '12-absolute-value', M03: '02-integer-exponents',
+  M04: '04-factoring', M05: '05-rational-expressions', M06: '06-radicals',
+  M07: '10-general-equations', M08: '09-complex-numbers', M09: '10-general-equations',
+  M10: '14-lines', M11: '15-functions', M12: '11-inequalities',
+};
+const units = exam.groups.flatMap(group => group.units);
+const reviewTopics = exam.mockQuestions.map(question => {
+  const unitId = exam.id === 'kfupm-math' ? kfupmReviewMap[question.id] : question.topic;
+  const unit = units.find(candidate => candidate.id === unitId);
+  if (!unit) throw new Error('Missing mixed mock review unit: ' + question.id);
+  return { questionId: question.id, id: unit.id, title: unit.title, href: yol(course) + '#' + unit.id };
+});
 ---
 <BolimQobiq title={`${exam.title} mixed mock · Exam Prep`} description="Original untimed mixed-topic admission practice with answer explanations." til="en" turi="mashq" bolim="top-admission" holat="chop-etilgan" yol={['Exam Prep', exam.title]} ota={yol(course)}>
   <div class="ichki ep-page" lang="en">
@@ -22,7 +35,7 @@ const course = examPrepPath(exam.id);
     </AdmHero>
     <section class="adm-karta ep-card" aria-labelledby="mixed-practice-h">
       <h2 id="mixed-practice-h" class="adm-h2">Mixed practice</h2>
-      <ExamQuiz id={`mock-${exam.id}`} title="Choose your answers" questions={exam.mockQuestions} actionLabel="Finish mock" />
+      <ExamQuiz id={`mock-${exam.id}`} title="Choose your answers" questions={exam.mockQuestions} actionLabel="Finish mock" reviewTopics={reviewTopics} />
     </section>
     <a class="ep-link" href={yol(course)}>Review lessons and official sources</a>
   </div>
