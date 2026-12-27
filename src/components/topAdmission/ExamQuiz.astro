@@ -10,6 +10,7 @@ const ResultTitle = compact ? 'h5' : 'h4';
   <p>Choose one answer for each question, or leave it unanswered. Check when you are ready. This practice is not an official test.</p>
   {questions.map((q, i) => <fieldset data-exam-question data-correct={q.correct}>
     <legend>{i + 1}. {q.question}</legend>
+    {q.source && <p class="ep-muted" data-exam-source data-scope={q.source.scope}>Practice focus: {q.source.family} · PDF page(s) {q.source.pages} · {q.source.scope === 'syllabus-overlap' ? 'Admission syllabus overlap' : 'Extra PYP topic; not separately confirmed in the admission syllabus'}</p>}
     <div class="ep-options">{q.options.map((option, oi) => <label class="ep-option"><input type="radio" name={`${id}-${q.id}`} value={oi} /> <span>{String.fromCharCode(65 + oi)}. {option}</span></label>)}</div>
     <div data-exam-feedback hidden><p data-exam-outcome class="ep-outcome"></p><p><strong>Correct answer:</strong> {String.fromCharCode(65 + q.correct)}. {q.options[q.correct]}</p><p><strong>Explanation:</strong> {q.explanation}</p></div>
   </fieldset>)}
