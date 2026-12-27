@@ -1947,6 +1947,39 @@ async function admissionCardFocus(page){
  await check(2,"Universitetning o'z portali",0);
  assert.equal(await page.locator('#namuna-yorliq').isVisible(),true);
  assert.equal(await page.locator('#ty-royxat').isVisible(),false);
+ const original=page.viewportSize();
+ assert(original&&[390,1280].includes(original.width),'known theme test viewport');
+ const theme=page.locator('#mavzu-tugma'),menu=page.locator('details.yon-orami'),menuButton=page.locator('#panel-ochish');
+ const other=cards.nth(0).locator(':scope > .karta-ichi > .old button.tugma');
+ const themeState=async()=>({pressed:await theme.getAttribute('aria-pressed'),mode:await page.evaluate(()=>document.documentElement.getAttribute('data-mavzu'))});
+ const initialTheme=await themeState();
+ const resize=async width=>{
+  await page.setViewportSize({width,height:original.height});
+  await page.waitForFunction(w=>{
+   const theme=document.querySelector('#mavzu-tugma');
+   return theme&&matchMedia('(min-width: 768px)').matches===(w>=768)&&theme.parentElement===document.querySelector(w>=768?'[data-header-amallar]':'.yon-past');
+  },width);
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await theme.count(),1,'one theme control across breakpoints');
+  assert.deepEqual(await themeState(),initialTheme,'resize must not change theme');
+  await noOverflow(page);
+ };
+ await other.focus();await resize(390);await focus(other);
+ assert.equal(await menu.evaluate(n=>n.open),false);assert.equal(await theme.isVisible(),false);
+ await menuButton.press('Enter');assert.equal(await menu.evaluate(n=>n.open),true);
+ assert.equal(await theme.isVisible(),true);await theme.focus();await focus(theme);
+ await resize(800);assert.equal(await theme.isVisible(),true);await focus(theme);
+ if(await menu.evaluate(n=>n.open))await theme.press('Escape');
+ assert.equal(await menu.evaluate(n=>n.open),false);await focus(theme);
+ await resize(1280);assert.equal(await theme.isVisible(),true);await focus(theme);
+ await resize(800);assert.equal(await theme.isVisible(),true);await focus(theme);
+ await resize(390);assert.equal(await theme.isVisible(),false);
+ assert.equal(await menuButton.isVisible(),true);await focus(menuButton);
+ await menuButton.press('Enter');assert.equal(await menu.evaluate(n=>n.open),true);
+ assert.equal(await theme.isVisible(),true);await theme.focus();await focus(theme);
+ await other.focus();await resize(800);assert.equal(await theme.isVisible(),true);await focus(other);
+ await resize(original.width);await focus(other);
+ assert.deepEqual(await themeState(),initialTheme);
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.flipWrites),0);
  await noOverflow(page);
 }
