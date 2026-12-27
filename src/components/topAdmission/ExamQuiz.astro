@@ -8,13 +8,14 @@ const ResultTitle = compact ? 'h5' : 'h4';
 <form class="ep-quiz" data-exam-quiz aria-labelledby={`${id}-title`} autocomplete="off">
   <Title id={`${id}-title`}>{title}</Title>
   <p>Choose one answer for each question, or leave it unanswered. Check when you are ready. This practice is not an official test.</p>
+  <p data-exam-mode class="ep-muted" role="status" hidden></p>
   {questions.map((q, i) => <fieldset data-exam-question data-correct={q.correct}>
     <legend>{i + 1}. {q.question}</legend>
     {q.source && <p class="ep-muted" data-exam-source data-scope={q.source.scope}>Practice focus: {q.source.family} · {q.source.reference ?? `PDF page(s) ${q.source.pages}`} · {q.source.scopeText ?? (q.source.scope === 'syllabus-overlap' ? 'Admission syllabus overlap' : 'Extra PYP topic; not separately confirmed in the admission syllabus')}</p>}
     <div class="ep-options">{q.options.map((option, oi) => <label class="ep-option"><input type="radio" name={`${id}-${q.id}`} value={oi} /> <span>{String.fromCharCode(65 + oi)}. {option}</span></label>)}</div>
     <div data-exam-feedback hidden><p data-exam-outcome class="ep-outcome"></p><p><strong>Correct answer:</strong> {String.fromCharCode(65 + q.correct)}. {q.options[q.correct]}</p><p><strong>Explanation:</strong> {q.explanation}</p></div>
   </fieldset>)}
-  <div class="ep-actions"><button type="button" class="t-tugma adm-tugma--urgu" data-exam-check disabled>{actionLabel}</button><button type="button" class="t-tugma t-tugma--ikkinchi" data-exam-retry hidden>Try again</button></div>
+  <div class="ep-actions"><button type="button" class="t-tugma adm-tugma--urgu" data-exam-check disabled>{actionLabel}</button><button type="button" class="t-tugma t-tugma--ikkinchi" data-exam-review hidden>Retry incorrect or unanswered</button><button type="button" class="t-tugma t-tugma--ikkinchi" data-exam-retry hidden>Try again</button><button type="button" class="t-tugma t-tugma--ikkinchi" data-exam-all hidden>Return to full set</button></div>
   <div data-exam-result hidden><ResultTitle tabindex="-1" data-exam-result-heading></ResultTitle><p>Review the explanations above. These results describe your practice here only.</p></div>
   <noscript><p>Enable JavaScript to check this practice. The worked examples and practice solutions are available without JavaScript.</p></noscript>
 </form>
@@ -23,46 +24,74 @@ const ResultTitle = compact ? 'h5' : 'h4';
     const fields = [...form.querySelectorAll<HTMLFieldSetElement>('[data-exam-question]')];
     const check = form.querySelector<HTMLButtonElement>('[data-exam-check]')!;
     const retry = form.querySelector<HTMLButtonElement>('[data-exam-retry]')!;
+    const review = form.querySelector<HTMLButtonElement>('[data-exam-review]')!;
+    const all = form.querySelector<HTMLButtonElement>('[data-exam-all]')!;
+    const mode = form.querySelector<HTMLElement>('[data-exam-mode]')!;
     const result = form.querySelector<HTMLElement>('[data-exam-result]')!;
     const heading = form.querySelector<HTMLElement>('[data-exam-result-heading]')!;
     let finished = false;
+    let active = new Set(fields);
+    let missed: HTMLFieldSetElement[] = [];
     form.reset();
     form.addEventListener('submit', (event) => event.preventDefault());
-    check.disabled = false;
-    check.addEventListener('click', () => {
-      if (finished) return;
-      let correct = 0, wrong = 0, unanswered = 0;
+    check.disabled = fields.length === 0;
+    function beginRound(selected: readonly HTMLFieldSetElement[], reviewing: boolean) {
+      if (!selected.length) return;
+      active = new Set(selected);
+      form.reset();
       for (const field of fields) {
+        const included = active.has(field);
+        field.hidden = !included;
+        field.disabled = !included;
+        field.querySelector<HTMLElement>('[data-exam-feedback]')!.hidden = true;
+        field.querySelector<HTMLElement>('[data-exam-outcome]')!.textContent = '';
+      }
+      finished = false;
+      missed = [];
+      result.hidden = true;
+      heading.textContent = '';
+      review.hidden = true;
+      retry.hidden = true;
+      all.hidden = !reviewing;
+      mode.hidden = !reviewing;
+      mode.textContent = reviewing ? `Review round · ${active.size} of ${fields.length} questions. This result counts this round only.` : '';
+      check.disabled = false;
+      fields.find(field => active.has(field))?.querySelector<HTMLInputElement>('input')?.focus();
+    }
+    check.addEventListener('click', () => {
+      if (finished || !active.size) return;
+      let correct = 0, wrong = 0, unanswered = 0;
+      missed = [];
+      for (const field of fields) {
+        if (!active.has(field)) continue;
         const chosen = field.querySelector<HTMLInputElement>('input:checked');
         const feedback = field.querySelector<HTMLElement>('[data-exam-feedback]')!;
         const outcome = feedback.querySelector<HTMLElement>('[data-exam-outcome]')!;
-        if (!chosen) { unanswered++; outcome.textContent = 'Unanswered'; }
+        if (!chosen) { unanswered++; missed.push(field); outcome.textContent = 'Unanswered'; }
         else if (chosen.value === field.dataset.correct) { correct++; outcome.textContent = 'Correct'; }
-        else { wrong++; outcome.textContent = 'Incorrect — you chose ' + String.fromCharCode(65 + Number(chosen.value)) + '.'; }
+        else { wrong++; missed.push(field); outcome.textContent = 'Incorrect — you chose ' + String.fromCharCode(65 + Number(chosen.value)) + '.'; }
         feedback.hidden = false;
         field.disabled = true;
       }
       finished = true;
       check.disabled = true;
+      review.hidden = missed.length === 0;
       retry.hidden = false;
       heading.textContent = `${correct} correct · ${wrong} incorrect · ${unanswered} unanswered`;
       result.hidden = false;
       heading.focus();
     });
+    review.addEventListener('click', () => {
+      if (!finished || !missed.length) return;
+      beginRound(missed, true);
+    });
     retry.addEventListener('click', () => {
       if (!finished) return;
-      form.reset();
-      for (const field of fields) {
-        field.disabled = false;
-        field.querySelector<HTMLElement>('[data-exam-feedback]')!.hidden = true;
-        field.querySelector<HTMLElement>('[data-exam-outcome]')!.textContent = '';
-      }
-      finished = false;
-      result.hidden = true;
-      heading.textContent = '';
-      retry.hidden = true;
-      check.disabled = false;
-      fields[0]?.querySelector<HTMLInputElement>('input')?.focus();
+      beginRound(fields, false);
+    });
+    all.addEventListener('click', () => {
+      if (all.hidden) return;
+      beginRound(fields, false);
     });
   });
 </script>
