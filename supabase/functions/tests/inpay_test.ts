@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import {
   type FetchFn,
+  fiskalSozlamaniOl,
   imzoSarlavhasi,
   inpayTolovYarat,
   type TolovSorovi,
@@ -73,6 +74,23 @@ Deno.test('inpayTolovYarat: muvaffaqiyat; manzil, kalit, Idempotency-Key', async
   assert.equal(h.get('idempotency-key'), SOROV.paymentId);
   assert.equal(h.get('content-type'), 'application/json');
   assert.deepEqual(JSON.parse(String(chaqiruvlar[0].init?.body)), tolovTanasi(SOROV));
+});
+
+Deno.test('IELTS fiscal metadata is sent as documented, or checkout stops without it', async () => {
+  const fiscal = fiskalSozlamaniOl('00000000000000001', 'fixture-unit', '0');
+  assert.deepEqual(fiscal, { mxik: '00000000000000001', package_code: 'fixture-unit', vat_percent: 0 });
+  assert.equal(fiskalSozlamaniOl('00000000000000001', 'fixture-unit', ''), null);
+  assert.equal(fiskalSozlamaniOl('incorrect', 'fixture-unit', '0'), null);
+  assert.equal(fiskalSozlamaniOl('00000000000000001', ' ', '12'), null);
+  const { fetchFn, chaqiruvlar } = soxtaFetch([jsonRes(200, { success: true, data: TOLOV })]);
+  const request = { ...SOROV, planCode: 'ielts_pro', amountUzs: 59_000 };
+  assert.deepEqual(await inpayTolovYarat(request, { secretKey: 'sk_test_sinov', fiscal: null, fetchFn }), {
+    ok: false, httpStatus: 400, code: 'fiscal_not_configured',
+  });
+  assert.equal(chaqiruvlar.length, 0);
+  const result = await inpayTolovYarat(request, { secretKey: 'sk_test_sinov', fiscal, fetchFn });
+  assert.equal(result.ok, true);
+  assert.deepEqual(JSON.parse(String(chaqiruvlar[0].init?.body)), { ...tolovTanasi(request), ...fiscal });
 });
 
 Deno.test('inpayTolovYarat: 503 dan keyin bir xil Idempotency-Key bilan qayta urinadi', async () => {

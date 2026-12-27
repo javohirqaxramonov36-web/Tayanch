@@ -7,6 +7,8 @@
 // "Foundation yili kerak" belgisi, to'liq ehtiyoj izohi, "Bu yilgi muddat o'tgan..." belgisi (brauzerda qayta hisoblanadi).
 import { officialAdmissionLinks, officialLinkLabel } from '../../lib/topAdmission/admissionOfficialLinks';
 import Fakt from './Fakt.astro';
+import { examForUniversity, examPrepPath } from '../../data/topAdmission/imtihonlar';
+import { yol } from '../../lib/yol';
 import { faktKorinadimi, sanaMatni, type Fakt as FaktT } from '../../lib/topAdmission/fakt';
 import { MUDDAT_OTGAN_MATNI } from '../../lib/topAdmission/grantKatalog';
 import {
@@ -28,6 +30,7 @@ interface Props {
   otgan: boolean;
 }
 const { u, xulosa, nom, davlatNom, yashash, deadlineSana, otgan } = Astro.props;
+const examPrep = examForUniversity(u.slug);
 const deadlineFormat = (q: FaktT['qiymat']) => (typeof q === 'string' ? sanaMatni(q) : String(q ?? ''));
 const ieltsFormat = (q: FaktT['qiymat']) => (typeof q === 'number' ? ieltsMatni(q) : String(q ?? ''));
 const ihol = ieltsHolati(u);
@@ -115,6 +118,7 @@ const yoqlar = [
   </dl>
   {yoqlar.length > 0 && <p class="um-yoqlar">Hali tekshirilmoqda: {yoqlar.join(', ')}.</p>}
   {!!officialLinks.length && <div class="um-official-links">{officialLinks.map(l=><a href={l.url} target="_blank" rel="noopener noreferrer">{officialLinkLabel(l)}<span class="um-sr">: {nom} (yangi oyna)</span></a>)}</div>}
+  {examPrep && <div class="um-official-links" lang="en"><a href={yol(examPrepPath(examPrep.id))}>Exam Prep: {examPrep.title}</a></div>}
   <p class="um-kichik" data-nav-qadam hidden></p>
   <div class="um-karta-amal" hidden data-saqlash-joy>
     <button type="button" class="um-saqlash" data-saqlash aria-pressed="false">

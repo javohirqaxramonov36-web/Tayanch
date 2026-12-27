@@ -1,0 +1,87 @@
+---
+import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
+import AdmHero from '../../../../../components/topAdmission/AdmHero.astro';
+import ExamQuiz from '../../../../../components/topAdmission/ExamQuiz.astro';
+import { EXAM_PREP, examPrepPath, type ExamPrep } from '../../../../../data/topAdmission/imtihonlar';
+import { KFUPM_PDF_BASE, KFUPM_PDF_PRACTICES } from '../../../../../data/topAdmission/kfupmPdfPractice';
+import { yol } from '../../../../../lib/yol';
+import '../../../../../styles/adm.css';
+import '../../../../../styles/exam-prep.css';
+
+export function getStaticPaths() {
+  return EXAM_PREP.map(exam => ({ params: { slug: exam.id }, props: { exam } }));
+}
+interface Props { exam: ExamPrep; }
+const { exam } = Astro.props;
+const course = examPrepPath(exam.id);
+const courseUnits = exam.groups.flatMap(group => group.units);
+const unitQuestionCount = (unitId: string) => exam.topicQuestions.filter(q => q.topic === unitId).length + (exam.id === 'kfupm-math' ? KFUPM_PDF_PRACTICES.filter(p => p.topic === unitId).reduce((n, p) => n + p.questions.length, 0) : 0);
+const pdfQuestionCount = KFUPM_PDF_PRACTICES.reduce((total, practice) => total + practice.questions.length, 0);
+---
+<BolimQobiq title={`${exam.title} · Exam Prep`} description={exam.description} til="en" turi="qollanma" bolim="top-admission" holat="chop-etilgan" yol={['Exam Prep']} ota={yol('/uz/top-admission/imtihonlar/')}>
+  <div class="ichki ep-page" lang="en">
+    <AdmHero id="exam-course-h" yorliq={`Exam Prep · ${exam.badge ?? 'Official syllabus checked'}`} sarlavha={exam.title} katta={false}>
+      <p>{exam.description}</p>
+      {exam.id === 'kfupm-math' && <p class="ep-muted"><strong>{KFUPM_PDF_PRACTICES.length} interactive PDF-based sets · {pdfQuestionCount} original exercises</strong> · Practise on this page.</p>}
+      <a slot="tugmalar" class="t-tugma adm-tugma--urgu" href={yol(course + 'mock/')}>Try the mixed mock</a>
+    </AdmHero>
+    <nav id="study-path" class="adm-karta ep-card" aria-label="Course topics">
+      <h2 class="adm-h2">Choose your study path</h2>
+      <ol class="ep-study-steps">
+        <li><strong>Start.</strong> New to the material? Learn a unit first. Already familiar? Use the mixed mock as a short diagnostic, not an official score.</li>
+        <li><strong>Practise.</strong> Study the worked examples and answer the unit questions. Check the explanation for any mistake.</li>
+        <li><strong>Review.</strong> Retry incorrect or unanswered questions until you understand the method, then return to a full mixed set.</li>
+      </ol>
+      <h3>Topic groups</h3>
+      <div class="ep-nav">{exam.groups.map(group => <a class="ep-link" href={`#${group.id}`}>{group.title}</a>)}</div>
+      <details class="ep-unit-index" data-unit-index>
+        <summary>Jump to a specific unit ({courseUnits.length})</summary>
+        <div class="ep-unit-links">
+          {exam.groups.map(group => <div>
+            <h3>{group.title}</h3>
+            <ul>{group.units.map(unit => <li><a class="ep-link ep-unit-link" href={`#${unit.id}`}><span>{unit.title}</span><span class="ep-muted">{unitQuestionCount(unit.id)} {unitQuestionCount(unit.id) === 1 ? 'question' : 'questions'}</span></a></li>)}</ul>
+          </div>)}
+        </div>
+      </details>
+      <a class="ep-link" href="#exam-sources-h">Check official requirements and source notes</a>
+    </nav>
+    <section class="adm-karta ep-card" aria-labelledby="exam-sources-h">
+      <h2 id="exam-sources-h" class="adm-h2">Official sources</h2>
+      {exam.sources.map(source => <div class="ep-source"><a class="ep-link" href={source.url} rel="noopener">{source.title}</a><span class="ep-muted">Checked {source.checked}</span></div>)}
+      <p>{exam.officialNote}</p>
+      <p>All examples and practice questions below are independently authored by Tayanch. They are not official examination questions or a prediction of admission results.</p>
+      {exam.id === 'kfupm-math' && <>
+      <h3>Supplementary official KFUPM resources</h3>
+      <p>Practise directly in Tayanch: all {KFUPM_PDF_PRACTICES.length} MATH 001 topicwise PDFs were analysed for their problem families. The {pdfQuestionCount} new original interactive questions below cover those families; each gives an explanation and PDF page reference. The PDFs are preparatory-year course material, not SAT Track admissions past papers. Extra PYP topics are labelled separately; prioritise the published entrance syllabus.</p>
+      <a class="ep-link" href="https://pyp.kfupm.edu.sa/pmp/resorces/old-exams/math" rel="noopener">KFUPM MATH 001 topicwise old course exams</a>
+      <a class="ep-link" href="https://pyp.kfupm.edu.sa/docs/mathlibraries/files/c_Mistakes.pdf" rel="noopener">KFUPM Math Common Mistakes (PDF)</a>
+      </>}
+      <a class="ep-link" href={yol('/uz/top-admission/grantlar/' + exam.grantSlug + '/')}>View the scholarship and application guide</a>
+    </section>
+    {exam.groups.map(group => <section id={group.id} class="adm-karta ep-card ep-group" aria-labelledby={`${group.id}-h`}>
+      <h2 id={`${group.id}-h`} class="adm-h2">{group.title}</h2>
+      {group.units.map(unit => <article id={unit.id} class="ep-unit" aria-labelledby={`${unit.id}-h`}>
+        <h3 id={`${unit.id}-h`}>{unit.title}</h3>
+        <p class="ep-muted"><strong>Syllabus topics:</strong> {unit.topics}</p>
+        <p>{unit.lesson}</p>
+        <div><strong>Worked example</strong><p>{unit.worked.prompt}</p><details><summary>Show worked solution</summary><p>{unit.worked.solution}</p></details></div>
+        <div><strong>Try it yourself</strong><p>{unit.practice.prompt}</p><details><summary>Show practice solution</summary><p>{unit.practice.solution}</p></details></div>
+        <ExamQuiz id={`topic-${unit.id}`} title="Topic check" questions={exam.topicQuestions.filter(q => q.topic === unit.id)} compact />
+        {exam.id === 'kfupm-math' && KFUPM_PDF_PRACTICES.filter(practice => practice.topic === unit.id).map((practice, i) => <div class="ep-pdf-block">
+          <details data-pdf-practice={practice.file}>
+            <summary>{practice.title} · Interactive practice ({practice.questions.length} questions)</summary>
+            <p>Answer the original Tayanch questions for each problem family in this PDF. Check your results and review the explanations without leaving Tayanch.</p>
+            <ExamQuiz id={`pdf-${unit.id}-${i}`} title={`${practice.title} practice`} questions={practice.questions} compact actionLabel="Check practice answers" />
+          </details>
+          <a class="ep-link" href={KFUPM_PDF_BASE + practice.file} rel="noopener">Optional source PDF: {practice.title}</a>
+        </div>)}
+      </article>)}
+    </section>)}
+    <section class="adm-karta ep-card" aria-labelledby="next-mock-h">
+      <h2 id="next-mock-h" class="adm-h2">Ready to mix the topics?</h2>
+      <p>Try the independent, untimed mixed practice and review the answer explanations.</p>
+      <a class="t-tugma adm-tugma--urgu" href={yol(course + 'mock/')}>Open mixed mock</a>
+      <a class="ep-link" href={yol('/uz/top-admission/imtihonlar/')}>Back to Exam Prep</a>
+    </section>
+  </div>
+</BolimQobiq>

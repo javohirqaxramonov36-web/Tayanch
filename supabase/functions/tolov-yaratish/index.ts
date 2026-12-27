@@ -1,12 +1,17 @@
 // Deploy: supabase functions deploy tolov-yaratish --no-verify-jwt --use-api
 // (JWT kod ichida Supabase Auth orqali tekshiriladi; CORS preflight shlyuzda to'xtab qolmasligi uchun.)
-import { inpayTolovYarat } from '../_shared/inpay.ts';
+import { fiskalSozlamaniOl, inpayTolovYarat } from '../_shared/inpay.ts';
 import { inpayKalitRejimi, jurnal, sozlamaniOl, yetishmaydi } from '../_shared/sozlama.ts';
 import { adminMijoz } from '../_shared/supabase.ts';
 import { OCHIQ_TOLOV_DAQIQA, tolovYaratish } from './handler.ts';
 
 const s = sozlamaniOl((nomi) => Deno.env.get(nomi));
 const admin = adminMijoz(s);
+const ieltsFiskal = fiskalSozlamaniOl(
+  Deno.env.get('INPAY_IELTS_MXIK'),
+  Deno.env.get('INPAY_IELTS_PACKAGE_CODE'),
+  Deno.env.get('INPAY_IELTS_VAT_PERCENT'),
+);
 const log = (xabar: string, tafsilot?: Record<string, unknown>) => jurnal('tolov-yaratish', xabar, tafsilot);
 
 Deno.serve((req) =>
@@ -46,7 +51,10 @@ Deno.serve((req) =>
       }
       return { payment_id: String(data[0].id), checkout_url: inpay.checkout_url, bolim: data[0].bolim };
     },
-    inpayYarat: (sorov) => inpayTolovYarat(sorov, { secretKey: s.inpaySecretKey ?? '' }),
+    inpayYarat: (sorov) => inpayTolovYarat(sorov, {
+      secretKey: s.inpaySecretKey ?? '',
+      fiscal: sorov.planCode === 'ielts_pro' ? ieltsFiskal : undefined,
+    }),
     jurnal: log,
   })
 );

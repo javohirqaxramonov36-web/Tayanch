@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../../pages/uz/sat/qollanma/math-desmos/index.astro', import.meta.url), 'utf8');
-const guide = source.match(/<section class="keyingi" aria-labelledby="data-claims-h">([\s\S]*?)<\/section>/)?.[1] ?? '';
+const section = source.match(/<section class="keyingi" aria-labelledby="data-claims-h">([\s\S]*?)<\/section>/)?.[1] ?? '';
+const combinedMarker = '<details class="data-claims sampling-assignment">';
+const parts = section.split(combinedMarker);
+const guide = parts[0] ?? '';
+const combined = parts.length === 2 ? combinedMarker + parts[1] : '';
 
 test('the guide has optional native disclosures with two separately revealed original explanations', () => {
   assert.match(guide, /Original illustrative scenarios, not official test questions/);
@@ -45,4 +49,28 @@ test('scaffold adds no forms, links, scripts, scoring or storage; existing bank 
   assert.match(source, /\/uz\/sat\/mashq\/bank\//);
   assert.match(source, /\/uz\/sat\/qollanma\/math\/statistika\//);
   assert.match(source, /\/uz\/sat\/qollanma\/math\/grafik\//);
+});
+
+test('combined randomization example distinguishes population inference and causal evidence', () => {
+  assert.equal(parts.length, 2);
+  assert.match(combined, /^<details class="data-claims sampling-assignment">\s*<summary>Try a study using both kinds of randomization<\/summary>/);
+  assert.match(combined, /Original illustrative example, not an official test question or scored exercise/);
+  assert.equal((combined.match(/<details>/g) ?? []).length, 1);
+  assert.equal((combined.match(/<summary>Show the two distinct conclusions<\/summary>/g) ?? []).length, 1);
+  const example = combined.match(/randomly selects (\d+) members from its full membership list\. All take part\. The researchers randomly assign (\d+) to each of two practice schedules and keep the other conditions the same\. Both groups complete the same final task\. In schedule A, (\d+) members succeed; in schedule B, (\d+) succeed/) ?? [];
+  const [total, group, first, second] = example.slice(1).map(Number);
+  assert.deepEqual([total, group, first, second], [100, 50, 35, 25]);
+  assert.equal(group * 2, total);
+  assert.equal(first / group * 100, 70);
+  assert.equal(second / group * 100, 50);
+  assert.ok(Math.abs((first / group - second / group) * 100 - 20) < 1e-9);
+  assert.match(combined, /with a representative sample the results may inform that membership, not all learners everywhere/);
+  assert.match(combined, /35 ÷ 50 = 70% and 25 ÷ 50 = 50%, a difference of 20 percentage points/);
+  assert.match(combined, /difference provides evidence about the effect of the schedule; it is not a guarantee of the effect's size/);
+  assert.match(combined, /whom can we generalize to, and what supports a causal explanation/);
+  assert.doesNotMatch(combined, /<(?:script|input|button|form|iframe|audio|video)\b|\sdata-[\w-]+\s*=|\son[a-z]+\s*=/i);
+  assert.deepEqual(combined.match(/<a\b[^>]*>/gi) ?? [], [
+    '<a href="https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-digital-sat-suite.pdf#page=201">',
+  ]);
+  assert.doesNotMatch(section, /<details[^>]*\bopen\b|localStorage|sessionStorage|indexedDB/);
 });

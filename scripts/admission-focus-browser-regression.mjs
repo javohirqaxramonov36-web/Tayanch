@@ -4,15 +4,17 @@ const WIDTHS=[390,1280],TIMEOUT=8000,LIMIT=20000,CLOSE_LIMIT=3000;
 export const ADMISSION_FOCUS_ROUTE='/uz/top-admission/admission-tracker/';
 export const ADMISSION_FOCUS_EXPECTED_CHECKS=WIDTHS.length;
 const KEY='tayanch:admission-tracker:v1',META='tayanch:sat-sinxron-vaqt',ID='qa-focus-only';
-const RECORD={id:ID,programId:'',name:'QA checklist example',country:'',deadline:'',manualDate:true,source:'',stage:'Researching',priority:'Normal',notes:'',tasks:[
+const RECORD={id:ID,programId:'',name:'QA checklist example',country:'Canada',deadline:'2099-01-01',manualDate:true,source:'',stage:'Researching',priority:'Normal',notes:'',tasks:[
  {id:'qa-a',group:'Research',title:'QA first',done:false,completed:''},
  {id:'qa-b',group:'Research',title:'QA middle',done:true,completed:'2025-01-01'},
  {id:'qa-c',group:'Documents',title:'QA next group',done:false,completed:''},
  {id:'qa-d',group:'Application',title:'QA last',done:false,completed:''},
 ]};
 const REMOVALS=['qa-b','qa-a','qa-d','qa-c'];
-const STATES=[[RECORD]];
-for(const id of REMOVALS){const r=STATES.at(-1)[0];STATES.push([{...r,tasks:r.tasks.filter(t=>t.id!==id)}]);}
+const secondDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tashkent',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const SECOND={id:'qa-dashboard-second',programId:'',name:'QA second example',country:'Japan',deadline:'2025-01-01',manualDate:true,source:'',stage:'Submitted',priority:'Normal',notes:'',tasks:[{id:'qa-second-task',group:'Research',title:'QA second completed',done:true,completed:secondDate}]};
+const STATES=[[RECORD,SECOND]];
+for(const id of REMOVALS){const r=STATES.at(-1)[0];STATES.push([{...r,tasks:r.tasks.filter(t=>t.id!==id)},SECOND]);}
 function origin(value){
  const u=new URL(value);
  assert(u.protocol==='http:'&&u.hostname==='127.0.0.1'&&u.port&&u.pathname==='/'&&!u.username&&!u.password&&!u.search&&!u.hash&&value===u.origin&&/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}$/.test(value));
@@ -49,10 +51,58 @@ async function verifyTasks(modal,index){
  assert.deepEqual(await rows.locator('input[type="checkbox"]').evaluateAll(nodes=>nodes.map(n=>n.checked)),tasks.map(t=>t.done));
  assert.equal(await modal.locator('.at-progress progress').evaluate(n=>n.value),tasks.length?Math.round(100*tasks.filter(t=>t.done).length/tasks.length):0);
 }
+async function verifyDashboard(page,report){
+ const metrics=page.locator('.at-metrics .at-metric');
+ assert.equal(await metrics.count(),4);
+ assert.deepEqual(await metrics.locator('.at-number').allTextContents(),['2','1','40%','0']);
+ assert.equal(await page.locator('.at-metrics').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),report.width===390?2:4);
+ assert.equal(await page.locator('.at-dashboard-focus').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),report.width===390?1:2);
+ if(report.width===1280){
+  await page.setViewportSize({width:770,height:900});
+  assert.equal(await page.locator('.at-metrics').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),2);
+  assert.equal(await page.locator('.at-dashboard-focus').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),2);
+  await page.setViewportSize({width:report.width,height:900});
+ }
+ const weekly=page.getByRole('progressbar',{name:'Weekly task goal'});
+ assert.equal(await weekly.count(),1);assert.equal(await weekly.evaluate(n=>n.value),1);assert.equal(await weekly.evaluate(n=>n.max),5);
+ const next=page.locator('[data-detail-origin="next-deadline"]');
+ assert.equal(await next.count(),1);assert.equal(await next.getAttribute('data-detail-app'),ID);await next.press('Enter');
+ const modal=page.locator('[data-dialog][open]');await modal.waitFor({state:'visible'});
+ await page.keyboard.press('Escape');await modal.waitFor({state:'detached'});
+ await next.waitFor({state:'visible'});
+ await page.waitForFunction(()=>document.activeElement?.dataset.detailOrigin==='next-deadline');
+ const search=page.getByLabel('Search applications'),cards=page.locator('.at-cards [data-app]');
+ const check=async(q,ids)=>{
+  await search.fill(q);
+  assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.app)),ids);
+  assert.equal(await search.evaluate(n=>n===document.activeElement),true,'search keeps focus');
+  assert.deepEqual(await metrics.locator('.at-number').allTextContents(),['2','1','40%','0']);
+ };
+ await check(' JAPAN ',['qa-dashboard-second']);
+ await check('Researching',[ID]);
+ await check('QA checklist',[ID]);
+ await check('unmatched',[]);
+ assert.equal(await page.getByText('No applications match your search.',{exact:true}).isVisible(),true);
+ await check('Canada',[ID]);
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('tayanch:holat-yangilandi',{detail:{kalitlar:['tayanch:admission-tracker:v1']}})));
+ assert.equal(await search.inputValue(),'Canada');assert.equal(await search.evaluate(n=>n===document.activeElement),true,'sync render keeps search focus');
+ await page.locator('[data-view="board"]').press('Enter');
+ assert.equal(await page.locator('.at-board [data-app]').count(),2);
+ await page.locator('[data-view="dashboard"]').press('Enter');
+ assert.equal(await search.inputValue(),'Canada');
+ assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.app)),[ID]);
+ await page.evaluate(()=>{window.print=()=>{document.documentElement.dataset.qaPrintedCount=String(document.querySelectorAll('.at-cards [data-app]').length);};});
+ await page.locator('[data-action="print"]').press('Enter');
+ assert.equal(await page.locator('html').getAttribute('data-qa-printed-count'),'2');
+ assert.equal(await search.inputValue(),'');
+ assert.equal(await cards.count(),2);
+ await verifyStore(page,0,0,true);
+}
 async function visit(page,base,report){
  page.setDefaultTimeout(TIMEOUT);page.setDefaultNavigationTimeout(TIMEOUT);
  const response=await page.goto(base+ADMISSION_FOCUS_ROUTE,{waitUntil:'load'});
  assert.equal(response?.status(),200);assert.equal(page.url(),base+ADMISSION_FOCUS_ROUTE);
+ await verifyDashboard(page,report);
  const modal=await open(page);
  await verifyStore(page,0,0,true);await verifyTasks(modal,0);
  const bad=modal.getByRole('button',{name:'Remove task: QA middle',exact:true});

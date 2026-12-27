@@ -1,0 +1,149 @@
+---
+import type { ExamQuestion } from '../../data/topAdmission/imtihonlar';
+interface ReviewTopic { questionId: string; id: string; title: string; href: string; }
+interface Props { id: string; title: string; questions: readonly ExamQuestion[]; compact?: boolean; actionLabel?: string; reviewTopics?: readonly ReviewTopic[]; }
+const { id, title, questions, compact = false, actionLabel = 'Check answers', reviewTopics = [] } = Astro.props;
+const topicForQuestion = new Map(reviewTopics.map(topic => [topic.questionId, topic.id]));
+const reviewUnits = [...new Map(reviewTopics.map(topic => [topic.id, topic])).values()];
+const Title = compact ? 'h4' : 'h3';
+const ResultTitle = compact ? 'h5' : 'h4';
+---
+<form class="ep-quiz" data-exam-quiz aria-labelledby={`${id}-title`} autocomplete="off">
+  <Title id={`${id}-title`}>{title}</Title>
+  <p>Choose one answer for each question, or leave it unanswered. Check when you are ready. This practice is not an official test.</p>
+  <p data-exam-mode class="ep-muted" role="status" hidden></p>
+  {questions.map((q, i) => <fieldset data-exam-question data-correct={q.correct} data-review-topic={topicForQuestion.get(q.id)}>
+    <legend>{i + 1}. {q.question}</legend>
+    {q.source && <p class="ep-muted" data-exam-source data-scope={q.source.scope}>Practice focus: {q.source.family} · {q.source.reference ?? `PDF page(s) ${q.source.pages}`} · {q.source.scopeText ?? (q.source.scope === 'syllabus-overlap' ? 'Admission syllabus overlap' : 'Extra PYP topic; not separately confirmed in the admission syllabus')}</p>}
+    <div class="ep-options">{q.options.map((option, oi) => <label class="ep-option"><input type="radio" name={`${id}-${q.id}`} value={oi} /> <span>{String.fromCharCode(65 + oi)}. {option}</span></label>)}</div>
+    <div data-exam-feedback hidden><p data-exam-outcome class="ep-outcome"></p><p><strong>Correct answer:</strong> {String.fromCharCode(65 + q.correct)}. {q.options[q.correct]}</p><p><strong>Explanation:</strong> {q.explanation}</p></div>
+  </fieldset>)}
+  <div class="ep-actions"><button type="button" class="t-tugma adm-tugma--urgu" data-exam-check disabled>{actionLabel}</button><button type="button" class="t-tugma t-tugma--ikkinchi" data-exam-review hidden>Retry incorrect or unanswered</button><button type="button" class="t-tugma t-tugma--ikkinchi" data-exam-retry hidden>Try again</button><button type="button" class="t-tugma t-tugma--ikkinchi" data-exam-all hidden>Return to full set</button></div>
+  <div data-exam-result hidden><ResultTitle tabindex="-1" data-exam-result-heading></ResultTitle><p>Review the explanations above. These results describe your practice here only.</p>
+    {reviewUnits.length > 0 && <section data-exam-topic-summary aria-labelledby={`${id}-topics-heading`}>
+      <h5 id={`${id}-topics-heading`}>What to practise next</h5>
+      <p>These counts reflect this round only, not mastery of an entire topic. Open a lesson if you need more practice; leaving this page may reset your answers.</p>
+      <ul class="ep-topic-summary">
+        {reviewUnits.map(unit => <li data-topic-row={unit.id} hidden><a href={unit.href} class="ep-topic-link">{unit.title}</a><p data-topic-count></p></li>)}
+      </ul>
+    </section>}
+  </div>
+  <noscript><p>Enable JavaScript to check this practice. The worked examples and practice solutions are available without JavaScript.</p></noscript>
+</form>
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-exam-quiz]').forEach((form) => {
+    const fields = [...form.querySelectorAll<HTMLFieldSetElement>('[data-exam-question]')];
+    const check = form.querySelector<HTMLButtonElement>('[data-exam-check]')!;
+    const retry = form.querySelector<HTMLButtonElement>('[data-exam-retry]')!;
+    const review = form.querySelector<HTMLButtonElement>('[data-exam-review]')!;
+    const all = form.querySelector<HTMLButtonElement>('[data-exam-all]')!;
+    const mode = form.querySelector<HTMLElement>('[data-exam-mode]')!;
+    const result = form.querySelector<HTMLElement>('[data-exam-result]')!;
+    const heading = form.querySelector<HTMLElement>('[data-exam-result-heading]')!;
+    const summaryRows = [...form.querySelectorAll<HTMLElement>('[data-topic-row]')];
+    let finished = false;
+    let active = new Set(fields);
+    let missed: HTMLFieldSetElement[] = [];
+    form.reset();
+    form.addEventListener('submit', (event) => event.preventDefault());
+    check.disabled = fields.length === 0;
+    function beginRound(selected: readonly HTMLFieldSetElement[], reviewing: boolean) {
+      if (!selected.length) return;
+      active = new Set(selected);
+      form.reset();
+      for (const field of fields) {
+        const included = active.has(field);
+        field.hidden = !included;
+        field.disabled = !included;
+        field.querySelector<HTMLElement>('[data-exam-feedback]')!.hidden = true;
+        field.querySelector<HTMLElement>('[data-exam-outcome]')!.textContent = '';
+      }
+      finished = false;
+      missed = [];
+      result.hidden = true;
+      heading.textContent = '';
+      for (const row of summaryRows) {
+        row.hidden = true;
+        row.querySelector<HTMLElement>('[data-topic-count]')!.textContent = '';
+      }
+      review.hidden = true;
+      retry.hidden = true;
+      all.hidden = !reviewing;
+      mode.hidden = !reviewing;
+      mode.textContent = reviewing ? `Review round · ${active.size} of ${fields.length} questions. This result counts this round only.` : '';
+      check.disabled = false;
+      fields.find(field => active.has(field))?.querySelector<HTMLInputElement>('input')?.focus();
+    }
+    check.addEventListener('click', () => {
+      if (finished || !active.size) return;
+      let correct = 0, wrong = 0, unanswered = 0;
+      missed = [];
+      const counts = new Map<string, { correct: number; incorrect: number; unanswered: number }>();
+      for (const field of fields) {
+        if (!active.has(field)) continue;
+        const chosen = field.querySelector<HTMLInputElement>('input:checked');
+        const feedback = field.querySelector<HTMLElement>('[data-exam-feedback]')!;
+        const outcome = feedback.querySelector<HTMLElement>('[data-exam-outcome]')!;
+        const topic = field.dataset.reviewTopic;
+        if (topic) {
+          const count = counts.get(topic) ?? { correct: 0, incorrect: 0, unanswered: 0 };
+          if (!chosen) count.unanswered++;
+          else if (chosen.value === field.dataset.correct) count.correct++;
+          else count.incorrect++;
+          counts.set(topic, count);
+        }
+        if (!chosen) { unanswered++; missed.push(field); outcome.textContent = 'Unanswered'; }
+        else if (chosen.value === field.dataset.correct) { correct++; outcome.textContent = 'Correct'; }
+        else { wrong++; missed.push(field); outcome.textContent = 'Incorrect — you chose ' + String.fromCharCode(65 + Number(chosen.value)) + '.'; }
+        feedback.hidden = false;
+        field.disabled = true;
+      }
+      finished = true;
+      check.disabled = true;
+      review.hidden = missed.length === 0;
+      retry.hidden = false;
+      heading.textContent = `${correct} correct · ${wrong} incorrect · ${unanswered} unanswered`;
+      for (const row of summaryRows) {
+        const count = counts.get(row.dataset.topicRow ?? '');
+        row.hidden = !count;
+        row.querySelector<HTMLElement>('[data-topic-count]')!.textContent = count
+          ? `${count.correct} correct · ${count.incorrect} incorrect · ${count.unanswered} unanswered`
+          : '';
+      }
+      result.hidden = false;
+      heading.focus();
+    });
+    review.addEventListener('click', () => {
+      if (!finished || !missed.length) return;
+      beginRound(missed, true);
+    });
+    retry.addEventListener('click', () => {
+      if (!finished) return;
+      beginRound(fields, false);
+    });
+    all.addEventListener('click', () => {
+      if (all.hidden) return;
+      beginRound(fields, false);
+    });
+  });
+</script>
+<style>
+  .ep-quiz { display:grid; gap:var(--space-4); min-width:0; }
+  .ep-quiz fieldset { min-width:0; margin:0; border:1px solid var(--color-border); border-radius:var(--radius-md); padding:var(--space-4); }
+  .ep-quiz legend { max-width:100%; padding-inline:var(--space-2); font-weight:var(--font-weight-bold); overflow-wrap:anywhere; }
+  .ep-options { display:grid; gap:var(--space-2); }
+  .ep-option { display:flex; align-items:center; min-height:var(--size-touch-min); gap:var(--space-3); padding:var(--space-2); border:1px solid var(--color-border); border-radius:var(--radius-md); cursor:pointer; }
+  .ep-option input { flex:none; accent-color:var(--color-adm-accent-text); }
+  .ep-option span { min-width:0; overflow-wrap:anywhere; }
+  .ep-option:focus-within, [data-exam-result-heading]:focus { outline:2px solid var(--color-focus-ring); outline-offset:2px; }
+  .ep-actions { display:flex; flex-wrap:wrap; gap:var(--space-3); }
+  .ep-actions button { min-height:var(--size-touch-min); font:inherit; }
+  .ep-outcome { font-weight:var(--font-weight-bold); }
+  [data-exam-feedback] { margin-top:var(--space-3); padding:var(--space-3); border:1px solid var(--color-border); border-radius:var(--radius-md); }
+  [data-exam-result] { padding:var(--space-3); background:var(--color-surface-sunken); }
+  .ep-topic-summary { display:grid; gap:var(--space-2); margin:0; padding:0; list-style:none; }
+  .ep-topic-summary li { min-width:0; padding:var(--space-2); border-block-start:1px solid var(--color-border); overflow-wrap:anywhere; }
+  .ep-topic-link { display:inline-flex; align-items:center; min-height:var(--size-touch-min); color:var(--color-link); text-decoration:underline; }
+  [data-exam-topic-summary] { margin-block-start:var(--space-3); }
+  [hidden] { display:none !important; }
+</style>

@@ -20,7 +20,7 @@ const turlar = [
   ['Yes / No / Not Given', "The same, but about the writer's views"],
   ['Matching information', 'Find which paragraph or section contains a particular detail, example or explanation'],
   ['Matching headings', "The main idea of a paragraph or section"],
-  ['Multiple choice', 'Confirm one option with evidence and rule out the rest'],
+  ['Multiple choice', 'Check how many answers are requested: choose one or, for some questions, more than one, using evidence from the passage'],
   ['Completion', "A gap in a sentence, table or summary: read the word limit"],
 ];
 const tuzoqlar = [
@@ -48,7 +48,7 @@ const tuzoqlar = [
 
     <section class="format" aria-label="Format card">
       <div><span class="f-yorliq"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={IKONKA.reading} />Section</span><span class="f-qiymat">Reading</span><span class="f-izoh">IELTS Academic</span></div>
-      <div><span class="f-yorliq"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 6v6l4 2" /></svg>Time</span><span class="f-qiymat">60 minutes</span><span class="f-izoh">including transfer time</span></div>
+      <div><span class="f-yorliq"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 6v6l4 2" /></svg>Time</span><span class="f-qiymat">60 minutes</span><span class="f-izoh">no extra transfer time</span></div>
       <div><span class="f-yorliq"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>Questions</span><span class="f-qiymat">40</span></div>
       <div><span class="f-yorliq"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6" /></svg>Passages</span><span class="f-qiymat">3 sections</span><span class="f-izoh">2,150–2,750 words in total</span></div>
     </section>
@@ -154,6 +154,28 @@ const tuzoqlar = [
             </details>
             <p class="izoh-m">See <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading/" rel="noopener">official IELTS Reading summary completion guidance</a>.</p>
           </aside>
+          <aside class="kul" aria-labelledby="diagram-label-h">
+            <p class="ustki-yorliq">Original Tayanch diagram-label example · not scored</p>
+            <h3 id="diagram-label-h">Match each label to the part described in the text</h3>
+            <p lang="en">A fictional seed sample display has a glass cover at the top to protect the packets from dust. At the bottom, a shallow tray holds the packets. A paper label on the side identifies the contents.</p>
+            <p class="ikkinchi-m">This simplified text schematic represents parts of the display, rather than a full exam diagram. Use no more than two words from the passage for each missing label.</p>
+            <table class="diagram-label-table">
+              <caption>Seed sample display: schematic in text</caption>
+              <thead><tr><th scope="col">Position</th><th scope="col">Part label</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Top (protects packets)</th><td>(1) ____</td></tr>
+                <tr><th scope="row">Side (identifies contents)</th><td>paper label</td></tr>
+                <tr><th scope="row">Bottom (holds packets)</th><td>(2) ____</td></tr>
+              </tbody>
+            </table>
+            <details class="diagram-label">
+              <summary>Reveal the two part labels</summary>
+              <p><b>1. glass cover:</b> the description places this protective part at the top.</p>
+              <p><b>2. shallow tray:</b> the description places the part that holds the packets at the bottom. The packets themselves are stored in the tray; they are not the part to label.</p>
+              <p class="ikkinchi-m">Identify the position and function of the missing part, then find the words in the relevant description. Follow the task's word limit. Do not supply a label from general knowledge when the passage gives different wording.</p>
+            </details>
+            <p class="izoh-m">See <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading/" rel="noopener">official IELTS Reading diagram-label guidance</a>. This is an original study exercise, not an official IELTS question.</p>
+          </aside>
         </section>
 
         <section id="tfng" aria-labelledby="tfng-h">
@@ -228,7 +250,7 @@ const tuzoqlar = [
 
         <section id="vaqt" aria-labelledby="vaqt-h">
           <h2 id="vaqt-h">Time strategy</h2>
-          <p class="izoh-m">Total time: 60 minutes for 3 sections, and transferring your answers is included (<a href={ie02.havola} rel="noopener">ielts.org</a>). Split it between the passages in advance and keep an eye on the clock.</p>
+          <p class="izoh-m">Total time: 60 minutes for 3 sections (<a href={ie02.havola} rel="noopener">ielts.org</a>). On computer, enter your Reading answers directly on screen. If taking a paper Reading test, transfer answers within those same 60 minutes; there is no extra transfer time. See the <a href="https://takeielts.britishcouncil.org/what-is-ielts/how-it-works/test-format/reading" rel="noopener">British Council Reading format</a> and <a href="https://takeielts.britishcouncil.org/what-is-ielts/how-it-works/test-modes" rel="noopener">test modes</a>. Split the time between the passages in advance and keep an eye on the clock.</p>
           <div class="vaqt-karta">
             <div class="chiziqlar" aria-hidden="true"><span></span><span></span><span class="qora"></span></div>
             <div class="ulushlar">
@@ -358,6 +380,10 @@ const tuzoqlar = [
   .kul p { line-height: 1.6; }
   aside[aria-labelledby="completion-contrast-h"] > ol { list-style: upper-alpha; padding-inline-start: var(--space-6); margin: 0; overflow-wrap: anywhere; }
   aside[aria-labelledby="matching-features-h"] > ol { list-style: decimal; padding-inline-start: var(--space-6); margin: 0; overflow-wrap: anywhere; }
+  .diagram-label-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  .diagram-label-table caption { text-align: start; font-weight: var(--font-weight-bold); margin-block-end: var(--space-2); }
+  .diagram-label-table th, .diagram-label-table td { border: 1px solid var(--color-ielts-text); padding: var(--space-2); text-align: start; overflow-wrap: anywhere; }
+  .diagram-label > summary,
   .summary-order > summary,
   .matching-features > summary,
   .completion-contrast > summary,

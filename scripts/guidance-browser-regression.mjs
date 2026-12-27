@@ -22,9 +22,15 @@ const GRAPH_LAB='/uz/sat/qollanma/math/grafik/';
 const UNIT_CIRCLE='/uz/sat/qollanma/math/birlik-aylana/';
 const LADDER_DEMO='/uz/top-admission/qollanma/ariza-zinapoyasi/';
 const APPLICATION_PATH='/uz/top-admission/vosita/topshirish-yoli/';
+const EXAM_CENTRAL='/uz/top-admission/imtihonlar/';
+const EXAM_COURSE=EXAM_CENTRAL+'kfupm-math/';
+const EXAM_MOCK=EXAM_COURSE+'mock/';
+const EXTRA_EXAMS=Object.freeze([{"id":"debrecen-math-physics","title":"University of Debrecen Mathematics & Physics","grant":"stipendium-hungaricum","groups":3,"topics":7,"questions":[["de-numbers",[1,2,0,0,0,1,2,3,0,0,2]],["de-equations",[3,1,2,0,3,1,2,0,1,3,1,3]],["de-graphs",[3,2,0,2]],["de-geometry",[2,0,3,1,0,1,2,1,3]],["de-discrete",[2,0,3,1,2,2,1,3]],["de-motion",[1,2,0,3,0,1,2,3,0,1,0,1,3,0,0,2]],["de-energy",[1,2,3,0,1,2,3,0,1,2,1,1,3]]],"mock":[2,1,0,3,1,0,3,2,1,0,3,2],"sources":["https://edu.unideb.hu/p/civil-engineering-bsc","https://edu.unideb.hu/p/exam-topics-and-sample-tests","https://edu.unideb.hu/tartalom/downloads/Examtopics/Mathematics/Admission%20Requirements-Mathematics.pdf","https://edu.unideb.hu/tartalom/dok/physics-szakirodalom_1_1.pdf","https://edu.unideb.hu/tartalom/dok/mathematics_1_1.pdf","https://edu.unideb.hu/tartalom/dok/physics_1_1.pdf"]},{"id":"bme-math-physics","title":"BME Mathematics & Physics","grant":"stipendium-hungaricum","groups":2,"topics":5,"questions":[["bme-algebra",[0,2,1,0,3,1,1,3,0]],["bme-geometry",[3,0,2,1,2,0,2,1,3]],["bme-functions",[2,3,0,2,1]],["bme-matter",[3,0,3,0,2]],["bme-physics",[1,2,3,1,3,0]]],"mock":[1,2,0,3,1,2,0,3,1,2,0,3],"sources":["https://xplore.bme.hu/programme/civil-engineer-bsc/","https://alfa.bme.hu/?lang=en","https://alfa.bme.hu/course/view.php?id=3&lang=en","https://alfa.bme.hu/course/view.php?id=4&lang=en"]},{"id":"turkiye-quantitative","title":"Türkiye Scholarships Quantitative Practice","grant":"turkiye-burslari","groups":2,"topics":4,"questions":[["tr-logic",[1,3,0,2,2,3,1,0,2,3,1,2,0]],["tr-algebra",[0,2,1,3,0,2,1,3,0,3,1,2]],["tr-calculus",[0,2,1,3,0,2,1,3,0,3,1]],["tr-geometry",[0,2,1,2,0,3]]],"mock":[1,0,3,1,2,0,3,1,2,0,3,1],"sources":["https://www.turkiyeburslari.gov.tr/evaluationandselectionprocess","https://tbbsweb.azureedge.net/tbbsweb/Page/TurkiyeScholarhips/EvaluationAndProcess/Sample-Questions.pdf"]}]);
+const EXTRA_EXAM_ROUTES=Object.freeze(EXTRA_EXAMS.flatMap(e=>[EXAM_CENTRAL+e.id+'/',EXAM_CENTRAL+e.id+'/mock/']));
+const EXAM_ROUTES=Object.freeze([EXAM_CENTRAL,EXAM_COURSE,EXAM_MOCK,...EXTRA_EXAM_ROUTES]);
 const AU_SLUG='american-university-emerging-global-leader-scholarship';
 const AU_DETAIL=AU_CATALOG+AU_SLUG+'/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER,STATISTICS,BEAM_LAB,GRAPH_LAB,UNIT_CIRCLE,LADDER_DEMO,APPLICATION_PATH]);
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER,STATISTICS,BEAM_LAB,GRAPH_LAB,UNIT_CIRCLE,LADDER_DEMO,APPLICATION_PATH,...EXAM_ROUTES]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -76,9 +82,9 @@ async function ravon(page){
 }
 async function sat(page){
  const all=page.locator('section.rw-examples > details.rw-example');
- assert.equal(await all.count(),9,'nine independent original examples');
+ assert.equal(await all.count(),11,'eleven independent original examples');
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
- assert.equal(await page.locator('#rw-examples-h').innerText(),'Nine skills: practise the reasoning');
+ assert.equal(await page.locator('#rw-examples-h').innerText(),'Eleven skills: practise the reasoning');
  const details=all.nth(2),summary=await nativeSummary(details,'Command of Evidence: compare changes, not just totals');
  const reasoning=details.locator(':scope > details.rw-reasoning');
  assert.equal(await reasoning.count(),1);
@@ -257,6 +263,48 @@ async function sat(page){
  assert.equal(await ninthAnswer.isVisible(),false);
  await toggle(ninth,ninthSummary,'Space',false);
  assert.equal(await ninthReasoning.isVisible(),false);
+ for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
+ const tenth=all.nth(9),tenthSummary=await nativeSummary(tenth,'Subject-modifier placement: identify who performs the opening action');
+ assert(await tenthSummary.evaluate(el=>el.getBoundingClientRect().height>=44),'modifier summary touch target');
+ const tenthReasoning=tenth.locator(':scope > details.rw-reasoning');
+ assert.equal(await tenthReasoning.count(),1);assert.equal(await tenthReasoning.isVisible(),false);
+ await toggle(tenth,tenthSummary,'Enter',true);
+ for(let index=0;index<9;index++)assert.equal(await all.nth(index).evaluate(el=>el.open),false);
+ assert.equal(await tenth.locator(':scope > p').nth(0).innerText(),'Text A: After comparing the two drafts, the editor revised the introduction.');
+ assert.equal(await tenth.locator(':scope > p').nth(1).innerText(),'Text B: After comparing the two drafts, the introduction was revised by the editor.');
+ assert.equal(await tenth.locator(':scope > p').nth(2).innerText(),'Try: Which version makes the actor of the opening phrase grammatically clear, and why?');
+ const modifierGuide=tenth.locator('a[href="https://owl.purdue.edu/owl/general_writing/mechanics/dangling_modifiers_and_how_to_correct_them.html"]');
+ const modifierCB=tenth.locator('a[href="https://satsuite.collegeboard.org/practice/student-question-bank/reading-writing"]');
+ assert.equal(await modifierGuide.count(),1);assert.equal(await modifierGuide.isVisible(),true);assert.equal(await modifierGuide.innerText(),'Purdue OWL dangling modifiers guide');
+ assert.equal(await modifierCB.count(),1);assert.equal(await modifierCB.isVisible(),true);assert.equal(await modifierCB.innerText(),'College Board Reading and Writing skills');
+ const tenthInner=await nativeSummary(tenthReasoning,'Show reasoning');
+ assert(await tenthInner.evaluate(el=>el.getBoundingClientRect().height>=44),'modifier reasoning touch target');
+ const tenthAnswer=tenthReasoning.locator(':scope > p');
+ assert.equal(await tenthAnswer.count(),1);assert.equal(await tenthAnswer.isVisible(),false);
+ await toggle(tenthReasoning,tenthInner,'Space',true);
+ assert.equal(await tenthAnswer.isVisible(),true);
+ assert.equal(await tenthAnswer.innerText(),'A is correct. Ask who compared the drafts: the editor did. In A, the editor is the subject immediately following the opening phrase. In B, the grammatical subject is the introduction, which cannot compare drafts. Mentioning the editor later does not fix the dangling modifier. Passive voice is not automatically wrong; the problem is the match between this introductory phrase and the following subject.');
+ await noOverflow(page);
+ await toggle(tenthReasoning,tenthInner,'Enter',false);
+ assert.equal(await tenthAnswer.isVisible(),false);
+ await toggle(tenth,tenthSummary,'Space',false);
+ assert.equal(await tenthReasoning.isVisible(),false);
+ for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
+ const eleventh=all.nth(10),eleventhSummary=await nativeSummary(eleventh,'Inferences: choose the conclusion supported by the evidence');
+ const inferenceReasoning=eleventh.locator(':scope > details.rw-reasoning');
+ assert.equal(await inferenceReasoning.isVisible(),false);
+ await toggle(eleventh,eleventhSummary,'Enter',true);
+ assert.equal(await eleventh.locator(':scope > ol > li').count(),4);
+ assert.match(await eleventh.locator(':scope > p').first().innerText(),/same room/);
+ assert.equal(await eleventh.locator('a[href="https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-digital-sat-suite.pdf"]').count(),1);
+ assert.equal(await eleventh.locator('a[href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-information-and-ideas/x0d47bcec73eb6c4b%3Ainferences/v/inferences-worked-example"]').count(),1);
+ const inferenceInner=await nativeSummary(inferenceReasoning,'Show reasoning');
+ await toggle(inferenceReasoning,inferenceInner,'Space',true);
+ assert.match(await inferenceReasoning.innerText(),/A is the best inference/);
+ assert.match(await inferenceReasoning.innerText(),/does not prove a universal rule/);
+ await noOverflow(page);
+ await toggle(inferenceReasoning,inferenceInner,'Enter',false);
+ await toggle(eleventh,eleventhSummary,'Space',false);
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
 async function cohesion(page){
@@ -1042,7 +1090,7 @@ async function quadraticForms(page){
  assert.equal(await rows.count(),3);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.quadratic-forms)');
- assert.equal(await earlier.count(),13,'other Math examples preserved');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
  const khan=section.locator('a[href="https://www.youtube.com/watch?v=eRbgHCaWQQE"]');
@@ -1109,7 +1157,7 @@ async function rationalDomain(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.rational-domain)');
- assert.equal(await earlier.count(),13,'other Math examples preserved');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
@@ -1140,7 +1188,7 @@ async function isolateQuantity(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.isolate-quantity)');
- assert.equal(await earlier.count(),13,'other Math examples preserved');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/practice/student-question-bank/math"]');
@@ -1171,7 +1219,7 @@ async function rateUnits(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.rate-units)');
- assert.equal(await earlier.count(),13,'other Math examples preserved');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/problem-solving"]');
@@ -1190,6 +1238,37 @@ async function rateUnits(page){
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
+async function triangleCorrespondence(page){
+ const section=page.locator('section[aria-labelledby="triangle-correspondence-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Triangle similarity: match the vertices before setting up a ratio');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.equal(await section.locator(':scope > p').nth(1).innerText(),'Two triangles, JKL and RST, have equal corresponding angles: angle J equals angle T, and angle K equals angle R. In triangle JKL, JK = 9, KL = 12 and JL = 15. In triangle RST, TR = 15.');
+ assert.equal(await section.locator(':scope > p').nth(2).innerText(),'Think: Find RS and TS. Are the triangles necessarily congruent?');
+ const details=section.locator(':scope > details.triangle-correspondence'),summary=await nativeSummary(details,'Show the vertex matches and side ratios');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'triangle correspondence summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ const earlier=page.locator('section.keyingi > details.data-claims:not(.triangle-correspondence)');
+ assert.equal(await earlier.count(),14,'other Math examples preserved');
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/geometry-trigonometry"]');
+ const ka=section.locator('a[href="https://www.khanacademy.org/test-prep/v2-sat-math/x0fcc98a58ba3bea7%3Ageometry-and-trigonometry-medium/x0fcc98a58ba3bea7%3Acongruence-similarity-and-angle-relationships-medium/a/v2-sat-lesson-congruence-similarity-and-angle-relationships"]');
+ assert.equal(await cb.count(),1);assert.equal(await cb.isVisible(),true);assert.equal(await cb.innerText(),'Official SAT Geometry and Trigonometry topics (College Board)');
+ assert.equal(await ka.count(),1);assert.equal(await ka.isVisible(),true);assert.equal(await ka.innerText(),'Khan Academy triangle similarity guide');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ assert.equal(await rows.nth(0).innerText(),'Match angles: the third angles must also be equal because each triangle has an angle sum of 180°. The matches are J to T, K to R and L to S, so the triangles are similar by angle-angle similarity.');
+ assert.equal(await rows.nth(1).innerText(),'Match sides: JK corresponds to TR, KL to RS and JL to TS. The scale factor from JKL to RST is TR / JK = 15 / 9 = 5 / 3.');
+ assert.equal(await rows.nth(2).innerText(),'Calculate: RS = 12 × 5 / 3 = 20 and TS = 15 × 5 / 3 = 25. The triangles are similar but not congruent because their corresponding sides have different lengths.');
+ assert.equal(await details.locator(':scope > p').innerText(),'Check all three ratios: 15 / 9 = 20 / 12 = 25 / 15 = 5 / 3. Corresponding endpoints determine which sides match, regardless of the order in which the triangle names were first given or how the triangles are drawn.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+}
 async function probability(page){
  await marginError(page);
  await growthModels(page);
@@ -1202,6 +1281,7 @@ async function probability(page){
  await rationalDomain(page);
  await isolateQuantity(page);
  await rateUnits(page);
+ await triangleCorrespondence(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
@@ -1983,6 +2063,390 @@ async function admissionCardFocus(page){
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.flipWrites),0);
  await noOverflow(page);
 }
+async function examPrepGuard(page){
+ await page.evaluate(()=>{
+  const q=globalThis.__guidanceQA;q.examWrites=0;
+  for(const method of ['setItem','removeItem','clear'])Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){q.examWrites++;throw new DOMException('QA exam practice storage write blocked','NotAllowedError');}});
+ });
+}
+async function examPrepEntry(page,base){
+ await examPrepGuard(page);
+ assert.equal(await page.locator('.ep-page[lang="en"]').count(),1);
+ assert.equal((await page.locator('#exam-prep-h').innerText()).toUpperCase(),'EXAM PREP');
+ const available=page.locator('section[aria-labelledby="available-exams-h"] article');
+ assert.equal(await available.count(),4);
+ assert.deepEqual(await available.locator('h3').allTextContents(),['KFUPM Mathematics',...EXTRA_EXAMS.map(e=>e.title)]);
+ assert.match(await available.first().innerText(),/5 topic groups · 15 units · 12-question mixed practice/);
+ assert.match(await available.first().innerText(),/113 original interactive questions/);
+ const open=available.locator('a[href="'+EXAM_COURSE+'"]');
+ assert.equal(await open.count(),1);assert.equal(await open.isVisible(),true);
+ for(let i=0;i<EXTRA_EXAMS.length;i++){
+  const e=EXTRA_EXAMS[i],card=available.nth(i+1);
+  const action=card.locator('a[href="'+EXAM_CENTRAL+e.id+'/"]');
+  assert.equal(await action.count(),1);assert.equal(await action.isVisible(),true);
+  assert((await card.innerText()).includes((e.questions.reduce((n,q)=>n+q[1].length,0)+e.mock.length)+' original interactive questions'));
+ }
+ for(const [i,id] of ['kfupm-math',...EXTRA_EXAMS.map(e=>e.id)].entries()){
+  const mock=available.nth(i).locator('a.ep-mock-entry');
+  assert.equal(await mock.count(),1);assert.equal(await mock.isVisible(),true);
+  assert.equal(await mock.getAttribute('href'),EXAM_CENTRAL+id+'/mock/');
+  assert.match(await mock.innerText(),/^Start .+ mixed mock$/);
+ }
+ const assessment=page.locator('section[aria-labelledby="other-assessments-h"] article');
+ assert.equal(await assessment.count(),8);
+ assert.equal(await assessment.locator('a.ep-link').count(),8);
+ assert.equal(await assessment.locator('a[href="/uz/sat/"]').count(),1);
+ assert.equal(await assessment.locator('a[href="/uz/ielts/"]').count(),1);
+ const interview=assessment.locator('details.ep-interview');
+ const summary=await nativeSummary(interview,'Practise an admissions interview · Original prompts');
+ await toggle(interview,summary,'Enter',true);
+ assert.equal(await interview.locator(':scope > details').count(),3);
+ const advice=interview.locator(':scope > details').first(),adviceSummary=await nativeSummary(advice,'What to check in your answer');
+ await toggle(advice,adviceSummary,'Space',true);
+ assert.match(await advice.innerText(),/real experience/);
+ await toggle(advice,adviceSummary,'Enter',false);await toggle(interview,summary,'Space',false);
+
+ const checks=[
+  ['/uz/top-admission/',EXAM_CENTRAL,1],
+  ['/uz/top-admission/grantlar/kfupm-sat/',EXAM_COURSE,1],
+  [UNIVERSITY_MATCHER,EXAM_COURSE,1],
+  [AU_DETAIL,EXAM_COURSE,0],
+  ...EXTRA_EXAMS.flatMap(e=>[['/uz/top-admission/grantlar/'+e.grant+'/',EXAM_CENTRAL+e.id+'/',1],[AU_DETAIL,EXAM_CENTRAL+e.id+'/',0]]),
+ ];
+ for(const [path,href,count] of checks){
+  const response=await page.request.get(base+path,{maxRedirects:0});
+  assert.equal(response.status(),200);assert.equal(response.url(),base+path);
+  const html=await response.text();
+  assert.equal(html.split('href="'+href+'"').length-1,count,'exact public entry link: '+path);
+  await response.dispose();
+ }
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.examWrites),0);
+}
+async function examUnitIndex(page,expected){
+ const nav=page.locator('#study-path');
+ assert.equal(await nav.count(),1);
+ assert.equal(await nav.getByRole('heading',{name:'Choose your study path'}).count(),1);
+ assert.equal(await nav.locator('.ep-study-steps > li').count(),3);
+ assert.equal(await nav.locator('a[href="#exam-sources-h"]').count(),1);
+ const details=nav.locator('details[data-unit-index]');
+ const summary=await nativeSummary(details,'Jump to a specific unit ('+expected+')');
+ const links=details.locator('a.ep-unit-link');
+ assert.equal(await links.count(),expected);
+ assert.equal(await links.first().isVisible(),false);
+ await toggle(details,summary,'Enter',true);
+ const rows=await links.evaluateAll(nodes=>nodes.map(a=>{
+  const href=a.getAttribute('href'),target=document.getElementById(href.slice(1));
+  const n=target?.querySelectorAll('fieldset[data-exam-question]').length;
+  const title=target?.querySelector('h3')?.textContent?.trim();
+  return {href,valid:target?.matches('article.ep-unit')&&a.firstElementChild.textContent.trim()===title,count:a.lastElementChild.textContent.trim(),expected:n+' '+(n===1?'question':'questions')};
+ }));
+ assert.equal(new Set(rows.map(r=>r.href)).size,expected);
+ for(const row of rows){assert.equal(row.valid,true);assert.equal(row.count,row.expected);}
+ assert(await links.first().evaluate(a=>a.getBoundingClientRect().height>=44),'unit link touch target');
+ await links.last().focus();await links.last().press('Enter');
+ await page.waitForFunction(hash=>location.hash===hash,rows.at(-1).href);
+ await toggle(details,summary,'Space',false);
+ assert.equal(await links.first().isVisible(),false);
+}
+async function examQuizState(form,expected,focusResult=true){
+ const result=form.locator('[data-exam-result]'),heading=result.locator('[data-exam-result-heading]');
+ assert.equal(await result.isVisible(),true);assert.equal(await heading.innerText(),expected);
+ if(focusResult)assert.equal(await heading.evaluate(el=>el===document.activeElement),true,'result heading focus');
+ assert.equal(await form.locator('[data-exam-check]').isDisabled(),true);
+ assert.equal(await form.locator('[data-exam-retry]').isVisible(),true);
+ for(const input of await form.locator('input[type="radio"]').all())assert.equal(await input.isDisabled(),true);
+ for(const feedback of await form.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),true);
+}
+async function examRetry(form){
+ const first=form.locator('input[type="radio"]').first();
+ await form.locator('[data-exam-retry]').press('Enter');
+ assert.equal(await first.evaluate(el=>el===document.activeElement),true,'retry moves focus to first choice');
+ assert.equal(await form.locator('input:checked').count(),0);
+ assert.equal(await form.locator('[data-exam-check]').isEnabled(),true);
+ assert.equal(await form.locator('[data-exam-result]').isVisible(),false);
+ assert.equal(await form.locator('[data-exam-retry]').isVisible(),false);
+ assert.equal(await form.locator('[data-exam-review]').isVisible(),false);
+ assert.equal(await form.locator('[data-exam-all]').isVisible(),false);
+ assert.equal(await form.locator('[data-exam-mode]').isVisible(),false);
+ assert.equal(await form.locator('fieldset[hidden]').count(),0);
+ for(const feedback of await form.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
+}
+const MOCK_REVIEW_TOPICS = Object.freeze({
+ 'kfupm-math': ['01-real-numbers','12-absolute-value','02-integer-exponents','04-factoring','05-rational-expressions','06-radicals','10-general-equations','09-complex-numbers','10-general-equations','14-lines','15-functions','11-inequalities'],
+ 'debrecen-math-physics': ['de-numbers','de-equations','de-equations','de-graphs','de-geometry','de-discrete','de-discrete','de-motion','de-motion','de-energy','de-energy','de-energy'],
+ 'bme-math-physics': ['bme-algebra','bme-algebra','bme-algebra','bme-geometry','bme-geometry','bme-functions','bme-matter','bme-matter','bme-physics','bme-physics','bme-physics','bme-geometry'],
+ 'turkiye-quantitative': ['tr-logic','tr-logic','tr-logic','tr-algebra','tr-algebra','tr-algebra','tr-calculus','tr-calculus','tr-calculus','tr-geometry','tr-geometry','tr-algebra'],
+});
+async function examTopicSummary(form,id,excluded,correct,wrong){
+ const topics=MOCK_REVIEW_TOPICS[id];
+ assert.deepEqual(await form.locator('[data-exam-question]').evaluateAll(fields=>fields.map(f=>f.dataset.reviewTopic)),topics);
+ const summary=form.locator('[data-exam-topic-summary]');
+ assert.equal(await summary.count(),1);
+ assert.equal(await summary.isVisible(),true);
+ assert.match(await summary.innerText(),/this round only/);
+ const rows=summary.locator('[data-topic-row]');
+ assert.equal(await rows.count(),new Set(topics).size);
+ const expected=new Map();
+ for(let i=0;i<topics.length;i++){
+  if(excluded.includes(i))continue;
+  const topic=topics[i],count=expected.get(topic)??[0,0,0];
+  count[correct.includes(i)?0:wrong.includes(i)?1:2]++;
+  expected.set(topic,count);
+ }
+ for(const row of await rows.all()){
+  const idKey=await row.getAttribute('data-topic-row'),count=expected.get(idKey);
+  assert.equal(await row.isVisible(),Boolean(count));
+  assert.equal(await row.locator('a').getAttribute('href'),EXAM_CENTRAL+id+'/#'+idKey);
+  assert.equal(await row.locator('[data-topic-count]').textContent(),count?count[0]+' correct · '+count[1]+' incorrect · '+count[2]+' unanswered':'');
+  if(count)assert(await row.locator('a').evaluate(a=>a.getBoundingClientRect().height>=44),'topic review link touch target');
+ }
+}
+async function examTopicSummaryCleared(form){
+ const rows=form.locator('[data-topic-row]');
+ assert.equal(await form.locator('[data-exam-topic-summary]').isVisible(),false);
+ for(const row of await rows.all()){
+  assert.equal(await row.isVisible(),false);
+  assert.equal(await row.locator('[data-topic-count]').textContent(),'');
+ }
+}
+async function examMissedRound(form,keys,id){
+ const fields=form.locator('fieldset[data-exam-question]'), mode=form.locator('[data-exam-mode]');
+ const review=form.locator('[data-exam-review]'), all=form.locator('[data-exam-all]');
+ const active=()=>form.locator('fieldset[data-exam-question]:not([hidden])');
+ assert(keys.length>=3,'requires mixed round of three or more');
+ await examTopicSummaryCleared(form);
+ assert.equal(await review.isVisible(),false);assert.equal(await all.isVisible(),false);
+ await fields.nth(0).locator('input[type="radio"]').nth(keys[0]).press('Space');
+ await fields.nth(1).locator('input[type="radio"]').nth((keys[1]+1)%4).press('Space');
+ await form.locator('[data-exam-check]').press('Enter');
+ await examQuizState(form,'1 correct · 1 incorrect · '+(keys.length-2)+' unanswered');
+ await examTopicSummary(form,id,[],[0],[1]);
+ assert.equal(await review.isVisible(),true);
+ assert(await review.evaluate(el=>el.getBoundingClientRect().height>=44),'missed review touch target');
+ await review.press('Enter');
+ assert.equal(await active().count(),keys.length-1);
+ assert.equal(await fields.nth(0).isVisible(),false);
+ assert.equal(await fields.nth(0).locator('input').first().isDisabled(),true);
+ assert.equal(await fields.nth(1).locator('input').first().isEnabled(),true);
+ assert.equal(await fields.nth(1).locator('input').first().evaluate(el=>el===document.activeElement),true,'first missed focus');
+ assert.equal(await form.locator('input:checked').count(),0);
+ assert.equal(await form.locator('[data-exam-result]').isVisible(),false);
+ assert.equal(await review.isVisible(),false);assert.equal(await all.isVisible(),true);
+ assert.equal(await mode.innerText(),'Review round · '+(keys.length-1)+' of '+keys.length+' questions. This result counts this round only.');
+ await examTopicSummaryCleared(form);
+ for(const feedback of await form.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
+ await fields.nth(1).locator('input[type="radio"]').nth(keys[1]).press('Space');
+ await form.locator('[data-exam-check]').press('Enter');
+ assert.equal(await form.locator('[data-exam-result-heading]').innerText(),'1 correct · 0 incorrect · '+(keys.length-2)+' unanswered');
+ await examTopicSummary(form,id,[0],[1],[]);
+ assert.equal(await form.locator('[data-exam-result-heading]').evaluate(el=>el===document.activeElement),true);
+ assert.equal(await fields.nth(0).locator('[data-exam-feedback]').isVisible(),false,'correct prior item is not part of review');
+ assert.equal(await fields.nth(1).locator('[data-exam-outcome]').innerText(),'Correct');
+ assert.equal(await fields.nth(2).locator('[data-exam-outcome]').innerText(),'Unanswered');
+ assert.equal(await review.isVisible(),true);
+ await review.press('Space');
+ assert.equal(await active().count(),keys.length-2);
+ assert.equal(await fields.nth(0).isVisible(),false);assert.equal(await fields.nth(1).isVisible(),false);
+ assert.equal(await fields.nth(2).locator('input').first().evaluate(el=>el===document.activeElement),true,'focus next outstanding question');
+ assert.equal(await mode.innerText(),'Review round · '+(keys.length-2)+' of '+keys.length+' questions. This result counts this round only.');
+ await examTopicSummaryCleared(form);
+ await all.press('Enter');
+ assert.equal(await active().count(),keys.length);
+ assert.equal(await mode.isVisible(),false);assert.equal(await all.isVisible(),false);
+ assert.equal(await form.locator('input:checked').count(),0);
+ assert.equal(await form.locator('[data-exam-check]').isEnabled(),true);
+ for(const input of await form.locator('input[type="radio"]').all())assert.equal(await input.isEnabled(),true);
+ assert.equal(await fields.first().locator('input').first().evaluate(el=>el===document.activeElement),true,'restored full set focus');
+ await examTopicSummaryCleared(form);
+}
+async function examPdfPractices(page){
+ const practiceFixtures=[["p-2-.pdf","Real numbers and properties",[0,2,3,1,2],["syllabus-overlap","syllabus-overlap","syllabus-overlap","supplementary-extension","syllabus-overlap"],["2–5","6–9","10–15","16–20","21–23"]],["p-3-.pdf","Integer exponents",[3,0,1],["syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–7","8–11","12–14"]],["p-5.pdf","Polynomials and products",[2,1,3],["syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–5","6–11","12–15"]],["p-6.pdf","Factoring",[1,2,0,3],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–5","6–9","10–15","16–21"]],["p-7-.pdf","Rational expressions",[2,0,1],["syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–7","8–15","16–24"]],["p-4.pdf","Radicals and rational exponents",[3,0,1],["syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–8","9–15","16–18"]],["p-8.pdf","Linear equations and applications",[0,2,1,3,0],["syllabus-overlap","supplementary-extension","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2","9","13","17","21"]],["1.4.pdf","Quadratic equations",[2,0,3,1],["syllabus-overlap","supplementary-extension","supplementary-extension","syllabus-overlap"],["2","6","9","11"]],["1.5.pdf","Complex numbers",[3,0,1,2],["syllabus-overlap","syllabus-overlap","syllabus-overlap","supplementary-extension"],["2","6","11","13"]],["1.6.pdf","Other equation types",[1,0,3,2,0],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2","6","8","11","14"]],["1.7.pdf","Inequalities",[2,3,0,1,2],["syllabus-overlap","syllabus-overlap","supplementary-extension","syllabus-overlap","supplementary-extension"],["2","4","6","8","11"]],["1.8.pdf","Absolute-value equations and inequalities",[0,3,1,2,3],["syllabus-overlap","supplementary-extension","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2","6","10","14","19"]],["1.1-.pdf","Coordinate plane, distance and midpoint",[1,2,0,3,1],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–3","4–6","7–9","10–12","13–15"]],["1.2-.pdf","Graphs and circles",[2,0,2,1,3],["supplementary-extension","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–4","5–7","8–10","11–12","13–15"]],["1.3.pdf","Lines and slopes",[0,2,1,3,0],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–4","5–7","8–11","12–14","15–17"]],["2.1.pdf","Functions, domain and range",[2,1,3,0],["supplementary-extension","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–5","6–9","10–11","12–14"]],["2.2-2.3.pdf","Graphs of functions",[1,2,3,0,1,2],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","supplementary-extension"],["2–3","4–8","9–12","13–16","17–19","20–22"]]];
+ const details=page.locator('.ep-page details[data-pdf-practice]');
+ assert.equal(await details.count(),17);
+ assert.equal(await details.locator('fieldset[data-exam-question]').count(),74);
+ assert.equal(await details.locator('[data-exam-source][data-scope="supplementary-extension"]').count(),11);
+ assert.equal(await details.locator('[data-exam-source][data-scope="syllabus-overlap"]').count(),63);
+ for(const [file,title,keys,scopes,pages] of practiceFixtures){
+  const block=page.locator('details[data-pdf-practice="'+file+'"]');
+  const summary=await nativeSummary(block,title+' · Interactive practice ('+keys.length+' questions)');
+  assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'PDF practice touch target');
+  const quiz=block.locator('form[data-exam-quiz]');
+  assert.equal(await quiz.count(),1);assert.equal(await quiz.isVisible(),false);
+  await toggle(block,summary,'Enter',true);
+  assert.equal(await quiz.isVisible(),true);
+  const questions=quiz.locator('fieldset[data-exam-question]');
+  assert.equal(await questions.count(),keys.length);
+  assert.deepEqual(await questions.evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.correct))),keys);
+  assert.deepEqual(await questions.locator('[data-exam-source]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scope)),scopes);
+  const evidence=await questions.locator('[data-exam-source]').allTextContents();
+  for(let i=0;i<keys.length;i++)assert(evidence[i].includes('PDF page(s) '+pages[i]+' ·'),'exact source-page mapping');
+  assert.equal(await quiz.locator('input[type="radio"]').count(),keys.length*4);
+  assert.equal(await quiz.locator('input:checked').count(),0);
+  for(const feedback of await quiz.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
+  await questions.nth(0).locator('input[type="radio"]').nth(keys[0]).press('Space');
+  const wrong=(keys[1]+1)%4;
+  await questions.nth(1).locator('input[type="radio"]').nth(wrong).press('Space');
+  await quiz.locator('[data-exam-check]').press('Enter');
+  await examQuizState(quiz,'1 correct · 1 incorrect · '+(keys.length-2)+' unanswered');
+  const outcomes=await quiz.locator('[data-exam-outcome]').allTextContents();
+  assert.deepEqual(outcomes,['Correct','Incorrect — you chose '+String.fromCharCode(65+wrong)+'.',...Array(keys.length-2).fill('Unanswered')]);
+  for(const feedback of await quiz.locator('[data-exam-feedback]').all())assert.match(await feedback.innerText(),/Explanation:/);
+  await examRetry(quiz);
+  await toggle(block,summary,'Space',false);
+  assert.equal(await quiz.isVisible(),false);
+ }
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.examWrites),0);
+}
+async function extraQuizInteraction(form,keys){
+ const fields=form.locator('fieldset[data-exam-question]');
+ assert.equal(await fields.count(),keys.length);
+ assert.deepEqual(await fields.evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.correct))),keys);
+ assert.equal(await form.locator('input[type="radio"]').count(),keys.length*4);
+ assert.equal(await form.locator('input:checked').count(),0);
+ for(const feedback of await form.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
+ await fields.first().locator('input[type="radio"]').nth(keys[0]).press('Space');
+ const wrong=(keys[1]+1)%4;
+ await fields.nth(1).locator('input[type="radio"]').nth(wrong).press('Space');
+ await form.locator('[data-exam-check]').press('Enter');
+ await examQuizState(form,'1 correct · 1 incorrect · '+(keys.length-2)+' unanswered');
+ assert.deepEqual(await form.locator('[data-exam-outcome]').allTextContents(),['Correct','Incorrect — you chose '+String.fromCharCode(65+wrong)+'.',...Array(keys.length-2).fill('Unanswered')]);
+ for(const feedback of await form.locator('[data-exam-feedback]').all())assert.match(await feedback.innerText(),/Explanation:/);
+ await examRetry(form);
+}
+async function extraExamCourse(page,e){
+ const forms=page.locator('.ep-page article.ep-unit > form[data-exam-quiz]');
+ await forms.first().locator('[data-exam-check]').waitFor({state:'visible'});
+ await page.waitForFunction(()=>!document.querySelector('[data-exam-check]')?.disabled);
+ await examPrepGuard(page);
+ assert.equal(await page.locator('.ep-page[lang="en"]').count(),1);
+ assert.equal(await page.locator('#exam-course-h').innerText(),e.title);
+ assert.equal(await page.locator('section.ep-group').count(),e.groups);
+ assert.equal(await forms.count(),e.topics);
+ await examUnitIndex(page,e.topics);
+ assert.equal(await page.locator('.ep-page article.ep-unit > div > details').count(),2*e.topics);
+ assert.equal(await page.locator('details[data-pdf-practice]').count(),0,'KFUPM-only practice absent');
+ const sources=page.locator('section[aria-labelledby="exam-sources-h"] .ep-source a');
+ assert.deepEqual(await sources.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),e.sources);
+ assert.equal(await page.locator('.ep-page a[href="'+EXAM_CENTRAL+e.id+'/mock/"]').count(),2);
+ for(const [unit,keys] of e.questions){
+  const section=page.locator('article[id="'+unit+'"]');
+  const form=section.locator(':scope > form[data-exam-quiz]');
+  assert.equal(await form.count(),1);
+  assert.equal(await form.locator('[data-exam-source]').count(),keys.length);
+  await extraQuizInteraction(form,keys);
+ }
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.examWrites),0);
+}
+async function extraExamMock(page,e){
+ const form=page.locator('.ep-page form[data-exam-quiz]');
+ await form.locator('[data-exam-check]').waitFor({state:'visible'});
+ await page.waitForFunction(()=>!document.querySelector('[data-exam-check]')?.disabled);
+ await examPrepGuard(page);
+ assert.equal(await page.locator('#exam-mock-h').innerText(),e.title+' mixed mock');
+ assert.equal(await page.locator('.ep-page a[href="'+EXAM_CENTRAL+e.id+'/"]').count(),2);
+ assert.equal(await form.locator('[data-exam-check]').innerText(),'Finish mock');
+ await extraQuizInteraction(form,e.mock);
+ await examMissedRound(form,e.mock,e.id);
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.examWrites),0);
+}
+async function examPrepCourse(page){
+ const forms=page.locator('.ep-page article.ep-unit > form[data-exam-quiz]');
+ await forms.first().locator('[data-exam-check]').waitFor({state:'visible'});
+ await page.waitForFunction(()=>!document.querySelector('[data-exam-check]')?.disabled);
+ await examPrepGuard(page);
+ assert.equal(await page.locator('.ep-page[lang="en"]').count(),1);
+ assert.equal(await page.locator('#exam-course-h').innerText(),'KFUPM Mathematics');
+ assert.equal(await page.locator('.ep-page section.ep-group').count(),5);
+ const units=page.locator('.ep-page article.ep-unit');
+ assert.equal(await units.count(),15);assert.equal(await forms.count(),15);
+ await examUnitIndex(page,15);
+ assert.equal(await page.locator('.ep-page article.ep-unit > div:not(.ep-pdf-block) > details').count(),30);
+ for(const details of await page.locator('.ep-page article.ep-unit > div:not(.ep-pdf-block) > details').all())assert.equal(await details.evaluate(el=>el.open),false);
+ assert.equal(await page.locator('a[href="https://admissions.kfupm.edu.sa/docs/default-source/default-document-library/math-test-syllabus.pdf"]').count(),1);
+ assert.equal(await page.locator('a[href="https://admissions.kfupm.edu.sa/en/important-dates/track-detail/sat-track"]').count(),1);
+ assert.equal(await page.locator('a[href="https://pyp.kfupm.edu.sa/pmp/resorces/old-exams/math"]').count(),1);
+ assert.equal(await page.locator('a[href="https://pyp.kfupm.edu.sa/docs/mathlibraries/files/c_Mistakes.pdf"]').count(),1);
+ assert.match(await page.locator('section[aria-labelledby="exam-sources-h"]').innerText(),/not SAT Track admissions past papers/);
+ const pdfBase='https://pyp.kfupm.edu.sa/docs/mathlibraries/secwise/';
+ const pdfs=[['p-2-.pdf'],['p-3-.pdf'],['p-5.pdf'],['p-6.pdf'],['p-7-.pdf'],['p-4.pdf'],['p-8.pdf'],['1.4.pdf'],['1.5.pdf'],['1.6.pdf'],['1.7.pdf'],['1.8.pdf'],['1.1-.pdf','1.2-.pdf'],['1.3.pdf'],['2.1.pdf','2.2-2.3.pdf']];
+ for(let i=0;i<pdfs.length;i++){
+  const links=units.nth(i).locator('a[href^="'+pdfBase+'"]');
+  assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),pdfs[i].map(file=>pdfBase+file));
+  for(const link of await links.all())assert.equal(await link.isVisible(),true);
+ }
+ assert.equal(await page.locator('.ep-page article.ep-unit a[href^="'+pdfBase+'"]').count(),17);
+ assert.equal(await page.locator('.ep-page a[href="'+EXAM_MOCK+'"]').count(),2);
+ for(const [index,label] of [[0,'Show worked solution'],[1,'Show practice solution']]){
+  const details=units.first().locator(':scope > div:not(.ep-pdf-block) > details').nth(index),summary=await nativeSummary(details,label);
+  assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'disclosure touch target');
+  const body=details.locator(':scope > p');
+  assert.equal(await body.isVisible(),false);
+  await toggle(details,summary,'Enter',true);assert.equal(await body.isVisible(),true);
+  await toggle(details,summary,'Space',false);assert.equal(await body.isVisible(),false);
+ }
+ const topicKeys=[[2],[0,1],[3,3],[1],[1,0],[3,2],[0,1],[2,3],[3,0],[2,2],[0,1],[1,3],[2,0],[0],[1,2]];
+ for(let index=0;index<topicKeys.length;index++){
+  const form=forms.nth(index),keys=topicKeys[index];
+  assert.equal(await form.locator('fieldset').count(),keys.length);
+  assert.deepEqual(await form.locator('fieldset').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.correct))),keys);
+  assert.equal(await form.locator('legend').count(),keys.length);
+  assert.equal(await form.locator('input[type="radio"]').count(),4*keys.length);
+  assert.equal(await form.locator('input:checked').count(),0);
+  for(const feedback of await form.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
+ }
+ const first=forms.first(),second=forms.nth(1);
+ const radios=first.locator('input[type="radio"]');
+ await radios.nth(0).press('Space');
+ assert.equal(await radios.nth(0).isChecked(),true);
+ await first.locator('[data-exam-check]').press('Enter');
+ await examQuizState(first,'0 correct · 1 incorrect · 0 unanswered');
+ assert.equal(await first.locator('[data-exam-outcome]').innerText(),'Incorrect — you chose A.');
+ assert.match(await first.locator('[data-exam-feedback]').innerText(),/Correct answer: C\. 8/);
+ assert.equal(await second.locator('[data-exam-check]').isEnabled(),true);
+ assert.equal(await second.locator('input:checked').count(),0);
+ for(const feedback of await second.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
+ await examRetry(first);
+ await radios.nth(2).press('Space');await first.locator('[data-exam-check]').press('Enter');
+ await examQuizState(first,'1 correct · 0 incorrect · 0 unanswered');
+ assert.equal(await first.locator('[data-exam-outcome]').innerText(),'Correct');
+ assert.equal(await first.locator('[data-exam-review]').isVisible(),false,'perfect topic check needs no missed review');
+ await second.locator('[data-exam-check]').press('Enter');
+ await examQuizState(second,'0 correct · 0 incorrect · '+topicKeys[1].length+' unanswered');
+ assert.deepEqual(await second.locator('[data-exam-outcome]').allTextContents(),Array(topicKeys[1].length).fill('Unanswered'));
+ assert.equal(await first.locator('[data-exam-result]').isVisible(),true);
+ await examRetry(second);assert.equal(await first.locator('[data-exam-result]').isVisible(),true);
+ await examRetry(first);
+ await examPdfPractices(page);
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.examWrites),0);
+}
+async function examPrepMock(page){
+ const form=page.locator('.ep-page form[data-exam-quiz]');
+ assert.equal(await form.count(),1);
+ await page.waitForFunction(()=>!document.querySelector('[data-exam-check]')?.disabled);
+ await examPrepGuard(page);
+ assert.equal(await page.locator('.ep-page[lang="en"]').count(),1);
+ assert.equal(await page.locator('#exam-mock-h').innerText(),'KFUPM Mathematics mixed mock');
+ assert.equal(await page.locator('.ep-page a[href="'+EXAM_COURSE+'"]').count(),2);
+ const fields=form.locator('fieldset');
+ assert.equal(await fields.count(),12);
+ assert.equal(await form.locator('input[type="radio"]').count(),48);
+ assert.equal(await form.locator('input:checked').count(),0);
+ assert.equal(await form.locator('[data-exam-check]').innerText(),'Finish mock');
+ for(const feedback of await form.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
+ await fields.nth(0).locator('input').nth(0).press('Space');
+ await fields.nth(1).locator('input').nth(0).press('Space');
+ assert.equal(await form.locator('input:checked').count(),2);
+ assert.equal(await form.locator('[data-exam-result]').isVisible(),false);
+ await form.locator('[data-exam-check]').press('Enter');
+ await examQuizState(form,'1 correct · 1 incorrect · 10 unanswered');
+ const outcomes=await form.locator('[data-exam-outcome]').allTextContents();
+ assert.deepEqual(outcomes,['Correct','Incorrect — you chose A.',...Array(10).fill('Unanswered')]);
+ assert.match(await fields.nth(0).locator('[data-exam-feedback]').innerText(),/Correct answer: A\. √18/);
+ assert.match(await fields.nth(1).locator('[data-exam-feedback]').innerText(),/Correct answer: B\. \(−1,6\)/);
+ await examRetry(form);
+ await examMissedRound(form,[0,1,0,3,2,3,1,0,2,3,1,2],'kfupm-math');
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.examWrites),0);
+}
 async function bluebook(page){
  const text=page.locator('[data-matn="diagnostika"] > p:first-child');
  assert.equal(await text.count(),1);
@@ -2435,6 +2899,24 @@ async function listeningCompletion(page,base){
   for(const prior of [outer,nested,page.locator('details.mundarija-tel')])assert.equal(await prior.evaluate(el=>el.open),false);
  }
  {
+  const example=page.locator('#listening-attitude-example');
+  assert.equal(await example.count(),1);
+  assert.equal(await example.locator('h3').innerText(),'Distinguish a suggestion from a confirmed decision');
+  assert.equal(await example.locator(':scope > ol > li').count(),3);
+  assert.match(await example.locator('p[lang="en"]').innerText(),/Our tutor has already agreed/);
+  const details=example.locator(':scope > details.listening-attitude');
+  const summary=await nativeSummary(details,'Reveal the confirmed choice');
+  assert.equal(await details.locator(':scope > p').first().isVisible(),false);
+  await toggle(details,summary,'Enter',true);
+  assert.match(await details.innerText(),/C is supported/);
+  assert.match(await details.innerText(),/not an audio test or score prediction/);
+  assert.equal(await example.locator('a[href="https://takeielts.britishcouncil.org/teach-ielts/teaching-resources/lesson-plans-listening"]').count(),1);
+  assert.equal(await example.locator('a[href="https://ielts.idp.com/prepare/article-ielts-listening-test-multiple-choice-questions"]').count(),1);
+  await noOverflow(page);
+  await toggle(details,summary,'Space',false);
+  assert.equal(await details.locator(':scope > p').first().isVisible(),false);
+ }
+ {
   const example=section.locator(':scope > aside[aria-labelledby="map-orientation-h"]');
   assert.equal(await example.count(),1);
   const label=example.locator(':scope > p.ustki-yorliq');
@@ -2576,6 +3058,14 @@ async function visit(page,base,route){
  else if(route===UNIT_CIRCLE)await unitCircleRotation(page);
  else if(route===LADDER_DEMO)await ladderDemoPosition(page);
  else if(route===APPLICATION_PATH)await admissionCardFocus(page);
+ else if(route===EXAM_CENTRAL)await examPrepEntry(page,base);
+ else if(route===EXAM_COURSE)await examPrepCourse(page);
+ else if(route===EXAM_MOCK)await examPrepMock(page);
+ else if(EXTRA_EXAM_ROUTES.includes(route)){
+  const e=EXTRA_EXAMS.find(e=>route===EXAM_CENTRAL+e.id+'/'||route===EXAM_CENTRAL+e.id+'/mock/');
+  assert(e,'known extra exam route');
+  if(route.endsWith('/mock/'))await extraExamMock(page,e);else await extraExamCourse(page,e);
+ }
  else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);await speakingParaphrase(page);}
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
@@ -2602,6 +3092,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
   if(route===UNIT_CIRCLE)Object.assign(report,{blockedExternal:0,circleWrites:0});
   if(route===LADDER_DEMO)Object.assign(report,{blockedExternal:0,ladderWrites:0});
   if(route===APPLICATION_PATH)Object.assign(report,{blockedExternal:0,flipWrites:0});
+  if(EXAM_ROUTES.includes(route))Object.assign(report,{blockedExternal:0,examWrites:0});
   try{
    await bounded((async()=>{
     const c=await browser.newContext({viewport:{width,height:900},permissions:[],serviceWorkers:'block'});
@@ -2609,7 +3100,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     await c.route('**/*',async r=>{
      const req=r.request();if(!['GET','HEAD'].includes(req.method())){report.blockedMutation++;return r.abort();}
      if(req.resourceType()==='media'){report.blockedMedia++;return r.abort();}
-     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER||route===STATISTICS||route===BEAM_LAB||route===GRAPH_LAB||route===UNIT_CIRCLE||route===LADDER_DEMO||route===APPLICATION_PATH)report.blockedExternal++;return r.abort();}
+     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER||route===STATISTICS||route===BEAM_LAB||route===GRAPH_LAB||route===UNIT_CIRCLE||route===LADDER_DEMO||route===APPLICATION_PATH||EXAM_ROUTES.includes(route))report.blockedExternal++;return r.abort();}
      return r.continue();
     });
     assert.equal(typeof c.routeWebSocket,'function');
@@ -2660,6 +3151,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     if(route===UNIT_CIRCLE){report.circleWrites=counts.circleWrites;assert.equal(report.blockedExternal+report.circleWrites,0,'unexpected circle external or storage attempt');}
     if(route===LADDER_DEMO){report.ladderWrites=counts.ladderWrites;assert.equal(report.blockedExternal+report.ladderWrites,0,'unexpected ladder external or storage attempt');}
     if(route===APPLICATION_PATH){report.flipWrites=counts.flipWrites;assert.equal(report.blockedExternal+report.flipWrites,0,'unexpected card external or storage attempt');}
+    if(EXAM_ROUTES.includes(route)){report.examWrites=counts.examWrites;assert.equal(report.blockedExternal+report.examWrites,0,'unexpected exam preparation external or storage attempt');}
     assert.equal(report.blockedMutation+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
    })(),LIMIT);
    report.passed=true;

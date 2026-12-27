@@ -22,6 +22,8 @@ Brauzer sinovi mahalliy serverda mehmon, obunasiz, muddati tugagan va faol Pro h
 
 ## Jonli nashrdan oldin
 
+- IELTS checkout uchun inPAY kassasi tasdiqlagan `INPAY_IELTS_MXIK`, `INPAY_IELTS_PACKAGE_CODE` va `INPAY_IELTS_VAT_PERCENT` (`0` yoki `12`) qiymatlarini server sozlamasida kiriting. Qiymatlarni to‘lov provayderi yoki buxgalter tasdiqlaydi. `tolov-yaratish` funksiyasini yangilang va inPAY sinovida fiskal chek hamda obunani tekshiring. [inPAY API v2](https://inpay.uz/api/v2/)
+
 - Oferta va qaytarish sahifalarini tasdiqlash, inPAY sinovida to‘lovdan obuna faollashuvigacha bo‘lgan oqimni o‘tkazish kerak.
 - Amaldagi Pages workflow va Mac A1 nashri odatiy ochiq buildni chiqaradi. Ikkala nashr yo‘lini yangi ochiq paketga o‘tkazish, barcha aks va avvalgi ochiq media yo‘llarini tekshirish kerak. Xususiy paket mos versiyada yuklanmasidan ochiq darvozani saytda nashr qilmang.
 - Avval ommaviy nashr qilingan IELTS GitHub Release arxivlari va ochiq repo tarixini alohida ko‘rib chiqing. Saytdagi darvoza bu tashqi nusxalarni avtomatik yopmaydi.
