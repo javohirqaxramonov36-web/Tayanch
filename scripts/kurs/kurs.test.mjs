@@ -259,6 +259,8 @@ test('tasdiqsiz va eskirgan hash rad etiladi, tasdiqlangan dry-run yozmaydi', ()
   writeFileSync(receiptYoli, JSON.stringify({ topic: mA1.id, ...nashrMalumoti(mavzu.reja) }));
   assert.deepEqual(Object.keys(nashrniOqi(papka, muallif)), ['A1']);
   assert.match(nashrniOqi(papka, muallif).A1.darslar[0], /lang="uz"/);
+  assert.match(nashrniOqi(papka, muallif).A1.darslar[0], /^<h2>Theory<\/h2>/);
+  assert.match(nashrniOqi(papka, muallif).A1.darslar[0], /<h3>Sample one<\/h3>/);
   const lesson = readFileSync(darsYoli(mA1));
   rmSync(darsYoli(mA1));
   assert.deepEqual(nashrniOqi(papka, muallif), {});
