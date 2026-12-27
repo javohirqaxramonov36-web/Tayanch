@@ -305,10 +305,9 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
   // --- Mavzu ---
   const mavzuTugma = document.getElementById('mavzu-tugma') as HTMLButtonElement;
   const desktop = matchMedia('(min-width: 768px)');
-  const mavzuJoyla = () => {
+  const mavzuJoyla = (fokus = document.activeElement === mavzuTugma) => {
     const joy = desktop.matches ? document.querySelector('[data-header-amallar]') : document.querySelector('.yon-past');
     if (!joy || joy.firstElementChild === mavzuTugma) return;
-    const fokus = document.activeElement === mavzuTugma;
     joy.prepend(mavzuTugma);
     if (!fokus) return;
     const panel = joy.closest('details');
@@ -316,7 +315,6 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
     else mavzuTugma.focus({ preventScroll: true });
   };
   mavzuJoyla();
-  desktop.addEventListener('change', mavzuJoyla);
   const tizimQorongi = window.matchMedia('(prefers-color-scheme: dark)');
   const mavzuQoy = (m: 'yorug' | 'qorongi') => {
     d.setAttribute('data-mavzu', m);
@@ -389,9 +387,12 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
     else inertniOch();
   });
   desktop.addEventListener('change', (e) => {
-    if (!menyuDetails.open) return;
-    if (e.matches) menyuDetails.open = false;
-    else inertniQoy();
+    const fokus = document.activeElement === mavzuTugma;
+    if (e.matches) {
+      if (menyuDetails.open) menyuDetails.open = false;
+      inertniOch();
+    } else if (menyuDetails.open) inertniQoy();
+    mavzuJoyla(fokus);
   });
   // CSS reading-flow yoʻq brauzerlarda DOM tartibini planshet qatorlariga mosla.
   if (!CSS.supports('reading-flow', 'flex-visual')) {
@@ -706,6 +707,7 @@ const joriymi = (href: string) => joriy === href || joriy === href.replace(/\/$/
 
   .ustki-qator { display: flex; min-height: var(--header-height); height: auto; gap: var(--space-3); padding: var(--space-2) max(var(--space-8), calc((100% - var(--header-max)) / 2)); background: var(--color-surface); }
   .ustki-qator > .logo { width: var(--header-logo); flex-shrink: 0; }
+  @media (width >= 1024px) { .ustki-qator > .logo { width: 136px; } }
   .desktop-nav { margin-inline: auto; min-width: 0; }
   .yon-orami > summary { display: none; }
   @media (width >= 768px) { .yon-orami { position: absolute; inset: 100% var(--space-8) auto auto; width: var(--header-menu-width); } .yon-orami .yon { position: static; width: 100%; } }
