@@ -72,6 +72,11 @@ test('kiritish: IELTS faqat ro\'yxatdagi qiymat, byudjet manfiy emas son', () =>
   assert.equal(ieltsMatni(6), '6.0');
   assert.equal(byudjetniOqi('20 000'), 20000);
   assert.equal(byudjetniOqi('20,000'), 20000);
+  assert.equal(byudjetniOqi(' 20 000.5 '), 20001);
+  assert.equal(byudjetniOqi('1,234,567'), 1234567);
+  assert.equal(byudjetniOqi('20\u00a0000'), 20000);
+  assert.equal(byudjetniOqi('20\u202f000'), 20000);
+  for (const bad of ['1,5', '20,00', '1 2 3', '1,234 567', '12,,000', '20,', ',20000', '2.0,0']) assert.equal(byudjetniOqi(bad), null);
   assert.equal(byudjetniOqi('0'), 0);
   assert.equal(byudjetniOqi('-5'), null);
   assert.equal(byudjetniOqi('abc'), null);

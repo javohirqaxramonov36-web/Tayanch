@@ -15,9 +15,10 @@ const READING='/uz/ielts/qollanma/reading/';
 const MATH_DESMOS='/uz/sat/qollanma/math-desmos/';
 const AU_CATALOG='/uz/top-admission/grantlar/';
 const COUNTRY_COMPARE='/uz/top-admission/davlatlar/';
+const UNIVERSITY_MATCHER='/uz/top-admission/universitetlar/';
 const AU_SLUG='american-university-emerging-global-leader-scholarship';
 const AU_DETAIL=AU_CATALOG+AU_SLUG+'/';
-export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE]);
+export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER]);
 export const GUIDANCE_EXPECTED_CHECKS=WIDTHS.length*GUIDANCE_REGRESSION_ROUTES.length;
 const BLUEBOOK_TEXT='In Bluebook, open Practice and Prepare and try Test Preview first to learn the tools (no score or answer feedback). Then choose Full-Length Practice for your first scored diagnostic, a baseline for your study plan.';
 function origin(value){
@@ -1074,6 +1075,65 @@ async function countryCompare(page){
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.countryWrites),0);
  await noOverflow(page);
 }
+async function universityBudget(page){
+ const root=page.locator('[data-uni-moslik]'),controls=root.locator('[data-asboblar]');
+ assert.equal(await root.count(),1);await controls.waitFor({state:'visible'});
+ const budget=controls.locator('input[data-byudjet]'),note=controls.locator('[data-byudjet-izoh]');
+ assert.equal(await budget.count(),1);assert.equal(await note.count(),1);
+ assert.equal(await budget.getAttribute('aria-describedby'),'um-byudjet-izoh');
+ assert.equal(await budget.evaluate(el=>el.value),'');
+ const originalURL=page.url(),originalNote=await note.innerText();
+ assert.match(originalNote,/Hech qayerga saqlanmaydi\./);
+ await page.evaluate(()=>{
+  const q=globalThis.__guidanceQA;q.matcherWrites=0;
+  for(const method of ['setItem','removeItem','clear'])Object.defineProperty(Storage.prototype,method,{configurable:true,writable:true,value:function(){q.matcherWrites++;throw new DOMException('QA matcher storage write blocked','NotAllowedError');}});
+ });
+ const snapshot=()=>root.evaluate(el=>{
+  const list=selector=>[...el.querySelectorAll(selector+' > li[data-uni-karta]')].map(n=>{
+   const bad=n.querySelector('[data-yetmaydi]'),comparison=n.querySelector('[data-solish-byudjet]');
+   return {id:n.dataset.slug,cost:n.dataset.xarajatUsd?Number(n.dataset.xarajatUsd):null,hidden:n.hidden,bad:!bad.hidden,comparison:comparison.hidden?null:comparison.textContent};
+  });
+  return {main:list('[data-royxat-asosiy]'),review:list('[data-royxat-tekshir]'),count:el.querySelector('[data-soni]').textContent};
+ });
+ const baseline=await snapshot();
+ assert(baseline.main.length>0&&baseline.main.length+baseline.review.length<=500,'bounded public matcher cards');
+ assert(baseline.main.every(n=>!n.bad&&n.comparison?.includes('Byudjet: kiritilmagan')),'fresh unspecified budget');
+ assert.equal(baseline.count,baseline.main.length+' ta universitet');
+ const fill=async value=>{
+  await budget.fill(value);
+  assert.equal(await budget.evaluate(el=>el.value),value);
+  assert.equal(await budget.evaluate(el=>el===document.activeElement),true,'budget focus retained');
+  assert.equal(page.url(),originalURL,'matcher criteria must not enter the URL');
+ };
+ const invalid=async value=>{
+  await fill(value);
+  assert.equal(await budget.getAttribute('aria-invalid'),'true');
+  assert.equal(await note.isVisible(),true);
+  assert.equal(await note.innerText(),'Masalan 20000, 20 000 yoki 20,000 shaklida kiriting. Kasr uchun nuqta ishlating.');
+  assert.deepEqual(await snapshot(),baseline,'malformed number must not apply a budget');
+ };
+ await invalid('20,00');
+ let valid;
+ for(const value of ['20 000','20,000','20000']){
+  await fill(value);
+  assert.equal(await budget.getAttribute('aria-invalid'),'false');
+  assert.equal(await note.innerText(),originalNote);
+  const actual=await snapshot();
+  assert.deepEqual(actual.review,baseline.review);
+  const fits=baseline.main.filter(n=>n.cost<=20000),above=baseline.main.filter(n=>n.cost>20000);
+  assert.deepEqual(actual.main.map(n=>n.id),[...fits,...above].map(n=>n.id));
+  assert(actual.main.every(n=>n.cost!==null&&n.bad===(n.cost>20000)&&n.comparison?.endsWith('Byudjet: 20 000 USD')));
+  assert.equal(actual.count,above.length?baseline.main.length+' ta universitet, '+fits.length+' tasi talabga mos':baseline.count);
+  if(valid)assert.deepEqual(actual,valid,'all valid groupings must give identical visible results');
+  else valid=actual;
+ }
+ await invalid('1,5');
+ await fill('');
+ assert.equal(await budget.getAttribute('aria-invalid'),'false');
+ assert.equal(await note.innerText(),originalNote);assert.deepEqual(await snapshot(),baseline);
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.matcherWrites),0);
+ await noOverflow(page);
+}
 async function bluebook(page){
  const text=page.locator('[data-matn="diagnostika"] > p:first-child');
  assert.equal(await text.count(),1);
@@ -1482,6 +1542,7 @@ async function visit(page,base,route){
  else if(route===MATH_DESMOS)await probability(page);
  else if(route===AU_CATALOG)await auGrant(page,base);
  else if(route===COUNTRY_COMPARE)await countryCompare(page);
+ else if(route===UNIVERSITY_MATCHER)await universityBudget(page);
  else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);}
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
@@ -1501,6 +1562,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
   if(route===PLANNER)Object.assign(report,{blockedExternal:0,plannerWrites:0});
   if(route===SPEAKING_GUIDE)Object.assign(report,{blockedExternal:0,speakingWrites:0,recordingAttempts:0});
   if(route===COUNTRY_COMPARE)Object.assign(report,{blockedExternal:0,countryWrites:0});
+  if(route===UNIVERSITY_MATCHER)Object.assign(report,{blockedExternal:0,matcherWrites:0});
   try{
    await bounded((async()=>{
     const c=await browser.newContext({viewport:{width,height:900},permissions:[],serviceWorkers:'block'});
@@ -1508,7 +1570,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     await c.route('**/*',async r=>{
      const req=r.request();if(!['GET','HEAD'].includes(req.method())){report.blockedMutation++;return r.abort();}
      if(req.resourceType()==='media'){report.blockedMedia++;return r.abort();}
-     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE)report.blockedExternal++;return r.abort();}
+     if(new URL(req.url()).origin!==base){if(route===PLANNER||route===SPEAKING_GUIDE||route===COUNTRY_COMPARE||route===UNIVERSITY_MATCHER)report.blockedExternal++;return r.abort();}
      return r.continue();
     });
     assert.equal(typeof c.routeWebSocket,'function');
@@ -1547,6 +1609,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     if(route===PLANNER){report.plannerWrites=counts.plannerWrites;assert.equal(report.blockedExternal+report.plannerWrites,0,'unexpected planner external or storage attempt');}
     if(route===SPEAKING_GUIDE){report.speakingWrites=counts.speakingWrites;report.recordingAttempts=counts.recordingAttempts;assert.equal(report.blockedExternal+report.speakingWrites+report.recordingAttempts,0,'unexpected speaking external, storage or recording attempt');}
     if(route===COUNTRY_COMPARE){report.countryWrites=counts.countryWrites;assert.equal(report.blockedExternal+report.countryWrites,0,'unexpected country comparison external or storage attempt');}
+    if(route===UNIVERSITY_MATCHER){report.matcherWrites=counts.matcherWrites;assert.equal(report.blockedExternal+report.matcherWrites,0,'unexpected university matcher external or storage attempt');}
     assert.equal(report.blockedMutation+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
    })(),LIMIT);
    report.passed=true;

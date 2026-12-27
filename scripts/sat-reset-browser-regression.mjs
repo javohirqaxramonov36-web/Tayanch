@@ -32,6 +32,43 @@ async function visit(page,base,mode){
  const before=await snapshot();
  assert(Number.isInteger(before.probePairs)&&before.probePairs>=0&&before.probePairs<=1,'bounded SDK storage probe');
  assert.deepEqual(before,{old:true,reset:false,log:true,meta:null,removes:0,writes:0,metadata:0,failRemoves:0,failReads:0,denied:0,mic:0,media:0,probePairs:before.probePairs,probePending:false});
+ if(mode==='success'){
+  const announcement=page.locator('#filtr-xabar'),rows=page.locator('#bandlar > .band'),empty=page.locator('#bosh-matn');
+  const all=page.locator('#filtr [data-teg="all"]'),none=page.locator('#filtr [data-teg="none"]'),careless=page.locator('#filtr [data-teg="careless"]');
+  const due=page.locator('#tab-due'),mastered=page.locator('#tab-mastered');
+  assert.equal(await announcement.count(),1);assert.equal(await announcement.getAttribute('role'),'status');assert.equal(await announcement.getAttribute('aria-atomic'),'true');
+  assert.equal(await announcement.textContent(),'');assert.equal(await rows.count(),1);
+  const focused=locator=>locator.evaluate(el=>el===document.activeElement);
+  const choose=async(button,key,selected,label,count)=>{
+   await button.press(key);
+   assert.equal(await focused(button),true);
+   assert.equal(await selected.getAttribute('aria-pressed'),'true');
+   assert.equal(await announcement.textContent(),label);
+   assert.equal(await rows.count(),count);
+  };
+  await choose(all,'Enter',all,'',1);
+  await choose(none,'Space',none,'Reason filter: No reason yet. 1 question shown.',1);
+  await choose(careless,'Enter',careless,'Reason filter: Careless. No questions with this reason in this list.',0);
+  assert.equal(await empty.isVisible(),true);assert.equal(await empty.innerText(),'No questions with this reason in this list.');
+  await choose(careless,'Space',all,'Reason filter: All. 1 question shown.',1);
+  assert.equal(await empty.isVisible(),false);
+  await announcement.evaluate(el=>{
+   let count=0;
+   const observer=new MutationObserver(records=>{count+=records.length;});
+   observer.observe(el,{childList:true,characterData:true,subtree:true});
+   Object.defineProperty(globalThis,'__satFilterStatusQA',{configurable:true,value:()=>{count+=observer.takeRecords().length;observer.disconnect();return count;}});
+  });
+  await choose(all,'Enter',all,'Reason filter: All. 1 question shown.',1);
+  assert.equal(await page.evaluate(()=>{const count=globalThis.__satFilterStatusQA();delete globalThis.__satFilterStatusQA;return count;}),0,'repeated All must not rewrite the live status');
+  await choose(careless,'Enter',careless,'Reason filter: Careless. No questions with this reason in this list.',0);
+  await due.press('End');
+  assert.equal(await mastered.getAttribute('aria-selected'),'true');assert.equal(await focused(mastered),true);
+  assert.equal(await announcement.textContent(),'');assert.equal(await rows.count(),0);assert.equal(await empty.isVisible(),true);
+  await mastered.press('Home');
+  assert.equal(await due.getAttribute('aria-selected'),'true');assert.equal(await focused(due),true);
+  assert.equal(await all.getAttribute('aria-pressed'),'true');assert.equal(await announcement.textContent(),'');assert.equal(await rows.count(),1);assert.equal(await empty.isVisible(),false);
+  assert.deepEqual(await snapshot(),before,'filter and tab changes preserve fictional review data and safety counters');
+ }
  await reset.press('Enter');assert.equal(await yes.isVisible(),true);assert.equal(await no.evaluate(n=>n===document.activeElement),true);
  await no.press('Enter');assert.equal(await reset.evaluate(n=>n===document.activeElement),true);assert.equal(await yes.isVisible(),false);
  assert.deepEqual(await snapshot(),before,'cancel leaves fictional data and counters intact');
