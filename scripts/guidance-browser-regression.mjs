@@ -2066,8 +2066,46 @@ async function examRetry(form){
  assert.equal(await form.locator('[data-exam-retry]').isVisible(),false);
  for(const feedback of await form.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
 }
+async function examPdfPractices(page){
+ const practiceFixtures=[["p-2-.pdf","Real numbers and properties",[0,2,3,1,2],["syllabus-overlap","syllabus-overlap","syllabus-overlap","supplementary-extension","syllabus-overlap"],["2–5","6–9","10–15","16–20","21–23"]],["p-3-.pdf","Integer exponents",[3,0,1],["syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–7","8–11","12–14"]],["p-5.pdf","Polynomials and products",[2,1,3],["syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–5","6–11","12–15"]],["p-6.pdf","Factoring",[1,2,0,3],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–5","6–9","10–15","16–21"]],["p-7-.pdf","Rational expressions",[2,0,1],["syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–7","8–15","16–24"]],["p-4.pdf","Radicals and rational exponents",[3,0,1],["syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–8","9–15","16–18"]],["p-8.pdf","Linear equations and applications",[0,2,1,3,0],["syllabus-overlap","supplementary-extension","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2","9","13","17","21"]],["1.4.pdf","Quadratic equations",[2,0,3,1],["syllabus-overlap","supplementary-extension","supplementary-extension","syllabus-overlap"],["2","6","9","11"]],["1.5.pdf","Complex numbers",[3,0,1,2],["syllabus-overlap","syllabus-overlap","syllabus-overlap","supplementary-extension"],["2","6","11","13"]],["1.6.pdf","Other equation types",[1,0,3,2,0],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2","6","8","11","14"]],["1.7.pdf","Inequalities",[2,3,0,1,2],["syllabus-overlap","syllabus-overlap","supplementary-extension","syllabus-overlap","supplementary-extension"],["2","4","6","8","11"]],["1.8.pdf","Absolute-value equations and inequalities",[0,3,1,2,3],["syllabus-overlap","supplementary-extension","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2","6","10","14","19"]],["1.1-.pdf","Coordinate plane, distance and midpoint",[1,2,0,3,1],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–3","4–6","7–9","10–12","13–15"]],["1.2-.pdf","Graphs and circles",[2,0,2,1,3],["supplementary-extension","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–4","5–7","8–10","11–12","13–15"]],["1.3.pdf","Lines and slopes",[0,2,1,3,0],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–4","5–7","8–11","12–14","15–17"]],["2.1.pdf","Functions, domain and range",[2,1,3,0],["supplementary-extension","syllabus-overlap","syllabus-overlap","syllabus-overlap"],["2–5","6–9","10–11","12–14"]],["2.2-2.3.pdf","Graphs of functions",[1,2,3,0,1,2],["syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","syllabus-overlap","supplementary-extension"],["2–3","4–8","9–12","13–16","17–19","20–22"]]];
+ const details=page.locator('.ep-page details[data-pdf-practice]');
+ assert.equal(await details.count(),17);
+ assert.equal(await details.locator('fieldset[data-exam-question]').count(),74);
+ assert.equal(await details.locator('[data-exam-source][data-scope="supplementary-extension"]').count(),11);
+ assert.equal(await details.locator('[data-exam-source][data-scope="syllabus-overlap"]').count(),63);
+ for(const [file,title,keys,scopes,pages] of practiceFixtures){
+  const block=page.locator('details[data-pdf-practice="'+file+'"]');
+  const summary=await nativeSummary(block,title+' · Interactive practice ('+keys.length+' questions)');
+  assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'PDF practice touch target');
+  const quiz=block.locator('form[data-exam-quiz]');
+  assert.equal(await quiz.count(),1);assert.equal(await quiz.isVisible(),false);
+  await toggle(block,summary,'Enter',true);
+  assert.equal(await quiz.isVisible(),true);
+  const questions=quiz.locator('fieldset[data-exam-question]');
+  assert.equal(await questions.count(),keys.length);
+  assert.deepEqual(await questions.evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.correct))),keys);
+  assert.deepEqual(await questions.locator('[data-exam-source]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scope)),scopes);
+  const evidence=await questions.locator('[data-exam-source]').allTextContents();
+  for(let i=0;i<keys.length;i++)assert(evidence[i].includes('PDF page(s) '+pages[i]+' ·'),'exact source-page mapping');
+  assert.equal(await quiz.locator('input[type="radio"]').count(),keys.length*4);
+  assert.equal(await quiz.locator('input:checked').count(),0);
+  for(const feedback of await quiz.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
+  await questions.nth(0).locator('input[type="radio"]').nth(keys[0]).press('Space');
+  const wrong=(keys[1]+1)%4;
+  await questions.nth(1).locator('input[type="radio"]').nth(wrong).press('Space');
+  await quiz.locator('[data-exam-check]').press('Enter');
+  await examQuizState(quiz,'1 correct · 1 incorrect · '+(keys.length-2)+' unanswered');
+  const outcomes=await quiz.locator('[data-exam-outcome]').allTextContents();
+  assert.deepEqual(outcomes,['Correct','Incorrect — you chose '+String.fromCharCode(65+wrong)+'.',...Array(keys.length-2).fill('Unanswered')]);
+  for(const feedback of await quiz.locator('[data-exam-feedback]').all())assert.match(await feedback.innerText(),/Explanation:/);
+  await examRetry(quiz);
+  await toggle(block,summary,'Space',false);
+  assert.equal(await quiz.isVisible(),false);
+ }
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.examWrites),0);
+}
 async function examPrepCourse(page){
- const forms=page.locator('.ep-page form[data-exam-quiz]');
+ const forms=page.locator('.ep-page article.ep-unit > form[data-exam-quiz]');
  await forms.first().locator('[data-exam-check]').waitFor({state:'visible'});
  await page.waitForFunction(()=>!document.querySelector('[data-exam-check]')?.disabled);
  await examPrepGuard(page);
@@ -2076,8 +2114,8 @@ async function examPrepCourse(page){
  assert.equal(await page.locator('.ep-page section.ep-group').count(),5);
  const units=page.locator('.ep-page article.ep-unit');
  assert.equal(await units.count(),15);assert.equal(await forms.count(),15);
- assert.equal(await page.locator('.ep-page article.ep-unit details').count(),30);
- for(const details of await page.locator('.ep-page article.ep-unit details').all())assert.equal(await details.evaluate(el=>el.open),false);
+ assert.equal(await page.locator('.ep-page article.ep-unit > div:not(.ep-pdf-block) > details').count(),30);
+ for(const details of await page.locator('.ep-page article.ep-unit > div:not(.ep-pdf-block) > details').all())assert.equal(await details.evaluate(el=>el.open),false);
  assert.equal(await page.locator('a[href="https://admissions.kfupm.edu.sa/docs/default-source/default-document-library/math-test-syllabus.pdf"]').count(),1);
  assert.equal(await page.locator('a[href="https://admissions.kfupm.edu.sa/en/important-dates/track-detail/sat-track"]').count(),1);
  assert.equal(await page.locator('a[href="https://pyp.kfupm.edu.sa/pmp/resorces/old-exams/math"]').count(),1);
@@ -2093,7 +2131,7 @@ async function examPrepCourse(page){
  assert.equal(await page.locator('.ep-page article.ep-unit a[href^="'+pdfBase+'"]').count(),17);
  assert.equal(await page.locator('.ep-page a[href="'+EXAM_MOCK+'"]').count(),2);
  for(const [index,label] of [[0,'Show worked solution'],[1,'Show practice solution']]){
-  const details=units.first().locator('details').nth(index),summary=await nativeSummary(details,label);
+  const details=units.first().locator(':scope > div:not(.ep-pdf-block) > details').nth(index),summary=await nativeSummary(details,label);
   assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'disclosure touch target');
   const body=details.locator(':scope > p');
   assert.equal(await body.isVisible(),false);
@@ -2128,6 +2166,7 @@ async function examPrepCourse(page){
  assert.equal(await first.locator('[data-exam-result]').isVisible(),true);
  await examRetry(second);assert.equal(await first.locator('[data-exam-result]').isVisible(),true);
  await examRetry(first);
+ await examPdfPractices(page);
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.examWrites),0);
 }
 async function examPrepMock(page){
