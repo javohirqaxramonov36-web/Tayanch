@@ -174,7 +174,9 @@ const kalitlar = Object.keys(SAVOLLAR) as (keyof typeof SAVOLLAR)[];
       // Orqa yuz (pasport)
       const orqa = el('div', 'yuz orqa');
       const pasport = el('div', 'pasport-bosh');
-      pasport.append(el('h3', null, y.nomi), el('span', 'kod', y.kod));
+      const orqaSarlavha = el('h3', null, y.nomi);
+      orqaSarlavha.tabIndex = -1;
+      pasport.append(orqaSarlavha, el('span', 'kod', y.kod));
       orqa.append(pasport);
       if (faktlar.length) {
         orqa.append(el('span', 'orqa-sarlavha', 'Rasmiy manbada'));
@@ -215,7 +217,8 @@ const kalitlar = Object.keys(SAVOLLAR) as (keyof typeof SAVOLLAR)[];
         orqa.setAttribute('aria-hidden', ochiq ? 'false' : 'true');
         old.inert = ochiq;
         orqa.inert = !ochiq;
-        (ochiq ? qayt : aylan).focus({ preventScroll: true });
+        if (ochiq) orqaSarlavha.focus();
+        else aylan.focus({ preventScroll: true });
       };
       orqa.setAttribute('aria-hidden', 'true');
       orqa.inert = true;
