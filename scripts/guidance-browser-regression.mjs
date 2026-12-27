@@ -767,7 +767,7 @@ async function quadraticForms(page){
  assert.equal(await rows.count(),3);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.quadratic-forms)');
- assert.equal(await earlier.count(),9,'other Math examples preserved');
+ assert.equal(await earlier.count(),10,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
  const khan=section.locator('a[href="https://www.youtube.com/watch?v=eRbgHCaWQQE"]');
