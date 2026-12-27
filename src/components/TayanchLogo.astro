@@ -11,7 +11,14 @@ import logo from '../assets/tayanch-logo.svg?raw';
     display: block;
     inline-size: calc(var(--space-12) * 3);
     max-inline-size: 100%;
-    color: var(--color-text-primary);
+  }
+
+  :global(:root[data-mavzu='qorongi']) .tayanch-logo {
+    --tayanch-logo-domen: inline;
+  }
+
+  :global(:root[data-mavzu='qorongi']) .tayanch-logo :global(.tayanch-logo-markaz) {
+    display: none;
   }
 
   .tayanch-logo :global(svg) {
