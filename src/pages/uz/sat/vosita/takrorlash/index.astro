@@ -117,6 +117,7 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
       </div>
 
       <div class="tab-panel" id="tab-panel" role="tabpanel" aria-labelledby="tab-due" tabindex="0">
+        <p class="sr" id="filtr-xabar" role="status" aria-atomic="true"></p>
         <p class="bosh-matn" id="bosh-matn" hidden></p>
         <ul class="bandlar" id="bandlar"></ul>
       </div>
@@ -368,7 +369,7 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
     form?: (reason: Sabab | null, busy: boolean, message?: string) => void;
   }>();
 
-  function panelChiz(hamma = hammaBandlar()) {
+  function panelChiz(hamma = hammaBandlar(), filtrXabari = false) {
     reasonViews.clear();
     const tabda = tabBandlari(hamma, tab, kun());
     filtrChiz(tabda);
@@ -377,6 +378,14 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
     bosh.hidden = korinadi.length > 0;
     bosh.textContent = korinadi.length ? '' : boshMatni(tabda.length);
     $('bandlar').replaceChildren(...korinadi.map((b, i) => bandQator(b, i)));
+    const xabar = $('filtr-xabar');
+    const nom = TEG_FILTRLARI.find((t) => t.kalit === filtr)?.nomi ?? 'All';
+    const matn = `Reason filter: ${nom}. ${korinadi.length === 0 ? boshMatni(tabda.length) : `${korinadi.length} ${korinadi.length === 1 ? 'question' : 'questions'} shown.`}`;
+    if (filtrXabari) {
+      if (xabar.textContent !== matn) xabar.textContent = matn;
+    } else if (xabar.textContent && xabar.textContent !== matn) {
+      xabar.textContent = '';
+    }
   }
 
   function pill(t: string, cls = 'pill') { const p = document.createElement('span'); p.className = cls; p.textContent = t; return p; }
@@ -631,8 +640,9 @@ const sahifaUrl = yol('/uz/sat/vosita/takrorlash/');
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-teg]');
     if (!b) return;
     const f = b.dataset.teg as TegFiltr;
+    const oldingi = filtr;
     filtr = filtr === f && f !== 'all' ? 'all' : f;
-    panelChiz();
+    panelChiz(undefined, filtr !== oldingi);
   });
 
   // ---------- Savol banki: review sessiya (P08) ----------
