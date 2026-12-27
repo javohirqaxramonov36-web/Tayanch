@@ -373,6 +373,11 @@ async function ielts(page){
  await cohesion(page);
  await lexicalChoice(page);
  {
+  const section=page.locator('aside[aria-labelledby="position-consistency-h"]'),details=section.locator('details.position-consistency');
+  const summary=await nativeSummary(details,'Reveal a consistent argument');
+  await toggle(details,summary,'Enter',true);assert.match(await details.innerText(),/B is consistent/);assert.equal(await details.locator('ul > li').count(),2);await noOverflow(page);await toggle(details,summary,'Space',false);
+ }
+ {
   const wrapper=page.locator('#mezonlar > div.kul:has(details.grammar-namuna)');
   assert.equal(await wrapper.count(),1);
   const label=wrapper.locator(':scope > p.ustki-yorliq');
@@ -726,7 +731,33 @@ async function writerViews(page){
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  await unchanged();
 }
+async function headingsDrill(page){
+ const section=page.locator('[data-headings-drill]');
+ assert.equal(await section.count(),1);
+ const group=section.getByRole('group');
+ assert.equal(await group.count(),1);assert.equal(await group.getAttribute('aria-labelledby'),'headings-drill-h headings-question');
+ const options=group.getByRole('button'),title=section.locator('[data-heading-title]'),result=section.locator('[data-heading-result]'),retry=section.locator('[data-heading-retry]');
+ assert.equal(await options.count(),4);
+ assert.equal(await result.isVisible(),false);
+ await options.nth(0).press('Enter');
+ assert.equal(await title.innerText(),'Not this time. The correct answer is B');
+ assert.equal(await title.evaluate(n=>n===document.activeElement),true);
+ assert.equal(await section.locator('#headings-explanations p').count(),4);
+ assert.equal(await options.nth(1).getAttribute('aria-disabled'),'true');
+ await options.nth(1).press('Space');
+ assert.equal(await title.innerText(),'Not this time. The correct answer is B');
+ await retry.press('Enter');
+ assert.equal(await result.isVisible(),false);
+ assert.equal(await options.nth(0).evaluate(n=>n===document.activeElement),true);
+ await options.nth(1).press('Enter');
+ assert.equal(await title.innerText(),'Correct: B');
+ assert.equal(await title.evaluate(n=>n===document.activeElement),true);
+ await noOverflow(page);
+ await retry.press('Enter');
+ assert.equal(await result.isVisible(),false);
+}
 async function reading(page){
+ await headingsDrill(page);
  await writerViews(page);
  await readingDrill(page);
  const wrapper=page.locator('#skim > div.kul:has(details.skim-namuna)');
@@ -1090,7 +1121,7 @@ async function quadraticForms(page){
  assert.equal(await rows.count(),3);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.quadratic-forms)');
- assert.equal(await earlier.count(),14,'other Math examples preserved');
+ assert.equal(await earlier.count(),15,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
  const khan=section.locator('a[href="https://www.youtube.com/watch?v=eRbgHCaWQQE"]');
@@ -1157,7 +1188,7 @@ async function rationalDomain(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.rational-domain)');
- assert.equal(await earlier.count(),14,'other Math examples preserved');
+ assert.equal(await earlier.count(),15,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
@@ -1188,7 +1219,7 @@ async function isolateQuantity(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.isolate-quantity)');
- assert.equal(await earlier.count(),14,'other Math examples preserved');
+ assert.equal(await earlier.count(),15,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/practice/student-question-bank/math"]');
@@ -1219,7 +1250,7 @@ async function rateUnits(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.rate-units)');
- assert.equal(await earlier.count(),14,'other Math examples preserved');
+ assert.equal(await earlier.count(),15,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/problem-solving"]');
@@ -1250,7 +1281,7 @@ async function triangleCorrespondence(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.triangle-correspondence)');
- assert.equal(await earlier.count(),14,'other Math examples preserved');
+ assert.equal(await earlier.count(),15,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/geometry-trigonometry"]');
@@ -1281,6 +1312,12 @@ async function probability(page){
  await rationalDomain(page);
  await isolateQuantity(page);
  await rateUnits(page);
+ {
+  const section=page.locator('section[aria-labelledby="linear-remaining-h"]'),details=section.locator('details.linear-remaining');
+  assert.deepEqual(await section.locator(':scope > ol > li').allTextContents(),['6t','84 + 6t','84 − 6t','6 − 84t']);
+  const summary=await nativeSummary(details,'Show the model, units and valid range');
+  await toggle(details,summary,'Enter',true);assert.match(await details.innerText(),/30 labels remain/);assert.match(await details.innerText(),/t = 14/);await noOverflow(page);await toggle(details,summary,'Space',false);
+ }
  await triangleCorrespondence(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);

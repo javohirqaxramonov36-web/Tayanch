@@ -121,6 +121,29 @@ const tuzoqlar = [
             </details>
             <p class="izoh-m">See <a href={ie02.havola} rel="noopener">the official IELTS explanation of question types</a>.</p>
           </div>
+          <section class="mashq" aria-labelledby="headings-drill-h" data-headings-drill>
+            <div class="m-bosh"><p id="headings-drill-h" class="ustki-kok">Matching headings · mini drill</p><span class="izoh">Original Tayanch practice · not scored</span></div>
+            <p lang="en">The Hillview archive moved fragile photographs into dark storage. Visitors can still access enlarged digital copies in the reading room; these copies reveal details that are difficult to see in the originals.</p>
+            <p class="ikkinchi-m" id="headings-question">Which heading captures the whole paragraph?</p>
+            <div class="heading-options" role="group" aria-labelledby="headings-drill-h headings-question">
+              <button type="button" data-heading-choice="a">A. Dark storage for fragile photos</button>
+              <button type="button" data-heading-choice="b">B. Preserving photographs while maintaining access</button>
+              <button type="button" data-heading-choice="c">C. Visitor numbers at Hillview</button>
+              <button type="button" data-heading-choice="d">D. Discarding original photographs</button>
+            </div>
+            <div class="javob" data-heading-result hidden>
+              <p class="j-sarlavha" data-heading-title tabindex="-1" aria-describedby="headings-explanations"></p>
+              <div id="headings-explanations">
+                <p><b>A:</b> A true detail, but it leaves out continued access to the photographs.</p>
+                <p><b>B:</b> Correct. Dark storage protects the originals, and digital copies enable people to keep using them.</p>
+                <p><b>C:</b> No visitor count or change in visitor numbers is stated.</p>
+                <p><b>D:</b> The originals are stored, not discarded.</p>
+              </div>
+              <p class="ikkinchi-m" lang="uz">Sarlavha butun paragrafning asosiy g‘oyasini ifodalashi kerak, bitta to‘g‘ri tafsilotni emas.</p>
+              <button type="button" class="t-tugma t-tugma--ikkinchi" data-heading-retry>Try again</button>
+            </div>
+            <p class="izoh-m">Strategy: find the purpose of the whole paragraph, not just familiar words. See <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading/" rel="noopener">official IELTS question types</a> and <a href="https://www.youtube.com/watch?v=7iVPxS90Utk" rel="noopener">British Council's Reading guidance</a>.</p>
+          </section>
           <aside class="kul" aria-labelledby="completion-contrast-h">
             <p class="ustki-yorliq">Original Tayanch reading example · not scored</p>
             <h3 id="completion-contrast-h">Choose an ending or copy words from the text?</h3>
@@ -321,6 +344,31 @@ const tuzoqlar = [
     tugmalar[0].focus();
   });
 
+  // Separate unscored matching-headings drill; no storage, score or network.
+  const headingDrill = document.querySelector<HTMLElement>('[data-headings-drill]')!;
+  const headingButtons = [...headingDrill.querySelectorAll<HTMLButtonElement>('[data-heading-choice]')];
+  const headingResult = headingDrill.querySelector<HTMLElement>('[data-heading-result]')!;
+  const headingTitle = headingDrill.querySelector<HTMLElement>('[data-heading-title]')!;
+  headingButtons.forEach(button => button.addEventListener('click', () => {
+    if (!headingResult.hidden) return;
+    const correct = button.dataset.headingChoice === 'b';
+    headingButtons.forEach(option => {
+      option.setAttribute('aria-disabled','true');
+      option.classList.toggle('togri',option.dataset.headingChoice === 'b');
+      option.classList.toggle('xato',option === button && !correct);
+      option.classList.toggle('sust',option.dataset.headingChoice !== 'b' && option !== button);
+    });
+    headingTitle.textContent = correct ? 'Correct: B' : 'Not this time. The correct answer is B';
+    headingResult.classList.toggle('j-togri', correct);
+    headingResult.hidden = false;
+    headingTitle.focus();
+  }));
+  headingDrill.querySelector<HTMLButtonElement>('[data-heading-retry]')!.addEventListener('click', () => {
+    headingResult.hidden = true;
+    headingButtons.forEach(option => { option.removeAttribute('aria-disabled'); option.classList.remove('togri','xato','sust'); });
+    headingButtons[0].focus();
+  });
+
   // Mundarija: joriy bo'limni belgilash
   const havolalar = [...document.querySelectorAll<HTMLAnchorElement>('.mundarija a, .mundarija-tel a')];
   const bolimlar = [...new Set(havolalar.map((a) => a.hash))].map((hash) => document.getElementById(hash.slice(1))!);
@@ -414,16 +462,18 @@ const tuzoqlar = [
   .m-bosh { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
   .dawo { font-size: var(--text-h3-size); line-height: 1.4; font-weight: var(--font-weight-extrabold); }
   .variantlar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
-  .variantlar button {
+  .heading-options { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--space-2); }
+  .heading-options button { text-align:left; overflow-wrap:anywhere; }
+  :is(.variantlar,.heading-options) button {
     min-height: 56px; padding: 0 var(--space-3); border-radius: var(--radius-md);
     font: inherit; font-weight: var(--font-weight-extrabold); font-size: var(--text-body-size); cursor: pointer;
     background: var(--color-ielts-bg); color: var(--color-ielts-text); border: 2px solid var(--color-ielts-text);
   }
-  @media (hover: hover) and (pointer: fine) { .variantlar button:hover { background: var(--color-ielts-tile); } }
-  .variantlar button[aria-disabled='true'] { cursor: default; }
-  .variantlar button.togri { background: var(--color-ielts-accent-text); border-color: var(--color-ielts-accent-text); color: var(--color-ielts-on-accent); }
-  .variantlar button.xato { background: var(--color-ielts-tile); border-style: dashed; text-decoration: line-through; }
-  .variantlar button.sust { color: var(--color-ielts-text-muted); border-color: var(--color-ielts-line); }
+  @media (hover: hover) and (pointer: fine) { :is(.variantlar,.heading-options) button:hover { background: var(--color-ielts-tile); } }
+  :is(.variantlar,.heading-options) button[aria-disabled='true'] { cursor: default; }
+  :is(.variantlar,.heading-options) button.togri { background: var(--color-ielts-accent-text); border-color: var(--color-ielts-accent-text); color: var(--color-ielts-on-accent); }
+  :is(.variantlar,.heading-options) button.xato { background: var(--color-ielts-tile); border-style: dashed; text-decoration: line-through; }
+  :is(.variantlar,.heading-options) button.sust { color: var(--color-ielts-text-muted); border-color: var(--color-ielts-line); }
   .javob { border-radius: var(--radius-md); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); background: var(--color-ielts-tile); border: 1.5px dashed var(--color-ielts-text); }
   .javob[hidden] { display: none; }
   .javob.j-togri { background: var(--color-ielts-tile); border: 1.5px solid var(--color-ielts-accent-text); }
