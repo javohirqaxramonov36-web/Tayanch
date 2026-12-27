@@ -25,7 +25,9 @@ const APPLICATION_PATH='/uz/top-admission/vosita/topshirish-yoli/';
 const EXAM_CENTRAL='/uz/top-admission/imtihonlar/';
 const EXAM_COURSE=EXAM_CENTRAL+'kfupm-math/';
 const EXAM_MOCK=EXAM_COURSE+'mock/';
-const EXAM_ROUTES=Object.freeze([EXAM_CENTRAL,EXAM_COURSE,EXAM_MOCK]);
+const EXTRA_EXAMS=Object.freeze([{"id":"debrecen-math-physics","title":"University of Debrecen Mathematics & Physics","grant":"stipendium-hungaricum","groups":3,"topics":7,"questions":[["de-numbers",[1,2,0,0,0,1,2,3,0]],["de-equations",[3,1,2,0,3,1,2,0,1,3]],["de-graphs",[3,2]],["de-geometry",[2,0,3,1,0,1,2]],["de-discrete",[2,0,3,1,2,2]],["de-motion",[1,2,0,3,0,1,2,3,0,1,0,1,3,0]],["de-energy",[1,2,3,0,1,2,3,0,1,2,1]]],"mock":[2,1,0,3,1,0,3,2,1,0,3,2],"sources":["https://edu.unideb.hu/p/civil-engineering-bsc","https://edu.unideb.hu/p/exam-topics-and-sample-tests","https://edu.unideb.hu/tartalom/downloads/Examtopics/Mathematics/Admission%20Requirements-Mathematics.pdf","https://edu.unideb.hu/tartalom/dok/physics-szakirodalom_1_1.pdf","https://edu.unideb.hu/tartalom/dok/mathematics_1_1.pdf","https://edu.unideb.hu/tartalom/dok/physics_1_1.pdf"]},{"id":"bme-math-physics","title":"BME Mathematics & Physics","grant":"stipendium-hungaricum","groups":2,"topics":5,"questions":[["bme-algebra",[0,2,1,0,3,1]],["bme-geometry",[3,0,2,1,2,0]],["bme-functions",[2,3]],["bme-matter",[3,0]],["bme-physics",[1,2,3]]],"mock":[1,2,0,3,1,2,0,3,1,2,0,3],"sources":["https://xplore.bme.hu/programme/civil-engineer-bsc/","https://alfa.bme.hu/?lang=en","https://alfa.bme.hu/course/view.php?id=3&lang=en","https://alfa.bme.hu/course/view.php?id=4&lang=en"]},{"id":"turkiye-quantitative","title":"Türkiye Scholarships Quantitative Practice","grant":"turkiye-burslari","groups":2,"topics":4,"questions":[["tr-logic",[1,3,0,2,2,3,1,0,2,3]],["tr-algebra",[0,2,1,3,0,2,1,3,0]],["tr-calculus",[0,2,1,3,0,2,1,3]],["tr-geometry",[0,2,1]]],"mock":[1,0,3,1,2,0,3,1,2,0,3,1],"sources":["https://www.turkiyeburslari.gov.tr/evaluationandselectionprocess","https://tbbsweb.azureedge.net/tbbsweb/Page/TurkiyeScholarhips/EvaluationAndProcess/Sample-Questions.pdf"]}]);
+const EXTRA_EXAM_ROUTES=Object.freeze(EXTRA_EXAMS.flatMap(e=>[EXAM_CENTRAL+e.id+'/',EXAM_CENTRAL+e.id+'/mock/']));
+const EXAM_ROUTES=Object.freeze([EXAM_CENTRAL,EXAM_COURSE,EXAM_MOCK,...EXTRA_EXAM_ROUTES]);
 const AU_SLUG='american-university-emerging-global-leader-scholarship';
 const AU_DETAIL=AU_CATALOG+AU_SLUG+'/';
 export const GUIDANCE_REGRESSION_ROUTES=Object.freeze([RAVON,SAT,IELTS,BLUEBOOK,TASK1,...TASK1_OTHER,PORTFOLIO,READING,PLANNER,MATH_DESMOS,AU_CATALOG,SPEAKING_GUIDE,COUNTRY_COMPARE,UNIVERSITY_MATCHER,STATISTICS,BEAM_LAB,GRAPH_LAB,UNIT_CIRCLE,LADDER_DEMO,APPLICATION_PATH,...EXAM_ROUTES]);
@@ -2023,20 +2025,38 @@ async function examPrepEntry(page,base){
  assert.equal(await page.locator('.ep-page[lang="en"]').count(),1);
  assert.equal((await page.locator('#exam-prep-h').innerText()).toUpperCase(),'EXAM PREP');
  const available=page.locator('section[aria-labelledby="available-exams-h"] article');
- assert.equal(await available.count(),1);
- assert.equal(await available.locator('h3').innerText(),'KFUPM Mathematics');
- assert.match(await available.innerText(),/5 topic groups · 15 units · 12-question mixed practice/);
+ assert.equal(await available.count(),4);
+ assert.deepEqual(await available.locator('h3').allTextContents(),['KFUPM Mathematics',...EXTRA_EXAMS.map(e=>e.title)]);
+ assert.match(await available.first().innerText(),/5 topic groups · 15 units · 12-question mixed practice/);
+ assert.match(await available.first().innerText(),/101 original interactive questions/);
  const open=available.locator('a[href="'+EXAM_COURSE+'"]');
  assert.equal(await open.count(),1);assert.equal(await open.isVisible(),true);
- const planned=page.locator('section[aria-labelledby="planned-exams-h"] article');
- assert.equal(await planned.count(),3);
- assert.deepEqual(await planned.locator('h3').allTextContents(),['University of Debrecen','Budapest University of Technology and Economics','Türkiye admissions']);
- assert.equal(await planned.locator('a,button').count(),0,'unavailable courses have no action');
+ for(let i=0;i<EXTRA_EXAMS.length;i++){
+  const e=EXTRA_EXAMS[i],card=available.nth(i+1);
+  const action=card.locator('a[href="'+EXAM_CENTRAL+e.id+'/"]');
+  assert.equal(await action.count(),1);assert.equal(await action.isVisible(),true);
+  assert((await card.innerText()).includes((e.questions.reduce((n,q)=>n+q[1].length,0)+e.mock.length)+' original interactive questions'));
+ }
+ const assessment=page.locator('section[aria-labelledby="other-assessments-h"] article');
+ assert.equal(await assessment.count(),8);
+ assert.equal(await assessment.locator('a.ep-link').count(),8);
+ assert.equal(await assessment.locator('a[href="/uz/sat/"]').count(),1);
+ assert.equal(await assessment.locator('a[href="/uz/ielts/"]').count(),1);
+ const interview=assessment.locator('details.ep-interview');
+ const summary=await nativeSummary(interview,'Practise an admissions interview · Original prompts');
+ await toggle(interview,summary,'Enter',true);
+ assert.equal(await interview.locator(':scope > details').count(),3);
+ const advice=interview.locator(':scope > details').first(),adviceSummary=await nativeSummary(advice,'What to check in your answer');
+ await toggle(advice,adviceSummary,'Space',true);
+ assert.match(await advice.innerText(),/real experience/);
+ await toggle(advice,adviceSummary,'Enter',false);await toggle(interview,summary,'Space',false);
+
  const checks=[
   ['/uz/top-admission/',EXAM_CENTRAL,1],
   ['/uz/top-admission/grantlar/kfupm-sat/',EXAM_COURSE,1],
   [UNIVERSITY_MATCHER,EXAM_COURSE,1],
   [AU_DETAIL,EXAM_COURSE,0],
+  ...EXTRA_EXAMS.flatMap(e=>[['/uz/top-admission/grantlar/'+e.grant+'/',EXAM_CENTRAL+e.id+'/',1],[AU_DETAIL,EXAM_CENTRAL+e.id+'/',0]]),
  ];
  for(const [path,href,count] of checks){
   const response=await page.request.get(base+path,{maxRedirects:0});
@@ -2102,6 +2122,56 @@ async function examPdfPractices(page){
   await toggle(block,summary,'Space',false);
   assert.equal(await quiz.isVisible(),false);
  }
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.examWrites),0);
+}
+async function extraQuizInteraction(form,keys){
+ const fields=form.locator('fieldset[data-exam-question]');
+ assert.equal(await fields.count(),keys.length);
+ assert.deepEqual(await fields.evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.correct))),keys);
+ assert.equal(await form.locator('input[type="radio"]').count(),keys.length*4);
+ assert.equal(await form.locator('input:checked').count(),0);
+ for(const feedback of await form.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
+ await fields.first().locator('input[type="radio"]').nth(keys[0]).press('Space');
+ const wrong=(keys[1]+1)%4;
+ await fields.nth(1).locator('input[type="radio"]').nth(wrong).press('Space');
+ await form.locator('[data-exam-check]').press('Enter');
+ await examQuizState(form,'1 correct · 1 incorrect · '+(keys.length-2)+' unanswered');
+ assert.deepEqual(await form.locator('[data-exam-outcome]').allTextContents(),['Correct','Incorrect — you chose '+String.fromCharCode(65+wrong)+'.',...Array(keys.length-2).fill('Unanswered')]);
+ for(const feedback of await form.locator('[data-exam-feedback]').all())assert.match(await feedback.innerText(),/Explanation:/);
+ await examRetry(form);
+}
+async function extraExamCourse(page,e){
+ const forms=page.locator('.ep-page article.ep-unit > form[data-exam-quiz]');
+ await forms.first().locator('[data-exam-check]').waitFor({state:'visible'});
+ await page.waitForFunction(()=>!document.querySelector('[data-exam-check]')?.disabled);
+ await examPrepGuard(page);
+ assert.equal(await page.locator('.ep-page[lang="en"]').count(),1);
+ assert.equal(await page.locator('#exam-course-h').innerText(),e.title);
+ assert.equal(await page.locator('section.ep-group').count(),e.groups);
+ assert.equal(await forms.count(),e.topics);
+ assert.equal(await page.locator('.ep-page article.ep-unit > div > details').count(),2*e.topics);
+ assert.equal(await page.locator('details[data-pdf-practice]').count(),0,'KFUPM-only practice absent');
+ const sources=page.locator('section[aria-labelledby="exam-sources-h"] .ep-source a');
+ assert.deepEqual(await sources.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),e.sources);
+ assert.equal(await page.locator('.ep-page a[href="'+EXAM_CENTRAL+e.id+'/mock/"]').count(),2);
+ for(const [unit,keys] of e.questions){
+  const section=page.locator('article[id="'+unit+'"]');
+  const form=section.locator(':scope > form[data-exam-quiz]');
+  assert.equal(await form.count(),1);
+  assert.equal(await form.locator('[data-exam-source]').count(),keys.length);
+  await extraQuizInteraction(form,keys);
+ }
+ assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.examWrites),0);
+}
+async function extraExamMock(page,e){
+ const form=page.locator('.ep-page form[data-exam-quiz]');
+ await form.locator('[data-exam-check]').waitFor({state:'visible'});
+ await page.waitForFunction(()=>!document.querySelector('[data-exam-check]')?.disabled);
+ await examPrepGuard(page);
+ assert.equal(await page.locator('#exam-mock-h').innerText(),e.title+' mixed mock');
+ assert.equal(await page.locator('.ep-page a[href="'+EXAM_CENTRAL+e.id+'/"]').count(),2);
+ assert.equal(await form.locator('[data-exam-check]').innerText(),'Finish mock');
+ await extraQuizInteraction(form,e.mock);
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.examWrites),0);
 }
 async function examPrepCourse(page){
@@ -2792,6 +2862,11 @@ async function visit(page,base,route){
  else if(route===EXAM_CENTRAL)await examPrepEntry(page,base);
  else if(route===EXAM_COURSE)await examPrepCourse(page);
  else if(route===EXAM_MOCK)await examPrepMock(page);
+ else if(EXTRA_EXAM_ROUTES.includes(route)){
+  const e=EXTRA_EXAMS.find(e=>route===EXAM_CENTRAL+e.id+'/'||route===EXAM_CENTRAL+e.id+'/mock/');
+  assert(e,'known extra exam route');
+  if(route.endsWith('/mock/'))await extraExamMock(page,e);else await extraExamCourse(page,e);
+ }
  else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);await speakingParaphrase(page);}
  else throw Error('Unexpected guidance route');
  await noOverflow(page);

@@ -1,7 +1,9 @@
 ---
 import BolimQobiq from '../../../../layouts/BolimQobiq.astro';
 import AdmHero from '../../../../components/topAdmission/AdmHero.astro';
-import { EXAM_PREP, PLANNED_EXAM_PREP, examPrepPath } from '../../../../data/topAdmission/imtihonlar';
+import { EXAM_PREP, examPrepPath } from '../../../../data/topAdmission/imtihonlar';
+import { OTHER_ASSESSMENT_ROUTES } from '../../../../data/topAdmission/admissionExamCourses';
+import { KFUPM_PDF_PRACTICES } from '../../../../data/topAdmission/kfupmPdfPractice';
 import { yol } from '../../../../lib/yol';
 import '../../../../styles/adm.css';
 import '../../../../styles/exam-prep.css';
@@ -15,22 +17,34 @@ import '../../../../styles/exam-prep.css';
       <h2 id="available-exams-h" class="adm-h2">Available now</h2>
       <div class="ep-grid">
         {EXAM_PREP.map(exam => <article class="adm-karta ep-card">
-          <span class="ep-badge">Official syllabus checked</span>
+          <span class="ep-badge">{exam.badge ?? 'Official syllabus checked'}</span>
           <h3>{exam.title}</h3>
           <p>{exam.description}</p>
           <p>{exam.groups.length} topic groups · {exam.groups.reduce((n, g) => n + g.units.length, 0)} units · {exam.mockQuestions.length}-question mixed practice</p>
+          <p class="ep-muted">{exam.topicQuestions.length + exam.mockQuestions.length + (exam.id === 'kfupm-math' ? KFUPM_PDF_PRACTICES.reduce((sum, p) => sum + p.questions.length, 0) : 0)} original interactive questions</p>
           <a class="t-tugma adm-tugma--urgu" href={yol(examPrepPath(exam.id))}>Open {exam.title} course</a>
         </article>)}
       </div>
     </section>
-    <section aria-labelledby="planned-exams-h">
-      <h2 id="planned-exams-h" class="adm-h2">Planned courses</h2>
-      <p>These courses are not available yet. Examination requirements will be verified before publication.</p>
+    <section aria-labelledby="other-assessments-h">
+      <h2 id="other-assessments-h" class="adm-h2">Other assessment routes</h2>
+      <p>Use existing SAT and IELTS practice where standardized scores are requested. A university-specific academic course is available only when the source supports it; conditional or unconfirmed requirements are labelled.</p>
       <div class="ep-grid">
-        {PLANNED_EXAM_PREP.map(exam => <article class="adm-karta ep-card">
-          <span class="ep-badge">Planned · no course available yet</span>
-          <h3>{exam.title}</h3>
-          <p class="ep-muted">{exam.description}</p>
+        {OTHER_ASSESSMENT_ROUTES.map(route => <article class="adm-karta ep-card">
+          <span class="ep-badge">{route.status}</span>
+          <h3>{route.title}</h3>
+          <p>{route.summary}</p>
+          {route.support && <a class="t-tugma t-tugma--ikkinchi" href={yol(route.support)}>{route.supportLabel}</a>}
+          <a class="ep-link" href={route.source} rel="noopener">Official source</a>
+          {route.interview && <details class="ep-interview"><summary>Practise an admissions interview · Original prompts</summary>
+            <p>These are original rehearsal prompts, not official UMY interview questions. Speak a truthful 60–90 second response, then open the guidance.</p>
+            <p><strong>Why this programme?</strong> Explain an interest, one concrete experience and a future goal.</p>
+            <details><summary>What to check in your answer</summary><p>Use a programme-specific detail you have verified. Connect it to a real experience and a specific learning goal.</p></details>
+            <p><strong>Describe a challenge in your learning.</strong> Explain your own actions and what changed.</p>
+            <details><summary>What to check in your challenge answer</summary><p>Use situation, action and result. Avoid inventing achievements, grades or outcomes.</p></details>
+            <p><strong>Explain a project or concept in English.</strong> Choose something you personally understand.</p>
+            <details><summary>What to check in your explanation</summary><p>State the idea, give a simple example and explain its limits. If asked for a calculation, show units and reasoning.</p></details>
+          </details>}
         </article>)}
       </div>
     </section>

@@ -18,7 +18,7 @@ const pdfQuestionCount = KFUPM_PDF_PRACTICES.reduce((total, practice) => total +
 ---
 <BolimQobiq title={`${exam.title} · Exam Prep`} description={exam.description} til="en" turi="qollanma" bolim="top-admission" holat="chop-etilgan" yol={['Exam Prep']} ota={yol('/uz/top-admission/imtihonlar/')}>
   <div class="ichki ep-page" lang="en">
-    <AdmHero id="exam-course-h" yorliq="Exam Prep · Official syllabus checked" sarlavha={exam.title} katta={false}>
+    <AdmHero id="exam-course-h" yorliq={`Exam Prep · ${exam.badge ?? 'Official syllabus checked'}`} sarlavha={exam.title} katta={false}>
       <p>{exam.description}</p>
       {exam.id === 'kfupm-math' && <p class="ep-muted"><strong>{KFUPM_PDF_PRACTICES.length} interactive PDF-based sets · {pdfQuestionCount} original exercises</strong> · Practise on this page.</p>}
       <a slot="tugmalar" class="t-tugma adm-tugma--urgu" href={yol(course + 'mock/')}>Try the mixed mock</a>
@@ -28,10 +28,12 @@ const pdfQuestionCount = KFUPM_PDF_PRACTICES.reduce((total, practice) => total +
       {exam.sources.map(source => <div class="ep-source"><a class="ep-link" href={source.url} rel="noopener">{source.title}</a><span class="ep-muted">Checked {source.checked}</span></div>)}
       <p>{exam.officialNote}</p>
       <p>All examples and practice questions below are independently authored by Tayanch. They are not official examination questions or a prediction of admission results.</p>
+      {exam.id === 'kfupm-math' && <>
       <h3>Supplementary official KFUPM resources</h3>
       <p>Practise directly in Tayanch: all {KFUPM_PDF_PRACTICES.length} MATH 001 topicwise PDFs were analysed for their problem families. The {pdfQuestionCount} new original interactive questions below cover those families; each gives an explanation and PDF page reference. The PDFs are preparatory-year course material, not SAT Track admissions past papers. Extra PYP topics are labelled separately; prioritise the published entrance syllabus.</p>
       <a class="ep-link" href="https://pyp.kfupm.edu.sa/pmp/resorces/old-exams/math" rel="noopener">KFUPM MATH 001 topicwise old course exams</a>
       <a class="ep-link" href="https://pyp.kfupm.edu.sa/docs/mathlibraries/files/c_Mistakes.pdf" rel="noopener">KFUPM Math Common Mistakes (PDF)</a>
+      </>}
       <a class="ep-link" href={yol('/uz/top-admission/grantlar/' + exam.grantSlug + '/')}>View the scholarship and application guide</a>
     </section>
     <nav class="adm-karta ep-card" aria-label="Course topics">

@@ -14,7 +14,7 @@ interface Props { exam: ExamPrep; }
 const { exam } = Astro.props;
 const course = examPrepPath(exam.id);
 ---
-<BolimQobiq title={`${exam.title} mixed mock · Exam Prep`} description="Original untimed mixed-topic mathematics practice with answer explanations." til="en" turi="mashq" bolim="top-admission" holat="chop-etilgan" yol={['Exam Prep', exam.title]} ota={yol(course)}>
+<BolimQobiq title={`${exam.title} mixed mock · Exam Prep`} description="Original untimed mixed-topic admission practice with answer explanations." til="en" turi="mashq" bolim="top-admission" holat="chop-etilgan" yol={['Exam Prep', exam.title]} ota={yol(course)}>
   <div class="ichki ep-page" lang="en">
     <AdmHero id="exam-mock-h" yorliq="Exam Prep · Original practice" sarlavha={`${exam.title} mixed mock`} katta={false}>
       <p>{exam.mockQuestions.length} original mixed-topic questions. This untimed practice has no official score or pass mark. Finish when you are ready to see correct, incorrect and unanswered questions with explanations.</p>
@@ -24,6 +24,6 @@ const course = examPrepPath(exam.id);
       <h2 id="mixed-practice-h" class="adm-h2">Mixed practice</h2>
       <ExamQuiz id={`mock-${exam.id}`} title="Choose your answers" questions={exam.mockQuestions} actionLabel="Finish mock" />
     </section>
-    <a class="ep-link" href={yol(course)}>Review lessons and official syllabus</a>
+    <a class="ep-link" href={yol(course)}>Review lessons and official sources</a>
   </div>
 </BolimQobiq>
