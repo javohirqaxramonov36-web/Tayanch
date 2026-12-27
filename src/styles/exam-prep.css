@@ -14,3 +14,7 @@
 .ep-page .ep-muted { color:var(--color-text-secondary); }
 .ep-page .ep-page-title { margin:0; }
 @media (width < 768px) { .ep-page .ep-card { padding:var(--space-4); } }
+
+.ep-page .ep-interview, .ep-page .ep-interview details { padding:var(--space-3); border:1px solid var(--color-border); border-radius:var(--radius-md); }
+.ep-page .ep-interview summary { min-height:var(--size-touch-min); cursor:pointer; padding-block:var(--space-2); font-weight:var(--font-weight-bold); color:var(--color-link); overflow-wrap:anywhere; }
+.ep-page .ep-interview p { margin-block-start:var(--space-2); }
