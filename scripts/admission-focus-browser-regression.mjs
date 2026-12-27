@@ -64,6 +64,17 @@ async function verifyDashboard(page,report){
   await page.setViewportSize({width:report.width,height:900});
  }
  const index=page.locator('[data-app-index]'),indexSummary=index.locator('summary'),indexSearch=page.getByLabel('Find application'),indexButtons=index.locator('[data-detail-origin="workspace-index"]');
+ assert.deepEqual(await page.locator('[data-toolbar]').evaluate(n=>Array.from(n.children).map(c=>c.tagName)),['NAV','DETAILS','DIV']);
+ assert.equal(await page.locator('[data-index-count]').innerText(),'2');
+ assert.equal(await page.locator('[data-main]').evaluate(n=>n.firstElementChild.classList.contains('at-dashboard-focus')),true);
+ if(report.width===390){
+  for(const width of [320,390,800,1363]){
+   await page.setViewportSize({width,height:900});
+   const layout=await page.locator('[data-admission-tracker]').evaluate(n=>{const root=n.getBoundingClientRect(), toolbar=n.querySelector('[data-toolbar]').getBoundingClientRect(), index=n.querySelector('[data-app-index]').getBoundingClientRect();return {within:toolbar.right<=root.right+2&&index.right<=root.right+2&&index.left>=root.left-2,overflow:n.scrollWidth>n.clientWidth+2,targets:Array.from(n.querySelectorAll('[data-view], .at-workspace-utilities button,[data-app-index] summary')).every(e=>e.getBoundingClientRect().height>=44)};});
+   assert(layout.within&&!layout.overflow&&layout.targets,'tracker responsive hierarchy at '+width+'px');
+  }
+  await page.setViewportSize({width:report.width,height:900});
+ }
  assert.equal(await page.locator('[data-view]').count(),5);assert.equal(await page.locator('[data-action="profile"]').count(),1);assert.equal(await page.locator('[data-action="csv"]').count(),1);assert.equal(await page.locator('[data-action="print"]').count(),1);
  await page.setViewportSize({width:1800,height:900});
  await page.waitForFunction(()=>document.querySelector('[data-app-index]')?.open===true);

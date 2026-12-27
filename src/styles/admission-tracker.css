@@ -127,3 +127,10 @@
   .at-workspace .at-tabs button,.at-workspace .at-actions button { text-align:left; }
 }
 @media print { .at-workspace { display:block; } .at-workspace .at-toolbar { display:none!important; } }
+
+/* Put everyday application work before less frequent export utilities. */
+.at-workspace .at-app-index summary { position:relative; padding-inline-end:2rem; overflow-wrap:anywhere; }
+.at-index-count { position:absolute; inset-inline-end:0; top:var(--space-2); font-size:.85rem; font-variant-numeric:tabular-nums; color:var(--color-text-secondary); }
+.at-workspace-utilities { padding-block-start:var(--space-2); border-block-start:1px solid var(--color-border); }
+.at-workspace-utilities button { background:transparent; font-size:.88rem; min-height:44px; }
+.at-workspace .at-tabs button { min-height:44px; }

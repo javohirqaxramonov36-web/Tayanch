@@ -51,13 +51,13 @@ const catalog = [...STARTER_PROGRAMS, ...approved].map(p=>({...p,links:officialA
         <button type="button" data-view="calendar" aria-pressed="false">Calendar</button>
         <button type="button" data-view="compare" aria-pressed="false">Compare</button>
       </nav>
-      <div class="at-actions"><button type="button" data-action="profile">Profile & goals</button><button type="button" data-action="csv">Export CSV</button><button type="button" data-action="print">Print / PDF</button></div>
       <details class="at-app-index" data-app-index>
-        <summary>My applications</summary>
+        <summary>My applications <span class="at-index-count" data-index-count aria-hidden="true">0</span></summary>
         <label class="at-field">Find application<input type="search" maxlength="180" placeholder="Name, country or stage" data-index-search /></label>
         <p class="at-muted" role="status" data-index-results></p>
         <div class="at-index-list" data-index-list></div>
       </details>
+      <div class="at-actions at-workspace-utilities" role="group" aria-label="Workspace utilities"><button type="button" data-action="profile">Profile & goals</button><button type="button" data-action="csv">Export CSV</button><button type="button" data-action="print">Print / PDF</button></div>
     </aside>
     <div class="at-workspace-main">
     <div class="at-row at-sync"><p class="at-muted" data-sync-status>Saved in this browser.</p><button type="button" data-sync hidden>Save to account</button></div>

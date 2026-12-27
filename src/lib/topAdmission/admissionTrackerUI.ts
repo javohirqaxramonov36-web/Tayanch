@@ -120,6 +120,7 @@ export function initTracker() {
   function renderIndex() {
     const focused=indexList.contains(document.activeElement)?(document.activeElement as HTMLElement).dataset.detailApp:undefined;
     const apps=ordered(appList()), q=indexSearch.value.trim().toLocaleLowerCase();
+    $<HTMLElement>('[data-index-count]').textContent=String(apps.length);
     const matches=apps.filter(a=>!q||[a.name,a.country,a.stage].some(v=>v.toLocaleLowerCase().includes(q)));
     $<HTMLElement>('[data-index-results]').textContent=`${matches.length} of ${apps.length} applications`;
     indexList.replaceChildren(...matches.map(a=>append(el('div','at-index-item'),detailButton(a,a.name,'workspace-index'),el('span','at-muted',[a.country,a.stage].filter(Boolean).join(' · ')))));
@@ -152,22 +153,22 @@ export function initTracker() {
       alertsPanel=alerts;
     }
     const grid = append(el('div','at-metrics'),metric('Applications',String(apps.length),`${apps.filter(active).length} in preparation`),metric('Submitted or later',String(apps.filter(a=>!active(a)).length),'Submitted, interview or decision'),metric('Overall checklist',total ? Math.round(done*100/total)+'%' : '0%',`${done} of ${total} tasks`),metric('Due within 14 days',String(upcoming.length),`${overdue.length} overdue`));
-    main.append(grid);
+    if(alertsPanel)main.append(alertsPanel);
     const goal=profile().weeklyGoal, weeklyBar=el('progress'); weeklyBar.max=goal; weeklyBar.value=Math.min(weekly,goal); weeklyBar.setAttribute('aria-label','Weekly task goal');
     const weeklyCard=append(el('section','at-card at-weekly'),el('h2','','Weekly goal'),el('strong','at-number',`${weekly} / ${goal}`),weeklyBar,el('p','at-muted','Tasks completed in the last 7 days'));
     const next=ordered(apps.filter(a=>active(a)&&deadline(a)&&kunFarqi(today,deadline(a))>=0))[0];
     const nextCard=append(el('section','at-card'),el('h2','','Next deadline'));
     if(next) nextCard.append(detailButton(next,next.name,'next-deadline','at-card-title'),el('strong','at-due',deadlineText(deadline(next),today)),el('p','at-date',dateLabel(deadline(next))+(next.manualDate?' · Personal':' · Catalog — verify official date')));
     else nextCard.append(el('p','at-muted','No upcoming recorded deadline. Review past or missing dates separately.'));
-    main.append(append(el('div','at-dashboard-focus'),weeklyCard,nextCard));
-    if(alertsPanel)main.append(alertsPanel);
+    const dashboardFocus=append(el('div','at-dashboard-focus'),weeklyCard,nextCard);
+    if(apps.length)main.append(dashboardFocus,grid);
     const heading = append(el('div','at-row at-section-head'),el('h2','','All applications'),el('span','at-muted',`${apps.length} tracked`)); main.append(heading);
     if(!apps.length) {
       dashboardQuery='';
       const empty = append(el('section','at-empty'),el('h3','','Start with a scholarship'),el('p','at-muted','Add an opportunity from the catalog or create a custom application.'),button('Browse opportunities',()=>addDialog(),'at-primary')); main.append(empty);
       const suggestions = el('div','at-suggestions');
       Array.from(catalog.values()).slice(0,6).forEach(p=>suggestions.append(button(`${p.name} — ${p.country}`,()=>addDialog(p.id))));
-      main.append(suggestions);
+      main.append(suggestions,grid,dashboardFocus);
     } else {
       const search=input('search',dashboardQuery); search.placeholder='Name, country or stage'; search.dataset.dashboardSearch='';
       const results=el('p','at-muted'); results.setAttribute('role','status');
