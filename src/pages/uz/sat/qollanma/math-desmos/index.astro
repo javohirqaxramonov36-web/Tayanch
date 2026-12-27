@@ -228,6 +228,23 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
       <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/algebra">Official SAT Algebra topics (College Board)</a> and <a href="https://www.youtube.com/watch?v=Q0tTfe2lKIc">Khan Academy system-of-equations modeling video</a>.</p>
     </section>
 
+    <section class="keyingi" aria-labelledby="isolate-quantity-h">
+      <h2 id="isolate-quantity-h" class="h3">Isolating a quantity: collect the target variable first</h2>
+      <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
+      <p>Consider the equation u = 3v + w(v − 2), where u, v and w are real numbers.</p>
+      <p><strong>Think:</strong> Express v in terms of u and w. What happens if w = −3?</p>
+      <details class="data-claims isolate-quantity">
+        <summary>Show how to isolate v and check the exceptional case</summary>
+        <ol>
+          <li><strong>Expand:</strong> u = 3v + wv − 2w. Add 2w to both sides: u + 2w = 3v + wv.</li>
+          <li><strong>Factor:</strong> u + 2w = v(3 + w). Now v appears only once. If w is not −3, divide both sides by 3 + w to obtain v = (u + 2w) / (3 + w).</li>
+          <li><strong>Check:</strong> with u = 21 and w = 2, the new formula gives v = 25 / 5 = 5. Substitution in the original gives 3 × 5 + 2(5 − 2) = 21.</li>
+        </ol>
+        <p>When w = −3, the original equation becomes u = 6, independent of v. If u = 6, every real v works; otherwise no real v works. There is no unique isolated value in that exceptional case. Collect all terms containing the target before dividing, and check the divisor.</p>
+      </details>
+      <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/practice/student-question-bank/math">Official SAT Math skills (College Board)</a> and <a href="https://www.khanacademy.org/test-prep/v2-sat-math/x0fcc98a58ba3bea7%3Aadvanced-math-harder/x0fcc98a58ba3bea7%3Aisolating-quantities-harder/a/v2-sat-lesson-isolating-quantities">Khan Academy isolating quantities guide</a>.</p>
+    </section>
+
     <section class="keyingi" aria-labelledby="quadratic-forms-h">
       <h2 id="quadratic-forms-h" class="h3">Quadratic functions: choose the form that reveals the feature</h2>
       <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
