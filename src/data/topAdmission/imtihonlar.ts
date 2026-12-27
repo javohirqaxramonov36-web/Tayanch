@@ -1,6 +1,7 @@
 import { KFUPM_UNITS, KFUPM_TOPIC_QUESTIONS } from './kfupmMath.ts';
 import { KFUPM_MOCK_QUESTIONS } from './kfupmMock.ts';
 import { ADDITIONAL_EXAM_COURSES } from './admissionExamCourses.ts';
+import { CSCA_EXAM_COURSE } from './cscaMathPhysics.ts';
 
 export interface ExamQuestion {
   id: string;
@@ -69,7 +70,7 @@ export const EXAM_PREP: readonly ExamPrep[] = [{
   groups,
   topicQuestions: KFUPM_TOPIC_QUESTIONS,
   mockQuestions: KFUPM_MOCK_QUESTIONS,
-}, ...ADDITIONAL_EXAM_COURSES];
+}, ...ADDITIONAL_EXAM_COURSES, CSCA_EXAM_COURSE];
 
 export const examPrepPath = (id: string) => '/uz/top-admission/imtihonlar/' + id + '/';
 export const examForUniversity = (slug: string) => EXAM_PREP.find(exam => exam.universitySlug === slug);
