@@ -126,6 +126,28 @@ const strategiyalar = [
             </details>
             <p class="izoh-m">Read more: <a href="https://ielts.org/organisations/ielts-for-organisations/test-types/ielts-academic-test">Official Academic Listening question types (IELTS)</a>.</p>
           </details>
+          <aside class="kul" aria-labelledby="map-orientation-h">
+            <p class="ustki-yorliq">Original Tayanch map example · text-only · not scored</p>
+            <h3 id="map-orientation-h">Find the starting point before following directions</h3>
+            <p class="ikkinchi-m">This fictional courtyard is a reading aid for map language, not a recording or official IELTS question. The entrance is at the south end of a straight path running between the west and east columns.</p>
+            <table class="map-orientation-table">
+              <caption>Courtyard plan (north is at the top)</caption>
+              <thead><tr><th scope="col">Position</th><th scope="col">West</th><th scope="col">East</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Far end (north)</th><td>B</td><td>C</td></tr>
+                <tr><th scope="row">Near entrance (south)</th><td>Information desk</td><td>A</td></tr>
+              </tbody>
+            </table>
+            <p>Read the directions: "Start at the entrance, facing north. Walk straight along the path, past the information desk, to the far end. The workshop is on your left. The café is directly opposite the workshop."</p>
+            <p><strong>Think:</strong> Which letters mark the workshop and café?</p>
+            <details class="map-orientation">
+              <summary>Reveal both locations</summary>
+              <p><strong>Workshop: B.</strong> Facing north, west is on your left. The phrase "past the information desk" and the far-end instruction place you in the north row, not the near entrance row.</p>
+              <p><strong>Café: C.</strong> Opposite the workshop means across the path at the same far-end position. A is on the east side too, but it is opposite the information desk, not the workshop.</p>
+              <p class="ikkinchi-m">Before listening, locate the starting point and any landmarks or compass directions. As you follow the speaker, use the current direction of travel and nearby landmarks instead of relying on a single word such as "right".</p>
+            </details>
+            <p class="izoh-m">See <a href="https://ielts.org/news-and-insights/10-tips-for-answering-map-or-plan-questions-in-ielts-listening" rel="noopener">official IELTS map and plan strategies</a>.</p>
+          </aside>
         </section>
 
         <section id="cheklov" aria-labelledby="cheklov-h">
@@ -302,6 +324,10 @@ const strategiyalar = [
   .izoh-m, .ikkinchi-m { line-height: 1.6; color: var(--color-ielts-text-muted); }
   .izoh-m a, .q-chap a { color: var(--color-link); }
   .lecture-signpost > ul { padding-inline-start: var(--space-6); margin-block: var(--space-3); overflow-wrap: anywhere; }
+  .map-orientation-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  .map-orientation-table caption { text-align: start; font-weight: var(--font-weight-bold); margin-block-end: var(--space-2); }
+  .map-orientation-table th, .map-orientation-table td { border: 1px solid var(--color-ielts-text); padding: var(--space-2); text-align: start; overflow-wrap: anywhere; }
+  .map-orientation > summary,
   .lecture-signpost > summary,
   .completion-example summary { min-height: 44px; padding-block: var(--space-3); cursor: pointer; font-weight: var(--font-weight-bold); color: var(--color-link); }
   h2 { font-size: var(--text-h1-size); font-weight: var(--font-weight-extrabold); line-height: 1.2; }
