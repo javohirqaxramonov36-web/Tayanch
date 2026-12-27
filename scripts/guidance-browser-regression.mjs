@@ -936,7 +936,7 @@ async function quadraticForms(page){
  assert.equal(await rows.count(),3);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.quadratic-forms)');
- assert.equal(await earlier.count(),11,'other Math examples preserved');
+ assert.equal(await earlier.count(),12,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
  const khan=section.locator('a[href="https://www.youtube.com/watch?v=eRbgHCaWQQE"]');
@@ -1003,7 +1003,7 @@ async function rationalDomain(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.rational-domain)');
- assert.equal(await earlier.count(),11,'other Math examples preserved');
+ assert.equal(await earlier.count(),12,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
@@ -1022,6 +1022,37 @@ async function rationalDomain(page){
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
+async function isolateQuantity(page){
+ const section=page.locator('section[aria-labelledby="isolate-quantity-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Isolating a quantity: collect the target variable first');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.equal(await section.locator(':scope > p').nth(1).innerText(),'Consider the equation u = 3v + w(v − 2), where u, v and w are real numbers.');
+ assert.equal(await section.locator(':scope > p').nth(2).innerText(),'Think: Express v in terms of u and w. What happens if w = −3?');
+ const details=section.locator(':scope > details.isolate-quantity'),summary=await nativeSummary(details,'Show how to isolate v and check the exceptional case');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'isolating quantity summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),3);
+ const earlier=page.locator('section.keyingi > details.data-claims:not(.isolate-quantity)');
+ assert.equal(await earlier.count(),12,'other Math examples preserved');
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const cb=section.locator('a[href="https://satsuite.collegeboard.org/practice/student-question-bank/math"]');
+ const ka=section.locator('a[href="https://www.khanacademy.org/test-prep/v2-sat-math/x0fcc98a58ba3bea7%3Aadvanced-math-harder/x0fcc98a58ba3bea7%3Aisolating-quantities-harder/a/v2-sat-lesson-isolating-quantities"]');
+ assert.equal(await cb.count(),1);assert.equal(await cb.isVisible(),true);assert.equal(await cb.innerText(),'Official SAT Math skills (College Board)');
+ assert.equal(await ka.count(),1);assert.equal(await ka.isVisible(),true);assert.equal(await ka.innerText(),'Khan Academy isolating quantities guide');
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ assert.equal(await rows.nth(0).innerText(),'Expand: u = 3v + wv − 2w. Add 2w to both sides: u + 2w = 3v + wv.');
+ assert.equal(await rows.nth(1).innerText(),'Factor: u + 2w = v(3 + w). Now v appears only once. If w is not −3, divide both sides by 3 + w to obtain v = (u + 2w) / (3 + w).');
+ assert.equal(await rows.nth(2).innerText(),'Check: with u = 21 and w = 2, the new formula gives v = 25 / 5 = 5. Substitution in the original gives 3 × 5 + 2(5 − 2) = 21.');
+ assert.equal(await details.locator(':scope > p').innerText(),'When w = −3, the original equation becomes u = 6, independent of v. If u = 6, every real v works; otherwise no real v works. There is no unique isolated value in that exceptional case. Collect all terms containing the target before dividing, and check the divisor.');
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+}
 async function probability(page){
  await marginError(page);
  await growthModels(page);
@@ -1032,6 +1063,7 @@ async function probability(page){
  await quadraticForms(page);
  await modelPrediction(page);
  await rationalDomain(page);
+ await isolateQuantity(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
@@ -1650,6 +1682,27 @@ async function ladderDemoPosition(page){
  }
  await reset.press('Enter');await focus(reset);await check(0);
  await roundTrip(0);
+ const tryTab=page.locator('#tab-sinab');
+ await animation.press('End');await focus(tryTab);
+ assert.equal(await tryTab.getAttribute('aria-selected'),'true');
+ const group=page.locator('#zp-kartalar'),cards=group.locator('button[data-bolak]');
+ assert.equal(await group.isVisible(),true);assert.equal(await cards.count(),4);
+ const selected=await cards.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-pressed')));
+ assert.deepEqual(selected,['true','false','false','false']);
+ const roving=async index=>{
+  await focus(cards.nth(index));
+  assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.tabIndex)),[0,1,2,3].map(i=>i===index?0:-1));
+  assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-pressed'))),selected,'focus must not change selection');
+ };
+ await cards.nth(2).focus();await roving(2);
+ await cards.nth(0).focus();await roving(0);
+ await cards.nth(0).press('ArrowRight');await roving(1);
+ await cards.nth(1).press('ArrowLeft');await roving(0);
+ await cards.nth(0).press('Tab');
+ assert.equal(await group.evaluate(el=>el.contains(document.activeElement)),false,'one Tab stop for a button group');
+ assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-pressed'))),selected);
+ await tryTab.press('Home');await focus(animation);
+ assert.equal(await animation.getAttribute('aria-selected'),'true');await check(0);
  assert.equal(await page.evaluate(()=>globalThis.__guidanceQA.ladderWrites),0);
  await noOverflow(page);
 }
@@ -1894,6 +1947,40 @@ async function speakingPart3(page){
  await noOverflow(page);
  await toggle(details,summary,'Space',false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const plan=page.locator('#part2 > div.juft > div.kul');
+ assert.equal(await plan.count(),4);
+ assert.equal(await plan.nth(0).locator('h3').innerText(),'Key words, not sentences');
+ assert.equal(await plan.nth(0).locator('p').innerText(),'In the 1 minute, try writing a few key words for the points you want to cover, rather than spending the time writing full sentences.');
+ assert.equal(await plan.nth(1).locator('h3').innerText(),'Flexible time per point');
+ assert.equal(await plan.nth(1).locator('p').innerText(),'Use the points on the card to plan a talk of up to 2 minutes. Spend more or less time on each point according to what you have to say.');
+ assert.match(await page.locator('#tuzoq > ol.tuzoqlar > li').nth(2).locator('p').innerText(),/Don't stop at "Yes, I do" if a relevant reason or example would develop the answer\. There is no fixed sentence count\./);
+ const comparison=page.locator('#qismlar > aside[aria-labelledby="part3-comparison-h"]');
+ assert.equal(await comparison.count(),1);
+ const comparisonLabel=comparison.locator(':scope > p.ustki-yorliq');
+ assert.equal(await comparisonLabel.count(),1);assert.equal(await comparisonLabel.isVisible(),true);
+ assert.equal(await comparisonLabel.textContent(),'Original Tayanch Part 3 comparison · not scored');
+ assert.equal(await comparisonLabel.innerText(),'ORIGINAL TAYANCH PART 3 COMPARISON · NOT SCORED');
+ assert.equal(await comparison.locator(':scope > h3').innerText(),'Compare two alternatives on the same point');
+ assert.equal(await comparison.locator(':scope > p[lang="en"]').innerText(),'How might travelling by bus differ from cycling for short journeys?');
+ assert.equal(await comparison.locator(':scope > p.ikkinchi-m').innerText(),'Instead of listing unrelated facts about each option, try comparing one shared aspect, such as convenience. Think about the circumstances that might change your answer.');
+ const contrast=comparison.locator(':scope > details.part3-comparison'),trigger=await nativeSummary(contrast,'Reveal one possible comparison');
+ assert(await trigger.evaluate(el=>el.getBoundingClientRect().height>=44),'Part 3 comparison summary touch target');
+ const responses=contrast.locator(':scope > p');
+ assert.equal(await responses.count(),2);
+ for(const p of await responses.all())assert.equal(await p.isVisible(),false);
+ const comparisonSource=comparison.locator('a[href="https://takeielts.britishcouncil.org/prepare/speaking/tips-fluency-coherence?language=en"]');
+ assert.equal(await comparisonSource.count(),1);assert.equal(await comparisonSource.isVisible(),true);
+ assert.equal(await comparisonSource.innerText(),'British Council guidance on developing comparisons in Speaking');
+ const earlier=[details,page.locator('details.part1-contrast'),page.locator('details.part2-notes'),page.locator('details.speaking-paraphrase'),page.locator('details.mundarija-tel')];
+ for(const prior of earlier){assert.equal(await prior.count(),1);assert.equal(await prior.evaluate(el=>el.open),false);}
+ await toggle(contrast,trigger,'Enter',true);
+ for(const p of await responses.all())assert.equal(await p.isVisible(),true);
+ assert.equal(await responses.nth(0).innerText(),'For a short trip, cycling might be more convenient if there is a safe route and the bus service is infrequent. However, taking a bus could be more practical for someone carrying heavy bags, provided the stops are nearby.');
+ assert.equal(await responses.nth(1).innerText(),'Both sides address convenience in different circumstances. The conditions make the comparison more precise than claiming that one option is always better. Choose the aspects that fit the actual question. This fictional text is a planning aid, not an official IELTS question or an answer to memorise.');
+ await noOverflow(page);
+ await toggle(contrast,trigger,'Space',false);
+ for(const p of await responses.all())assert.equal(await p.isVisible(),false);
+ for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
  assert.equal(await page.evaluate(()=>localStorage.getItem('tayanch:ielts-speaking')),null);
 }
 async function listeningDrill(page){
