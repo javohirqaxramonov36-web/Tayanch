@@ -1,5 +1,6 @@
 import { KFUPM_UNITS, KFUPM_TOPIC_QUESTIONS } from './kfupmMath.ts';
 import { KFUPM_MOCK_QUESTIONS } from './kfupmMock.ts';
+import { ADDITIONAL_EXAM_COURSES } from './admissionExamCourses.ts';
 
 export interface ExamQuestion {
   id: string;
@@ -8,7 +9,7 @@ export interface ExamQuestion {
   options: readonly string[];
   correct: number;
   explanation: string;
-  source?: { family: string; pages: string; scope: 'syllabus-overlap' | 'supplementary-extension' };
+  source?: { family: string; pages: string; scope: 'syllabus-overlap' | 'supplementary-extension'; reference?: string; scopeText?: string };
 }
 export interface ExamUnit {
   id: string;
@@ -25,9 +26,10 @@ export interface ExamGroup {
 }
 export interface ExamPrep {
   id: string;
-  universitySlug: string;
+  universitySlug?: string;
   grantSlug: string;
   title: string;
+  badge?: string;
   description: string;
   officialNote: string;
   sources: readonly { title: string; url: string; checked: string }[];
@@ -67,14 +69,10 @@ export const EXAM_PREP: readonly ExamPrep[] = [{
   groups,
   topicQuestions: KFUPM_TOPIC_QUESTIONS,
   mockQuestions: KFUPM_MOCK_QUESTIONS,
-}];
-
-export const PLANNED_EXAM_PREP = [
-  { title: 'University of Debrecen', description: 'Entrance examination preparation' },
-  { title: 'Budapest University of Technology and Economics', description: 'Entrance examination preparation' },
-  { title: 'Türkiye admissions', description: 'Programme-specific examination preparation' },
-] as const;
+}, ...ADDITIONAL_EXAM_COURSES];
 
 export const examPrepPath = (id: string) => '/uz/top-admission/imtihonlar/' + id + '/';
 export const examForUniversity = (slug: string) => EXAM_PREP.find(exam => exam.universitySlug === slug);
 export const examForGrant = (slug: string) => EXAM_PREP.find(exam => exam.grantSlug === slug);
+
+export const examsForGrant = (slug: string) => EXAM_PREP.filter(exam => exam.grantSlug === slug);
