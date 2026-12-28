@@ -105,8 +105,11 @@
 @media print { .at-dashboard-search-field { display:none!important; } }
 
 .at-task-head { flex-wrap:wrap; align-items:flex-end; }
-.at-task-preview { margin:0; padding-inline-start:var(--space-5); list-style:disc; display:grid; gap:var(--space-2); overflow-wrap:anywhere; }
-.at-task-preview li > span { display:block; }
+.at-task-preview { margin:0; padding:0; list-style:none; display:grid; gap:var(--space-2); overflow-wrap:anywhere; }
+.at-task-preview li > span { display:block; padding-inline-start:calc(var(--space-5) + var(--space-2)); }
+.at-queue-check { min-height:44px; cursor:pointer; }
+.at-queue-check input { flex:none; }
+.at-queue-check:focus-within { outline:2px solid var(--floor-ui); outline-offset:2px; }
 
 /* Tracker-only workspace navigation: single control set at every width. */
 .bolim-qobiq .kontent-ustun .ichki.at { max-width:calc(1440px + 2 * var(--b-10)); }
@@ -134,3 +137,20 @@
 .at-workspace-utilities { padding-block-start:var(--space-2); border-block-start:1px solid var(--color-border); }
 .at-workspace-utilities button { background:transparent; font-size:.88rem; min-height:44px; }
 .at-workspace .at-tabs button { min-height:44px; }
+
+/* Readable comparison cells and a locally scrollable keyboard target. */
+.at-compare { display:grid; gap:var(--space-3); min-width:0; }
+.at-compare .at-table-wrap { min-width:0; max-width:100%; border:1px solid var(--color-border); border-radius:var(--radius-lg); }
+.at-compare .at-table-wrap:focus-visible { outline:2px solid var(--floor-ui); outline-offset:2px; }
+.at-compare table { min-width:52rem; table-layout:fixed; }
+.at-compare caption { text-align:left; padding:var(--space-3); font-weight:650; color:var(--color-text-secondary); }
+.at-compare th,.at-compare td { overflow-wrap:anywhere; }
+.at-compare thead th { background:var(--color-surface-sunken); }
+.at-compare :is(td strong,td span) { display:block; }
+.at-compare th:nth-child(1) { width:19%; }
+.at-compare th:nth-child(2) { width:11%; }
+.at-compare th:nth-child(3) { width:24%; }
+.at-compare th:nth-child(4) { width:15%; }
+.at-compare th:nth-child(5) { width:22%; }
+.at-compare th:nth-child(6) { width:9%; }
+.at-compare-rules { list-style:none; display:grid; gap:var(--space-2); padding:0; margin:0; }

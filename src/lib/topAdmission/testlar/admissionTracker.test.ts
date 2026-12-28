@@ -7,8 +7,22 @@ const kf = STARTER_PROGRAMS.find(p=>p.id==='kfupm-sat')!;
 test('starter catalog is unique and unknown dates stay blank',()=>{
   assert.equal(STARTER_PROGRAMS.length,14);
   assert.equal(new Set(STARTER_PROGRAMS.map(p=>p.id)).size,STARTER_PROGRAMS.length);
-  assert.equal(STARTER_PROGRAMS.find(p=>p.id==='brunei-bdgs')!.deadline,'');
+  for (const id of ['turkiye-burslari','chinese-government-scholarship','qatar-university','kmutt-kisp','heydar-aliyev-international-education-grant']) assert.equal(STARTER_PROGRAMS.find(p=>p.id===id)!.deadline,'');
   for(const p of STARTER_PROGRAMS) if(p.deadline) {assert.equal(validDate(p.deadline),p.deadline);assert.ok(safeUrl(p.deadlineSource));}
+});
+test('Brunei current call matches the grant record and preserves personal dates',()=>{
+  const p=STARTER_PROGRAMS.find(p=>p.id==='brunei-bdgs')!;
+  const grant=JSON.parse(readFileSync(new URL('../../../data/topAdmission/grantlar/brunei-bdgs.json',import.meta.url),'utf8'));
+  assert.equal(p.deadline,'2027-02-15');
+  assert.equal(p.deadline,grant.deadline.qiymat);
+  assert.equal(p.deadlineSource,grant.deadline.source_url);
+  assert.equal(p.source,'https://www.mfa.gov.bn/scholarships/applications');
+  assert.match(p.deadlineNote!,/institution application as well/);
+  assert.match(p.funding,/verify|check/i);
+  const old=makeApplication({...p,deadline:''},'','','','');
+  assert.equal(effectiveDeadline(old,p),'2027-02-15');
+  assert.equal(effectiveDeadline({...old,manualDate:true,deadline:'2027-02-10'},p),'2027-02-10');
+  assert.equal(old.deadline,'');
 });
 test('deadline calculations and explicit personal override',()=>{
   const a=makeApplication(kf,'','','2027-02-11','');

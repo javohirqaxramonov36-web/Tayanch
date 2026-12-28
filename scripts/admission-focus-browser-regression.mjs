@@ -4,7 +4,7 @@ const WIDTHS=[390,1280],TIMEOUT=8000,LIMIT=20000,CLOSE_LIMIT=3000;
 export const ADMISSION_FOCUS_ROUTE='/uz/top-admission/admission-tracker/';
 export const ADMISSION_FOCUS_EXPECTED_CHECKS=WIDTHS.length;
 const KEY='tayanch:admission-tracker:v1',META='tayanch:sat-sinxron-vaqt',ID='qa-focus-only';
-const RECORD={id:ID,programId:'',name:'QA checklist example',country:'Canada',deadline:'2099-01-01',manualDate:true,source:'',stage:'Researching',priority:'Normal',notes:'',tasks:[
+const RECORD={id:ID,programId:'kfupm-sat',name:'QA checklist example',country:'Saudi Arabia',deadline:'2099-01-01',manualDate:true,source:'',stage:'Researching',priority:'Normal',notes:'',tasks:[
  {id:'qa-a',group:'Research',title:'QA first',done:false,completed:''},
  {id:'qa-b',group:'Research',title:'QA middle',done:true,completed:'2025-01-01'},
  {id:'qa-c',group:'Documents',title:'QA next group',done:false,completed:''},
@@ -12,7 +12,7 @@ const RECORD={id:ID,programId:'',name:'QA checklist example',country:'Canada',de
 ]};
 const REMOVALS=['qa-b','qa-a','qa-d','qa-c'];
 const secondDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tashkent',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const SECOND={id:'qa-dashboard-second',programId:'',name:'QA second example',country:'Japan',deadline:'2025-01-01',manualDate:true,source:'',stage:'Submitted',priority:'Normal',notes:'',tasks:[{id:'qa-second-task',group:'Research',title:'QA second completed',done:true,completed:secondDate}]};
+const SECOND={id:'qa-dashboard-second',programId:'stipendium-hungaricum',name:'QA second example',country:'Hungary',deadline:'2025-01-01',manualDate:false,source:'',stage:'Submitted',priority:'Normal',notes:'',tasks:[{id:'qa-second-task',group:'Research',title:'QA second completed',done:true,completed:secondDate}]};
 const STATES=[[RECORD,SECOND]];
 for(const id of REMOVALS){const r=STATES.at(-1)[0];STATES.push([{...r,tasks:r.tasks.filter(t=>t.id!==id)},SECOND]);}
 function origin(value){
@@ -80,10 +80,10 @@ async function verifyDashboard(page,report){
  await page.waitForFunction(()=>document.querySelector('[data-app-index]')?.open===true);
  assert.equal(await page.locator('.at-workspace').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),2);
  assert.deepEqual(await indexButtons.allTextContents(),['QA checklist example','QA second example']);
- await indexSearch.fill(' JAPAN ');assert.deepEqual(await indexButtons.allTextContents(),['QA second example']);
+ await indexSearch.fill(' HUNGARY ');assert.deepEqual(await indexButtons.allTextContents(),['QA second example']);
  assert.equal(await page.locator('.at-cards [data-app]').count(),2,'index search does not filter dashboard');
  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('tayanch:holat-yangilandi',{detail:{kalitlar:['tayanch:admission-tracker:v1']}})));
- assert.equal(await indexSearch.inputValue(),' JAPAN ');assert.equal(await indexSearch.evaluate(n=>n===document.activeElement),true);
+ assert.equal(await indexSearch.inputValue(),' HUNGARY ');assert.equal(await indexSearch.evaluate(n=>n===document.activeElement),true);
  await indexButtons.first().press('Enter');const indexModal=page.locator('[data-dialog][open]');await indexModal.waitFor({state:'visible'});
  await page.keyboard.press('Escape');await indexModal.waitFor({state:'detached'});
  await page.waitForFunction(()=>document.activeElement?.dataset.detailOrigin==='workspace-index');
@@ -91,7 +91,7 @@ async function verifyDashboard(page,report){
  await page.waitForFunction(()=>document.querySelector('[data-app-index]')?.open===false);
  assert.equal(await indexSummary.evaluate(n=>n===document.activeElement),true,'collapse restores summary focus');
  assert.equal(await page.locator('.at-workspace').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),1);
- await indexSummary.press('Enter');assert.equal(await index.evaluate(n=>n.open),true);assert.equal(await indexSearch.inputValue(),' JAPAN ');
+ await indexSummary.press('Enter');assert.equal(await index.evaluate(n=>n.open),true);assert.equal(await indexSearch.inputValue(),' HUNGARY ');
  await indexSearch.fill('');assert.deepEqual(await indexButtons.allTextContents(),['QA checklist example','QA second example']);
  await page.setViewportSize({width:report.width,height:900});
  const weekly=page.getByRole('progressbar',{name:'Weekly task goal'});
@@ -117,18 +117,18 @@ async function verifyDashboard(page,report){
   assert.equal(await search.evaluate(n=>n===document.activeElement),true,'search keeps focus');
   assert.deepEqual(await metrics.locator('.at-number').allTextContents(),['2','1','40%','0']);
  };
- await check(' JAPAN ',['qa-dashboard-second']);
+ await check(' HUNGARY ',['qa-dashboard-second']);
  await check('Researching',[ID]);
  await check('QA checklist',[ID]);
  await check('unmatched',[]);
  assert.equal(await page.getByText('No applications match your search.',{exact:true}).isVisible(),true);
- await check('Canada',[ID]);
+ await check('Saudi Arabia',[ID]);
  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('tayanch:holat-yangilandi',{detail:{kalitlar:['tayanch:admission-tracker:v1']}})));
- assert.equal(await search.inputValue(),'Canada');assert.equal(await search.evaluate(n=>n===document.activeElement),true,'sync render keeps search focus');
+ assert.equal(await search.inputValue(),'Saudi Arabia');assert.equal(await search.evaluate(n=>n===document.activeElement),true,'sync render keeps search focus');
  await page.locator('[data-view="board"]').press('Enter');
  assert.equal(await page.locator('.at-board [data-app]').count(),2);
  await page.locator('[data-view="dashboard"]').press('Enter');
- assert.equal(await search.inputValue(),'Canada');
+ assert.equal(await search.inputValue(),'Saudi Arabia');
  assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.app)),[ID]);
  await page.evaluate(()=>{window.print=()=>{document.documentElement.dataset.qaPrintedCount=String(document.querySelectorAll('.at-cards [data-app]').length);};});
  await page.locator('[data-action="print"]').press('Enter');
@@ -138,16 +138,23 @@ async function verifyDashboard(page,report){
  await page.locator('[data-view="tasks"]').press('Enter');
  assert.equal(await page.locator('[data-view="tasks"]').getAttribute('aria-pressed'),'true');
  const taskFilter=page.getByLabel('Task status'),taskCards=page.locator('[data-main] .at-card[data-app]');
- const titles=()=>taskCards.locator('.at-task-preview li > strong').allTextContents();
+ const titles=()=>taskCards.locator('.at-task-preview li > label > strong').allTextContents();
  const currentApps=()=>taskCards.evaluateAll(nodes=>nodes.map(n=>n.dataset.app));
  assert.equal(await taskFilter.inputValue(),'Open tasks');
  assert.deepEqual(await currentApps(),[ID]);
  assert.deepEqual(await titles(),['QA first','QA next group','QA last']);
+ const queueChecks=taskCards.locator('input[data-queue-task]');
+ assert.equal(await queueChecks.count(),3);
+ assert.deepEqual(await queueChecks.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))),['QA first — QA checklist example','QA next group — QA checklist example','QA last — QA checklist example']);
+ assert.deepEqual(await queueChecks.evaluateAll(nodes=>nodes.map(n=>n.checked)),[false,false,false]);
+ assert(await queueChecks.evaluateAll(nodes=>nodes.every(n=>n.closest('label')?.getBoundingClientRect().height>=44)),'task label touch target');
+ assert.equal(await queueChecks.first().getAttribute('type'),'checkbox');
  assert.equal(await page.getByText('3 open · 2 completed · 5 total tasks',{exact:true}).isVisible(),true);
  await taskFilter.selectOption('Completed tasks');
  assert.equal(await taskFilter.evaluate(n=>n===document.activeElement),true);
  assert.deepEqual(await currentApps(),[ID,'qa-dashboard-second']);
  assert.deepEqual(await titles(),['QA middle','QA second completed']);
+ assert.deepEqual(await queueChecks.evaluateAll(nodes=>nodes.map(n=>n.checked)),[true,true]);
  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('tayanch:holat-yangilandi',{detail:{kalitlar:['tayanch:admission-tracker:v1']}})));
  assert.equal(await taskFilter.inputValue(),'Completed tasks');
  assert.equal(await taskFilter.evaluate(n=>n===document.activeElement),true,'task filter survives sync render');
@@ -161,6 +168,34 @@ async function verifyDashboard(page,report){
  const taskModal=page.locator('[data-dialog][open]');await taskModal.waitFor({state:'visible'});
  await page.keyboard.press('Escape');await taskModal.waitFor({state:'detached'});
  await page.waitForFunction(()=>document.activeElement?.dataset.detailOrigin==='task-queue');
+  // The comparison exposes real criterion labels, deadline provenance and one local keyboard scroll region.
+  await page.locator('[data-view="compare"]').press('Enter');
+  const compare=page.getByRole('region',{name:'Scrollable application comparison',exact:true});
+  assert.equal(await compare.count(),1);
+  const table=compare.getByRole('table',{name:'Application comparison',exact:true});
+  assert.equal(await table.count(),1);
+  assert.deepEqual(await table.locator('thead th').allTextContents(),['Application','Country','Funding','Deadline','Eligibility checks','Progress']);
+  const primary=table.locator('tbody tr').filter({has:page.locator('[data-detail-app="'+ID+'"]')});
+  const secondary=table.locator('tbody tr').filter({has:page.locator('[data-detail-app="qa-dashboard-second"]')});
+  assert.equal(await primary.count(),1);assert.equal(await secondary.count(),1);
+  assert.equal(await primary.locator('td').nth(2).locator('strong').innerText(),'Jan 1, 2099');
+  assert.equal(await primary.locator('td').nth(2).locator('span').innerText(),'Personal');
+  assert.equal(await secondary.locator('td').nth(2).locator('strong').innerText(),'Jan 15, 2027');
+  assert.equal(await secondary.locator('td').nth(2).locator('span').innerText(),'Catalog — verify official date');
+  assert.deepEqual(await primary.locator('.at-compare-rules strong').allTextContents(),['SAT minimum score stated for this track','2027 intake: current or previous two high school graduation years','2027 intake: high school graduation no later than 2027']);
+  assert.deepEqual(await primary.locator('.at-compare-rules span').allTextContents(),['Not assessed','Not assessed','Not assessed']);
+  assert.equal(await secondary.getByText('Review official criteria',{exact:true}).count(),1);
+  const scroll=await compare.evaluate(n=>{const main=n.closest('[data-main]'),root=n.closest('[data-admission-tracker]');return {local:n.scrollWidth>n.clientWidth+1,main:main.scrollWidth<=main.clientWidth+2,root:root.scrollWidth<=root.clientWidth+2};});
+  assert(scroll.main&&scroll.root,'comparison must scroll locally without widening the workspace');
+  if(report.width===390)assert(scroll.local,'mobile comparison must use local horizontal scrolling');
+  await compare.focus();
+  assert.equal(await compare.evaluate(n=>n===document.activeElement&&n.tabIndex===0),true);
+  if(scroll.local){await compare.press('ArrowRight');await page.waitForFunction(()=>document.querySelector('[aria-label="Scrollable application comparison"]').scrollLeft>0);}
+  const rowButton=primary.locator('[data-detail-origin="compare-row"]');
+  await rowButton.press('Enter');
+  await taskModal.waitFor({state:'visible'});await page.keyboard.press('Escape');await taskModal.waitFor({state:'detached'});
+  await page.waitForFunction(id=>document.activeElement?.dataset.detailOrigin==='compare-row'&&document.activeElement?.dataset.detailApp===id,ID);
+  await verifyStore(page,0,0,true);
  await page.locator('[data-view="dashboard"]').press('Enter');
  assert.equal(await page.getByLabel('Search applications').inputValue(),'');
  await verifyStore(page,0,0,true);

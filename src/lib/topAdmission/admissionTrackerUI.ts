@@ -2,7 +2,7 @@ import { officialAdmissionLinks, officialLinkLabel, safeOfficialUrl } from './ad
 import { holatOqi, holatYoz, sinxronHolati, sinxronSoroviniKut, importQil } from '../holat';
 import { hisobniUla } from '../holatHisob';
 import { toshkentBugun, kunFarqi } from '../muddat';
-import { TRACKER_KEY, STAGES, PRIORITIES, groups, cleanRecords, appsOnly, blankProfile, makeApplication, progress, active, effectiveDeadline, deadlineAlertGroups, TASK_FILTERS, taskQueue, type TaskFilter, deadlineText, priorityFor, evaluateRules, trackerCSV, newId, safeUrl, validDate, type Program, type Application, type Profile, type TrackerRecord, type Stage, type Priority } from './admissionTracker';
+import { TRACKER_KEY, STAGES, PRIORITIES, groups, cleanRecords, appsOnly, blankProfile, makeApplication, progress, active, effectiveDeadline, deadlineAlertGroups, TASK_FILTERS, taskQueue, prepareQueueTaskChange, queueFocusKey, type TaskFilter, deadlineText, priorityFor, evaluateRules, trackerCSV, newId, safeUrl, validDate, type Program, type Application, type Profile, type TrackerRecord, type Stage, type Priority } from './admissionTracker';
 
 export function initTracker() {
   const root = document.querySelector<HTMLElement>('[data-admission-tracker]');
@@ -186,6 +186,7 @@ export function initTracker() {
       main.append(searchField,results,cards);filterCards();
     }
   }
+  const queueCheckboxes = () => Array.from(main.querySelectorAll<HTMLInputElement>('input[data-queue-task]'));
   function taskWorkspace() {
     const apps = ordered(appList()), total = apps.reduce((n,a)=>n+a.tasks.length,0), completed = apps.reduce((n,a)=>n+a.tasks.filter(t=>t.done).length,0);
     const controls = append(el('div','at-row at-task-head'),el('h2','','Tasks'));
@@ -203,7 +204,26 @@ export function initTracker() {
       const d=deadline(a);
       c.append(el('p','at-date',d ? dateLabel(d)+(a.manualDate?' · Personal':' · Catalog — verify official date') : 'Deadline unconfirmed'));
       const items=el('ul','at-task-preview'); items.setAttribute('role','list');
-      for(const t of tasks) items.append(append(el('li'),el('strong','',t.title),el('span','at-muted',t.group+' · '+(t.done?(t.completed?'Completed '+dateLabel(t.completed):'Completed'):'Open'))));
+      for(const t of tasks) {
+        const check=input('checkbox',''); check.checked=t.done;
+        check.dataset.queueTask=JSON.stringify([a.id,t.id]);
+        check.setAttribute('aria-label', t.title+' — '+a.name);
+        check.addEventListener('change',()=>{
+          if (view !== 'tasks' || !main.contains(check)) return;
+          // A pointer click can leave focus elsewhere on some browsers. Preserve the logical task target.
+          check.focus();
+          const change=prepareQueueTaskChange(holatOqi<unknown>(TRACKER_KEY, []),a,t,check.checked,toshkentBugun());
+          records=change.records;
+          if (change.reason !== 'change') {
+            render();
+            if (change.reason === 'stale') say('This task changed elsewhere. Review the latest checklist before trying again.');
+            return;
+          }
+          if (!save(change.next,'Checklist saved.')) check.checked=t.done;
+        });
+        const label=append(el('label','at-check at-queue-check'),check,el('strong','',t.title));
+        items.append(append(el('li'),label,el('span','at-muted',t.group+' · '+(t.done?(t.completed?'Completed '+dateLabel(t.completed):'Completed'):'Open'))));
+      }
       c.append(items,detailButton(a,'Open application: '+a.name,'task-queue'));
       list.append(c);
     }
@@ -242,16 +262,37 @@ export function initTracker() {
     main.append(list);
   }
   function compare() {
-    main.append(el('h2','','Compare applications'),el('p','at-muted','Compare source-backed information. Funding and eligibility are not award predictions.'));
-    const wrap=el('div','at-table-wrap'),table=el('table'),head=el('thead'),hr=el('tr');
+    const apps=ordered(appList()), section=el('section','at-compare');
+    const heading=el('h2','','Compare applications');heading.id='at-compare-title';
+    section.setAttribute('aria-labelledby',heading.id);
+    section.append(heading,el('p','at-muted','Compare source-backed information. Funding and eligibility are not award predictions.'));
+    main.append(section);
+    if (!apps.length) {
+      section.append(append(el('div','at-empty'),el('h3','','Nothing to compare yet'),el('p','at-muted','Add an application to compare funding, deadlines, eligibility and progress.'),button('Add an application',()=>addDialog(),'at-primary')));
+      return;
+    }
+    const wrap=el('div','at-table-wrap');
+    wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Scrollable application comparison');
+    const table=el('table'),caption=el('caption','','Application comparison'),head=el('thead'),hr=el('tr');
     ['Application','Country','Funding','Deadline','Eligibility checks','Progress'].forEach(x=>{const th=el('th','',x);th.scope='col';hr.append(th);});
-    head.append(hr);table.append(head);const tb=el('tbody');
-    ordered(appList()).forEach(a=>{const p=program(a), row=el('tr'), name=el('th');name.scope='row';name.append(detailButton(a,a.name,'compare-row','at-card-title'));
-      const res=evaluateRules(p,profile());row.append(name,el('td','',a.country),el('td','',p?.funding||'Not verified'),el('td','',dateLabel(deadline(a))),el('td','',res.length?res.map(r=>r.result).join(' · '):'Review official criteria'),el('td','',progress(a)+'%'));tb.append(row);});
-    table.append(tb);wrap.append(table);main.append(wrap);
-    if(!appList().length)main.append(el('p','at-muted','Add applications to compare them.'));
+    head.append(hr);table.append(caption,head);const tb=el('tbody');
+    for (const a of apps) {
+      const p=program(a),row=el('tr'),name=el('th');name.scope='row';name.append(detailButton(a,a.name,'compare-row','at-card-title'));
+      const d=deadline(a), date=el('td'), rules=el('td'), results=evaluateRules(p,profile());
+      if(d) date.append(el('strong','',dateLabel(d)),el('span','at-muted',a.manualDate?'Personal':p?'Catalog — verify official date':'Saved date — verify official date'));
+      else date.append(el('span','at-muted','Unconfirmed'));
+      if(results.length){
+        const list=el('ul','at-compare-rules');list.setAttribute('role','list');
+        for(const r of results)list.append(append(el('li'),el('strong','',r.label),el('span','at-muted',r.result)));
+        rules.append(list);
+      } else rules.append(el('p','at-muted','Review official criteria'));
+      row.append(name,el('td','',a.country||'Country not set'),el('td','',p?.funding||'Not verified'),date,rules,el('td','',progress(a)+'%'));tb.append(row);
+    }
+    table.append(tb);wrap.append(table);section.append(wrap);
   }
   function render() {
+    const oldQueue=queueCheckboxes(), focusedTask=oldQueue.find(b=>b===document.activeElement)?.dataset.queueTask;
+    const remembered=oldQueue.map(b=>b.dataset.queueTask!);
     const oldTaskFilter=main.querySelector<HTMLSelectElement>('[data-task-filter]');
     const taskFilterFocused=!!oldTaskFilter&&document.activeElement===oldTaskFilter;
     const oldSearch=main.querySelector<HTMLInputElement>('[data-dashboard-search]');
@@ -260,7 +301,11 @@ export function initTracker() {
     today=toshkentBugun();main.replaceChildren();renderIndex();
     root!.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
     if(view==='board')board();else if(view==='tasks')taskWorkspace();else if(view==='calendar')calendar();else if(view==='compare')compare();else dashboard();
-    if(taskFilterFocused&&view==='tasks')main.querySelector<HTMLSelectElement>('[data-task-filter]')?.focus();
+    if(view==='tasks' && focusedTask!==undefined) {
+      const boxes=queueCheckboxes(), targetKey=queueFocusKey(remembered,boxes.map(b=>b.dataset.queueTask!),focusedTask);
+      const target=targetKey===null?null:boxes.find(b=>b.dataset.queueTask===targetKey);
+      (target??main.querySelector<HTMLSelectElement>('[data-task-filter]'))?.focus();
+    } else if(taskFilterFocused&&view==='tasks')main.querySelector<HTMLSelectElement>('[data-task-filter]')?.focus();
     if(searchFocused&&view==='dashboard'){
       const search=main.querySelector<HTMLInputElement>('[data-dashboard-search]');
       if(search){search.focus();if(selection&&selection[0]!==null&&selection[1]!==null)search.setSelectionRange(selection[0],selection[1]);}

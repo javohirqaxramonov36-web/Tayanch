@@ -133,7 +133,7 @@ const LINKS: Record<string, OfficialAdmissionLink[]> = {
     {
       "kind": "scholarship",
       "name": "Brunei MFA",
-      "url": "https://www.mfa.gov.bn/Pages/Scholarship.aspx"
+      "url": "https://www.mfa.gov.bn/scholarships/applications"
     },
     {
       "kind": "university",
@@ -142,8 +142,8 @@ const LINKS: Record<string, OfficialAdmissionLink[]> = {
     },
     {
       "kind": "application",
-      "name": "UTB (if selected)",
-      "url": "https://apply.utb.edu.bn/undergraduate/register.php"
+      "name": "UTB (separate application if selected)",
+      "url": "https://apply.utb.edu.bn/"
     }
   ],
   "turkiye-burslari": [

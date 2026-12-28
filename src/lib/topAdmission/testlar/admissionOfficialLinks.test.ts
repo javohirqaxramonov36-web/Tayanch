@@ -36,3 +36,10 @@ test('2027 katalogi: rasmiy havolalar va nominatsiya yo‘li',()=>{
   assert.ok(kuwait.some(l=>l.kind==='university'));
   assert.ok(!kuwait.some(l=>l.kind==='application'),'Kuvaytda to‘g‘ridan-to‘g‘ri ariza yo‘li tasdiqlanmagan');
 });
+
+test('Brunei exposes the current MFA instructions and separate university application',()=>{
+  const links=officialAdmissionLinks('brunei-bdgs');
+  assert.ok(links.some(l=>l.kind==='scholarship' && l.url==='https://www.mfa.gov.bn/scholarships/applications'));
+  assert.ok(links.some(l=>l.kind==='application' && l.url==='https://apply.utb.edu.bn/'));
+  assert.ok(links.some(l=>l.kind==='application' && l.url.includes('apps.katalyst.gov.bn/mfa/BDGS-V3/')));
+});
