@@ -10,12 +10,13 @@ const ResultTitle = compact ? 'h5' : 'h4';
 ---
 <form class="ep-quiz" data-exam-quiz aria-labelledby={`${id}-title`} autocomplete="off">
   <Title id={`${id}-title`}>{title}</Title>
-  <p>Choose one answer for each question, or leave it unanswered. Check when you are ready. This practice is not an official test.</p>
+  <p>Choose one answer for each question, or leave it unanswered. Use Clear answer to undo a choice before checking. Check when you are ready. This practice is not an official test.</p>
   <p data-exam-mode class="ep-muted" role="status" hidden></p>
   {questions.map((q, i) => <fieldset data-exam-question data-correct={q.correct} data-review-topic={topicForQuestion.get(q.id)}>
     <legend>{i + 1}. {q.question}</legend>
     {q.source && <p class="ep-muted" data-exam-source data-scope={q.source.scope}>Practice focus: {q.source.family} · {q.source.reference ?? `PDF page(s) ${q.source.pages}`} · {q.source.scopeText ?? (q.source.scope === 'syllabus-overlap' ? 'Admission syllabus overlap' : 'Extra PYP topic; not separately confirmed in the admission syllabus')}</p>}
     <div class="ep-options">{q.options.map((option, oi) => <label class="ep-option"><input type="radio" name={`${id}-${q.id}`} value={oi} /> <span>{String.fromCharCode(65 + oi)}. {option}</span></label>)}</div>
+    <button type="button" class="ep-clear" data-exam-clear aria-label={`Clear answer to question ${i + 1}`} hidden disabled>Clear answer</button>
     <div data-exam-feedback hidden><p data-exam-outcome class="ep-outcome"></p><p><strong>Correct answer:</strong> {String.fromCharCode(65 + q.correct)}. {q.options[q.correct]}</p><p><strong>Explanation:</strong> {q.explanation}</p></div>
   </fieldset>)}
   <div class="ep-actions"><button type="button" class="t-tugma adm-tugma--urgu" data-exam-check disabled>{actionLabel}</button><button type="button" class="t-tugma t-tugma--ikkinchi" data-exam-review hidden>Retry incorrect or unanswered</button><button type="button" class="t-tugma t-tugma--ikkinchi" data-exam-retry hidden>Try again</button><button type="button" class="t-tugma t-tugma--ikkinchi" data-exam-all hidden>Return to full set</button></div>
@@ -44,7 +45,28 @@ const ResultTitle = compact ? 'h5' : 'h4';
     let finished = false;
     let active = new Set(fields);
     let missed: HTMLFieldSetElement[] = [];
+    const clearButtons = new Map(fields.map(field => [field, field.querySelector<HTMLButtonElement>('[data-exam-clear]')!]));
+    function syncClear(field: HTMLFieldSetElement) {
+      const button = clearButtons.get(field)!;
+      const available = !finished && active.has(field) && !field.disabled && !!field.querySelector('input:checked');
+      button.hidden = !available;
+      button.disabled = !available;
+    }
+    for (const field of fields) {
+      field.addEventListener('input', () => syncClear(field));
+      field.addEventListener('change', () => syncClear(field));
+      clearButtons.get(field)!.addEventListener('click', () => {
+        if (finished || !active.has(field) || field.disabled) return;
+        const chosen = field.querySelector<HTMLInputElement>('input:checked');
+        if (!chosen) return;
+        chosen.checked = false;
+        field.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus();
+        syncClear(field);
+      });
+    }
+    form.addEventListener('reset', () => queueMicrotask(() => fields.forEach(syncClear)));
     form.reset();
+    fields.forEach(syncClear);
     form.addEventListener('submit', (event) => event.preventDefault());
     check.disabled = fields.length === 0;
     function beginRound(selected: readonly HTMLFieldSetElement[], reviewing: boolean) {
@@ -72,6 +94,7 @@ const ResultTitle = compact ? 'h5' : 'h4';
       mode.hidden = !reviewing;
       mode.textContent = reviewing ? `Review round · ${active.size} of ${fields.length} questions. This result counts this round only.` : '';
       check.disabled = false;
+      fields.forEach(syncClear);
       fields.find(field => active.has(field))?.querySelector<HTMLInputElement>('input')?.focus();
     }
     check.addEventListener('click', () => {
@@ -99,6 +122,7 @@ const ResultTitle = compact ? 'h5' : 'h4';
         field.disabled = true;
       }
       finished = true;
+      fields.forEach(syncClear);
       check.disabled = true;
       review.hidden = missed.length === 0;
       retry.hidden = false;
@@ -136,6 +160,8 @@ const ResultTitle = compact ? 'h5' : 'h4';
   .ep-option input { flex:none; accent-color:var(--color-adm-accent-text); }
   .ep-option span { min-width:0; overflow-wrap:anywhere; }
   .ep-option:focus-within, [data-exam-result-heading]:focus { outline:2px solid var(--color-focus-ring); outline-offset:2px; }
+  .ep-clear { justify-self:start; margin-top:var(--space-2); min-height:max(44px, var(--size-touch-min)); padding-inline:var(--space-3); border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface-sunken); color:var(--color-link); font:inherit; text-decoration:underline; cursor:pointer; }
+  .ep-clear:focus-visible { outline:2px solid var(--color-focus-ring); outline-offset:2px; }
   .ep-actions { display:flex; flex-wrap:wrap; gap:var(--space-3); }
   .ep-actions button { min-height:var(--size-touch-min); font:inherit; }
   .ep-outcome { font-weight:var(--font-weight-bold); }
