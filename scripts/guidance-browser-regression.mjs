@@ -2173,7 +2173,7 @@ async function admissionCardFocus(page){
    return results;
   });
   assert.equal(logoChecks.length,2);
-  const expectedLogo=width>=1024?136:width>=768?80:108;
+  const expectedLogo=width>=1024?136:width>=768?80:124;
   for(const r of logoChecks){
    assert(Math.abs(r.linkWidth-expectedLogo)<=1&&Math.abs(r.svgWidth-expectedLogo)<=1,'responsive logo width '+r.mode);
    assert.equal(r.viewBox,'0 0 393 130');
