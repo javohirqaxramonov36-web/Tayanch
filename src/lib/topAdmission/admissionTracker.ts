@@ -63,6 +63,53 @@ export function taskQueue(apps: readonly Application[], filter: TaskFilter) {
     return tasks.length ? [{ application: a, tasks, done, total: a.tasks.length }] : [];
   });
 }
+
+// Compare the JSON shape, independent of object-key order. Reject any value that cleaning
+// would drop, truncate, coerce or replace, including unrelated records, before saving.
+function sameQueueSnapshot(raw: unknown, clean: unknown): boolean {
+  if (Object.is(raw, clean)) return true;
+  if (Array.isArray(clean)) {
+    return Array.isArray(raw) && raw.length === clean.length && Object.keys(raw).length === raw.length &&
+      clean.every((v,i) => Object.hasOwn(raw,i) && sameQueueSnapshot(raw[i],v));
+  }
+  if (!clean || typeof clean !== 'object' || !raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+  if (Object.getPrototypeOf(raw) !== Object.prototype && Object.getPrototypeOf(raw) !== null) return false;
+  const a = raw as Record<string, unknown>, b = clean as Record<string, unknown>, keys = Object.keys(b);
+  return Object.keys(a).length === keys.length && keys.every(k => Object.hasOwn(a,k) && sameQueueSnapshot(a[k],b[k]));
+}
+// The Tasks workspace only changes the exact visible task against the freshest browser snapshot.
+export function prepareQueueTaskChange(raw: unknown, expectedApp: Pick<Application, 'id' | 'name' | 'programId'>, expected: Task, checked: boolean, date: string) {
+  const records = cleanRecords(raw);
+  const stale = { records, next: null, reason: 'stale' as const };
+  if (!sameQueueSnapshot(raw, records)) return stale;
+  // Reject both duplicate raw identifiers and collisions after the normal ID length bound.
+  const rawApps = Array.isArray(raw) ? raw.filter(v => v && typeof v.id === 'string' && v.id.slice(0, 100) === expectedApp.id) : [];
+  if (rawApps.length !== 1 || rawApps[0].id !== expectedApp.id || !Array.isArray(rawApps[0].tasks)) return stale;
+  const rawTasks = rawApps[0].tasks.filter((t: any) => t && typeof t.id === 'string' && t.id.slice(0, 100) === expected.id);
+  if (rawTasks.length !== 1 || rawTasks[0].id !== expected.id) return stale;
+  const apps = appsOnly(records).filter(a => a.id === expectedApp.id);
+  if (apps.length !== 1 || apps[0].name !== expectedApp.name || apps[0].programId !== expectedApp.programId) return stale;
+  const current = apps[0], tasks = current.tasks.filter(t => t.id === expected.id);
+  if (tasks.length !== 1) return stale;
+  const task = tasks[0];
+  if (task.title !== expected.title || task.group !== expected.group || task.done !== expected.done || task.completed !== expected.completed) return stale;
+  if (checked === task.done) return { records, next: null, reason: 'unchanged' as const };
+  const completed = checked ? validDate(date) : '';
+  if (checked && !completed) return stale;
+  const updated = {...current, tasks: current.tasks.map(t => t.id === expected.id ? {...t, done: checked, completed} : t)};
+  return { records, next: records.map(r => r === current ? updated : r), reason: 'change' as const };
+}
+export function queueFocusKey(previous: readonly string[], next: readonly string[], focused: string) {
+  const available = (k: string) => next.indexOf(k) >= 0 && next.indexOf(k) === next.lastIndexOf(k);
+  if (available(focused)) return focused;
+  const index = previous.indexOf(focused);
+  if (index < 0) return null;
+  for (let distance = 1; distance < previous.length; distance++) {
+    if (index + distance < previous.length && available(previous[index + distance])) return previous[index + distance];
+    if (index - distance >= 0 && available(previous[index - distance])) return previous[index - distance];
+  }
+  return null;
+}
 export const progress = (a: Application) => a.tasks.length ? Math.round(100 * a.tasks.filter(t => t.done).length / a.tasks.length) : 0;
 export const active = (a: Application) => STAGES.indexOf(a.stage) < STAGES.indexOf('Submitted');
 export function effectiveDeadline(a: Application, p?: Program) { return !a.manualDate && p ? p.deadline : a.deadline; }
