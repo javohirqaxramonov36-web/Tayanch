@@ -27,9 +27,10 @@ test('original examples use closed native disclosures with one reasoning disclos
     ['Command of Evidence: find the detail that supports the claim', [cbBank]],
     ['Command of Evidence: check both the count and proportion', ['<a href="https://www.khanacademy.org/test-prep/get-ready-for-sat-prep-reading-and-writing/x07a01ed1f1ffc4bd%3Aget-ready-information-and-ideas/x07a01ed1f1ffc4bd%3Acommand-of-evidence-quantitative/v/command-of-quantitative-evidence-reading-and-writing-test-sat-khan-academy" rel="noopener">','<a href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-information-and-ideas/x0d47bcec73eb6c4b%3Acommand-of-evidence-textual/v/command-of-evidence-scientific-worked-example" rel="noopener">',cbAlignment]],
     ['Command of Evidence: a two-part literary claim', ['<a href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-information-and-ideas/x0d47bcec73eb6c4b%3Acommand-of-evidence-textual/v/v2-sat-command-of-evidence-textual-video" rel="noopener">',cbAlignment]],
+    ['Pronoun-antecedent agreement: find what owns the feature', ['<a href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Adigital-sat-grammar-practice/x0d47bcec73eb6c4b%3Afss-pronoun-antecedent-agreement/v/pronoun-antecedent-agreement-video" rel="noopener">',cbBank]],
   ] as const;
   assert.equal(examples.length, expectedLinks.length);
-  assert.equal(examples.length, 15);
+  assert.equal(examples.length, 16);
   for (const [i, [title, links]] of expectedLinks.entries()) {
     assert.equal(examples[i].match(/<summary>([^<]+)<\/summary>/)?.[1], title);
     assert.deepEqual(examples[i].match(/<a\b[^>]*>/gi) ?? [], [...links]);
@@ -100,4 +101,16 @@ test('two-condition evidence examples check count and rate or pride and teaching
   assert.match(literary, /B is best/);
   assert.match(literary, /A supports pride but not teaching/);
   assert.match(literary, /C supports teaching but does not show personal pride/);
+});
+
+test('pronoun agreement uses the logical antecedent and distinguishes possession from contractions', () => {
+  const example = block.split('<details class="rw-example">').slice(1)[15] ?? '';
+  assert.match(example, /Pronoun-antecedent agreement: find what owns the feature/);
+  const choices = example.match(/<ol type="A">([\s\S]*?)<\/ol>/)?.[1].match(/<li>[^<]+<\/li>/g);
+  assert.deepEqual(choices, ['<li>their</li>', "<li>it's</li>", '<li>its</li>', "<li>they're</li>"]);
+  assert.match(example, /C is correct/);
+  assert.match(example, /search bar belongs to the singular exhibit, not the physical tools/);
+  assert.match(example, /Its expresses possession/);
+  assert.match(example, /It's means it is; they're means they are/);
+  assert.match(example, /Read the whole passage/);
 });

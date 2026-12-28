@@ -82,9 +82,9 @@ async function ravon(page){
 }
 async function sat(page){
  const all=page.locator('section.rw-examples > details.rw-example');
- assert.equal(await all.count(),15,'fifteen independent original examples');
+ assert.equal(await all.count(),16,'sixteen independent original examples');
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
- assert.equal(await page.locator('#rw-examples-h').innerText(),'Fifteen examples: practise the reasoning');
+ assert.equal(await page.locator('#rw-examples-h').innerText(),'Sixteen examples: practise the reasoning');
  const details=all.nth(2),summary=await nativeSummary(details,'Command of Evidence: compare changes, not just totals');
  const reasoning=details.locator(':scope > details.rw-reasoning');
  assert.equal(await reasoning.count(),1);
@@ -322,7 +322,7 @@ async function sat(page){
  assert.match(await evidence.innerText(),/B is best/);assert.match(await evidence.innerText(),/specific claim rather than merely discussing the same subject/);
  await noOverflow(page);
  await toggle(evidence,evidenceSummary,'Enter',false);await toggle(thirteenth,thirteenthSummary,'Space',false);
- const claimChecks=[{index:13,title:'Command of Evidence: check both the count and proportion',answer:/C is best/,evidence:/Both conditions must be true for the same two groups/},{index:14,title:'Command of Evidence: a two-part literary claim',answer:/B is best/,evidence:/evidence for just one is insufficient/}];
+ const claimChecks=[{index:13,title:'Command of Evidence: check both the count and proportion',answer:/C is best/,evidence:/Both conditions must be true for the same two groups/},{index:14,title:'Command of Evidence: a two-part literary claim',answer:/B is best/,evidence:/evidence for just one is insufficient/},{index:15,title:'Pronoun-antecedent agreement: find what owns the feature',answer:/C is correct/,evidence:/search bar belongs to the singular exhibit, not the physical tools/}];
  for(const check of claimChecks){
   const item=all.nth(check.index), summary=await nativeSummary(item,check.title);
   await toggle(item,summary,'Enter',true);
@@ -1170,7 +1170,7 @@ async function quadraticForms(page){
  assert.equal(await rows.count(),3);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.quadratic-forms)');
- assert.equal(await earlier.count(),16,'other Math examples preserved');
+ assert.equal(await earlier.count(),17,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
  const khan=section.locator('a[href="https://www.youtube.com/watch?v=eRbgHCaWQQE"]');
@@ -1237,7 +1237,7 @@ async function rationalDomain(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.rational-domain)');
- assert.equal(await earlier.count(),16,'other Math examples preserved');
+ assert.equal(await earlier.count(),17,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
@@ -1268,7 +1268,7 @@ async function isolateQuantity(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.isolate-quantity)');
- assert.equal(await earlier.count(),16,'other Math examples preserved');
+ assert.equal(await earlier.count(),17,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/practice/student-question-bank/math"]');
@@ -1299,7 +1299,7 @@ async function rateUnits(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.rate-units)');
- assert.equal(await earlier.count(),16,'other Math examples preserved');
+ assert.equal(await earlier.count(),17,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/problem-solving"]');
@@ -1330,7 +1330,7 @@ async function triangleCorrespondence(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.triangle-correspondence)');
- assert.equal(await earlier.count(),16,'other Math examples preserved');
+ assert.equal(await earlier.count(),17,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/geometry-trigonometry"]');
@@ -1360,7 +1360,7 @@ async function nonlinearSystem(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),4);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.nonlinear-system)');
- assert.equal(await earlier.count(),16,'other Math examples preserved');
+ assert.equal(await earlier.count(),17,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const source=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
@@ -1393,6 +1393,15 @@ async function probability(page){
   assert.deepEqual(await section.locator(':scope > ol > li').allTextContents(),['6t','84 + 6t','84 − 6t','6 − 84t']);
   const summary=await nativeSummary(details,'Show the model, units and valid range');
   await toggle(details,summary,'Enter',true);assert.match(await details.innerText(),/30 labels remain/);assert.match(await details.innerText(),/t = 14/);await noOverflow(page);await toggle(details,summary,'Space',false);
+ }
+ {
+  const section=page.locator('section[aria-labelledby="rate-percent-contrast-h"]');
+  assert.equal(await section.count(),1);
+  assert.equal(await section.locator(':scope > h2').innerText(),'Fixed amount or fixed percentage: compare the next change');
+  assert.deepEqual(await section.locator(':scope > ol > li').allTextContents(),['120 L and 135 L','135 L and 120 L','Both 120 L','Both 135 L']);
+  const details=section.locator(':scope > details.rate-percent-contrast'),summary=await nativeSummary(details,'Show why one percentage observation does not determine the model');
+  assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'rate contrast touch target');
+  await toggle(details,summary,'Enter',true);assert.match(await details.innerText(),/120 L and 135 L/);assert.match(await details.innerText(),/12 L per minute/);assert.match(await details.innerText(),/fixed amounts and fixed proportions/);await noOverflow(page);await toggle(details,summary,'Space',false);
  }
  await triangleCorrespondence(page);
  await nonlinearSystem(page);
