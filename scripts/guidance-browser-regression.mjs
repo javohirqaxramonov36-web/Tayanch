@@ -82,9 +82,9 @@ async function ravon(page){
 }
 async function sat(page){
  const all=page.locator('section.rw-examples > details.rw-example');
- assert.equal(await all.count(),12,'twelve independent original examples');
+ assert.equal(await all.count(),15,'fifteen independent original examples');
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
- assert.equal(await page.locator('#rw-examples-h').innerText(),'Twelve examples: practise the reasoning');
+ assert.equal(await page.locator('#rw-examples-h').innerText(),'Fifteen examples: practise the reasoning');
  const details=all.nth(2),summary=await nativeSummary(details,'Command of Evidence: compare changes, not just totals');
  const reasoning=details.locator(':scope > details.rw-reasoning');
  assert.equal(await reasoning.count(),1);
@@ -313,6 +313,28 @@ async function sat(page){
  assert.match(await rebuttal.innerText(),/C is best/);assert.match(await rebuttal.innerText(),/labels alone caused it/);
  await noOverflow(page);
  await toggle(rebuttal,rebuttalSummary,'Enter',false);await toggle(twelfth,twelfthSummary,'Space',false);
+ const thirteenth=all.nth(12),thirteenthSummary=await nativeSummary(thirteenth,'Command of Evidence: find the detail that supports the claim');
+ await toggle(thirteenth,thirteenthSummary,'Enter',true);
+ assert.equal(await thirteenth.locator(':scope > ol > li').count(),4);
+ assert.match(await thirteenth.locator(':scope > ol > li').nth(1).innerText(),/handwritten note identified an intermediate stop at Quarry Road station/);
+ const evidence=thirteenth.locator(':scope > details.rw-reasoning'),evidenceSummary=await nativeSummary(evidence,'Show reasoning');
+ await toggle(evidence,evidenceSummary,'Space',true);
+ assert.match(await evidence.innerText(),/B is best/);assert.match(await evidence.innerText(),/specific claim rather than merely discussing the same subject/);
+ await noOverflow(page);
+ await toggle(evidence,evidenceSummary,'Enter',false);await toggle(thirteenth,thirteenthSummary,'Space',false);
+ const claimChecks=[{index:13,title:'Command of Evidence: check both the count and proportion',answer:/C is best/,evidence:/Both conditions must be true for the same two groups/},{index:14,title:'Command of Evidence: a two-part literary claim',answer:/B is best/,evidence:/evidence for just one is insufficient/}];
+ for(const check of claimChecks){
+  const item=all.nth(check.index), summary=await nativeSummary(item,check.title);
+  await toggle(item,summary,'Enter',true);
+  assert.equal(await item.locator(':scope > ol > li').count(),4);
+  const reasoning=item.locator(':scope > details.rw-reasoning'),inner=await nativeSummary(reasoning,'Show reasoning');
+  await toggle(reasoning,inner,'Space',true);
+  assert.match(await reasoning.innerText(),check.answer);
+  assert.match(await reasoning.innerText(),check.evidence);
+  await noOverflow(page);
+  await toggle(reasoning,inner,'Enter',false);
+  await toggle(item,summary,'Space',false);
+ }
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
 async function cohesion(page){
@@ -1028,6 +1050,25 @@ async function combinedStudy(page){
  assert.equal(await label.isVisible(),false);
  assert.equal(await nested.isVisible(),false);
  assert.equal(await original.evaluate(el=>el.open),false);
+ const scope=section.locator(':scope > details.study-scope-quiz');
+ const scopeSummary=await nativeSummary(scope,'Choose the supported claim in two observational studies');
+ const answers=scope.locator(':scope > details.study-scope-answer');
+ assert.equal(await answers.count(),2);
+ assert.equal(await scope.locator(':scope > ol > li').count(),8);
+ await toggle(scope,scopeSummary,'Enter',true);
+ for(const answer of await answers.all()){
+   const answerSummary=await nativeSummary(answer,'Reveal the best answer and reasoning');
+   assert.equal(await answer.locator(':scope > p').isVisible(),false);
+   await toggle(answer,answerSummary,'Enter',true);
+   assert.equal(await answer.locator(':scope > p').isVisible(),true);
+   await noOverflow(page);
+   await toggle(answer,answerSummary,'Space',false);
+ }
+ assert.match(await answers.nth(0).locator(':scope > p').textContent(),/C\. A suitable random sample supports estimating an association within District A\./);
+ assert.match(await answers.nth(1).locator(':scope > p').textContent(),/B\. 15 ÷ 25 = 60% of the surveyed volunteers\./);
+ await toggle(scope,scopeSummary,'Space',false);
+ assert.equal(await original.evaluate(el=>el.open),false);
+ assert.equal(await outer.evaluate(el=>el.open),false);
 }
 async function radicalCheck(page){
  const section=page.locator('section[aria-labelledby="radical-check-h"]');
@@ -1129,7 +1170,7 @@ async function quadraticForms(page){
  assert.equal(await rows.count(),3);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.quadratic-forms)');
- assert.equal(await earlier.count(),15,'other Math examples preserved');
+ assert.equal(await earlier.count(),16,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
  const khan=section.locator('a[href="https://www.youtube.com/watch?v=eRbgHCaWQQE"]');
@@ -1196,7 +1237,7 @@ async function rationalDomain(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.rational-domain)');
- assert.equal(await earlier.count(),15,'other Math examples preserved');
+ assert.equal(await earlier.count(),16,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
@@ -1227,7 +1268,7 @@ async function isolateQuantity(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.isolate-quantity)');
- assert.equal(await earlier.count(),15,'other Math examples preserved');
+ assert.equal(await earlier.count(),16,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/practice/student-question-bank/math"]');
@@ -1258,7 +1299,7 @@ async function rateUnits(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.rate-units)');
- assert.equal(await earlier.count(),15,'other Math examples preserved');
+ assert.equal(await earlier.count(),16,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/problem-solving"]');
@@ -1289,7 +1330,7 @@ async function triangleCorrespondence(page){
  const rows=details.locator(':scope > ol > li');
  assert.equal(await rows.count(),3);
  const earlier=page.locator('section.keyingi > details.data-claims:not(.triangle-correspondence)');
- assert.equal(await earlier.count(),15,'other Math examples preserved');
+ assert.equal(await earlier.count(),16,'other Math examples preserved');
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  const cb=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/geometry-trigonometry"]');
@@ -1305,6 +1346,33 @@ async function triangleCorrespondence(page){
  assert.equal(await details.locator(':scope > p').innerText(),'Check all three ratios: 15 / 9 = 20 / 12 = 25 / 15 = 5 / 3. Corresponding endpoints determine which sides match, regardless of the order in which the triangle names were first given or how the triangles are drawn.');
  await noOverflow(page);
  await toggle(details,summary,'Space',false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+}
+async function nonlinearSystem(page){
+ const section=page.locator('section[aria-labelledby="nonlinear-system-h"]');
+ assert.equal(await section.count(),1);
+ assert.equal(await section.locator(':scope > h2').innerText(),'Nonlinear systems: count and check graph intersections');
+ assert.match(await section.locator(':scope > p').first().innerText(),/Original illustrative example, not an official test question or scored exercise\./);
+ assert.equal(await section.locator(':scope > p').nth(1).innerText(),'Consider the parabola y = (x − 3)² + 1 and the line y = 2x + k, where k is real.');
+ const details=section.locator(':scope > details.nonlinear-system'),summary=await nativeSummary(details,'Show two intersections, tangency and no intersection');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'nonlinear system summary touch target');
+ const rows=details.locator(':scope > ol > li');
+ assert.equal(await rows.count(),4);
+ const earlier=page.locator('section.keyingi > details.data-claims:not(.nonlinear-system)');
+ assert.equal(await earlier.count(),16,'other Math examples preserved');
+ for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),false);
+ const source=section.locator('a[href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced"]');
+ assert.equal(await source.count(),1);assert.equal(await source.isVisible(),true);
+ await toggle(details,summary,'Enter',true);
+ for(const row of await rows.all())assert.equal(await row.isVisible(),true);
+ assert.match(await rows.nth(0).innerText(),/\(x − 4\)² = k \+ 6/);
+ assert.match(await rows.nth(1).innerText(),/\(1, 5\) and \(7, 17\)/);
+ assert.match(await rows.nth(2).innerText(),/parabola at \(4, 2\)/);
+ assert.match(await rows.nth(3).innerText(),/\(x − 4\)² = −1/);
+ assert.match(await details.locator(':scope > p').innerText(),/two intersections when k is greater than −6, one when k = −6 and none when k is less than −6/);
+ await noOverflow(page);await toggle(details,summary,'Space',false);
  for(const row of await rows.all())assert.equal(await row.isVisible(),false);
  for(const d of await earlier.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
@@ -1327,6 +1395,7 @@ async function probability(page){
   await toggle(details,summary,'Enter',true);assert.match(await details.innerText(),/30 labels remain/);assert.match(await details.innerText(),/t = 14/);await noOverflow(page);await toggle(details,summary,'Space',false);
  }
  await triangleCorrespondence(page);
+ await nonlinearSystem(page);
  const section=page.locator('section[aria-labelledby="conditional-probability-h"]');
  assert.equal(await section.count(),1);
  assert.equal(await section.locator(':scope > h2').innerText(),'Conditional probability: choose the right denominator');
@@ -2709,6 +2778,39 @@ async function speakingParaphrase(page){
  for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
  for(const prior of earlier)assert.equal(await prior.evaluate(el=>el.open),false);
 }
+async function speakingGrouping(page){
+ const section=page.locator('#mezonlar > #speaking-grouping-example');
+ assert.equal(await section.count(),1);
+ const label=section.locator(':scope > p.ustki-yorliq');
+ assert.equal(await label.count(),1);assert.equal(await label.isVisible(),true);
+ assert.equal(await label.textContent(),'Original Tayanch pronunciation example · text-only · not scored');
+ assert.equal(await section.locator(':scope > h3').innerText(),'Group words into meaningful phrases');
+ const options=section.locator(':scope > ol.speaking-grouping-options > li');
+ assert.equal(await section.locator(':scope > ol.speaking-grouping-options').getAttribute('type'),'A');
+ assert.deepEqual(await options.allTextContents(),['At weekends, / I usually take the bus to the city centre / because it is cheaper than driving.','At / weekends, I usually take the / bus to the city centre because it is / cheaper than driving.']);
+ assert.equal(await options.count(),2);
+ for(const choice of await options.all())assert.equal(await choice.isVisible(),true);
+ const details=section.locator(':scope > details.speaking-grouping'),summary=await nativeSummary(details,'Reveal a natural grouping');
+ assert(await summary.evaluate(el=>el.getBoundingClientRect().height>=44),'speaking grouping summary touch target');
+ const answers=details.locator(':scope > p');
+ assert.equal(await answers.count(),3);
+ for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+ for(const source of ['https://takeielts.britishcouncil.org/prepare/speaking/tips-pronunciation','https://ielts.org/cdn/ielts-guides/ielts-speaking-key-assessment-criteria.pdf#page=4']){
+  const link=section.locator('a[href="'+source+'"]');assert.equal(await link.count(),1);assert.equal(await link.isVisible(),true);
+ }
+ const prior=[page.locator('details.part1-contrast'),page.locator('details.part2-notes'),page.locator('details.part2-pivot'),page.locator('details.part3-comparison'),page.locator('details.part3-namuna'),page.locator('details.speaking-paraphrase')];
+ for(const d of prior){assert.equal(await d.count(),1);assert.equal(await d.evaluate(el=>el.open),false);}
+ await toggle(details,summary,'Enter',true);
+ for(const answer of await answers.all())assert.equal(await answer.isVisible(),true);
+ assert.equal(await answers.nth(0).innerText(),'A is a natural choice. It keeps a time expression, the main action and the reason in meaningful groups.');
+ assert.match(await answers.nth(1).innerText(),/B separates words that normally work together/);
+ assert.match(await answers.nth(2).innerText(),/Other natural groupings are possible/);
+ assert.match(await answers.nth(2).innerText(),/neither records your voice nor assesses pronunciation or an IELTS band/);
+ await noOverflow(page);
+ await toggle(details,summary,'Space',false);
+ for(const answer of await answers.all())assert.equal(await answer.isVisible(),false);
+ for(const d of prior)assert.equal(await d.evaluate(el=>el.open),false);
+}
 async function speakingPart1(page){
  const section=page.locator('#qismlar > aside[aria-labelledby="part1-contrast-h"]');
  assert.equal(await section.count(),1);
@@ -3172,7 +3274,7 @@ async function visit(page,base,route){
   assert(e,'known extra exam route');
   if(route.endsWith('/mock/'))await extraExamMock(page,e);else await extraExamCourse(page,e);
  }
- else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);await speakingParaphrase(page);}
+ else if(route===SPEAKING_GUIDE){await speakingPart3(page);await speakingPart2(page);await speakingPart1(page);await speakingParaphrase(page);await speakingGrouping(page);}
  else throw Error('Unexpected guidance route');
  await noOverflow(page);
  const counts=await page.evaluate(()=>globalThis.__guidanceQA);

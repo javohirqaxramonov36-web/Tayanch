@@ -98,6 +98,35 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
         </details>
         <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-digital-sat-suite.pdf#page=201">Official Digital SAT assessment framework (College Board)</a>.</p>
       </details>
+      <details class="study-scope-quiz">
+        <summary>Choose the supported claim in two observational studies</summary>
+        <p class="kichik">Original Tayanch practice · Not official SAT questions or scored exercises.</p>
+        <h3>Question 1 · Random sample, no assigned treatment</h3>
+        <p>Municipal engineers randomly select 120 streetlights from all 4,800 streetlights in District A. They record whether each light uses an LED bulb and measure its monthly energy use. The LED lights in the sample use less energy on average than the other lights.</p>
+        <p><strong>Which conclusion is best supported by the study?</strong></p>
+        <ol type="A">
+          <li>Using LEDs caused lower energy use for all streetlights in the city.</li>
+          <li>Exactly 120 streetlights in the city use less energy.</li>
+          <li>Streetlights in District A that use LEDs tend to use less monthly energy than other streetlights in District A.</li>
+          <li>Every LED streetlight in District A uses less energy than every other streetlight.</li>
+        </ol>
+        <details class="study-scope-answer"><summary>Reveal the best answer and reasoning</summary>
+          <p><strong>C.</strong> A suitable random sample supports estimating an association within District A. The engineers observed existing bulbs rather than assigning bulb types at random, so the study does not establish causation. Sample averages are not exact population totals and do not describe every individual light.</p>
+        </details>
+        <h3>Question 2 · Convenience sample, no assigned treatment</h3>
+        <p>At an engineering club's optional Saturday meeting, a researcher asks the first 25 volunteers whether they use a planning app. Of the 25, 15 report using it. No app is assigned to anyone.</p>
+        <p><strong>Which statement is directly supported?</strong></p>
+        <ol type="A">
+          <li>60% of all students in the city use the app.</li>
+          <li>60% of the 25 surveyed volunteers report using the app.</li>
+          <li>Using the app causes students to attend Saturday meetings.</li>
+          <li>Exactly 60% of all club members use the app.</li>
+        </ol>
+        <details class="study-scope-answer"><summary>Reveal the best answer and reasoning</summary>
+          <p><strong>B.</strong> 15 ÷ 25 = 60% of the surveyed volunteers. They are not a random sample of club members or city students; the study does not justify those broader percentages and provides no evidence of a causal effect.</p>
+        </details>
+        <p class="kichik">Review the underlying skill: <a href="https://satsuite.collegeboard.org/practice/student-question-bank/math">College Board SAT Math question domains</a> · <a href="https://www.khanacademy.org/math/statistics-probability/designing-studies/types-studies-experimental-observational/v/types-of-statistical-studies">Khan Academy: Types of statistical studies</a> · <a href="https://www.khanacademy.org/math/statistics-probability/designing-studies/sampling-methods-stats/v/techniques-for-random-sampling-and-avoiding-bias">Random sampling and avoiding bias</a>.</p>
+      </details>
     </section>
 
     <section class="keyingi" aria-labelledby="growth-models-h">
@@ -362,6 +391,24 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
       <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/geometry-trigonometry">Official Geometry and Trigonometry topics (College Board)</a>.</p>
     </section>
 
+    <section class="keyingi" aria-labelledby="nonlinear-system-h">
+      <h2 id="nonlinear-system-h" class="h3">Nonlinear systems: count and check graph intersections</h2>
+      <p class="kichik">Tayanch calculation · Original illustrative example, not an official test question or scored exercise.</p>
+      <p>Consider the parabola y = (x − 3)² + 1 and the line y = 2x + k, where k is real.</p>
+      <p><strong>Think:</strong> How many common points are there for k = 3, k = −6 and k = −7? Find the coordinates when common points exist.</p>
+      <details class="data-claims nonlinear-system">
+        <summary>Show two intersections, tangency and no intersection</summary>
+        <ol>
+          <li><strong>Combine:</strong> Set the two y-values equal: (x − 3)² + 1 = 2x + k. Expand and complete the square to obtain (x − 4)² = k + 6.</li>
+          <li><strong>Two intersections:</strong> For k = 3, (x − 4)² = 9, so x = 1 or x = 7. The line gives y = 5 or y = 17. The common points are (1, 5) and (7, 17).</li>
+          <li><strong>One intersection:</strong> For k = −6, (x − 4)² = 0, so x = 4 and y = 2. The line touches the parabola at (4, 2); the two graphs have one common point.</li>
+          <li><strong>No intersection:</strong> For k = −7, (x − 4)² = −1. A real square cannot be negative, so there are no real common points.</li>
+        </ol>
+        <p>Check the coordinates in both equations, not just one. If you graph these original examples, the line shifts vertically as k changes. There are two intersections when k is greater than −6, one when k = −6 and none when k is less than −6. Graphing and completing the square describe the same cases.</p>
+      </details>
+      <p class="kichik">Read more: <a href="https://satsuite.collegeboard.org/sat/whats-on-the-test/math/types/advanced">Official SAT Advanced Math topics (College Board)</a>.</p>
+    </section>
+
     <section class="keyingi" aria-labelledby="keyingi-h">
       <h2 id="keyingi-h" class="h3">Next: interactive Math labs &amp; practice</h2>
       <ul>
@@ -416,10 +463,10 @@ const muallifBosh = MATH_DESMOS_BOLIMLAR.filter((b) => b.muallif.length === 0).m
   .keyingi { display: flex; flex-direction: column; gap: var(--space-3); }
   .keyingi ul { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); line-height: 1.6; }
   .keyingi a { display: inline-flex; align-items: center; min-height: 44px; }
-  .data-claims { line-height: 1.6; }
-  .data-claims summary { min-height: var(--size-touch-min); cursor: pointer; font-weight: var(--font-weight-bold); padding-block: var(--space-2); }
-  .data-claims h3 { margin-block: var(--space-4) var(--space-2); }
-  .data-claims ol { padding-left: var(--space-5); }
+  .data-claims, .study-scope-quiz { line-height: 1.6; }
+  .data-claims summary, .study-scope-quiz summary { min-height: var(--size-touch-min); cursor: pointer; font-weight: var(--font-weight-bold); padding-block: var(--space-2); }
+  .data-claims h3, .study-scope-quiz h3 { margin-block: var(--space-4) var(--space-2); }
+  .data-claims ol, .study-scope-quiz ol { padding-left: var(--space-5); }
 
   .probability-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--text-small-size); line-height: 1.5; font-variant-numeric: tabular-nums; }
   .probability-table caption { text-align: left; font-weight: var(--font-weight-bold); padding-block: var(--space-2); }

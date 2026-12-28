@@ -24,9 +24,12 @@ test('original examples use closed native disclosures with one reasoning disclos
     ['Subject-modifier placement: identify who performs the opening action', ['<a href="https://owl.purdue.edu/owl/general_writing/mechanics/dangling_modifiers_and_how_to_correct_them.html" rel="noopener">', cbBank]],
     ['Inferences: choose the conclusion supported by the evidence', ['<a href="https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-digital-sat-suite.pdf" rel="noopener">', '<a href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-information-and-ideas/x0d47bcec73eb6c4b%3Ainferences/v/inferences-worked-example" rel="noopener">']],
     ['Cross-Text Connections: challenge a causal conclusion', [cbBank, '<a href="https://www.youtube.com/watch?v=8Dxfa7nPhFQ" rel="noopener">']],
+    ['Command of Evidence: find the detail that supports the claim', [cbBank]],
+    ['Command of Evidence: check both the count and proportion', ['<a href="https://www.khanacademy.org/test-prep/get-ready-for-sat-prep-reading-and-writing/x07a01ed1f1ffc4bd%3Aget-ready-information-and-ideas/x07a01ed1f1ffc4bd%3Acommand-of-evidence-quantitative/v/command-of-quantitative-evidence-reading-and-writing-test-sat-khan-academy" rel="noopener">','<a href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-information-and-ideas/x0d47bcec73eb6c4b%3Acommand-of-evidence-textual/v/command-of-evidence-scientific-worked-example" rel="noopener">',cbAlignment]],
+    ['Command of Evidence: a two-part literary claim', ['<a href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-information-and-ideas/x0d47bcec73eb6c4b%3Acommand-of-evidence-textual/v/v2-sat-command-of-evidence-textual-video" rel="noopener">',cbAlignment]],
   ] as const;
   assert.equal(examples.length, expectedLinks.length);
-  assert.equal(examples.length, 12);
+  assert.equal(examples.length, 15);
   for (const [i, [title, links]] of expectedLinks.entries()) {
     assert.equal(examples[i].match(/<summary>([^<]+)<\/summary>/)?.[1], title);
     assert.deepEqual(examples[i].match(/<a\b[^>]*>/gi) ?? [], [...links]);
@@ -71,4 +74,30 @@ test('causal cross-text challenge accepts the decline but rejects attribution to
   assert.match(block, /Text B does not dispute the decline/);
   assert.match(block, /simultaneous barcode checks offer another possible explanation/);
   assert.match(block, /D claims that labels cannot have an effect, which Text B does not establish/);
+});
+
+
+test('textual evidence targets the claim rather than a related but insufficient fact', () => {
+  const example = block.split('<details class="rw-example">').slice(1)[12] ?? '';
+  assert.match(example, /Command of Evidence: find the detail that supports the claim/);
+  assert.equal((example.match(/<li>/g) ?? []).length, 4);
+  assert.match(example, /printed fields named only its origin and destination; its handwritten note identified an intermediate stop at Quarry Road station/);
+  assert.match(example, /B is best/);
+  assert.match(example, /specific claim rather than merely discussing the same subject/);
+});
+
+test('two-condition evidence examples check count and rate or pride and teaching separately', () => {
+  const examples = block.split('<details class="rw-example">').slice(1);
+  const quantitative = examples[13], literary = examples[14];
+  assert.match(quantitative, /Command of Evidence: check both the count and proportion/);
+  assert.equal((quantitative.match(/<ol type="A">[\s\S]*?<\/ol>/)?.[0].match(/<li>/g) ?? []).length, 4);
+  assert(35 < 72 && 35/50 > 72/120);
+  assert.equal(35/50, .7);assert.equal(72/120, .6);assert.equal(48/80, .6);
+  assert.match(quantitative, /C is best/);
+  assert.match(quantitative, /Both conditions must be true for the same two groups/);
+  assert.match(literary, /Command of Evidence: a two-part literary claim/);
+  assert.equal((literary.match(/<li>/g) ?? []).length,4);
+  assert.match(literary, /B is best/);
+  assert.match(literary, /A supports pride but not teaching/);
+  assert.match(literary, /C supports teaching but does not show personal pride/);
 });
