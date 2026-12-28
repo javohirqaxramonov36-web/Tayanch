@@ -12,7 +12,7 @@ test('nonlinear systems example is a single optional native disclosure with orig
   assert.equal((section.match(/<li>/g)??[]).length,4);
   assert.doesNotMatch(section,/<details[^>]*\bopen\b|<(?:script|form|input|iframe|button|audio)\b|localStorage|\son[a-z]+\s*=/i);
   assert.match(section,/https:\/\/satsuite\.collegeboard\.org\/sat\/whats-on-the-test\/math\/types\/advanced/);
-  assert.equal((html.match(/<details class="data-claims(?: [^"]+)?">/g)??[]).length,17);
+  assert.equal((html.match(/<details class="data-claims(?: [^"]+)?">/g)??[]).length,18);
 });
 
 test('parabola and line yield two points, one tangent point, or no real solution',()=>{

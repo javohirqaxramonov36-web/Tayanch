@@ -83,4 +83,20 @@ export const statistikaSavollar: DarsSavol[] = [
     yechim: 'Both means are 10. In A, every number equals the mean: the standard deviation is 0. In B, the numbers are 1 and 3 away from 10: the standard deviation is √5 ≈ 2.24.',
     verified: false,
   },
+  {
+    id: 'statistika-6',
+    modul: 'statistika',
+    mavzu: 'Compare spread at equal range',
+    qiyinlik: 'qiyin',
+    matn: 'Set A: 6, 10, 10, 10, 14. Set B: 6, 6, 10, 14, 14. Which statement is true?',
+    variantlar: [
+      { matn: 'Set A has a greater standard deviation', xato: 'Compared the frequency at the mean instead of the spread' },
+      { matn: 'The standard deviations are equal because the ranges are equal', xato: 'The range only uses the two extremes' },
+      { matn: 'Set B has a greater standard deviation' },
+      { matn: 'The standard deviations cannot be compared', xato: 'All the data values are given' },
+    ],
+    togri: 2,
+    yechim: 'Both sets have mean 10, median 10 and range 8. Set B has four values 4 units from the mean, while set A has only two. Therefore B has the greater standard deviation. Equal ranges do not guarantee equal standard deviations.',
+    verified: false,
+  },
 ];

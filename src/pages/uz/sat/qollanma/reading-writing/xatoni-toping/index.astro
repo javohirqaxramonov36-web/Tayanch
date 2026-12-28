@@ -10,7 +10,7 @@ import DarsQolip from '../../../../../../components/dars/DarsQolip.astro';
 // Laboratoriya misollari (mashq emas, natijasi saqlanmaydi). [..] ichida xato bo'lak.
 const misollar = [
   { mavzu: 'Comma', shablon: 'The storm knocked out the power[,] the whole street went dark.', tuzatish: ';', qoida: 'Two independent clauses cannot be joined by a comma alone (comma splice). A semicolon, a period or ", and" is needed.' },
-  { mavzu: 'Semicolon', shablon: 'Although the road was icy[;] the driver stayed calm.', tuzatish: ',', qoida: '"Although …" is a dependent part, not an independent clause. A semicolon needs an independent clause on both sides; here a comma is needed.' },
+  { mavzu: 'Semicolon', shablon: 'Although the road was icy[;] the driver stayed calm.', tuzatish: ',', qoida: '"Although …" is a dependent part, not an independent clause. When joining clauses, a semicolon needs an independent clause on both sides; here a comma is needed. Semicolons can also separate complex list items containing commas.' },
   { mavzu: 'Colon', shablon: 'The guide reminded us to bring[:] a map, water, and a jacket.', tuzatish: '', qoida: 'A colon comes after a complete sentence. "to bring" needs its object, so no punctuation is needed.' },
   { mavzu: 'Subject and verb', shablon: 'Each of the paintings in the hall [show] a different season.', tuzatish: 'shows', qoida: 'The subject is "Each" (singular); "of the paintings" only describes it. The verb is singular: shows.' },
   { mavzu: 'Tense', shablon: 'Yesterday the team [finishes] the project and presented it to the class.', tuzatish: 'finished', qoida: '"Yesterday" and "presented" point to the past tense. Like the second verb, this one is in the past tense: finished.' },
@@ -40,7 +40,7 @@ const misollar = [
   ]}
   xulosa={[
     'Two independent clauses: a period, a semicolon or ", and / but / so". A comma alone: comma splice.',
-    'A semicolon has an independent clause on both sides. After a dependent part (Because, Although …), use a comma.',
+    'When joining clauses, a semicolon has an independent clause on both sides. Use a comma after an introductory dependent part (Because, Although …). Semicolons can also separate complex list items containing commas.',
     'A colon comes after a complete sentence. No punctuation goes between a verb and its object.',
     'Subject and verb: read the sentence without the "of …" part; the verb agrees with the subject that is left.',
     'Tense: with a specific past time (last winter, yesterday), use the Past Simple; watch the tense of the neighboring verbs.',
@@ -76,7 +76,7 @@ const misollar = [
   <div slot="formula">
     <dl class="rw-qoidalar">
       <div><dt>Comma</dt><dd>Two independent clauses (subject + verb) cannot be joined by a comma alone. Typical mistake: comma splice.</dd></div>
-      <div><dt>Semicolon</dt><dd>An independent clause on both sides. Typical mistake: a semicolon after a dependent part.</dd></div>
+      <div><dt>Semicolon</dt><dd>When joining clauses, an independent clause on both sides. Semicolons can also separate complex list items containing commas. Typical mistake: a semicolon after an introductory dependent part.</dd></div>
       <div><dt>Colon</dt><dd>A complete sentence before it, then a list or an explanation. Typical mistake: a colon between a verb and its object.</dd></div>
       <div><dt>Subject and verb</dt><dd>The verb agrees with its real subject. Typical mistake: agreeing with the nearest noun (The collection of letters were …).</dd></div>
       <div><dt>Tense</dt><dd>The time word and the neighboring verbs set the tense. Typical mistake: Present Perfect with a specific past time.</dd></div>
