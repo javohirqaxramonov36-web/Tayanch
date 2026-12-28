@@ -1,3 +1,6 @@
+import { MEXT_EXAM_COURSE } from './mextAcademic.ts';
+import { MBZUAI_EXAM_COURSE } from './mbzuaiScreening.ts';
+import { ESAT_EXAM_COURSE } from './esatMathPhysics.ts';
 import { KFUPM_UNITS, KFUPM_TOPIC_QUESTIONS } from './kfupmMath.ts';
 import { KFUPM_MOCK_QUESTIONS } from './kfupmMock.ts';
 import { ADDITIONAL_EXAM_COURSES } from './admissionExamCourses.ts';
@@ -70,7 +73,7 @@ export const EXAM_PREP: readonly ExamPrep[] = [{
   groups,
   topicQuestions: KFUPM_TOPIC_QUESTIONS,
   mockQuestions: KFUPM_MOCK_QUESTIONS,
-}, ...ADDITIONAL_EXAM_COURSES, CSCA_EXAM_COURSE];
+}, ...ADDITIONAL_EXAM_COURSES, CSCA_EXAM_COURSE, MEXT_EXAM_COURSE, MBZUAI_EXAM_COURSE, ESAT_EXAM_COURSE];
 
 export const examPrepPath = (id: string) => '/uz/top-admission/imtihonlar/' + id + '/';
 export const examForUniversity = (slug: string) => EXAM_PREP.find(exam => exam.universitySlug === slug);

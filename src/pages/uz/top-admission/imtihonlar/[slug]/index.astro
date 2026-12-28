@@ -62,7 +62,7 @@ const pdfQuestionCount = KFUPM_PDF_PRACTICES.reduce((total, practice) => total +
       <h2 id={`${group.id}-h`} class="adm-h2">{group.title}</h2>
       {group.units.map(unit => <article id={unit.id} class="ep-unit" aria-labelledby={`${unit.id}-h`}>
         <h3 id={`${unit.id}-h`}>{unit.title}</h3>
-        <p class="ep-muted"><strong>Syllabus topics:</strong> {unit.topics}</p>
+        <p class="ep-muted"><strong>Study topics:</strong> {unit.topics}</p>
         <p>{unit.lesson}</p>
         <div><strong>Worked example</strong><p>{unit.worked.prompt}</p><details><summary>Show worked solution</summary><p>{unit.worked.solution}</p></details></div>
         <div><strong>Try it yourself</strong><p>{unit.practice.prompt}</p><details><summary>Show practice solution</summary><p>{unit.practice.solution}</p></details></div>

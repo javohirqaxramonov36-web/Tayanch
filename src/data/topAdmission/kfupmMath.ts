@@ -3,8 +3,8 @@ export const KFUPM_UNITS = [
   {
     "id": "01-real-numbers",
     "title": "Real numbers and their properties",
-    "topics": "Number sets; number line; inequalities; absolute value; distance",
-    "lesson": "Integers, rational numbers and irrational numbers are subsets of the real numbers. A negative integer is rational. Numbers farther right on a number line are greater. Absolute value measures distance from zero; the distance between a and b is |a−b|.",
+    "topics": "Number sets; real-number properties; number line; inequalities; absolute value; distance",
+    "lesson": "Integers, rational numbers and irrational numbers are subsets of the real numbers. A negative integer is rational. Numbers farther right on a number line are greater. Absolute value measures distance from zero; the distance between a and b is |a−b|. Commutative laws exchange order, associative laws regroup, and distributive laws expand a product over a sum. An additive inverse sums to zero; a nonzero number and its multiplicative inverse multiply to one.",
     "worked": {
       "prompt": "Classify −√49 and √7. Find the distance between −8 and 3.",
       "solution": "−√49=−7, an integer and a rational number. √7 is irrational because 7 is not a perfect square. Distance = |−8−3|=11."
@@ -642,6 +642,126 @@ export const KFUPM_TOPIC_QUESTIONS = [
     "explanation": "Subtract 2: ∛(x−5)=−3. Cube both sides: x−5=−27. Thus x=−22, and substitution confirms g(−22)=−1.",
     "source": {
       "family": "Cube-root function",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-13",
+    "topic": "01-real-numbers",
+    "question": "Which property justifies (−7+12)+5=−7+(12+5)?",
+    "options": [
+      "Commutative",
+      "Associative",
+      "Distributive",
+      "Additive inverse"
+    ],
+    "correct": 1,
+    "explanation": "The associative property changes grouping while keeping the terms in the same order.",
+    "source": {
+      "family": "Associative property",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-14",
+    "topic": "01-real-numbers",
+    "question": "Which pair gives the additive and multiplicative inverses, respectively, of −4/9?",
+    "options": [
+      "4/9, 9/4",
+      "−9/4, 4/9",
+      "4/9, −9/4",
+      "−4/9, 9/4"
+    ],
+    "correct": 2,
+    "explanation": "The additive inverse 4/9 adds to zero. The multiplicative inverse −9/4 multiplies with −4/9 to give one.",
+    "source": {
+      "family": "Additive and multiplicative inverses",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-15",
+    "topic": "15-functions",
+    "question": "Which function, with its natural real domain, is odd?",
+    "options": [
+      "x/(x²+4)",
+      "x²/(x²+4)",
+      "x³+1",
+      "√(x+4)"
+    ],
+    "correct": 0,
+    "explanation": "For x/(x²+4), the domain is all real numbers and substituting −x gives −x/(x²+4)=−f(x).",
+    "source": {
+      "family": "Odd function",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-16",
+    "topic": "15-functions",
+    "question": "Let h(x)=x² with domain [−2,5]. Which statement is true?",
+    "options": [
+      "Even",
+      "Odd",
+      "Both even and odd",
+      "Neither even nor odd"
+    ],
+    "correct": 3,
+    "explanation": "The restricted domain is not symmetric about zero: 5 is allowed, but −5 is not. Therefore the restricted function is neither even nor odd.",
+    "source": {
+      "family": "Restricted-domain parity",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-17",
+    "topic": "15-functions",
+    "question": "Where is r(x)=2−6/(x+1) increasing?",
+    "options": [
+      "Only (−∞,−1)",
+      "On (−∞,−1) and (−1,∞), separately",
+      "Only (−1,∞)",
+      "All real numbers including −1"
+    ],
+    "correct": 1,
+    "explanation": "For a<b on the same branch, r(b)−r(a)=6(b−a)/[(a+1)(b+1)]>0. At −1 the function is undefined.",
+    "source": {
+      "family": "Monotonicity of rational functions",
+      "pages": "1",
+      "scope": "syllabus-overlap",
+      "reference": "KFUPM SAT Track mathematics syllabus p1",
+      "scopeText": "Published admissions syllabus; original practice"
+    }
+  },
+  {
+    "id": "q-syllabus-18",
+    "topic": "15-functions",
+    "question": "Let p(x)=4−x for x<1, and p(x)=2x−6 for 1≤x≤3. Find its range.",
+    "options": [
+      "[−4,0]∪[3,∞)",
+      "[−4,∞)",
+      "[−4,0]∪(3,∞)",
+      "(−4,0]∪(3,∞)"
+    ],
+    "correct": 2,
+    "explanation": "The first branch produces all values strictly greater than 3. The second branch is increasing from −4 to 0, including both endpoints. The union is [−4,0]∪(3,∞).",
+    "source": {
+      "family": "Piecewise range endpoints",
       "pages": "1",
       "scope": "syllabus-overlap",
       "reference": "KFUPM SAT Track mathematics syllabus p1",

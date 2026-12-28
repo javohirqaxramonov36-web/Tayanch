@@ -25,7 +25,7 @@ const APPLICATION_PATH='/uz/top-admission/vosita/topshirish-yoli/';
 const EXAM_CENTRAL='/uz/top-admission/imtihonlar/';
 const EXAM_COURSE=EXAM_CENTRAL+'kfupm-math/';
 const EXAM_MOCK=EXAM_COURSE+'mock/';
-const EXTRA_EXAMS=Object.freeze([{"id":"debrecen-math-physics","title":"University of Debrecen Mathematics & Physics","grant":"stipendium-hungaricum","groups":3,"topics":7,"questions":[["de-numbers",[1,2,0,0,0,1,2,3,0,0,2]],["de-equations",[3,1,2,0,3,1,2,0,1,3,1,3]],["de-graphs",[3,2,0,2]],["de-geometry",[2,0,3,1,0,1,2,1,3]],["de-discrete",[2,0,3,1,2,2,1,3]],["de-motion",[1,2,0,3,0,1,2,3,0,1,0,1,3,0,0,2]],["de-energy",[1,2,3,0,1,2,3,0,1,2,1,1,3]]],"mock":[2,1,0,3,1,0,3,2,1,0,3,2],"sources":["https://edu.unideb.hu/p/civil-engineering-bsc","https://edu.unideb.hu/p/exam-topics-and-sample-tests","https://edu.unideb.hu/tartalom/downloads/Examtopics/Mathematics/Admission%20Requirements-Mathematics.pdf","https://edu.unideb.hu/tartalom/dok/physics-szakirodalom_1_1.pdf","https://edu.unideb.hu/tartalom/dok/mathematics_1_1.pdf","https://edu.unideb.hu/tartalom/dok/physics_1_1.pdf"]},{"id":"bme-math-physics","title":"BME Mathematics & Physics","grant":"stipendium-hungaricum","groups":2,"topics":5,"questions":[["bme-algebra",[0,2,1,0,3,1,1,3,0]],["bme-geometry",[3,0,2,1,2,0,2,1,3]],["bme-functions",[2,3,0,2,1]],["bme-matter",[3,0,3,0,2]],["bme-physics",[1,2,3,1,3,0]]],"mock":[1,2,0,3,1,2,0,3,1,2,0,3],"sources":["https://xplore.bme.hu/programme/civil-engineer-bsc/","https://alfa.bme.hu/?lang=en","https://alfa.bme.hu/course/view.php?id=3&lang=en","https://alfa.bme.hu/course/view.php?id=4&lang=en"]},{"id":"turkiye-quantitative","title":"Türkiye Scholarships Quantitative Practice","grant":"turkiye-burslari","groups":2,"topics":4,"questions":[["tr-logic",[1,3,0,2,2,3,1,0,2,3,1,2,0]],["tr-algebra",[0,2,1,3,0,2,1,3,0,3,1,2]],["tr-calculus",[0,2,1,3,0,2,1,3,0,3,1]],["tr-geometry",[0,2,1,2,0,3]]],"mock":[1,0,3,1,2,0,3,1,2,0,3,1],"sources":["https://www.turkiyeburslari.gov.tr/evaluationandselectionprocess","https://tbbsweb.azureedge.net/tbbsweb/Page/TurkiyeScholarhips/EvaluationAndProcess/Sample-Questions.pdf"]},{"id":"csca-math-physics","title":"CSCA Mathematics & Physics","grant":"chinese-government-scholarship","groups":2,"topics":16,"questions":[["cm-sets",[1,2]],["cm-graphs",[0,3]],["cm-powers",[1,2]],["cm-sequences",[0,3]],["cm-calculus",[1,2]],["cm-conics",[0,3]],["cm-vectors",[1,2]],["cm-stat",[0,3]],["cp-motion",[1,2]],["cp-energy",[0,3]],["cp-waves",[1,2]],["cp-electric",[0,3]],["cp-magnet",[1,2]],["cp-thermal",[0,3]],["cp-optics",[1,2]],["cp-modern",[0,3]]],"mock":[0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3],"sources":["https://csca.cn/testprep/examsv","https://studyat.nwpu.edu.cn/info/1135/11251.htm","https://eweb.hebut.edu.cn/admission/InternationalStudents/prospectus/d8c8c8690a9941499252df3e506a0934.htm","https://sie.hebut.edu.cn/xzzx/1b030dd5b36d454e949a68345736978d.htm","https://iie-en.gdufs.edu.cn/info/1167/2621.htm"]}]);
+const EXTRA_EXAMS=Object.freeze([{"id":"debrecen-math-physics","title":"University of Debrecen Mathematics & Physics","grant":"stipendium-hungaricum","groups":3,"topics":7,"questions":[["de-numbers",[1,2,0,0,0,1,2,3,0,0,2]],["de-equations",[3,1,2,0,3,1,2,0,1,3,1,3]],["de-graphs",[3,2,0,2]],["de-geometry",[2,0,3,1,0,1,2,1,3]],["de-discrete",[2,0,3,1,2,2,1,3]],["de-motion",[1,2,0,3,0,1,2,3,0,1,0,1,3,0,0,2]],["de-energy",[1,2,3,0,1,2,3,0,1,2,1,1,3]]],"mock":[2,1,0,3,1,0,3,2,1,0,3,2],"sources":["https://edu.unideb.hu/p/civil-engineering-bsc","https://edu.unideb.hu/p/exam-topics-and-sample-tests","https://edu.unideb.hu/tartalom/downloads/Examtopics/Mathematics/Admission%20Requirements-Mathematics.pdf","https://edu.unideb.hu/tartalom/dok/physics-szakirodalom_1_1.pdf","https://edu.unideb.hu/tartalom/dok/mathematics_1_1.pdf","https://edu.unideb.hu/tartalom/dok/physics_1_1.pdf"]},{"id":"bme-math-physics","title":"BME Mathematics & Physics","grant":"stipendium-hungaricum","groups":2,"topics":5,"questions":[["bme-algebra",[0,2,1,0,3,1,1,3,0]],["bme-geometry",[3,0,2,1,2,0,2,1,3]],["bme-functions",[2,3,0,2,1]],["bme-matter",[3,0,3,0,2]],["bme-physics",[1,2,3,1,3,0]]],"mock":[1,2,0,3,1,2,0,3,1,2,0,3],"sources":["https://xplore.bme.hu/programme/civil-engineer-bsc/","https://alfa.bme.hu/?lang=en","https://alfa.bme.hu/course/view.php?id=3&lang=en","https://alfa.bme.hu/course/view.php?id=4&lang=en"]},{"id":"turkiye-quantitative","title":"Türkiye Scholarships Quantitative Practice","grant":"turkiye-burslari","groups":2,"topics":4,"questions":[["tr-logic",[1,3,0,2,2,3,1,0,2,3,1,2,0]],["tr-algebra",[0,2,1,3,0,2,1,3,0,3,1,2]],["tr-calculus",[0,2,1,3,0,2,1,3,0,3,1]],["tr-geometry",[0,2,1,2,0,3]]],"mock":[1,0,3,1,2,0,3,1,2,0,3,1],"sources":["https://www.turkiyeburslari.gov.tr/evaluationandselectionprocess","https://tbbsweb.azureedge.net/tbbsweb/Page/TurkiyeScholarhips/EvaluationAndProcess/Sample-Questions.pdf"]},{"id":"csca-math-physics","title":"CSCA Mathematics & Physics","grant":"chinese-government-scholarship","groups":2,"topics":16,"questions":[["cm-sets",[1,2]],["cm-graphs",[0,3]],["cm-powers",[1,2]],["cm-sequences",[0,3]],["cm-calculus",[1,2]],["cm-conics",[0,3]],["cm-vectors",[1,2]],["cm-stat",[0,3]],["cp-motion",[1,2]],["cp-energy",[0,3]],["cp-waves",[1,2]],["cp-electric",[0,3]],["cp-magnet",[1,2]],["cp-thermal",[0,3]],["cp-optics",[1,2]],["cp-modern",[0,3]]],"mock":[0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3],"sources":["https://csca.cn/testprep/examsv","https://studyat.nwpu.edu.cn/info/1135/11251.htm","https://eweb.hebut.edu.cn/admission/InternationalStudents/prospectus/d8c8c8690a9941499252df3e506a0934.htm","https://sie.hebut.edu.cn/xzzx/1b030dd5b36d454e949a68345736978d.htm","https://iie-en.gdufs.edu.cn/info/1167/2621.htm"]},{"id":"mext-natural-a","title":"MEXT Natural Sciences A: Math B, Physics & Chemistry","grant":"mext","groups":3,"topics":15,"questions":[["mx-algebra",[1,1]],["mx-sequences",[2,3]],["mx-trig",[0,1]],["mx-conics",[2,2]],["mx-calculus",[0,3]],["mx-motion",[2,1]],["mx-forces",[1,3]],["mx-fields",[0,3]],["mx-thermal",[3,1]],["mx-optics",[1,2]],["mx-atoms",[0,0]],["mx-redox",[1,0]],["mx-stoich",[2,0]],["mx-acids",[0,3]],["mx-organic",[2,3]]],"mock":[3,1,0,2,1,2,3,0,2,3,1,2,0,0,2,3,2,3,1,0,1,1,0,3],"sources":["https://www.studyinjapan.go.jp/en/_mt/2026/04/2027_Guidelines_Undergraduate_E.pdf#page=7","https://www.uz.emb-japan.go.jp/itpr_uz/programMEXT.html","https://www.uz.emb-japan.go.jp/files/101093690.pdf","https://www.studyinjapan.go.jp/en/planning/scholarships/mext-scholarships/examination.html","https://www.studyinjapan.go.jp/ja/_mt/2026/10/exam/2025_ga_math%28b%29.pdf","https://www.studyinjapan.go.jp/ja/_mt/2026/10/exam/2025_ga_phy.pdf","https://www.studyinjapan.go.jp/ja/_mt/2026/10/exam/2025_ga_che.pdf"]},{"id":"mbzuai-screening","title":"MBZUAI Undergraduate AI Screening Practice","grant":"mbzuai-undergraduate-scholarship","groups":4,"topics":12,"questions":[["mbz-algebra",[1,3]],["mbz-functions",[0,2]],["mbz-probability",[2,0]],["mbz-statistics",[3,1]],["mbz-vectors",[0,3]],["mbz-calculus",[1,2]],["mbz-discrete",[3,1]],["mbz-logic",[2,0]],["mbz-algorithms",[2,3]],["mbz-syntax",[0,1]],["mbz-structures",[1,0]],["mbz-data-ai",[3,2]]],"mock":[2,0,3,1,1,3,0,2,3,1,2,0,0,2,1,3,1,0,3,2],"sources":["https://mbzuai.ac.ae/admissions/undergraduate-admissions/","https://mbzuai.ac.ae/admissions-aid/","https://mbzuai.ac.ae/academics/undergraduate-program/bachelor-in-artificial-intelligence-engineering"]},{"id":"esat-math-physics","title":"ESAT Mathematics & Physics","grant":"ellison-scholars-undergraduate","groups":3,"topics":12,"questions":[["m1-number",[0,2]],["m1-ratio",[1,3]],["m1-algebra",[2,0]],["m1-geometry-data",[3,1]],["m2-polynomial",[1,3]],["m2-series",[0,2]],["m2-geometry",[3,1]],["m2-calculus",[2,0]],["p-mechanics",[1,2]],["p-energy-matter",[0,3]],["p-circuits-magnetism",[2,3]],["p-waves-atomic",[1,0]]],"mock":[2,0,1,1,3,0,2,3,3,1,0,2],"sources":["https://uat-wp.s3.eu-west-2.amazonaws.com/wp-content/uploads/2024/05/03165424/ESAT_Content_Specification.pdf","https://esat-tmua.ac.uk/about-the-tests/esat-test/","https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/engineering-science","https://eit.org/education-and-scholarships/undergraduate","https://eit.org/education-and-scholarships/faqs"]}]);
 const EXTRA_EXAM_ROUTES=Object.freeze(EXTRA_EXAMS.flatMap(e=>[EXAM_CENTRAL+e.id+'/',EXAM_CENTRAL+e.id+'/mock/']));
 const EXAM_ROUTES=Object.freeze([EXAM_CENTRAL,EXAM_COURSE,EXAM_MOCK,...EXTRA_EXAM_ROUTES]);
 const AU_SLUG='american-university-emerging-global-leader-scholarship';
@@ -2147,10 +2147,10 @@ async function examPrepEntry(page,base){
  assert.equal(await page.locator('.ep-page[lang="en"]').count(),1);
  assert.equal((await page.locator('#exam-prep-h').innerText()).toUpperCase(),'EXAM PREP');
  const available=page.locator('section[aria-labelledby="available-exams-h"] article');
- assert.equal(await available.count(),5);
+ assert.equal(await available.count(),8);
  assert.deepEqual(await available.locator('h3').allTextContents(),['KFUPM Mathematics',...EXTRA_EXAMS.map(e=>e.title)]);
  assert.match(await available.first().innerText(),/5 topic groups · 15 units · 12-question mixed practice/);
- assert.match(await available.first().innerText(),/113 original interactive questions/);
+ assert.match(await available.first().innerText(),/119 original interactive questions/);
  const open=available.locator('a[href="'+EXAM_COURSE+'"]');
  assert.equal(await open.count(),1);assert.equal(await open.isVisible(),true);
  for(let i=0;i<EXTRA_EXAMS.length;i++){
@@ -2228,6 +2228,7 @@ async function examQuizState(form,expected,focusResult=true){
  assert.equal(await form.locator('[data-exam-check]').isDisabled(),true);
  assert.equal(await form.locator('[data-exam-retry]').isVisible(),true);
  for(const input of await form.locator('input[type="radio"]').all())assert.equal(await input.isDisabled(),true);
+ for(const button of await form.locator('[data-exam-clear]').all()){assert.equal(await button.isVisible(),false);assert.equal(await button.isDisabled(),true);}
  for(const feedback of await form.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),true);
 }
 async function examRetry(form){
@@ -2242,6 +2243,7 @@ async function examRetry(form){
  assert.equal(await form.locator('[data-exam-all]').isVisible(),false);
  assert.equal(await form.locator('[data-exam-mode]').isVisible(),false);
  assert.equal(await form.locator('fieldset[hidden]').count(),0);
+ assert.equal(await form.locator('[data-exam-clear]:visible').count(),0);
  for(const feedback of await form.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
 }
 const MOCK_REVIEW_TOPICS = Object.freeze({
@@ -2250,6 +2252,9 @@ const MOCK_REVIEW_TOPICS = Object.freeze({
  'bme-math-physics': ['bme-algebra','bme-algebra','bme-algebra','bme-geometry','bme-geometry','bme-functions','bme-matter','bme-matter','bme-physics','bme-physics','bme-physics','bme-geometry'],
  'turkiye-quantitative': ['tr-logic','tr-logic','tr-logic','tr-algebra','tr-algebra','tr-algebra','tr-calculus','tr-calculus','tr-calculus','tr-geometry','tr-geometry','tr-algebra'],
  'csca-math-physics': ["cm-sets","cm-sets","cm-graphs","cm-powers","cm-powers","cm-sequences","cm-calculus","cm-conics","cm-conics","cm-vectors","cm-vectors","cm-stat","cp-motion","cp-motion","cp-energy","cp-energy","cp-waves","cp-waves","cp-electric","cp-magnet","cp-thermal","cp-optics","cp-modern","cp-modern"],
+ "mext-natural-a": ["mx-algebra","mx-motion","mx-atoms","mx-sequences","mx-forces","mx-redox","mx-trig","mx-fields","mx-stoich","mx-conics","mx-thermal","mx-acids","mx-calculus","mx-optics","mx-organic","mx-algebra","mx-motion","mx-redox","mx-sequences","mx-fields","mx-atoms","mx-calculus","mx-thermal","mx-stoich"],
+ "mbzuai-screening": ["mbz-algebra","mbz-functions","mbz-probability","mbz-statistics","mbz-vectors","mbz-calculus","mbz-discrete","mbz-logic","mbz-algorithms","mbz-syntax","mbz-structures","mbz-data-ai","mbz-algebra","mbz-functions","mbz-probability","mbz-statistics","mbz-vectors","mbz-calculus","mbz-logic","mbz-data-ai"],
+ "esat-math-physics": ["m1-number","m2-polynomial","p-mechanics","m1-ratio","m2-series","p-energy-matter","m1-algebra","m2-geometry","p-circuits-magnetism","m1-geometry-data","m2-calculus","p-waves-atomic"],
 });
 async function examTopicSummary(form,id,excluded,correct,wrong){
  const topics=MOCK_REVIEW_TOPICS[id];
@@ -2292,9 +2297,23 @@ async function examMissedRound(form,keys,id){
  assert.equal(await review.isVisible(),false);assert.equal(await all.isVisible(),false);
  await fields.nth(0).locator('input[type="radio"]').nth(keys[0]).press('Space');
  await fields.nth(1).locator('input[type="radio"]').nth((keys[1]+1)%4).press('Space');
+ const clear=fields.nth(2).locator('[data-exam-clear]');
+ assert.equal(await clear.getAttribute('aria-label'),'Clear answer to question 3');
+ assert.equal(await clear.isVisible(),false);
+ await fields.nth(2).locator('input[type="radio"]').nth((keys[2]+1)%4).press('Space');
+ assert.equal(await clear.isVisible(),true);assert.equal(await clear.isEnabled(),true);
+ assert(await clear.evaluate(el=>el.getBoundingClientRect().height>=44),'clear answer touch target');
+ await clear.press('Enter');
+ assert.equal(await fields.nth(2).locator('input:checked').count(),0);
+ assert.equal(await fields.nth(2).locator('input[type="radio"]').first().evaluate(el=>el===document.activeElement),true,'clear restores question focus');
+ assert.equal(await fields.nth(0).locator('input:checked').getAttribute('value'),String(keys[0]));
+ assert.equal(await fields.nth(1).locator('input:checked').getAttribute('value'),String((keys[1]+1)%4));
+ assert.equal(await clear.isVisible(),false);assert.equal(await clear.isDisabled(),true);
+ assert.equal(await fields.nth(2).locator('[data-exam-feedback]').isVisible(),false);
  await form.locator('[data-exam-check]').press('Enter');
  await examQuizState(form,'1 correct · 1 incorrect · '+(keys.length-2)+' unanswered');
  await examTopicSummary(form,id,[],[0],[1]);
+ assert.equal(await fields.nth(2).locator('[data-exam-outcome]').innerText(),'Unanswered');
  assert.equal(await review.isVisible(),true);
  assert(await review.evaluate(el=>el.getBoundingClientRect().height>=44),'missed review touch target');
  await review.press('Enter');
@@ -2302,6 +2321,8 @@ async function examMissedRound(form,keys,id){
  assert.equal(await fields.nth(0).isVisible(),false);
  assert.equal(await fields.nth(0).locator('input').first().isDisabled(),true);
  assert.equal(await fields.nth(1).locator('input').first().isEnabled(),true);
+ assert.equal(await fields.nth(2).isVisible(),true,'cleared question included in missed round');
+ assert.equal(await form.locator('[data-exam-clear]:visible').count(),0);
  assert.equal(await fields.nth(1).locator('input').first().evaluate(el=>el===document.activeElement),true,'first missed focus');
  assert.equal(await form.locator('input:checked').count(),0);
  assert.equal(await form.locator('[data-exam-result]').isVisible(),false);
@@ -2309,6 +2330,10 @@ async function examMissedRound(form,keys,id){
  assert.equal(await mode.innerText(),'Review round · '+(keys.length-1)+' of '+keys.length+' questions. This result counts this round only.');
  await examTopicSummaryCleared(form);
  for(const feedback of await form.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
+ await fields.nth(2).locator('input[type="radio"]').nth(keys[2]).press('Space');
+ await clear.press('Space');
+ assert.equal(await fields.nth(2).locator('input:checked').count(),0);
+ assert.equal(await clear.isDisabled(),true);
  await fields.nth(1).locator('input[type="radio"]').nth(keys[1]).press('Space');
  await form.locator('[data-exam-check]').press('Enter');
  assert.equal(await form.locator('[data-exam-result-heading]').innerText(),'1 correct · 0 incorrect · '+(keys.length-2)+' unanswered');
@@ -2328,6 +2353,7 @@ async function examMissedRound(form,keys,id){
  assert.equal(await active().count(),keys.length);
  assert.equal(await mode.isVisible(),false);assert.equal(await all.isVisible(),false);
  assert.equal(await form.locator('input:checked').count(),0);
+ assert.equal(await form.locator('[data-exam-clear]:visible').count(),0);
  assert.equal(await form.locator('[data-exam-check]').isEnabled(),true);
  for(const input of await form.locator('input[type="radio"]').all())assert.equal(await input.isEnabled(),true);
  assert.equal(await fields.first().locator('input').first().evaluate(el=>el===document.activeElement),true,'restored full set focus');
@@ -2458,7 +2484,7 @@ async function examPrepCourse(page){
   await toggle(details,summary,'Enter',true);assert.equal(await body.isVisible(),true);
   await toggle(details,summary,'Space',false);assert.equal(await body.isVisible(),false);
  }
- const topicKeys=[[2],[0,1],[3,3],[1],[1,0],[3,2],[0,1],[2,3],[3,0],[2,2],[0,1],[1,3],[2,0],[0],[1,2]];
+ const topicKeys=[[2,1,2],[0,1],[3,3],[1],[1,0],[3,2],[0,1],[2,3],[3,0],[2,2],[0,1],[1,3],[2,0],[0],[1,2,0,3,1,2]];
  for(let index=0;index<topicKeys.length;index++){
   const form=forms.nth(index),keys=topicKeys[index];
   assert.equal(await form.locator('fieldset').count(),keys.length);
@@ -2473,16 +2499,17 @@ async function examPrepCourse(page){
  await radios.nth(0).press('Space');
  assert.equal(await radios.nth(0).isChecked(),true);
  await first.locator('[data-exam-check]').press('Enter');
- await examQuizState(first,'0 correct · 1 incorrect · 0 unanswered');
- assert.equal(await first.locator('[data-exam-outcome]').innerText(),'Incorrect — you chose A.');
- assert.match(await first.locator('[data-exam-feedback]').innerText(),/Correct answer: C\. 8/);
+ await examQuizState(first,'0 correct · 1 incorrect · 2 unanswered');
+ assert.deepEqual(await first.locator('[data-exam-outcome]').allTextContents(),['Incorrect — you chose A.','Unanswered','Unanswered']);
+ assert.match(await first.locator('[data-exam-feedback]').first().innerText(),/Correct answer: C\. 8/);
  assert.equal(await second.locator('[data-exam-check]').isEnabled(),true);
  assert.equal(await second.locator('input:checked').count(),0);
  for(const feedback of await second.locator('[data-exam-feedback]').all())assert.equal(await feedback.isVisible(),false);
  await examRetry(first);
- await radios.nth(2).press('Space');await first.locator('[data-exam-check]').press('Enter');
- await examQuizState(first,'1 correct · 0 incorrect · 0 unanswered');
- assert.equal(await first.locator('[data-exam-outcome]').innerText(),'Correct');
+ for(const [j,key] of topicKeys[0].entries())await first.locator('fieldset').nth(j).locator('input[type="radio"]').nth(key).press('Space');
+ await first.locator('[data-exam-check]').press('Enter');
+ await examQuizState(first,'3 correct · 0 incorrect · 0 unanswered');
+ assert.deepEqual(await first.locator('[data-exam-outcome]').allTextContents(),Array(3).fill('Correct'));
  assert.equal(await first.locator('[data-exam-review]').isVisible(),false,'perfect topic check needs no missed review');
  await second.locator('[data-exam-check]').press('Enter');
  await examQuizState(second,'0 correct · 0 incorrect · '+topicKeys[1].length+' unanswered');
@@ -3232,7 +3259,7 @@ export async function guidanceBrowserRegression(browser,base,selected=GUIDANCE_R
     if(route===APPLICATION_PATH){report.flipWrites=counts.flipWrites;assert.equal(report.blockedExternal+report.flipWrites,0,'unexpected card external or storage attempt');}
     if(EXAM_ROUTES.includes(route)){report.examWrites=counts.examWrites;assert.equal(report.blockedExternal+report.examWrites,0,'unexpected exam preparation external or storage attempt');}
     assert.equal(report.blockedMutation+report.blockedWebSockets+report.blockedMedia+report.errors,0,'unexpected runtime attempts');
-   })(),route===EXAM_CENTRAL+'csca-math-physics/'||route===EXAM_CENTRAL+'csca-math-physics/mock/'?40000:LIMIT);
+   })(),["/uz/top-admission/imtihonlar/csca-math-physics/","/uz/top-admission/imtihonlar/csca-math-physics/mock/","/uz/top-admission/imtihonlar/mext-natural-a/","/uz/top-admission/imtihonlar/mext-natural-a/mock/","/uz/top-admission/imtihonlar/mbzuai-screening/","/uz/top-admission/imtihonlar/mbzuai-screening/mock/","/uz/top-admission/imtihonlar/esat-math-physics/","/uz/top-admission/imtihonlar/esat-math-physics/mock/"].includes(route)?40000:LIMIT);
    report.passed=true;
   }catch(e){report.failed=String(e?.code==='QA_DEADLINE'?'deadline':e?.message??e).slice(0,300);report.fatal=e?.code==='QA_DEADLINE';}
   finally{
