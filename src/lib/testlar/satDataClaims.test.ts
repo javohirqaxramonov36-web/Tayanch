@@ -7,7 +7,18 @@ const section = source.match(/<section class="keyingi" aria-labelledby="data-cla
 const combinedMarker = '<details class="data-claims sampling-assignment">';
 const parts = section.split(combinedMarker);
 const guide = parts[0] ?? '';
-const combined = parts.length === 2 ? combinedMarker + parts[1] : '';
+// The section can contain additional sibling exercises. Inspect exactly the
+// original outer disclosure, including its nested reasoning disclosure.
+function firstDetailsBlock(markup: string): string {
+  if (!markup.startsWith('<details')) return '';
+  let depth = 0;
+  for (const tag of markup.matchAll(/<\/?details\b[^>]*>/g)) {
+    depth += tag[0].startsWith('</') ? -1 : 1;
+    if (depth === 0) return markup.slice(0, tag.index! + tag[0].length);
+  }
+  return '';
+}
+const combined = parts.length === 2 ? firstDetailsBlock(combinedMarker + parts[1]) : '';
 
 test('the guide has optional native disclosures with two separately revealed original explanations', () => {
   assert.match(guide, /Original illustrative scenarios, not official test questions/);
@@ -53,6 +64,8 @@ test('scaffold adds no forms, links, scripts, scoring or storage; existing bank 
 
 test('combined randomization example distinguishes population inference and causal evidence', () => {
   assert.equal(parts.length, 2);
+  assert.match(section, /<\/details>\s*<details class="study-scope-quiz">/);
+  assert.doesNotMatch(combined, /study-scope-quiz/);
   assert.match(combined, /^<details class="data-claims sampling-assignment">\s*<summary>Try a study using both kinds of randomization<\/summary>/);
   assert.match(combined, /Original illustrative example, not an official test question or scored exercise/);
   assert.equal((combined.match(/<details>/g) ?? []).length, 1);
