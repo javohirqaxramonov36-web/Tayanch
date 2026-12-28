@@ -23,9 +23,10 @@ test('original examples use closed native disclosures with one reasoning disclos
     ['Central Ideas and Details: separate the main point from a true detail', ['<a href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-information-and-ideas/x0d47bcec73eb6c4b%3Acentral-ideas-and-details/a/central-ideas-and-details-top-tips" rel="noopener">', cbBank]],
     ['Subject-modifier placement: identify who performs the opening action', ['<a href="https://owl.purdue.edu/owl/general_writing/mechanics/dangling_modifiers_and_how_to_correct_them.html" rel="noopener">', cbBank]],
     ['Inferences: choose the conclusion supported by the evidence', ['<a href="https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-digital-sat-suite.pdf" rel="noopener">', '<a href="https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b%3Afoundations-information-and-ideas/x0d47bcec73eb6c4b%3Ainferences/v/inferences-worked-example" rel="noopener">']],
+    ['Cross-Text Connections: challenge a causal conclusion', [cbBank, '<a href="https://www.youtube.com/watch?v=8Dxfa7nPhFQ" rel="noopener">']],
   ] as const;
   assert.equal(examples.length, expectedLinks.length);
-  assert.equal(examples.length, 11);
+  assert.equal(examples.length, 12);
   for (const [i, [title, links]] of expectedLinks.entries()) {
     assert.equal(examples[i].match(/<summary>([^<]+)<\/summary>/)?.[1], title);
     assert.deepEqual(examples[i].match(/<a\b[^>]*>/gi) ?? [], [...links]);
@@ -62,4 +63,12 @@ test('inference example distinguishes a limited conclusion from an unsupported u
   assert.match(block, /A is the best inference/);
   assert.match(block, /does not prove a universal rule/);
   assert.match(block, /D contradicts the passage/);
+});
+
+test('causal cross-text challenge accepts the decline but rejects attribution to labels alone', () => {
+  assert.match(block, /Cross-Text Connections: challenge a causal conclusion/);
+  assert.match(block, /C is best/);
+  assert.match(block, /Text B does not dispute the decline/);
+  assert.match(block, /simultaneous barcode checks offer another possible explanation/);
+  assert.match(block, /D claims that labels cannot have an effect, which Text B does not establish/);
 });

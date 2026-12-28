@@ -82,9 +82,9 @@ async function ravon(page){
 }
 async function sat(page){
  const all=page.locator('section.rw-examples > details.rw-example');
- assert.equal(await all.count(),11,'eleven independent original examples');
+ assert.equal(await all.count(),12,'twelve independent original examples');
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
- assert.equal(await page.locator('#rw-examples-h').innerText(),'Eleven skills: practise the reasoning');
+ assert.equal(await page.locator('#rw-examples-h').innerText(),'Twelve examples: practise the reasoning');
  const details=all.nth(2),summary=await nativeSummary(details,'Command of Evidence: compare changes, not just totals');
  const reasoning=details.locator(':scope > details.rw-reasoning');
  assert.equal(await reasoning.count(),1);
@@ -305,6 +305,14 @@ async function sat(page){
  await noOverflow(page);
  await toggle(inferenceReasoning,inferenceInner,'Enter',false);
  await toggle(eleventh,eleventhSummary,'Space',false);
+ const twelfth=all.nth(11),twelfthSummary=await nativeSummary(twelfth,'Cross-Text Connections: challenge a causal conclusion');
+ await toggle(twelfth,twelfthSummary,'Enter',true);
+ assert.equal(await twelfth.locator(':scope > ol > li').count(),4);
+ const rebuttal=twelfth.locator(':scope > details.rw-reasoning'),rebuttalSummary=await nativeSummary(rebuttal,'Show reasoning');
+ await toggle(rebuttal,rebuttalSummary,'Space',true);
+ assert.match(await rebuttal.innerText(),/C is best/);assert.match(await rebuttal.innerText(),/labels alone caused it/);
+ await noOverflow(page);
+ await toggle(rebuttal,rebuttalSummary,'Enter',false);await toggle(twelfth,twelfthSummary,'Space',false);
  for(const d of await all.all())assert.equal(await d.evaluate(el=>el.open),false);
 }
 async function cohesion(page){
@@ -2704,6 +2712,11 @@ async function speakingPart1(page){
  assert.equal(await page.locator('#part2 > #part2-notes-example > details.part2-notes').evaluate(el=>el.open),false);
 }
 async function speakingPart2(page){
+ const pivot=page.locator('#part2-honest-pivot'),pivotDetails=pivot.locator('details.part2-pivot'),pivotSummary=await nativeSummary(pivotDetails,'Reveal a relevant, honest plan');
+ assert.equal(await pivot.locator(':scope > ol > li').count(),3);
+ await toggle(pivotDetails,pivotSummary,'Enter',true);
+ assert.match(await pivotDetails.innerText(),/B: This card expressly permits a future example/);
+ await noOverflow(page);await toggle(pivotDetails,pivotSummary,'Space',false);
  const section=page.locator('#part2 > #part2-notes-example');
  assert.equal(await section.count(),1);
  const label=section.locator(':scope > p.ustki-yorliq');
