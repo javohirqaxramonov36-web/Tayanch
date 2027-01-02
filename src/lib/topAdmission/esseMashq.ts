@@ -8,7 +8,14 @@ export type EsseInteraktivTur =
   | 'essence-objects'
   | 'core-values-type'
   | 'great-essay-test'
-  | 'feelings-needs';
+  | 'feelings-needs'
+  | 'why-swap-test'
+  | 'activities-counter'
+  | 'interview-prep'
+  | 'rec-request-builder'
+  | 'brag-sheet-builder'
+  | 'honors-builder'
+  | 'resume-builder';
 
 export type EsseYoli = 'A' | 'B' | 'C' | 'D';
 
@@ -172,6 +179,15 @@ export const BUYUK_ESSE_MEZONLARI: readonly MezonBahosi[] = [
   },
 ];
 
+export const SUHBAT_SAVOLLARI: readonly { id: string; savol: string; izoh: string }[] = [
+  { id: 'self', savol: '1. O‘zingiz haqingizda gapirib bering (Tell me about yourself).', izoh: '3 ta qisqa nuqta: kimligingiz, asosiy qiziqishingiz va 1 ta aniq loyiha.' },
+  { id: 'college', savol: '2. Nega aynan shu universitet? (Why this university?)', izoh: 'Bitta aniq imkoniyatni o‘z tajribangiz bilan bog‘lang.' },
+  { id: 'major', savol: '3. Nima o‘qimoqchisiz va nega? (Why this major?)', izoh: 'Qiziqishni tekshirgan bitta amaliy ishingizni eslang.' },
+  { id: 'outside', savol: '4. Darsdan tashqari sizni nima qiziqtiradi?', izoh: 'Qaysi mashg‘ulotda o‘zingiz tashabbus ko‘rsatgansiz?' },
+  { id: 'challenge', savol: '5. Qiyinchilikni qanday yengdingiz?', izoh: 'Xato yoki to‘siq → qo‘ygan qadam → o‘zgargan odat.' },
+  { id: 'questions', savol: '6. Bizga savolingiz bormi?', izoh: 'Saytdan darrov topilmaydigan 2–3 ta jonli savol yozing.' },
+];
+
 export interface BuyumQator {
   buyum: string;
   izoh: string;
@@ -186,6 +202,70 @@ export interface FeelingsNeedsHolat {
   qadriyat: string;
 }
 
+export interface WhySwapHolat {
+  universitet: string;
+  imkoniyat: string;
+  tajriba: string;
+  reja: string;
+  boshqaNom: string;
+}
+
+export interface ActivityHolat {
+  lavozim: string;
+  tashkilot: string;
+  tavsif: string;
+}
+
+export interface TavsiyaXatHolat {
+  kim: string;
+  fan: string;
+  yonalish: string;
+  muddat: string;
+  tizim: string;
+  voqea: string;
+  til: 'uz' | 'en';
+}
+
+export interface BragSheetHolat {
+  tavsiyachi: string;
+  universitetlar: string;
+  muddatlar: string;
+  voqea1: string;
+  voqea2: string;
+  voqea3: string;
+  fazilat: string;
+  faoliyat: string;
+  tarjima: string;
+}
+
+export const MAX_MUKOFOT = 5;
+
+export type MukofotDaraja = 'school' | 'regional' | 'national' | 'international';
+
+export const MUKOFOT_DARAJALARI: readonly { id: MukofotDaraja; nom: string }[] = [
+  { id: 'school', nom: 'School (Maktab)' },
+  { id: 'regional', nom: 'State / Regional (Viloyat)' },
+  { id: 'national', nom: 'National (Respublika)' },
+  { id: 'international', nom: 'International (Xalqaro)' },
+];
+
+export interface MukofotQator {
+  nom: string;
+  daraja: MukofotDaraja;
+  sinf: string;
+}
+
+export interface ResumeHolat {
+  ism: string;
+  aloqa: string;
+  talim: string;
+  testlar: string;
+  faoliyatlar: string;
+  mukofotlar: string;
+  konikmalar: string;
+  tillar: string;
+}
+
 export interface EsseMashqHolat {
   buyumlar: BuyumQator[];
   q10: string[];
@@ -196,6 +276,13 @@ export interface EsseMashqHolat {
   yonalish: boolean | null;
   baholar: Partial<Record<MezonBahosi['id'], 0 | 1 | 2>>;
   nvc: FeelingsNeedsHolat;
+  whySwap: WhySwapHolat;
+  activity: ActivityHolat;
+  suhbat: Record<string, string>;
+  tavsiyaXat: TavsiyaXatHolat;
+  bragSheet: BragSheetHolat;
+  mukofotlar: MukofotQator[];
+  resume: ResumeHolat;
 }
 
 export function boshEsseMashqHolat(): EsseMashqHolat {
@@ -215,6 +302,50 @@ export function boshEsseMashqHolat(): EsseMashqHolat {
       ehtiyoj: '',
       harakat: '',
       qadriyat: '',
+    },
+    whySwap: {
+      universitet: '',
+      imkoniyat: '',
+      tajriba: '',
+      reja: '',
+      boshqaNom: '',
+    },
+    activity: {
+      lavozim: '',
+      tashkilot: '',
+      tavsif: '',
+    },
+    suhbat: {},
+    tavsiyaXat: {
+      kim: '',
+      fan: '',
+      yonalish: '',
+      muddat: '',
+      tizim: 'Common App',
+      voqea: '',
+      til: 'uz',
+    },
+    bragSheet: {
+      tavsiyachi: '',
+      universitetlar: '',
+      muddatlar: '',
+      voqea1: '',
+      voqea2: '',
+      voqea3: '',
+      fazilat: '',
+      faoliyat: '',
+      tarjima: '',
+    },
+    mukofotlar: Array.from({ length: MAX_MUKOFOT }, () => ({ nom: '', daraja: 'school' as MukofotDaraja, sinf: '11' })),
+    resume: {
+      ism: '',
+      aloqa: '',
+      talim: '',
+      testlar: '',
+      faoliyatlar: '',
+      mukofotlar: '',
+      konikmalar: '',
+      tillar: '',
     },
   };
 }
@@ -279,6 +410,97 @@ export function esseMashqniTozala(x: unknown): EsseMashqHolat {
     };
   }
 
+  if (o.whySwap && typeof o.whySwap === 'object' && !Array.isArray(o.whySwap)) {
+    const w = o.whySwap as Record<string, unknown>;
+    b.whySwap = {
+      universitet: qator(w.universitet, 120),
+      imkoniyat: qator(w.imkoniyat, 200),
+      tajriba: qator(w.tajriba, 300),
+      reja: qator(w.reja, 300),
+      boshqaNom: qator(w.boshqaNom, 120),
+    };
+  }
+
+  if (o.activity && typeof o.activity === 'object' && !Array.isArray(o.activity)) {
+    const a = o.activity as Record<string, unknown>;
+    b.activity = {
+      lavozim: qator(a.lavozim, 100),
+      tashkilot: qator(a.tashkilot, 160),
+      tavsif: qator(a.tavsif, 240),
+    };
+  }
+
+  if (o.suhbat && typeof o.suhbat === 'object' && !Array.isArray(o.suhbat)) {
+    const s = o.suhbat as Record<string, unknown>;
+    for (const q of SUHBAT_SAVOLLARI) {
+      const v = qator(s[q.id], 400);
+      if (v) b.suhbat[q.id] = v;
+    }
+  }
+
+  if (o.tavsiyaXat && typeof o.tavsiyaXat === 'object' && !Array.isArray(o.tavsiyaXat)) {
+    const t = o.tavsiyaXat as Record<string, unknown>;
+    b.tavsiyaXat = {
+      kim: qator(t.kim, 120),
+      fan: qator(t.fan, 120),
+      yonalish: qator(t.yonalish, 120),
+      muddat: qator(t.muddat, 80),
+      tizim: qator(t.tizim, 80) || 'Common App',
+      voqea: qator(t.voqea, 300),
+      til: t.til === 'en' ? 'en' : 'uz',
+    };
+  }
+
+  if (o.bragSheet && typeof o.bragSheet === 'object' && !Array.isArray(o.bragSheet)) {
+    const bs = o.bragSheet as Record<string, unknown>;
+    b.bragSheet = {
+      tavsiyachi: qator(bs.tavsiyachi, 120),
+      universitetlar: qator(bs.universitetlar, 240),
+      muddatlar: qator(bs.muddatlar, 160),
+      voqea1: qator(bs.voqea1, 320),
+      voqea2: qator(bs.voqea2, 320),
+      voqea3: qator(bs.voqea3, 320),
+      fazilat: qator(bs.fazilat, 200),
+      faoliyat: qator(bs.faoliyat, 280),
+      tarjima: qator(bs.tarjima, 160),
+    };
+  }
+
+  if (Array.isArray(o.mukofotlar) && o.mukofotlar.length > 0) {
+    const ruxsatDaraja: readonly string[] = ['school', 'regional', 'national', 'international'];
+    b.mukofotlar = o.mukofotlar.slice(0, MAX_MUKOFOT).map((item) => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        return { nom: '', daraja: 'school' as MukofotDaraja, sinf: '11' };
+      }
+      const r = item as Record<string, unknown>;
+      const daraja = typeof r.daraja === 'string' && ruxsatDaraja.includes(r.daraja)
+        ? (r.daraja as MukofotDaraja)
+        : 'school';
+      return {
+        nom: qator(r.nom, 140),
+        daraja,
+        sinf: qator(r.sinf, 20) || '11',
+      };
+    });
+    while (b.mukofotlar.length < MAX_MUKOFOT) {
+      b.mukofotlar.push({ nom: '', daraja: 'school', sinf: '11' });
+    }
+  }
+
+  if (o.resume && typeof o.resume === 'object' && !Array.isArray(o.resume)) {
+    const rm = o.resume as Record<string, unknown>;
+    b.resume = {
+      ism: qator(rm.ism, 120),
+      aloqa: qator(rm.aloqa, 200),
+      talim: qator(rm.talim, 320),
+      testlar: qator(rm.testlar, 200),
+      faoliyatlar: qator(rm.faoliyatlar, 600),
+      mukofotlar: qator(rm.mukofotlar, 400),
+      konikmalar: qator(rm.konikmalar, 240),
+      tillar: qator(rm.tillar, 200),
+    };
+  }
+
   return b;
 }
 
@@ -333,6 +555,134 @@ export function nvcGapYasa(nvc: FeelingsNeedsHolat): string {
   return `«${q || '...'}» bilan yuzlashganimda, o‘zimni ${h.toLowerCase() || '...'} his qildim, chunki menga ${e.toLowerCase() || '...'} kerak edi.`;
 }
 
+export function whySwapGapYasa(w: WhySwapHolat, almashtir = false): string {
+  const nom = (almashtir ? w.boshqaNom : w.universitet).trim();
+  const imk = w.imkoniyat.trim();
+  const taj = w.tajriba.trim();
+  const reja = w.reja.trim();
+  if (!nom && !imk && !taj && !reja) return '';
+  return `${taj || '[Avvalgi tajribangiz]'} dan so‘ng, ${nom || '[Universitet]'} dagi ${imk || '[aniq kurs/loyiha]'} orqali ${reja || '[u yerda qilmoqchi bo‘lgan ishingiz]'}.`;
+}
+
+export function activitiesTekshir(a: ActivityHolat): {
+  lavozimLen: number;
+  tashkilotLen: number;
+  tavsifLen: number;
+  ok: boolean;
+  raqamBor: boolean;
+} {
+  const lavozimLen = a.lavozim.length;
+  const tashkilotLen = a.tashkilot.length;
+  const tavsifLen = a.tavsif.length;
+  return {
+    lavozimLen,
+    tashkilotLen,
+    tavsifLen,
+    ok: lavozimLen <= 50 && tashkilotLen <= 100 && tavsifLen <= 150,
+    raqamBor: /\d/.test(a.tavsif),
+  };
+}
+
+export function tavsiyaXatiYasa(t: TavsiyaXatHolat): string {
+  const kim = t.kim.trim() || (t.til === 'en' ? 'Teacher / Counselor' : 'ustoz');
+  const fan = t.fan.trim();
+  const yonalish = t.yonalish.trim();
+  const muddat = t.muddat.trim();
+  const tizim = t.tizim.trim() || 'Common App';
+  const voqea = t.voqea.trim();
+
+  if (t.til === 'en') {
+    const lines = [
+      `Subject: Recommendation Letter Request — ${yonalish || 'University Application'}`,
+      '',
+      `Dear ${kim},`,
+      '',
+      `I hope you are doing well. I am applying to university${yonalish ? ` for ${yonalish}` : ''} via ${tizim}, and I would be truly grateful if you would consider writing a letter of recommendation for me.`,
+    ];
+    if (fan || voqea) {
+      lines.push(
+        '',
+        voqea
+          ? `Your perspective means a lot to me${fan ? ` from ${fan}` : ''}, especially regarding ${voqea}.`
+          : `Your perspective from ${fan} means a lot to my application.`,
+      );
+    }
+    lines.push(
+      '',
+      `The earliest deadline is ${muddat || '[date]'}. If you agree, I will send you a short brag sheet with my target universities, deadlines, and a few reminders from class before submitting the invite in ${tizim}.`,
+      '',
+      'Thank you very much for your time and support.',
+      '',
+      'Best regards,',
+      '[Your Name]',
+    );
+    return lines.join('\n');
+  }
+
+  const lines = [
+    `Mavzu: Tavsiyanoma xati bo‘yicha murojaat — ${yonalish || 'Universitet arizasi'}`,
+    '',
+    `Assalomu alaykum, hurmatli ${kim}!`,
+    '',
+    `Men ${tizim} orqali universitetga${yonalish ? ` (${yonalish} yo‘nalishiga)` : ''} hujjat topshiryapman. Agar vaqtingiz va imkoningiz bo‘lsa, men uchun tavsiyanoma xati yozib bera olasizmi?`,
+  ];
+  if (fan || voqea) {
+    lines.push(
+      '',
+      voqea
+        ? `${fan ? `${fan} darslaringizdagi` : 'Birgalikdagi'} tajribamiz, xususan ${voqea} sizning fikringizni arizam uchun juda muhim qiladi.`
+        : `${fan} bo‘yicha sizning bahoyingiz va fikringiz arizam uchun juda muhim.`,
+    );
+  }
+  lines.push(
+    '',
+    `Eng yaqin topshirish muddati: ${muddat || '[sana]'}. Rozilik bersangiz, ${tizim} orqali taklif yuborishdan oldin qisqa brag sheet (universitetlar, muddatlar va bir nechta eslatma voqealar) yuboraman.`,
+    '',
+    'Vaqtingiz va qo‘llab-quvvatlashingiz uchun oldindan katta rahmat!',
+    '',
+    'Hurmat bilan,',
+    '[Ismingiz]',
+  );
+  return lines.join('\n');
+}
+
+export function bragSheetSanoq(b: BragSheetHolat): number {
+  const fields = [b.tavsiyachi, b.universitetlar, b.muddatlar, b.voqea1, b.voqea2, b.fazilat, b.faoliyat, b.tarjima];
+  return fields.filter((v) => v.trim().length > 0).length;
+}
+
+export function mukofotSanoq(mukofotlar: readonly MukofotQator[]): number {
+  return mukofotlar.filter((m) => m.nom.trim().length > 0).length;
+}
+
+export function mukofotDarajaNomi(id: MukofotDaraja): string {
+  return MUKOFOT_DARAJALARI.find((d) => d.id === id)?.nom ?? id;
+}
+
+export function resumeSanoq(r: ResumeHolat): number {
+  const fields = [r.ism, r.aloqa, r.talim, r.testlar, r.faoliyatlar, r.mukofotlar, r.konikmalar, r.tillar];
+  return fields.filter((v) => v.trim().length > 0).length;
+}
+
+export function resumeMatniYasa(r: ResumeHolat): string {
+  const qatorlar: string[] = [];
+  if (r.ism.trim()) qatorlar.push(r.ism.trim().toUpperCase());
+  if (r.aloqa.trim()) qatorlar.push(r.aloqa.trim());
+  const bolim = (sarlavha: string, qiymat: string) => {
+    if (!qiymat.trim()) return;
+    if (qatorlar.length) qatorlar.push('');
+    qatorlar.push(`${sarlavha}:`);
+    qatorlar.push(qiymat.trim());
+  };
+  bolim('EDUCATION', r.talim);
+  bolim('TESTS', r.testlar);
+  bolim('ACTIVITIES & LEADERSHIP', r.faoliyatlar);
+  bolim('HONORS & AWARDS', r.mukofotlar);
+  bolim('SKILLS', r.konikmalar);
+  bolim('LANGUAGES', r.tillar);
+  return qatorlar.length ? qatorlar.join('\n') : 'Resume maydonlari hali to‘ldirilmagan.';
+}
+
 /** Nusxalash tugmasi uchun toza matn tayyorlaydi. */
 export function esseMatniniYig(tur: EsseInteraktivTur, holat: EsseMashqHolat): string {
   if (tur === 'essence-objects') {
@@ -362,17 +712,74 @@ export function esseMatniniYig(tur: EsseInteraktivTur, holat: EsseMashqHolat): s
     return ['Great College Essay Test (O‘z-o‘zini tekshiruv):', ...qatorlar, `Natija: ${xulosa.jami}/${xulosa.max} — ${xulosa.matn}`].join('\n');
   }
 
-  const n = holat.nvc;
-  const qatorlar = [
-    'Feelings & Needs (6 ustunli tahlil):',
-    `1. Qiyinchilik: ${n.qiyinchilik.trim() || '—'}`,
-    `2. Ta’sir: ${n.tasir.trim() || '—'}`,
-    `3. Hissiyot: ${n.hissiyot.trim() || '—'}`,
-    `4. Ehtiyoj: ${n.ehtiyoj.trim() || '—'}`,
-    `5. Nima qildim: ${n.harakat.trim() || '—'}`,
-    `6. Qadriyat / saboq: ${n.qadriyat.trim() || '—'}`,
-  ];
-  const gap = nvcGapYasa(n);
-  if (gap) qatorlar.push('', `Gap shabloni: ${gap}`);
-  return qatorlar.join('\n');
+  if (tur === 'feelings-needs') {
+    const n = holat.nvc;
+    const qatorlar = [
+      'Feelings & Needs (6 ustunli tahlil):',
+      `1. Qiyinchilik: ${n.qiyinchilik.trim() || '—'}`,
+      `2. Ta’sir: ${n.tasir.trim() || '—'}`,
+      `3. Hissiyot: ${n.hissiyot.trim() || '—'}`,
+      `4. Ehtiyoj: ${n.ehtiyoj.trim() || '—'}`,
+      `5. Nima qildim: ${n.harakat.trim() || '—'}`,
+      `6. Qadriyat / saboq: ${n.qadriyat.trim() || '—'}`,
+    ];
+    const gap = nvcGapYasa(n);
+    if (gap) qatorlar.push('', `Gap shabloni: ${gap}`);
+    return qatorlar.join('\n');
+  }
+
+  if (tur === 'why-swap-test') {
+    const asl = whySwapGapYasa(holat.whySwap, false);
+    return [
+      'Why this college (Swap Test):',
+      asl || 'Maydonlar hali to‘ldirilmagan.',
+      holat.whySwap.boshqaNom.trim() ? `Almashtirib ko‘rilgan universitet: ${holat.whySwap.boshqaNom.trim()}` : '',
+    ].filter(Boolean).join('\n');
+  }
+
+  if (tur === 'activities-counter') {
+    const a = holat.activity;
+    const t = activitiesTekshir(a);
+    return [
+      'Common App Activity qoralamasi:',
+      `Position (${t.lavozimLen}/50): ${a.lavozim.trim() || '—'}`,
+      `Organization (${t.tashkilotLen}/100): ${a.tashkilot.trim() || '—'}`,
+      `Description (${t.tavsifLen}/150): ${a.tavsif.trim() || '—'}`,
+    ].join('\n');
+  }
+
+  if (tur === 'rec-request-builder') {
+    return tavsiyaXatiYasa(holat.tavsiyaXat);
+  }
+
+  if (tur === 'brag-sheet-builder') {
+    const b = holat.bragSheet;
+    const voqealar = [b.voqea1, b.voqea2, b.voqea3].map((v) => v.trim()).filter(Boolean);
+    return [
+      `Brag sheet${b.tavsiyachi.trim() ? ` (${b.tavsiyachi.trim()} uchun)` : ''}:`,
+      `Universitetlar va yo‘nalish: ${b.universitetlar.trim() || '—'}`,
+      `Muddatlar va tizim: ${b.muddatlar.trim() || '—'}`,
+      `Aniq voqealar:`,
+      ...(voqealar.length ? voqealar.map((v, i) => `  ${i + 1}. ${v}`) : ['  —']),
+      `Ta’kidlanadigan fazilatlar: ${b.fazilat.trim() || '—'}`,
+      `Asosiy faoliyatlar / yutuqlar: ${b.faoliyat.trim() || '—'}`,
+      `Til / tarjima izohi: ${b.tarjima.trim() || '—'}`,
+    ].join('\n');
+  }
+
+  if (tur === 'honors-builder') {
+    const toldi = holat.mukofotlar.filter((m) => m.nom.trim());
+    if (!toldi.length) return 'Common App Honors & Awards ro‘yxati hali bo‘sh.';
+    return [
+      `Common App Honors & Awards (${toldi.length}/${MAX_MUKOFOT}):`,
+      ...toldi.map((m, i) => `${i + 1}. ${m.nom.trim()} — ${mukofotDarajaNomi(m.daraja)} (${m.sinf}-sinf)`),
+    ].join('\n');
+  }
+
+  if (tur === 'resume-builder') {
+    return resumeMatniYasa(holat.resume);
+  }
+
+  const javoblar = SUHBAT_SAVOLLARI.map((q) => `${q.savol}\n${holat.suhbat[q.id]?.trim() || '—'}`);
+  return ['Suhbat tayyorgarligi (6 asosiy savol):', '', ...javoblar].join('\n\n');
 }

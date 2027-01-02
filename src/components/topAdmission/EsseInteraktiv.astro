@@ -8,7 +8,10 @@ import {
   EHTIYOJLAR_ROYXATI,
   ESSE_MASHQ_KALIT,
   HISSIYOTLAR_ROYXATI,
+  MAX_MUKOFOT,
+  MUKOFOT_DARAJALARI,
   QADRIYATLAR_ROYXATI,
+  SUHBAT_SAVOLLARI,
   type EsseInteraktivTur,
 } from '../../lib/topAdmission/esseMashq';
 
@@ -22,6 +25,13 @@ const sarlavha: Record<EsseInteraktivTur, string> = {
   'core-values-type': 'Interaktiv mashq: Core Values va Type A–D tanlov',
   'great-essay-test': 'Interaktiv mashq: Great College Essay Test (4 mezon)',
   'feelings-needs': 'Interaktiv mashq: Feelings & Needs (6 ustunli NVC jadvali)',
+  'why-swap-test': 'Interaktiv mashq: «Why this college» Swap Test',
+  'activities-counter': 'Interaktiv mashq: Common App Activities belgi hisoblagichi',
+  'interview-prep': 'Interaktiv mashq: Suhbat 6 asosiy savol kartalari',
+  'rec-request-builder': 'Interaktiv vosita: Tavsiyanoma so‘rash xati konstruktori',
+  'brag-sheet-builder': 'Interaktiv vosita: 1 sahifalik Brag Sheet konstruktori',
+  'honors-builder': 'Interaktiv vosita: Common App Honors & Awards (5 tagacha)',
+  'resume-builder': 'Interaktiv vosita: 1 sahifalik bakalavr Resume konstruktori',
 };
 
 const izoh: Record<EsseInteraktivTur, string> = {
@@ -29,6 +39,13 @@ const izoh: Record<EsseInteraktivTur, string> = {
   'core-values-type': 'Avval qadriyatlaringizni 10 → 5 → 3 → 1 tartibida saralang. Keyin ikki savolga javob berib, mos esse tuzilishini aniqlang.',
   'great-essay-test': 'Qoralamangizni 4 mezon bo‘yicha tekshiring. Tizim eng zaif joyni ko‘rsatib, keyingi tahrir qadamini taklif qiladi.',
   'feelings-needs': 'Vaziyatning ichki ma’nosini ochish uchun 6 qadamni to‘ldiring. Pastda tayyor aks ettiruvchi gap shakllanadi.',
+  'why-swap-test': 'Universitetdagi aniq imkoniyatni o‘z tajribangizga bog‘lang va nomni boshqa universitet bilan almashtirib sinab ko‘ring.',
+  'activities-counter': 'Common App chegaralarini (50 / 100 / 150 belgi) real vaqtda tekshiring.',
+  'interview-prep': 'Yodlangan matn emas, har bir savol uchun 2–3 ta qisqa nuqta yozib tayyorlaning.',
+  'rec-request-builder': 'O‘qituvchi yoki counselor uchun o‘zbekcha yoki inglizcha xushmuomala murojaat xati tayyorlang.',
+  'brag-sheet-builder': 'Tavsiyachi o‘zi guvoh bo‘lgan aniq voqealar va muddatlarni jamlang (tavsiya matnini o‘zingiz yozib bermang).',
+  'honors-builder': 'Eng muhim 5 tagacha akademik mukofotni inglizcha nomi, darajasi va olingan sinfi bilan tartiblang.',
+  'resume-builder': 'Ta’lim, faoliyatlar, mukofotlar va tillarni 1 sahifalik toza qoralamaga jamlab nusxalang (foto va tug‘ilgan sana kerak emas).',
 };
 ---
 
@@ -155,6 +172,229 @@ const izoh: Record<EsseInteraktivTur, string> = {
     </div>
   )}
 
+  {tur === 'why-swap-test' && (
+    <div class="ei-blok">
+      <div class="ei-nvc-set">
+        <label class="ei-maydon">
+          <span>1. Universitet nomi</span>
+          <input type="text" maxlength="120" data-ei-why="universitet" placeholder="Masalan: MIT" />
+        </label>
+        <label class="ei-maydon">
+          <span>2. Aniq imkoniyat (kurs, laboratoriya yoki klub)</span>
+          <input type="text" maxlength="200" data-ei-why="imkoniyat" placeholder="Masalan: Undergraduate Design Studio" />
+        </label>
+        <label class="ei-maydon">
+          <span>3. Bunga tayyorlagan avvalgi tajribangiz</span>
+          <textarea rows="2" maxlength="300" data-ei-why="tajriba" placeholder="Masalan: Maktab kutubxonasida ikki tildagi qidiruvni sinab ko‘rganim"></textarea>
+        </label>
+        <label class="ei-maydon">
+          <span>4. U yerda aniq nima qilmoqchisiz?</span>
+          <textarea rows="2" maxlength="300" data-ei-why="reja" placeholder="Masalan: Ikki xil qidiruv interfeysini tuzib, foydalanuvchilar bilan solishtirmoqchiman"></textarea>
+        </label>
+        <label class="ei-maydon">
+          <span>Swap Test: boshqa universitet nomini yozib tekshiring</span>
+          <input type="text" maxlength="120" data-ei-why="boshqaNom" placeholder="Masalan: Stanford yoki boshqa universitet" />
+        </label>
+      </div>
+      <div class="ei-natija-quti" data-ei-why-natija aria-live="polite"></div>
+    </div>
+  )}
+
+  {tur === 'activities-counter' && (
+    <div class="ei-blok">
+      <div class="ei-nvc-set">
+        <label class="ei-maydon">
+          <span>Position / Leadership (<strong data-ei-act-len="lavozim">0</strong> / 50 belgi)</span>
+          <input type="text" maxlength="100" data-ei-act="lavozim" placeholder="Masalan: Founder, Math Circle" />
+        </label>
+        <label class="ei-maydon">
+          <span>Organization Name (<strong data-ei-act-len="tashkilot">0</strong> / 100 belgi)</span>
+          <input type="text" maxlength="160" data-ei-act="tashkilot" placeholder="Masalan: School No. 12, Tashkent" />
+        </label>
+        <label class="ei-maydon">
+          <span>Activity Description (<strong data-ei-act-len="tavsif">0</strong> / 150 belgi)</span>
+          <textarea rows="3" maxlength="240" data-ei-act="tavsif" placeholder="Masalan: Started weekly olympiad club; 18 members; wrote 40 practice sets; 3 reached regional round."></textarea>
+        </label>
+      </div>
+      <div class="ei-natija-quti" data-ei-act-natija aria-live="polite"></div>
+    </div>
+  )}
+
+  {tur === 'interview-prep' && (
+    <div class="ei-blok">
+      <div class="ei-nvc-set">
+        {SUHBAT_SAVOLLARI.map((q) => (
+          <label class="ei-maydon">
+            <span>{q.savol}</span>
+            <small class="kd-sust">{q.izoh}</small>
+            <textarea rows="2" maxlength="400" data-ei-suhbat={q.id} placeholder="2–3 ta qisqa nuqta yozing..."></textarea>
+          </label>
+        ))}
+      </div>
+    </div>
+  )}
+
+
+  {tur === 'rec-request-builder' && (
+    <div class="ei-blok">
+      <div class="ei-grid-ikki">
+        <label class="ei-maydon">
+          <span>Xat tili</span>
+          <select data-ei-tavsiya="til">
+            <option value="uz">O‘zbekcha</option>
+            <option value="en">Inglizcha (English)</option>
+          </select>
+        </label>
+        <label class="ei-maydon">
+          <span>Tavsiyachi ismi / lavozimi</span>
+          <input type="text" maxlength="120" data-ei-tavsiya="kim" placeholder="Masalan: Fizika o‘qituvchisi" />
+        </label>
+        <label class="ei-maydon">
+          <span>Fan yoki konteks</span>
+          <input type="text" maxlength="120" data-ei-tavsiya="fan" placeholder="Masalan: Fizika va olimpiada to‘garagi" />
+        </label>
+        <label class="ei-maydon">
+          <span>Rejalashtirilgan yo‘nalish</span>
+          <input type="text" maxlength="120" data-ei-tavsiya="yonalish" placeholder="Masalan: Computer Science" />
+        </label>
+        <label class="ei-maydon">
+          <span>Eng yaqin muddat</span>
+          <input type="text" maxlength="80" data-ei-tavsiya="muddat" placeholder="Masalan: 2027-01-01" />
+        </label>
+        <label class="ei-maydon">
+          <span>Ariza tizimi</span>
+          <input type="text" maxlength="80" data-ei-tavsiya="tizim" placeholder="Common App / Portal / Email" />
+        </label>
+      </div>
+      <label class="ei-maydon">
+        <span>Qisqa eslatma (birga qilgan ish yoki darsdagi holat)</span>
+        <textarea rows="2" maxlength="300" data-ei-tavsiya="voqea" placeholder="Masalan: 10-sinf laboratoriya ishida xatoni topib tajribani qayta bajarganim"></textarea>
+      </label>
+      <div class="ei-natija-quti">
+        <p class="ei-natija-sarlavha">Tayyor murojaat xati qoralamasi</p>
+        <pre class="ei-xat-korinish" data-ei-tavsiya-natija aria-live="polite"></pre>
+      </div>
+    </div>
+  )}
+
+  {tur === 'brag-sheet-builder' && (
+    <div class="ei-blok">
+      <div class="ei-grid-ikki">
+        <label class="ei-maydon">
+          <span>Kim uchun?</span>
+          <input type="text" maxlength="120" data-ei-brag="tavsiyachi" placeholder="Masalan: Matematika o‘qituvchisi" />
+        </label>
+        <label class="ei-maydon">
+          <span>Muddatlar va yuborish tizimi</span>
+          <input type="text" maxlength="160" data-ei-brag="muddatlar" placeholder="Masalan: 2027-01-01, Common App" />
+        </label>
+      </div>
+      <label class="ei-maydon">
+        <span>Universitetlar va yo‘nalish</span>
+        <input type="text" maxlength="240" data-ei-brag="universitetlar" placeholder="Masalan: Universitet X (Economics), Universitet Y (Data Science)" />
+      </label>
+      <label class="ei-maydon">
+        <span>1-voqea (tavsiyachi o‘zi guvoh bo‘lgan holat)</span>
+        <textarea rows="2" maxlength="320" data-ei-brag="voqea1" placeholder="Vaziyat → sizning harakatingiz → natija"></textarea>
+      </label>
+      <label class="ei-maydon">
+        <span>2-voqea</span>
+        <textarea rows="2" maxlength="320" data-ei-brag="voqea2" placeholder="Vaziyat → sizning harakatingiz → natija"></textarea>
+      </label>
+      <label class="ei-maydon">
+        <span>3-voqea (ixtiyoriy)</span>
+        <textarea rows="2" maxlength="320" data-ei-brag="voqea3" placeholder="Ixtiyoriy qo‘shimcha misol"></textarea>
+      </label>
+      <div class="ei-grid-ikki">
+        <label class="ei-maydon">
+          <span>Ta’kidlanadigan 2–3 fazilat</span>
+          <input type="text" maxlength="200" data-ei-brag="fazilat" placeholder="Masalan: qiziquvchanlik, mas’uliyat" />
+        </label>
+        <label class="ei-maydon">
+          <span>Til / tarjima izohi</span>
+          <input type="text" maxlength="160" data-ei-brag="tarjima" placeholder="Masalan: inglizcha / tarjima kerak" />
+        </label>
+      </div>
+      <label class="ei-maydon">
+        <span>Asosiy faoliyatlar va yutuqlar (qisqa)</span>
+        <textarea rows="2" maxlength="280" data-ei-brag="faoliyat" placeholder="Masalan: Matematika klubi asoschisi, olimpiada ishtirokchisi"></textarea>
+      </label>
+    </div>
+  )}
+  {tur === 'honors-builder' && (
+    <div class="ei-blok">
+      <div class="ei-buyumlar" data-ei-honors>
+        {Array.from({ length: MAX_MUKOFOT }, (_, idx) => (
+          <div class="ei-honor-qator" data-ei-honor-idx={String(idx)}>
+            <span class="ei-raqam">{idx + 1}</span>
+            <input
+              type="text"
+              maxlength="140"
+              data-ei-honor-nom={String(idx)}
+              placeholder="Masalan: Regional Physics Olympiad, 3rd place"
+              aria-label={`${idx + 1}-mukofot nomi`}
+            />
+            <select data-ei-honor-daraja={String(idx)} aria-label={`${idx + 1}-mukofot darajasi`}>
+              {MUKOFOT_DARAJALARI.map((d) => <option value={d.id}>{d.nom}</option>)}
+            </select>
+            <select data-ei-honor-sinf={String(idx)} aria-label={`${idx + 1}-mukofot sinfi`}>
+              <option value="9">9-sinf</option>
+              <option value="10">10-sinf</option>
+              <option value="11">11-sinf</option>
+              <option value="12">12-sinf</option>
+              <option value="PG">Bitirgan</option>
+            </select>
+          </div>
+        ))}
+      </div>
+      <div class="ei-natija-quti" data-ei-honor-natija aria-live="polite"></div>
+    </div>
+  )}
+
+  {tur === 'resume-builder' && (
+    <div class="ei-blok">
+      <div class="ei-grid-ikki">
+        <label class="ei-maydon">
+          <span>Ism va familiya</span>
+          <input type="text" maxlength="120" data-ei-resume="ism" placeholder="Masalan: Dilnoza Karimova" />
+        </label>
+        <label class="ei-maydon">
+          <span>Aloqa (email, shahar)</span>
+          <input type="text" maxlength="200" data-ei-resume="aloqa" placeholder="email@example.com · Tashkent, Uzbekistan" />
+        </label>
+      </div>
+      <label class="ei-maydon">
+        <span>EDUCATION (maktab, yillar, GPA/baholar)</span>
+        <textarea rows="2" maxlength="320" data-ei-resume="talim" placeholder="School No. 12, Tashkent, 2023–2027 (expected)"></textarea>
+      </label>
+      <label class="ei-maydon">
+        <span>TESTS (SAT, IELTS — ixtiyoriy)</span>
+        <input type="text" maxlength="200" data-ei-resume="testlar" placeholder="Masalan: IELTS 7.5 (2026-10)" />
+      </label>
+      <label class="ei-maydon">
+        <span>ACTIVITIES & LEADERSHIP (sanalar va natijalar bilan)</span>
+        <textarea rows="3" maxlength="600" data-ei-resume="faoliyatlar" placeholder="Founder, Math Circle (2025–present) — weekly olympiad sessions for 18 students."></textarea>
+      </label>
+      <label class="ei-maydon">
+        <span>HONORS & AWARDS</span>
+        <textarea rows="2" maxlength="400" data-ei-resume="mukofotlar" placeholder="Regional Physics Olympiad, 3rd place (2025)"></textarea>
+      </label>
+      <div class="ei-grid-ikki">
+        <label class="ei-maydon">
+          <span>SKILLS</span>
+          <input type="text" maxlength="240" data-ei-resume="konikmalar" placeholder="Python, Excel, Figma" />
+        </label>
+        <label class="ei-maydon">
+          <span>LANGUAGES</span>
+          <input type="text" maxlength="200" data-ei-resume="tillar" placeholder="Uzbek (native), Russian (fluent), English (C1)" />
+        </label>
+      </div>
+      <div class="ei-natija-quti">
+        <p class="ei-natija-sarlavha">Tayyor resume ko‘rinishi (Google Docs / Word ga nusxalang)</p>
+        <pre class="ei-xat-korinish" data-ei-resume-natija aria-live="polite"></pre>
+      </div>
+    </div>
+  )}
   <div class="ei-amallar">
     <button type="button" class="t-tugma t-tugma--ikkinchi" data-ei-nusxa>Natijani nusxalash</button>
     <button type="button" class="t-tugma t-tugma--ikkinchi" data-ei-tozala>Tozalash</button>
@@ -173,14 +413,23 @@ const izoh: Record<EsseInteraktivTur, string> = {
 <script>
   import { holatOqi, holatYoz } from '../../lib/holat';
   import {
+    activitiesTekshir,
     bahoXulosasi,
     boshEsseMashqHolat,
+    bragSheetSanoq,
+    MAX_MUKOFOT,
+    mukofotSanoq,
+    resumeMatniYasa,
+    resumeSanoq,
+    tavsiyaXatiYasa,
     ESSE_TURLARI,
     esseMashqniTozala,
     esseMatniniYig,
     esseTuriniTop,
     nvcGapYasa,
     QADRIYATLAR_ROYXATI,
+    SUHBAT_SAVOLLARI,
+    whySwapGapYasa,
     type EsseInteraktivTur,
     type EsseMashqHolat,
   } from '../../lib/topAdmission/esseMashq';
@@ -219,10 +468,28 @@ const izoh: Record<EsseInteraktivTur, string> = {
       } else if (tur === 'great-essay-test') {
         const x = bahoXulosasi(holat.baholar);
         if (sanoqEl) sanoqEl.textContent = `${x.jami} / ${x.max}`;
-      } else {
+      } else if (tur === 'feelings-needs') {
         const n = holat.nvc;
         const soni = [n.qiyinchilik, n.tasir, n.hissiyot, n.ehtiyoj, n.harakat, n.qadriyat].filter((s) => s.trim()).length;
         if (sanoqEl) sanoqEl.textContent = `${soni} / 6 qadam`;
+      } else if (tur === 'why-swap-test') {
+        const w = holat.whySwap;
+        const soni = [w.universitet, w.imkoniyat, w.tajriba, w.reja].filter((s) => s.trim()).length;
+        if (sanoqEl) sanoqEl.textContent = `${soni} / 4 qism`;
+      } else if (tur === 'activities-counter') {
+        const t = activitiesTekshir(holat.activity);
+        if (sanoqEl) sanoqEl.textContent = `${t.tavsifLen} / 150 belgi`;
+      } else if (tur === 'rec-request-builder') {
+        if (sanoqEl) sanoqEl.textContent = holat.tavsiyaXat.til === 'en' ? 'English' : 'O‘zbekcha';
+      } else if (tur === 'brag-sheet-builder') {
+        if (sanoqEl) sanoqEl.textContent = `${bragSheetSanoq(holat.bragSheet)} / 8 bo‘lim`;
+      } else if (tur === 'honors-builder') {
+        if (sanoqEl) sanoqEl.textContent = `${mukofotSanoq(holat.mukofotlar)} / ${MAX_MUKOFOT} mukofot`;
+      } else if (tur === 'resume-builder') {
+        if (sanoqEl) sanoqEl.textContent = `${resumeSanoq(holat.resume)} / 8 bo‘lim`;
+      } else {
+        const soni = SUHBAT_SAVOLLARI.filter((q) => (holat.suhbat[q.id] ?? '').trim()).length;
+        if (sanoqEl) sanoqEl.textContent = `${soni} / 6 savol`;
       }
     };
 
@@ -520,6 +787,216 @@ const izoh: Record<EsseInteraktivTur, string> = {
       chizNvc();
     }
 
+    // 5. Why this college Swap Test
+    if (tur === 'why-swap-test') {
+      const maydonlar = [...ildiz.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-ei-why]')];
+      const natijaEl = ildiz.querySelector<HTMLElement>('[data-ei-why-natija]')!;
+
+      const chizWhy = () => {
+        maydonlar.forEach((m) => {
+          const k = m.dataset.eiWhy as keyof EsseMashqHolat['whySwap'];
+          if (m.value !== holat.whySwap[k]) m.value = holat.whySwap[k];
+        });
+        natijaEl.replaceChildren();
+        const asl = whySwapGapYasa(holat.whySwap, false);
+        const sar = document.createElement('p');
+        sar.className = 'ei-natija-sarlavha';
+        sar.textContent = 'Tayyor bog‘lanish va Swap Test';
+        const p1 = document.createElement('p');
+        p1.className = asl ? '' : 'kd-sust';
+        p1.textContent = asl || 'Yuqoridagi 4 ta maydonni to‘ldirsangiz, gap shu yerda shakllanadi.';
+        natijaEl.append(sar, p1);
+        if (holat.whySwap.boshqaNom.trim() && asl) {
+          const p2 = document.createElement('p');
+          p2.className = 'kd-sust';
+          p2.textContent = `Almashtirilgan variant: ${whySwapGapYasa(holat.whySwap, true)} — agar bu gap boshqa universitetda ham to‘liq to‘g‘ri eshitilsa, imkoniyatni aniqroq yozing.`;
+          natijaEl.append(p2);
+        }
+      };
+
+      maydonlar.forEach((m) => {
+        const k = m.dataset.eiWhy as keyof EsseMashqHolat['whySwap'];
+        m.addEventListener('input', () => {
+          holat.whySwap[k] = m.value;
+          saqla();
+          chizWhy();
+          yangila();
+        });
+      });
+
+      chizWhy();
+    }
+
+    // 6. Common App Activities 50/100/150 belgi hisoblagichi
+    if (tur === 'activities-counter') {
+      const maydonlar = [...ildiz.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-ei-act]')];
+      const natijaEl = ildiz.querySelector<HTMLElement>('[data-ei-act-natija]')!;
+
+      const chizAct = () => {
+        maydonlar.forEach((m) => {
+          const k = m.dataset.eiAct as keyof EsseMashqHolat['activity'];
+          if (m.value !== holat.activity[k]) m.value = holat.activity[k];
+        });
+        const t = activitiesTekshir(holat.activity);
+        const l1 = ildiz.querySelector<HTMLElement>('[data-ei-act-len="lavozim"]');
+        const l2 = ildiz.querySelector<HTMLElement>('[data-ei-act-len="tashkilot"]');
+        const l3 = ildiz.querySelector<HTMLElement>('[data-ei-act-len="tavsif"]');
+        if (l1) l1.textContent = String(t.lavozimLen);
+        if (l2) l2.textContent = String(t.tashkilotLen);
+        if (l3) l3.textContent = String(t.tavsifLen);
+
+        natijaEl.replaceChildren();
+        const sar = document.createElement('p');
+        sar.className = 'ei-natija-sarlavha';
+        sar.textContent = t.ok ? 'Chegaralar mos' : 'Diqqat: Common App belgi chegarasidan oshdi';
+        const p = document.createElement('p');
+        p.className = 'kd-sust';
+        p.textContent = t.raqamBor
+          ? 'Tavsifda raqam yoki ko‘lam belgisi bor — yaxshi!'
+          : 'Tavsiya: tavsifga kamida bitta ishonchli raqam yoki ko‘lam qo‘shing.';
+        natijaEl.append(sar, p);
+      };
+
+      maydonlar.forEach((m) => {
+        const k = m.dataset.eiAct as keyof EsseMashqHolat['activity'];
+        m.addEventListener('input', () => {
+          holat.activity[k] = m.value;
+          saqla();
+          chizAct();
+          yangila();
+        });
+      });
+
+      chizAct();
+    }
+
+    // 7. Suhbat 6 asosiy savol mashqi
+    if (tur === 'interview-prep') {
+      const maydonlar = [...ildiz.querySelectorAll<HTMLTextAreaElement>('[data-ei-suhbat]')];
+      maydonlar.forEach((m) => {
+        const id = m.dataset.eiSuhbat!;
+        m.value = holat.suhbat[id] ?? '';
+        m.addEventListener('input', () => {
+          holat.suhbat[id] = m.value;
+          saqla();
+          yangila();
+        });
+      });
+    }
+
+    if (tur === 'rec-request-builder') {
+      const maydonlar = [...ildiz.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[data-ei-tavsiya]')];
+      const natijaEl = ildiz.querySelector<HTMLElement>('[data-ei-tavsiya-natija]')!;
+
+      const chiz = () => {
+        maydonlar.forEach((m) => {
+          const k = m.dataset.eiTavsiya as keyof EsseMashqHolat['tavsiyaXat'];
+          if (m.value !== holat.tavsiyaXat[k]) m.value = holat.tavsiyaXat[k];
+        });
+        natijaEl.textContent = tavsiyaXatiYasa(holat.tavsiyaXat);
+        yangila();
+      };
+
+      maydonlar.forEach((m) => {
+        const k = m.dataset.eiTavsiya as keyof EsseMashqHolat['tavsiyaXat'];
+        const ev = m.tagName === 'SELECT' ? 'change' : 'input';
+        m.addEventListener(ev, () => {
+          if (k === 'til') holat.tavsiyaXat.til = m.value === 'en' ? 'en' : 'uz';
+          else holat.tavsiyaXat[k] = m.value;
+          saqla();
+          chiz();
+        });
+      });
+
+      chiz();
+    }
+
+    if (tur === 'brag-sheet-builder') {
+      const maydonlar = [...ildiz.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-ei-brag]')];
+      maydonlar.forEach((m) => {
+        const k = m.dataset.eiBrag as keyof EsseMashqHolat['bragSheet'];
+        m.value = holat.bragSheet[k];
+        m.addEventListener('input', () => {
+          holat.bragSheet[k] = m.value;
+          saqla();
+          yangila();
+        });
+      });
+      yangila();
+    }
+
+    if (tur === 'honors-builder') {
+      const natijaEl = ildiz.querySelector<HTMLElement>('[data-ei-honor-natija]')!;
+      const chiz = () => {
+        let uzun = 0;
+        holat.mukofotlar.forEach((m, idx) => {
+          const nomEl = ildiz.querySelector<HTMLInputElement>(`[data-ei-honor-nom="${idx}"]`);
+          const darEl = ildiz.querySelector<HTMLSelectElement>(`[data-ei-honor-daraja="${idx}"]`);
+          const sinfEl = ildiz.querySelector<HTMLSelectElement>(`[data-ei-honor-sinf="${idx}"]`);
+          if (nomEl && nomEl.value !== m.nom) nomEl.value = m.nom;
+          if (darEl && darEl.value !== m.daraja) darEl.value = m.daraja;
+          if (sinfEl && sinfEl.value !== m.sinf) sinfEl.value = m.sinf;
+          if (m.nom.length > 100) uzun++;
+        });
+        natijaEl.replaceChildren();
+        const sar = document.createElement('p');
+        sar.className = 'ei-natija-sarlavha';
+        const soni = mukofotSanoq(holat.mukofotlar);
+        sar.textContent = soni ? `${soni} ta mukofot kiritildi` : 'Mukofotlar hali kiritilmagan';
+        const p = document.createElement('p');
+        p.className = 'kd-sust';
+        p.textContent = uzun
+          ? `${uzun} ta mukofot nomi 100 belgidan oshdi — Common App hisoblagichida qisqartirishni tekshiring.`
+          : 'Kam, lekin haqiqiy va darajasi to‘g‘ri belgilangan mukofotlar eng yaxshi natija beradi.';
+        natijaEl.append(sar, p);
+        yangila();
+      };
+
+      holat.mukofotlar.forEach((_, idx) => {
+        const nomEl = ildiz.querySelector<HTMLInputElement>(`[data-ei-honor-nom="${idx}"]`);
+        const darEl = ildiz.querySelector<HTMLSelectElement>(`[data-ei-honor-daraja="${idx}"]`);
+        const sinfEl = ildiz.querySelector<HTMLSelectElement>(`[data-ei-honor-sinf="${idx}"]`);
+        nomEl?.addEventListener('input', () => {
+          holat.mukofotlar[idx].nom = nomEl.value;
+          saqla();
+          chiz();
+        });
+        darEl?.addEventListener('change', () => {
+          holat.mukofotlar[idx].daraja = darEl.value as EsseMashqHolat['mukofotlar'][number]['daraja'];
+          saqla();
+          chiz();
+        });
+        sinfEl?.addEventListener('change', () => {
+          holat.mukofotlar[idx].sinf = sinfEl.value;
+          saqla();
+          chiz();
+        });
+      });
+      chiz();
+    }
+
+    if (tur === 'resume-builder') {
+      const maydonlar = [...ildiz.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-ei-resume]')];
+      const natijaEl = ildiz.querySelector<HTMLElement>('[data-ei-resume-natija]')!;
+      const chiz = () => {
+        maydonlar.forEach((m) => {
+          const k = m.dataset.eiResume as keyof EsseMashqHolat['resume'];
+          if (m.value !== holat.resume[k]) m.value = holat.resume[k];
+        });
+        natijaEl.textContent = resumeMatniYasa(holat.resume);
+        yangila();
+      };
+      maydonlar.forEach((m) => {
+        const k = m.dataset.eiResume as keyof EsseMashqHolat['resume'];
+        m.addEventListener('input', () => {
+          holat.resume[k] = m.value;
+          saqla();
+          chiz();
+        });
+      });
+      chiz();
+    }
+
     // Umumiy tugmalar: Nusxalash & Tozalash
     nusxaBtn?.addEventListener('click', async () => {
       const matn = esseMatniniYig(tur, holat);
@@ -552,7 +1029,14 @@ const izoh: Record<EsseInteraktivTur, string> = {
         holat.qiyinchilik = null;
         holat.yonalish = null;
       } else if (tur === 'great-essay-test') holat.baholar = {};
-      else holat.nvc = yangi.nvc;
+      else if (tur === 'feelings-needs') holat.nvc = yangi.nvc;
+      else if (tur === 'why-swap-test') holat.whySwap = yangi.whySwap;
+      else if (tur === 'activities-counter') holat.activity = yangi.activity;
+      else if (tur === 'rec-request-builder') holat.tavsiyaXat = yangi.tavsiyaXat;
+      else if (tur === 'brag-sheet-builder') holat.bragSheet = yangi.bragSheet;
+      else if (tur === 'honors-builder') holat.mukofotlar = yangi.mukofotlar;
+      else if (tur === 'resume-builder') holat.resume = yangi.resume;
+      else holat.suhbat = {};
       saqla();
       window.location.reload();
     });
@@ -574,7 +1058,14 @@ const izoh: Record<EsseInteraktivTur, string> = {
     .ei-buyum-qator input:last-child { grid-column: 2; }
   }
   .ei-raqam { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--color-adm-sunken); font-size: var(--text-small-size); font-weight: var(--font-weight-bold); color: var(--color-adm-text-muted); }
-  .ei input[type='text'], .ei textarea {
+  .ei-grid-ikki { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  @media (max-width: 640px) { .ei-grid-ikki { grid-template-columns: minmax(0, 1fr); } }
+  .ei-honor-qator { display: grid; grid-template-columns: 32px minmax(0, 1.8fr) minmax(0, 1fr) 96px; gap: var(--space-2); align-items: center; }
+  @media (max-width: 720px) {
+    .ei-honor-qator { grid-template-columns: 28px minmax(0, 1fr) 96px; }
+    .ei-honor-qator input { grid-column: 2 / -1; }
+  }
+  .ei input[type='text'], .ei textarea, .ei select {
     width: 100%;
     box-sizing: border-box;
     padding: var(--space-2) var(--space-3);
@@ -627,6 +1118,7 @@ const izoh: Record<EsseInteraktivTur, string> = {
   .ei-maydon span, .ei-maydon label { font-weight: var(--font-weight-semibold); font-size: var(--text-small-size); }
   .ei-natija-quti { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-adm-sunken); border: var(--border-width-1) solid var(--color-adm-line); }
   .ei-natija-sarlavha { margin: 0; font-weight: var(--font-weight-bold); }
+  .ei-xat-korinish { margin: 0; white-space: pre-wrap; font-family: inherit; line-height: 1.55; }
   .ei-qator-amallar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .ei-amallar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-top: var(--space-2); }
   .ei-tasdiq { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
