@@ -9,6 +9,9 @@ import {
   esseMashqniTozala,
   esseMatniniYig,
   esseTuriniTop,
+  mukofotSanoq,
+  resumeMatniYasa,
+  resumeSanoq,
   nvcGapYasa,
   whySwapGapYasa,
 } from '../esseMashq.ts';
@@ -148,4 +151,36 @@ test('esseMatniniYig: barcha 7 mashq turi uchun nusxa matni hosil bo‘ladi', ()
   assert.equal(bragSheetSanoq(h.bragSheet), 8);
   assert.match(esseMatniniYig('brag-sheet-builder', h), /Fizika o‘qituvchisi uchun/);
   assert.match(esseMatniniYig('brag-sheet-builder', h), /1\. Laboratoriyada/);
+});
+
+
+test('honors-builder va resume-builder: tozalash, sanoq va matn yig‘ish to‘g‘ri ishlaydi', () => {
+  const toz = esseMashqniTozala({
+    mukofotlar: [
+      { nom: 'Regional Physics Olympiad, 3rd place', daraja: 'regional', sinf: '10' },
+      { nom: 'Invalid level', daraja: 'galaxy', sinf: '11' },
+    ],
+    resume: {
+      ism: 'Dilnoza Karimova',
+      aloqa: 'dilnoza@example.com · Tashkent',
+      talim: 'School No. 12, 2023–2027',
+      faoliyatlar: 'Founder, Math Circle',
+      mukofotlar: 'Physics Olympiad, 3rd place',
+      tillar: 'Uzbek, English',
+    },
+  });
+
+  assert.equal(toz.mukofotlar.length, 5);
+  assert.equal(toz.mukofotlar[0].daraja, 'regional');
+  assert.equal(toz.mukofotlar[1].daraja, 'school');
+  assert.equal(mukofotSanoq(toz.mukofotlar), 2);
+  assert.match(esseMatniniYig('honors-builder', toz), /Regional Physics Olympiad/);
+  assert.match(esseMatniniYig('honors-builder', toz), /State \/ Regional/);
+
+  assert.equal(resumeSanoq(toz.resume), 6);
+  const rv = resumeMatniYasa(toz.resume);
+  assert.match(rv, /DILNOZA KARIMOVA/);
+  assert.match(rv, /EDUCATION:/);
+  assert.match(rv, /ACTIVITIES & LEADERSHIP:/);
+  assert.equal(esseMatniniYig('resume-builder', toz), rv);
 });

@@ -13,7 +13,9 @@ export type EsseInteraktivTur =
   | 'activities-counter'
   | 'interview-prep'
   | 'rec-request-builder'
-  | 'brag-sheet-builder';
+  | 'brag-sheet-builder'
+  | 'honors-builder'
+  | 'resume-builder';
 
 export type EsseYoli = 'A' | 'B' | 'C' | 'D';
 
@@ -236,6 +238,34 @@ export interface BragSheetHolat {
   tarjima: string;
 }
 
+export const MAX_MUKOFOT = 5;
+
+export type MukofotDaraja = 'school' | 'regional' | 'national' | 'international';
+
+export const MUKOFOT_DARAJALARI: readonly { id: MukofotDaraja; nom: string }[] = [
+  { id: 'school', nom: 'School (Maktab)' },
+  { id: 'regional', nom: 'State / Regional (Viloyat)' },
+  { id: 'national', nom: 'National (Respublika)' },
+  { id: 'international', nom: 'International (Xalqaro)' },
+];
+
+export interface MukofotQator {
+  nom: string;
+  daraja: MukofotDaraja;
+  sinf: string;
+}
+
+export interface ResumeHolat {
+  ism: string;
+  aloqa: string;
+  talim: string;
+  testlar: string;
+  faoliyatlar: string;
+  mukofotlar: string;
+  konikmalar: string;
+  tillar: string;
+}
+
 export interface EsseMashqHolat {
   buyumlar: BuyumQator[];
   q10: string[];
@@ -251,6 +281,8 @@ export interface EsseMashqHolat {
   suhbat: Record<string, string>;
   tavsiyaXat: TavsiyaXatHolat;
   bragSheet: BragSheetHolat;
+  mukofotlar: MukofotQator[];
+  resume: ResumeHolat;
 }
 
 export function boshEsseMashqHolat(): EsseMashqHolat {
@@ -303,6 +335,17 @@ export function boshEsseMashqHolat(): EsseMashqHolat {
       fazilat: '',
       faoliyat: '',
       tarjima: '',
+    },
+    mukofotlar: Array.from({ length: MAX_MUKOFOT }, () => ({ nom: '', daraja: 'school' as MukofotDaraja, sinf: '11' })),
+    resume: {
+      ism: '',
+      aloqa: '',
+      talim: '',
+      testlar: '',
+      faoliyatlar: '',
+      mukofotlar: '',
+      konikmalar: '',
+      tillar: '',
     },
   };
 }
@@ -420,6 +463,41 @@ export function esseMashqniTozala(x: unknown): EsseMashqHolat {
       fazilat: qator(bs.fazilat, 200),
       faoliyat: qator(bs.faoliyat, 280),
       tarjima: qator(bs.tarjima, 160),
+    };
+  }
+
+  if (Array.isArray(o.mukofotlar) && o.mukofotlar.length > 0) {
+    const ruxsatDaraja: readonly string[] = ['school', 'regional', 'national', 'international'];
+    b.mukofotlar = o.mukofotlar.slice(0, MAX_MUKOFOT).map((item) => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        return { nom: '', daraja: 'school' as MukofotDaraja, sinf: '11' };
+      }
+      const r = item as Record<string, unknown>;
+      const daraja = typeof r.daraja === 'string' && ruxsatDaraja.includes(r.daraja)
+        ? (r.daraja as MukofotDaraja)
+        : 'school';
+      return {
+        nom: qator(r.nom, 140),
+        daraja,
+        sinf: qator(r.sinf, 20) || '11',
+      };
+    });
+    while (b.mukofotlar.length < MAX_MUKOFOT) {
+      b.mukofotlar.push({ nom: '', daraja: 'school', sinf: '11' });
+    }
+  }
+
+  if (o.resume && typeof o.resume === 'object' && !Array.isArray(o.resume)) {
+    const rm = o.resume as Record<string, unknown>;
+    b.resume = {
+      ism: qator(rm.ism, 120),
+      aloqa: qator(rm.aloqa, 200),
+      talim: qator(rm.talim, 320),
+      testlar: qator(rm.testlar, 200),
+      faoliyatlar: qator(rm.faoliyatlar, 600),
+      mukofotlar: qator(rm.mukofotlar, 400),
+      konikmalar: qator(rm.konikmalar, 240),
+      tillar: qator(rm.tillar, 200),
     };
   }
 
@@ -573,6 +651,38 @@ export function bragSheetSanoq(b: BragSheetHolat): number {
   return fields.filter((v) => v.trim().length > 0).length;
 }
 
+export function mukofotSanoq(mukofotlar: readonly MukofotQator[]): number {
+  return mukofotlar.filter((m) => m.nom.trim().length > 0).length;
+}
+
+export function mukofotDarajaNomi(id: MukofotDaraja): string {
+  return MUKOFOT_DARAJALARI.find((d) => d.id === id)?.nom ?? id;
+}
+
+export function resumeSanoq(r: ResumeHolat): number {
+  const fields = [r.ism, r.aloqa, r.talim, r.testlar, r.faoliyatlar, r.mukofotlar, r.konikmalar, r.tillar];
+  return fields.filter((v) => v.trim().length > 0).length;
+}
+
+export function resumeMatniYasa(r: ResumeHolat): string {
+  const qatorlar: string[] = [];
+  if (r.ism.trim()) qatorlar.push(r.ism.trim().toUpperCase());
+  if (r.aloqa.trim()) qatorlar.push(r.aloqa.trim());
+  const bolim = (sarlavha: string, qiymat: string) => {
+    if (!qiymat.trim()) return;
+    if (qatorlar.length) qatorlar.push('');
+    qatorlar.push(`${sarlavha}:`);
+    qatorlar.push(qiymat.trim());
+  };
+  bolim('EDUCATION', r.talim);
+  bolim('TESTS', r.testlar);
+  bolim('ACTIVITIES & LEADERSHIP', r.faoliyatlar);
+  bolim('HONORS & AWARDS', r.mukofotlar);
+  bolim('SKILLS', r.konikmalar);
+  bolim('LANGUAGES', r.tillar);
+  return qatorlar.length ? qatorlar.join('\n') : 'Resume maydonlari hali to‘ldirilmagan.';
+}
+
 /** Nusxalash tugmasi uchun toza matn tayyorlaydi. */
 export function esseMatniniYig(tur: EsseInteraktivTur, holat: EsseMashqHolat): string {
   if (tur === 'essence-objects') {
@@ -655,6 +765,19 @@ export function esseMatniniYig(tur: EsseInteraktivTur, holat: EsseMashqHolat): s
       `Asosiy faoliyatlar / yutuqlar: ${b.faoliyat.trim() || '—'}`,
       `Til / tarjima izohi: ${b.tarjima.trim() || '—'}`,
     ].join('\n');
+  }
+
+  if (tur === 'honors-builder') {
+    const toldi = holat.mukofotlar.filter((m) => m.nom.trim());
+    if (!toldi.length) return 'Common App Honors & Awards ro‘yxati hali bo‘sh.';
+    return [
+      `Common App Honors & Awards (${toldi.length}/${MAX_MUKOFOT}):`,
+      ...toldi.map((m, i) => `${i + 1}. ${m.nom.trim()} — ${mukofotDarajaNomi(m.daraja)} (${m.sinf}-sinf)`),
+    ].join('\n');
+  }
+
+  if (tur === 'resume-builder') {
+    return resumeMatniYasa(holat.resume);
   }
 
   const javoblar = SUHBAT_SAVOLLARI.map((q) => `${q.savol}\n${holat.suhbat[q.id]?.trim() || '—'}`);
