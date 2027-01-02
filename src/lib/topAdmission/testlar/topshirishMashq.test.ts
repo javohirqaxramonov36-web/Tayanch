@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  aidFormSanoq,
   boshTopshirishHolat,
+  MAX_SHAKL_QATOR,
+  moliyaHujjatSanoq,
   byudjetHisobla,
   hujjatSanoq,
   MAX_MUDDATLAR,
@@ -129,6 +132,19 @@ test('topshirishMashqniTozala va topshirishMatniniYig xavfsiz ishlaydi', () => {
     yordam: kopYordam,
     uniRoyxat: kopUni,
     rejalar: kopReja,
+    aidForms: Array.from({ length: MAX_SHAKL_QATOR + 2 }, (_, i) => ({
+      id: `af-${i}`,
+      nom: `Aid Uni ${i}`,
+      shakl: i === 0 ? 'CSS Profile' : 'ISFAA',
+      muddat: i === 0 ? '2027-01-15' : 'noto-gri',
+      kanal: 'IDOC',
+      holat: i === 0 ? 'yuborildi' : i === 1 ? 'tayyorlanmoqda' : 'xato',
+    })),
+    moliyaHujjatlar: [
+      { id: 'daromad', holat: 'tayyor', tarjimaKerak: true, eslatma: '2026-yil, UZS' },
+      { id: 'bank', holat: 'jarayonda', tarjimaKerak: false, eslatma: 'Bank ma’lumotnomasi' },
+      { id: 'noma-lum', holat: 'tayyor', tarjimaKerak: true, eslatma: 'Ignore' },
+    ],
   });
   assert.equal(h.byudjet.valyuta, 'GBP');
   assert.equal(h.offerB.turi, 'shartli');
@@ -180,4 +196,14 @@ test('topshirishMashqniTozala va topshirishMatniniYig xavfsiz ishlaydi', () => {
   assert.match(topshirishMatniniYig('aid-fit-table', h), /Grant Uni 0 — Need-based \/ Need-aware — shakl: CSS Profile/);
   assert.match(topshirishMatniniYig('uni-list-builder', h), /12 ta: 1 mos, 1 tayyorgarlik, 10 tekshirish/);
   assert.match(topshirishMatniniYig('round-planner', h), /birdan ortiq ED tanlangan/);
+
+  assert.equal(h.aidForms.length, MAX_SHAKL_QATOR);
+  assert.equal(h.aidForms[0].holat, 'yuborildi');
+  assert.equal(h.aidForms[1].muddat, '');
+  assert.equal(h.aidForms[2].holat, 'aniqlanmoqda');
+  assert.deepEqual(aidFormSanoq(h.aidForms), { jami: MAX_SHAKL_QATOR, yuborildi: 1, tayyorlanmoqda: 1 });
+  assert.deepEqual(moliyaHujjatSanoq(h.moliyaHujjatlar), { tayyor: 1, tarjimaKerak: 1, jami: 5 });
+  assert.match(topshirishMatniniYig('aid-form-tracker', h), /1\/8 yuborildi/);
+  assert.match(topshirishMatniniYig('fin-doc-tracker', h), /1\/5 tayyor, 1 tasiga tarjima kerak/);
+  assert.match(topshirishMatniniYig('fin-doc-tracker', h), /\[Tarjima kerak\]/);
 });

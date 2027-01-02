@@ -9,6 +9,7 @@ export const MAX_PORTALLAR = 8;
 export const MAX_YORDAM_QATOR = 8;
 export const MAX_UNI_ROYXAT = 12;
 export const MAX_REJA_QATOR = 10;
+export const MAX_SHAKL_QATOR = 8;
 
 export type TopshirishInteraktivTur =
   | 'budget-calc'
@@ -18,7 +19,9 @@ export type TopshirishInteraktivTur =
   | 'portal-tracker'
   | 'aid-fit-table'
   | 'uni-list-builder'
-  | 'round-planner';
+  | 'round-planner'
+  | 'aid-form-tracker'
+  | 'fin-doc-tracker';
 
 export type Valyuta = 'USD' | 'EUR' | 'GBP' | 'UZS';
 export type OfferTuri = 'shartsiz' | 'shartli';
@@ -32,6 +35,7 @@ export type YordamTuri = 'need-based' | 'merit' | 'ikkalasi' | 'yoq' | 'noma-lum
 export type YordamSiyosat = 'need-blind' | 'need-aware' | 'noma-lum';
 export type UniGuruh = 'mos' | 'tayyorgarlik' | 'tekshirish';
 export type QabulReja = 'ed' | 'ea' | 'rea' | 'rd' | 'rolling';
+export type AidFormHolat = 'aniqlanmoqda' | 'tayyorlanmoqda' | 'yuborildi';
 
 export interface ByudjetHolat {
   valyuta: Valyuta;
@@ -101,6 +105,23 @@ export interface RejaQator {
   sabab: string;
 }
 
+export interface AidFormQator {
+  id: string;
+  nom: string;
+  shakl: string;
+  muddat: string;
+  kanal: string;
+  holat: AidFormHolat;
+}
+
+export interface MoliyaHujjatQator {
+  id: string;
+  nom: string;
+  holat: HujjatHolat;
+  tarjimaKerak: boolean;
+  eslatma: string;
+}
+
 export interface TopshirishMashqHolat {
   byudjet: ByudjetHolat;
   offerA: OfferQator;
@@ -111,6 +132,8 @@ export interface TopshirishMashqHolat {
   yordam: YordamQator[];
   uniRoyxat: UniRoyxatQator[];
   rejalar: RejaQator[];
+  aidForms: AidFormQator[];
+  moliyaHujjatlar: MoliyaHujjatQator[];
 }
 
 export const BOSH_HUJJATLAR: ReadonlyArray<{ id: string; nom: string }> = [
@@ -168,6 +191,30 @@ export const UNI_GURUH_NOM: Record<UniGuruh, string> = {
   tekshirish: 'Tekshirish kerak',
 };
 
+export const BOSH_MOLIYA_HUJJATLAR: ReadonlyArray<{ id: string; nom: string }> = [
+  { id: 'daromad', nom: 'Ota-onaning daromad ma’lumotnomasi (ish joyidan)' },
+  { id: 'soliq', nom: 'Soliq / pensiya yoki daromad deklaratsiyasi' },
+  { id: 'bank', nom: 'Bank hisob ma’lumotnomasi (so‘ralgan davr bo‘yicha)' },
+  { id: 'mulk', nom: 'Uy-joy / kredit yoki asosiy xarajat hujjati (so‘ralsa)' },
+  { id: 'tarjima', nom: 'Inglizcha tarjima va tasdiqlash (talab bo‘lsa)' },
+];
+
+export const AID_FORM_HOLAT_NOM: Record<AidFormHolat, string> = {
+  aniqlanmoqda: 'Aniqlanmoqda',
+  tayyorlanmoqda: 'Tayyorlanmoqda',
+  yuborildi: 'Yuborildi',
+};
+
+export function boshMoliyaHujjatlar(): MoliyaHujjatQator[] {
+  return BOSH_MOLIYA_HUJJATLAR.map((h) => ({
+    id: h.id,
+    nom: h.nom,
+    holat: 'kutilmoqda',
+    tarjimaKerak: false,
+    eslatma: '',
+  }));
+}
+
 export const QABUL_REJA_NOM: Record<QabulReja, string> = {
   ed: 'ED (Majburiy)',
   ea: 'EA (Erkin)',
@@ -191,6 +238,8 @@ export function boshTopshirishHolat(): TopshirishMashqHolat {
     yordam: [],
     uniRoyxat: [],
     rejalar: [],
+    aidForms: [],
+    moliyaHujjatlar: boshMoliyaHujjatlar(),
   };
 }
 
@@ -349,6 +398,34 @@ export function rejaSanoq(royxat: RejaQator[]): {
     rd: royxat.filter((r) => r.reja === 'rd').length,
     rolling: royxat.filter((r) => r.reja === 'rolling').length,
   };
+}
+
+export function aidFormSanoq(royxat: AidFormQator[]): {
+  jami: number;
+  yuborildi: number;
+  tayyorlanmoqda: number;
+} {
+  return {
+    jami: royxat.length,
+    yuborildi: royxat.filter((a) => a.holat === 'yuborildi').length,
+    tayyorlanmoqda: royxat.filter((a) => a.holat === 'tayyorlanmoqda').length,
+  };
+}
+
+export function moliyaHujjatSanoq(royxat: MoliyaHujjatQator[]): {
+  tayyor: number;
+  tarjimaKerak: number;
+  jami: number;
+} {
+  return {
+    tayyor: royxat.filter((h) => h.holat === 'tayyor').length,
+    tarjimaKerak: royxat.filter((h) => h.tarjimaKerak).length,
+    jami: royxat.length,
+  };
+}
+
+function aidFormHolatToza(v: unknown): AidFormHolat {
+  return v === 'tayyorlanmoqda' || v === 'yuborildi' ? v : 'aniqlanmoqda';
 }
 
 function qator(v: unknown, max = 120): string {
@@ -532,6 +609,48 @@ function rejalarToza(v: unknown): RejaQator[] {
   return chiqish;
 }
 
+function aidFormsToza(v: unknown): AidFormQator[] {
+  if (!Array.isArray(v)) return [];
+  const chiqish: AidFormQator[] = [];
+  for (let i = 0; i < v.length && chiqish.length < MAX_SHAKL_QATOR; i++) {
+    const x = v[i];
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const o = x as Record<string, unknown>;
+    const id = qator(o.id, 32).trim() || `af-${i + 1}`;
+    chiqish.push({
+      id,
+      nom: qator(o.nom, 120),
+      shakl: qator(o.shakl, 80),
+      muddat: sanaToza(o.muddat),
+      kanal: qator(o.kanal, 100),
+      holat: aidFormHolatToza(o.holat),
+    });
+  }
+  return chiqish;
+}
+
+function moliyaHujjatlarToza(v: unknown): MoliyaHujjatQator[] {
+  const asos = boshMoliyaHujjatlar();
+  if (!Array.isArray(v)) return asos;
+  const xarita = new Map<string, Record<string, unknown>>();
+  for (const x of v) {
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const o = x as Record<string, unknown>;
+    if (typeof o.id === 'string') xarita.set(o.id, o);
+  }
+  return asos.map((h) => {
+    const top = xarita.get(h.id);
+    if (!top) return h;
+    return {
+      id: h.id,
+      nom: h.nom,
+      holat: hujjatHolatToza(top.holat),
+      tarjimaKerak: Boolean(top.tarjimaKerak),
+      eslatma: qator(top.eslatma, 160),
+    };
+  });
+}
+
 export function topshirishMashqniTozala(x: unknown): TopshirishMashqHolat {
   const b = boshTopshirishHolat();
   if (!x || typeof x !== 'object' || Array.isArray(x)) return b;
@@ -553,6 +672,8 @@ export function topshirishMashqniTozala(x: unknown): TopshirishMashqHolat {
   b.yordam = yordamToza(o.yordam);
   b.uniRoyxat = uniRoyxatToza(o.uniRoyxat);
   b.rejalar = rejalarToza(o.rejalar);
+  b.aidForms = aidFormsToza(o.aidForms);
+  b.moliyaHujjatlar = moliyaHujjatlarToza(o.moliyaHujjatlar);
   return b;
 }
 
@@ -670,6 +791,35 @@ export function topshirishMatniniYig(
         }),
       ].join('\n') + ogoh
     );
+  }
+
+  if (tur === 'aid-form-tracker') {
+    if (h.aidForms.length === 0) return 'Moliyaviy yordam shakllari ro‘yxati hali bo‘sh.';
+    const s = aidFormSanoq(h.aidForms);
+    return [
+      `Moliyaviy yordam shakllari (${s.yuborildi}/${s.jami} yuborildi):`,
+      ...h.aidForms.map((a, i) => {
+        const qismlar = [
+          `${i + 1}. ${a.nom || 'Nomsiz universitet'} [${AID_FORM_HOLAT_NOM[a.holat]}]`,
+          a.shakl.trim() ? `shakl: ${a.shakl.trim()}` : '',
+          a.muddat ? `muddat: ${a.muddat}` : '',
+          a.kanal.trim() ? `kanal: ${a.kanal.trim()}` : '',
+        ].filter(Boolean);
+        return qismlar.join(' — ');
+      }),
+    ].join('\n');
+  }
+
+  if (tur === 'fin-doc-tracker') {
+    const s = moliyaHujjatSanoq(h.moliyaHujjatlar);
+    return [
+      `Moliyaviy hujjatlar papkasi (${s.tayyor}/${s.jami} tayyor, ${s.tarjimaKerak} tasiga tarjima kerak):`,
+      ...h.moliyaHujjatlar.map((d) => {
+        const tarjima = d.tarjimaKerak ? ' [Tarjima kerak]' : '';
+        const eslatma = d.eslatma.trim() ? ` — ${d.eslatma.trim()}` : '';
+        return `- ${d.nom}: ${HUJJAT_HOLAT_NOM[d.holat]}${tarjima}${eslatma}`;
+      }),
+    ].join('\n');
   }
 
   const s = offerSolishtir(h.offerA, h.offerB);

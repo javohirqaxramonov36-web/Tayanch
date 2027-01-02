@@ -400,6 +400,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'taqvim', matn: "Muddatlar taqvimga kiritilgan." },
     ],
     keyingi: "Keyingi darsda shu shakllar uchun oiladan qanday hujjatlar kerakligini tayyorlaysiz.",
+    topshirishInteraktiv: 'aid-form-tracker',
     havolalar: [
       { nom: "College Board: Service status and deadlines", url: "https://newsroom.collegeboard.org/securityupdate" },
       { nom: 'CSS Profile: Frequently asked questions', url: 'https://cssprofile.collegeboard.org/frequently-asked-questions' },
@@ -431,6 +432,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'moslik', matn: "Ariza raqamlari hujjatlar bilan solishtirilgan." },
     ],
     keyingi: "Keyingi darsda universitetdan tashqari grant va stipendiyalarni qidirasiz.",
+    topshirishInteraktiv: 'fin-doc-tracker',
     havolalar: [{ nom: 'Cornell: International financial aid (IDOC)', url: 'https://finaid.cornell.edu/first-year-and-transfer-students-international' }, { nom: "College Board: Currency for CSS Profile", url: "https://cssprofile.collegeboard.org/help-center/do-i-complete-css-profile-my-home-countrys-currency" }],
     tekshirildi: '2026-12-11',
   },

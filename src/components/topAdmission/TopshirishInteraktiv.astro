@@ -7,6 +7,7 @@ import {
   MAX_MUDDATLAR,
   MAX_PORTALLAR,
   MAX_REJA_QATOR,
+  MAX_SHAKL_QATOR,
   MAX_UNI_ROYXAT,
   MAX_YORDAM_QATOR,
   TOPSHIRISH_MASHQ_KALIT,
@@ -27,6 +28,8 @@ const sarlavha: Record<TopshirishInteraktivTur, string> = {
   'aid-fit-table': 'Interaktiv vosita: Moliyaviy yordam va grant mosligi jadvali',
   'uni-list-builder': 'Interaktiv vosita: Universitetlar ro‘yxati konstruktori',
   'round-planner': 'Interaktiv vosita: ED/EA/RD strategiya rejalashtirgichi',
+  'aid-form-tracker': 'Interaktiv vosita: CSS Profile / ISFAA shakllar kuzatuvchisi',
+  'fin-doc-tracker': 'Interaktiv vosita: Oilaviy moliyaviy hujjatlar papkasi',
 };
 
 const izoh: Record<TopshirishInteraktivTur, string> = {
@@ -38,6 +41,8 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
   'aid-fit-table': `Ro‘yxatingizdagi ${MAX_YORDAM_QATOR} tagacha universitet bo‘yicha yordam turi, need-blind/need-aware siyosati va kerakli shakllarni bir joyda solishtiring.`,
   'uni-list-builder': `8–${MAX_UNI_ROYXAT} ta universitetni attestat, til/test, yordam va manba sanasi bilan yozib, uch guruhga ajrating.`,
   'round-planner': `Har bir universitet uchun qabul rejasini (ED, EA, REA, RD, Rolling), muddatini va tanlash sababini belgilang (${MAX_REJA_QATOR} tagacha).`,
+  'aid-form-tracker': `Har bir universitet so‘raydigan moliyaviy yordam shaklini (${MAX_SHAKL_QATOR} tagacha), muddatini va xavfsiz yuborish kanalini kuzating.`,
+  'fin-doc-tracker': 'Moliyaviy yordam uchun asosiy 5 ta oilaviy hujjatning tayyorligini, tarjima talabini va valyuta/davr izohini belgilang.',
 };
 ---
 
@@ -51,6 +56,7 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
   data-ti-max-yordam={MAX_YORDAM_QATOR}
   data-ti-max-uni={MAX_UNI_ROYXAT}
   data-ti-max-reja={MAX_REJA_QATOR}
+  data-ti-max-shakl={MAX_SHAKL_QATOR}
 >
   <div class="ti-bosh">
     <div class="ti-bosh-matn">
@@ -232,6 +238,24 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
     </div>
   )}
 
+  {tur === 'aid-form-tracker' && (
+    <div class="ti-blok">
+      <div class="ti-muddat-royxat" data-ti-shakl-royxat></div>
+      <div class="ti-qoshish-qator">
+        <button type="button" class="t-tugma t-tugma--ikkinchi" data-ti-shakl-qosh>
+          Shakl qo‘shish
+        </button>
+        <span class="kd-sust" data-ti-shakl-chegara></span>
+      </div>
+    </div>
+  )}
+
+  {tur === 'fin-doc-tracker' && (
+    <div class="ti-blok">
+      <div class="ti-hujjat-royxat" data-ti-moliya-royxat></div>
+    </div>
+  )}
+
   <div class="ti-amallar">
     <button type="button" class="t-tugma t-tugma--ikkinchi" data-ti-nusxa>Natijani nusxalash</button>
     <button type="button" class="t-tugma t-tugma--ikkinchi" data-ti-tozala>Tozalash</button>
@@ -250,7 +274,10 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
 <script>
   import { holatOqi, holatYoz } from '../../lib/holat';
   import {
+    AID_FORM_HOLAT_NOM,
+    aidFormSanoq,
     boshHujjatlar,
+    boshMoliyaHujjatlar,
     boshTopshirishHolat,
     byudjetHisobla,
     HUJJAT_HOLAT_NOM,
@@ -258,12 +285,14 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
     MAX_MUDDATLAR,
     MAX_PORTALLAR,
     MAX_REJA_QATOR,
+    MAX_SHAKL_QATOR,
     MAX_UNI_ROYXAT,
     MAX_YORDAM_QATOR,
     MUDDAT_HOLAT_NOM,
     MUDDAT_TURI_NOM,
     muddatHolatMatni,
     muddatKunFarqi,
+    moliyaHujjatSanoq,
     muddatSarala,
     offerSolishtir,
     PORTAL_HOLAT_NOM,
@@ -278,6 +307,7 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
     YORDAM_SIYOSAT_NOM,
     YORDAM_TURI_NOM,
     yordamSanoq,
+    type AidFormHolat,
     type HujjatHolat,
     type MuddatHolat,
     type MuddatTuri,
@@ -1354,6 +1384,214 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
       chiz();
     }
 
+    if (tur === 'aid-form-tracker') {
+      const royxatEl = ildiz.querySelector<HTMLElement>('[data-ti-shakl-royxat]')!;
+      const qoshBtn = ildiz.querySelector<HTMLButtonElement>('[data-ti-shakl-qosh]')!;
+      const chegaraEl = ildiz.querySelector<HTMLElement>('[data-ti-shakl-chegara]')!;
+
+      const chizSanoq = () => {
+        const s = aidFormSanoq(holat.aidForms);
+        if (sanoqEl) sanoqEl.textContent = s.jami === 0 ? '0 ta shakl' : `${s.yuborildi}/${s.jami} yuborildi`;
+        qoshBtn.disabled = s.jami >= MAX_SHAKL_QATOR;
+        chegaraEl.textContent = s.jami >= MAX_SHAKL_QATOR ? `Maksimum ${MAX_SHAKL_QATOR} ta shakl kiritildi.` : `${s.jami}/${MAX_SHAKL_QATOR}`;
+      };
+
+      const chiz = () => {
+        chizSanoq();
+        royxatEl.replaceChildren();
+        if (holat.aidForms.length === 0) {
+          const bosh = document.createElement('div');
+          bosh.className = 'ti-natija-quti';
+          const p = document.createElement('p');
+          p.className = 'kd-sust';
+          p.style.margin = '0';
+          p.textContent = 'Hali moliyaviy yordam shakli qo‘shilmagan. «Shakl qo‘shish» tugmasini bosing (masalan: CSS Profile yoki ISFAA).';
+          bosh.append(p);
+          royxatEl.append(bosh);
+          return;
+        }
+        holat.aidForms.forEach((af) => {
+          const karta = document.createElement('div');
+          karta.className = 'ti-qator-karta';
+          const grid1 = document.createElement('div');
+          grid1.className = 'ti-grid-uch';
+
+          const nomLbl = document.createElement('label');
+          nomLbl.className = 'ti-maydon';
+          const nomSpan = document.createElement('span');
+          nomSpan.textContent = 'Universitet nomi';
+          const nomInp = document.createElement('input');
+          nomInp.type = 'text';
+          nomInp.maxLength = 120;
+          nomInp.value = af.nom;
+          nomInp.placeholder = 'Masalan: Cornell University';
+          nomInp.addEventListener('input', () => { af.nom = nomInp.value; saqla(); });
+          nomLbl.append(nomSpan, nomInp);
+
+          const shaklLbl = document.createElement('label');
+          shaklLbl.className = 'ti-maydon';
+          const shaklSpan = document.createElement('span');
+          shaklSpan.textContent = 'Kerakli shakl';
+          const shaklInp = document.createElement('input');
+          shaklInp.type = 'text';
+          shaklInp.maxLength = 80;
+          shaklInp.value = af.shakl;
+          shaklInp.placeholder = 'CSS Profile / ISFAA / yo‘q';
+          shaklInp.addEventListener('input', () => { af.shakl = shaklInp.value; saqla(); });
+          shaklLbl.append(shaklSpan, shaklInp);
+
+          const holatLbl = document.createElement('label');
+          holatLbl.className = 'ti-maydon';
+          const holatSpan = document.createElement('span');
+          holatSpan.textContent = 'Holat';
+          const holatSel = document.createElement('select');
+          (Object.keys(AID_FORM_HOLAT_NOM) as AidFormHolat[]).forEach((hk) => {
+            const opt = document.createElement('option');
+            opt.value = hk;
+            opt.textContent = AID_FORM_HOLAT_NOM[hk];
+            if (af.holat === hk) opt.selected = true;
+            holatSel.append(opt);
+          });
+          holatSel.addEventListener('change', () => {
+            af.holat = holatSel.value as AidFormHolat;
+            saqla();
+            chizSanoq();
+          });
+          holatLbl.append(holatSpan, holatSel);
+          grid1.append(nomLbl, shaklLbl, holatLbl);
+
+          const grid2 = document.createElement('div');
+          grid2.className = 'ti-grid-ikki';
+
+          const muddatLbl = document.createElement('label');
+          muddatLbl.className = 'ti-maydon';
+          const muddatSpan = document.createElement('span');
+          muddatSpan.textContent = 'Muddat (sana)';
+          const muddatInp = document.createElement('input');
+          muddatInp.type = 'date';
+          muddatInp.value = af.muddat;
+          muddatInp.addEventListener('change', () => { af.muddat = muddatInp.value; saqla(); });
+          muddatLbl.append(muddatSpan, muddatInp);
+
+          const kanalLbl = document.createElement('label');
+          kanalLbl.className = 'ti-maydon';
+          const kanalSpan = document.createElement('span');
+          kanalSpan.textContent = 'Xavfsiz yuborish kanali';
+          const kanalInp = document.createElement('input');
+          kanalInp.type = 'text';
+          kanalInp.maxLength = 100;
+          kanalInp.value = af.kanal;
+          kanalInp.placeholder = 'Masalan: College Board / IDOC / portal';
+          kanalInp.addEventListener('input', () => { af.kanal = kanalInp.value; saqla(); });
+          kanalLbl.append(kanalSpan, kanalInp);
+          grid2.append(muddatLbl, kanalLbl);
+
+          const past = document.createElement('div');
+          past.className = 'ti-qator-past';
+          const bo = document.createElement('span');
+          bo.className = 'kd-sust';
+          bo.textContent = 'Muddatni universitetning rasmiy sahifasidan tekshiring.';
+          const ochirBtn = document.createElement('button');
+          ochirBtn.type = 'button';
+          ochirBtn.className = 't-tugma t-tugma--ikkinchi ti-ochir';
+          ochirBtn.textContent = 'O‘chirish';
+          ochirBtn.addEventListener('click', () => {
+            holat.aidForms = holat.aidForms.filter((x) => x.id !== af.id);
+            saqla();
+            chiz();
+          });
+          past.append(bo, ochirBtn);
+
+          karta.append(grid1, grid2, past);
+          royxatEl.append(karta);
+        });
+      };
+
+      qoshBtn.addEventListener('click', () => {
+        if (holat.aidForms.length >= MAX_SHAKL_QATOR) return;
+        holat.aidForms.push({
+          id: `af-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+          nom: '',
+          shakl: '',
+          muddat: '',
+          kanal: '',
+          holat: 'aniqlanmoqda',
+        });
+        saqla();
+        chiz();
+      });
+
+      chiz();
+    }
+
+    if (tur === 'fin-doc-tracker') {
+      const royxatEl = ildiz.querySelector<HTMLElement>('[data-ti-moliya-royxat]')!;
+      const chizSanoq = () => {
+        const s = moliyaHujjatSanoq(holat.moliyaHujjatlar);
+        if (sanoqEl) sanoqEl.textContent = `${s.tayyor}/${s.jami} tayyor`;
+      };
+      const chiz = () => {
+        chizSanoq();
+        royxatEl.replaceChildren();
+        holat.moliyaHujjatlar.forEach((d) => {
+          const karta = document.createElement('div');
+          karta.className = 'ti-qator-karta';
+          const nom = document.createElement('p');
+          nom.className = 'ti-hujjat-nom';
+          nom.textContent = d.nom;
+
+          const grid = document.createElement('div');
+          grid.className = 'ti-hujjat-grid';
+
+          const holatLbl = document.createElement('label');
+          holatLbl.className = 'ti-maydon';
+          const holatSpan = document.createElement('span');
+          holatSpan.textContent = 'Holat';
+          const holatSel = document.createElement('select');
+          (Object.keys(HUJJAT_HOLAT_NOM) as HujjatHolat[]).forEach((hk) => {
+            const opt = document.createElement('option');
+            opt.value = hk;
+            opt.textContent = HUJJAT_HOLAT_NOM[hk];
+            if (d.holat === hk) opt.selected = true;
+            holatSel.append(opt);
+          });
+          holatSel.addEventListener('change', () => {
+            d.holat = holatSel.value as HujjatHolat;
+            saqla();
+            chizSanoq();
+          });
+          holatLbl.append(holatSpan, holatSel);
+
+          const eslatmaLbl = document.createElement('label');
+          eslatmaLbl.className = 'ti-maydon';
+          const eslatmaSpan = document.createElement('span');
+          eslatmaSpan.textContent = 'Kim beradi / hisobot davri / valyuta izohi';
+          const eslatmaInp = document.createElement('input');
+          eslatmaInp.type = 'text';
+          eslatmaInp.maxLength = 160;
+          eslatmaInp.value = d.eslatma;
+          eslatmaInp.placeholder = 'Masalan: Ish joyidan, 2026-yil, UZS (CSS Profile)';
+          eslatmaInp.addEventListener('input', () => { d.eslatma = eslatmaInp.value; saqla(); });
+          eslatmaLbl.append(eslatmaSpan, eslatmaInp);
+          grid.append(holatLbl, eslatmaLbl);
+
+          const trLbl = document.createElement('label');
+          trLbl.className = 'ti-check-qator';
+          const trInp = document.createElement('input');
+          trInp.type = 'checkbox';
+          trInp.checked = d.tarjimaKerak;
+          trInp.addEventListener('change', () => { d.tarjimaKerak = trInp.checked; saqla(); });
+          const trSpan = document.createElement('span');
+          trSpan.textContent = 'Inglizcha tarjima kerak';
+          trLbl.append(trInp, trSpan);
+
+          karta.append(nom, grid, trLbl);
+          royxatEl.append(karta);
+        });
+      };
+      chiz();
+    }
+
     // Umumiy tugmalar: Nusxalash & Tozalash
     nusxaBtn?.addEventListener('click', async () => {
       const matn = topshirishMatniniYig(tur, holat);
@@ -1386,7 +1624,9 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
       else if (tur === 'portal-tracker') holat.portallar = [];
       else if (tur === 'aid-fit-table') holat.yordam = [];
       else if (tur === 'uni-list-builder') holat.uniRoyxat = [];
-      else holat.rejalar = [];
+      else if (tur === 'round-planner') holat.rejalar = [];
+      else if (tur === 'aid-form-tracker') holat.aidForms = [];
+      else holat.moliyaHujjatlar = boshMoliyaHujjatlar();
       saqla();
       window.location.reload();
     });
@@ -1441,4 +1681,6 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
   .ti-tasdiq[hidden], .ti-saqlanmaydi[hidden] { display: none; }
   .ti-holat { margin: 0; min-height: 1.4em; }
   .ti-saqlanmaydi { margin: 0; font-size: var(--text-small-size); }
+  .ti-check-qator { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: var(--font-weight-semibold); font-size: var(--text-small-size); }
+  .ti-check-qator input[type='checkbox'] { width: 18px; height: 18px; }
 </style>
