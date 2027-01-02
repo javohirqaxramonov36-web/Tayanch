@@ -11,7 +11,9 @@ export type EsseInteraktivTur =
   | 'feelings-needs'
   | 'why-swap-test'
   | 'activities-counter'
-  | 'interview-prep';
+  | 'interview-prep'
+  | 'rec-request-builder'
+  | 'brag-sheet-builder';
 
 export type EsseYoli = 'A' | 'B' | 'C' | 'D';
 
@@ -212,6 +214,28 @@ export interface ActivityHolat {
   tavsif: string;
 }
 
+export interface TavsiyaXatHolat {
+  kim: string;
+  fan: string;
+  yonalish: string;
+  muddat: string;
+  tizim: string;
+  voqea: string;
+  til: 'uz' | 'en';
+}
+
+export interface BragSheetHolat {
+  tavsiyachi: string;
+  universitetlar: string;
+  muddatlar: string;
+  voqea1: string;
+  voqea2: string;
+  voqea3: string;
+  fazilat: string;
+  faoliyat: string;
+  tarjima: string;
+}
+
 export interface EsseMashqHolat {
   buyumlar: BuyumQator[];
   q10: string[];
@@ -225,6 +249,8 @@ export interface EsseMashqHolat {
   whySwap: WhySwapHolat;
   activity: ActivityHolat;
   suhbat: Record<string, string>;
+  tavsiyaXat: TavsiyaXatHolat;
+  bragSheet: BragSheetHolat;
 }
 
 export function boshEsseMashqHolat(): EsseMashqHolat {
@@ -258,6 +284,26 @@ export function boshEsseMashqHolat(): EsseMashqHolat {
       tavsif: '',
     },
     suhbat: {},
+    tavsiyaXat: {
+      kim: '',
+      fan: '',
+      yonalish: '',
+      muddat: '',
+      tizim: 'Common App',
+      voqea: '',
+      til: 'uz',
+    },
+    bragSheet: {
+      tavsiyachi: '',
+      universitetlar: '',
+      muddatlar: '',
+      voqea1: '',
+      voqea2: '',
+      voqea3: '',
+      fazilat: '',
+      faoliyat: '',
+      tarjima: '',
+    },
   };
 }
 
@@ -349,6 +395,34 @@ export function esseMashqniTozala(x: unknown): EsseMashqHolat {
     }
   }
 
+  if (o.tavsiyaXat && typeof o.tavsiyaXat === 'object' && !Array.isArray(o.tavsiyaXat)) {
+    const t = o.tavsiyaXat as Record<string, unknown>;
+    b.tavsiyaXat = {
+      kim: qator(t.kim, 120),
+      fan: qator(t.fan, 120),
+      yonalish: qator(t.yonalish, 120),
+      muddat: qator(t.muddat, 80),
+      tizim: qator(t.tizim, 80) || 'Common App',
+      voqea: qator(t.voqea, 300),
+      til: t.til === 'en' ? 'en' : 'uz',
+    };
+  }
+
+  if (o.bragSheet && typeof o.bragSheet === 'object' && !Array.isArray(o.bragSheet)) {
+    const bs = o.bragSheet as Record<string, unknown>;
+    b.bragSheet = {
+      tavsiyachi: qator(bs.tavsiyachi, 120),
+      universitetlar: qator(bs.universitetlar, 240),
+      muddatlar: qator(bs.muddatlar, 160),
+      voqea1: qator(bs.voqea1, 320),
+      voqea2: qator(bs.voqea2, 320),
+      voqea3: qator(bs.voqea3, 320),
+      fazilat: qator(bs.fazilat, 200),
+      faoliyat: qator(bs.faoliyat, 280),
+      tarjima: qator(bs.tarjima, 160),
+    };
+  }
+
   return b;
 }
 
@@ -431,6 +505,74 @@ export function activitiesTekshir(a: ActivityHolat): {
   };
 }
 
+export function tavsiyaXatiYasa(t: TavsiyaXatHolat): string {
+  const kim = t.kim.trim() || (t.til === 'en' ? 'Teacher / Counselor' : 'ustoz');
+  const fan = t.fan.trim();
+  const yonalish = t.yonalish.trim();
+  const muddat = t.muddat.trim();
+  const tizim = t.tizim.trim() || 'Common App';
+  const voqea = t.voqea.trim();
+
+  if (t.til === 'en') {
+    const lines = [
+      `Subject: Recommendation Letter Request — ${yonalish || 'University Application'}`,
+      '',
+      `Dear ${kim},`,
+      '',
+      `I hope you are doing well. I am applying to university${yonalish ? ` for ${yonalish}` : ''} via ${tizim}, and I would be truly grateful if you would consider writing a letter of recommendation for me.`,
+    ];
+    if (fan || voqea) {
+      lines.push(
+        '',
+        voqea
+          ? `Your perspective means a lot to me${fan ? ` from ${fan}` : ''}, especially regarding ${voqea}.`
+          : `Your perspective from ${fan} means a lot to my application.`,
+      );
+    }
+    lines.push(
+      '',
+      `The earliest deadline is ${muddat || '[date]'}. If you agree, I will send you a short brag sheet with my target universities, deadlines, and a few reminders from class before submitting the invite in ${tizim}.`,
+      '',
+      'Thank you very much for your time and support.',
+      '',
+      'Best regards,',
+      '[Your Name]',
+    );
+    return lines.join('\n');
+  }
+
+  const lines = [
+    `Mavzu: Tavsiyanoma xati bo‘yicha murojaat — ${yonalish || 'Universitet arizasi'}`,
+    '',
+    `Assalomu alaykum, hurmatli ${kim}!`,
+    '',
+    `Men ${tizim} orqali universitetga${yonalish ? ` (${yonalish} yo‘nalishiga)` : ''} hujjat topshiryapman. Agar vaqtingiz va imkoningiz bo‘lsa, men uchun tavsiyanoma xati yozib bera olasizmi?`,
+  ];
+  if (fan || voqea) {
+    lines.push(
+      '',
+      voqea
+        ? `${fan ? `${fan} darslaringizdagi` : 'Birgalikdagi'} tajribamiz, xususan ${voqea} sizning fikringizni arizam uchun juda muhim qiladi.`
+        : `${fan} bo‘yicha sizning bahoyingiz va fikringiz arizam uchun juda muhim.`,
+    );
+  }
+  lines.push(
+    '',
+    `Eng yaqin topshirish muddati: ${muddat || '[sana]'}. Rozilik bersangiz, ${tizim} orqali taklif yuborishdan oldin qisqa brag sheet (universitetlar, muddatlar va bir nechta eslatma voqealar) yuboraman.`,
+    '',
+    'Vaqtingiz va qo‘llab-quvvatlashingiz uchun oldindan katta rahmat!',
+    '',
+    'Hurmat bilan,',
+    '[Ismingiz]',
+  );
+  return lines.join('\n');
+}
+
+export function bragSheetSanoq(b: BragSheetHolat): number {
+  const fields = [b.tavsiyachi, b.universitetlar, b.muddatlar, b.voqea1, b.voqea2, b.fazilat, b.faoliyat, b.tarjima];
+  return fields.filter((v) => v.trim().length > 0).length;
+}
+
 /** Nusxalash tugmasi uchun toza matn tayyorlaydi. */
 export function esseMatniniYig(tur: EsseInteraktivTur, holat: EsseMashqHolat): string {
   if (tur === 'essence-objects') {
@@ -493,6 +635,25 @@ export function esseMatniniYig(tur: EsseInteraktivTur, holat: EsseMashqHolat): s
       `Position (${t.lavozimLen}/50): ${a.lavozim.trim() || '—'}`,
       `Organization (${t.tashkilotLen}/100): ${a.tashkilot.trim() || '—'}`,
       `Description (${t.tavsifLen}/150): ${a.tavsif.trim() || '—'}`,
+    ].join('\n');
+  }
+
+  if (tur === 'rec-request-builder') {
+    return tavsiyaXatiYasa(holat.tavsiyaXat);
+  }
+
+  if (tur === 'brag-sheet-builder') {
+    const b = holat.bragSheet;
+    const voqealar = [b.voqea1, b.voqea2, b.voqea3].map((v) => v.trim()).filter(Boolean);
+    return [
+      `Brag sheet${b.tavsiyachi.trim() ? ` (${b.tavsiyachi.trim()} uchun)` : ''}:`,
+      `Universitetlar va yo‘nalish: ${b.universitetlar.trim() || '—'}`,
+      `Muddatlar va tizim: ${b.muddatlar.trim() || '—'}`,
+      `Aniq voqealar:`,
+      ...(voqealar.length ? voqealar.map((v, i) => `  ${i + 1}. ${v}`) : ['  —']),
+      `Ta’kidlanadigan fazilatlar: ${b.fazilat.trim() || '—'}`,
+      `Asosiy faoliyatlar / yutuqlar: ${b.faoliyat.trim() || '—'}`,
+      `Til / tarjima izohi: ${b.tarjima.trim() || '—'}`,
     ].join('\n');
   }
 

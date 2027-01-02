@@ -4,6 +4,8 @@ import {
   activitiesTekshir,
   bahoXulosasi,
   boshEsseMashqHolat,
+  bragSheetSanoq,
+  tavsiyaXatiYasa,
   esseMashqniTozala,
   esseMatniniYig,
   esseTuriniTop,
@@ -117,4 +119,33 @@ test('esseMatniniYig: barcha 7 mashq turi uchun nusxa matni hosil bo‘ladi', ()
 
   h.suhbat = { self: 'Matematika va kod' };
   assert.match(esseMatniniYig('interview-prep', h), /Matematika va kod/);
+
+  h.tavsiyaXat = {
+    kim: 'Aziz aka',
+    fan: 'Fizika',
+    yonalish: 'Engineering',
+    muddat: '2027-01-01',
+    tizim: 'Common App',
+    voqea: 'laboratoriya xatosini topib qayta sinashim',
+    til: 'en',
+  };
+  const enXat = tavsiyaXatiYasa(h.tavsiyaXat);
+  assert.match(enXat, /Dear Aziz aka/);
+  assert.match(enXat, /Engineering/);
+  assert.match(esseMatniniYig('rec-request-builder', h), /2027-01-01/);
+
+  h.bragSheet = {
+    tavsiyachi: 'Fizika o‘qituvchisi',
+    universitetlar: 'MIT, Cornell (Engineering)',
+    muddatlar: '2027-01-01, Common App',
+    voqea1: 'Laboratoriyada xatoni topib qayta bajardim',
+    voqea2: 'Kichik sinflarga 3 ta dars o‘tdim',
+    voqea3: '',
+    fazilat: 'Qiziquvchanlik, mas’uliyat',
+    faoliyat: 'Fizika olimpiadasi, maktab klubi',
+    tarjima: 'Inglizcha tayyor',
+  };
+  assert.equal(bragSheetSanoq(h.bragSheet), 8);
+  assert.match(esseMatniniYig('brag-sheet-builder', h), /Fizika o‘qituvchisi uchun/);
+  assert.match(esseMatniniYig('brag-sheet-builder', h), /1\. Laboratoriyada/);
 });
