@@ -6,6 +6,8 @@
 import {
   MAX_MUDDATLAR,
   MAX_PORTALLAR,
+  MAX_REJA_QATOR,
+  MAX_UNI_ROYXAT,
   MAX_YORDAM_QATOR,
   TOPSHIRISH_MASHQ_KALIT,
   type TopshirishInteraktivTur,
@@ -23,6 +25,8 @@ const sarlavha: Record<TopshirishInteraktivTur, string> = {
   'doc-tracker': 'Interaktiv vosita: Hujjatlar papkasi holati',
   'portal-tracker': 'Interaktiv vosita: Universitet portallari kuzatuvchisi',
   'aid-fit-table': 'Interaktiv vosita: Moliyaviy yordam va grant mosligi jadvali',
+  'uni-list-builder': 'Interaktiv vosita: Universitetlar ro‘yxati konstruktori',
+  'round-planner': 'Interaktiv vosita: ED/EA/RD strategiya rejalashtirgichi',
 };
 
 const izoh: Record<TopshirishInteraktivTur, string> = {
@@ -32,6 +36,8 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
   'doc-tracker': 'Asosiy 6 ta ariza hujjatining tayyorligini va eslatmalarini (masalan, amal qilish muddati) bir joyda belgilang.',
   'portal-tracker': `Common App yoki UCAS’dan tashqari ${MAX_PORTALLAR} tagacha universitet portalini kuzating. Parollarni bu yerga yozmang — parol boshqaruvchisida saqlang.`,
   'aid-fit-table': `Ro‘yxatingizdagi ${MAX_YORDAM_QATOR} tagacha universitet bo‘yicha yordam turi, need-blind/need-aware siyosati va kerakli shakllarni bir joyda solishtiring.`,
+  'uni-list-builder': `8–${MAX_UNI_ROYXAT} ta universitetni attestat, til/test, yordam va manba sanasi bilan yozib, uch guruhga ajrating.`,
+  'round-planner': `Har bir universitet uchun qabul rejasini (ED, EA, REA, RD, Rolling), muddatini va tanlash sababini belgilang (${MAX_REJA_QATOR} tagacha).`,
 };
 ---
 
@@ -43,6 +49,8 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
   data-ti-max-muddat={MAX_MUDDATLAR}
   data-ti-max-portal={MAX_PORTALLAR}
   data-ti-max-yordam={MAX_YORDAM_QATOR}
+  data-ti-max-uni={MAX_UNI_ROYXAT}
+  data-ti-max-reja={MAX_REJA_QATOR}
 >
   <div class="ti-bosh">
     <div class="ti-bosh-matn">
@@ -199,6 +207,31 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
     </div>
   )}
 
+  {tur === 'uni-list-builder' && (
+    <div class="ti-blok">
+      <div class="ti-muddat-royxat" data-ti-uni-royxat></div>
+      <div class="ti-qoshish-qator">
+        <button type="button" class="t-tugma t-tugma--ikkinchi" data-ti-uni-qosh>
+          Universitet qo‘shish
+        </button>
+        <span class="kd-sust" data-ti-uni-chegara></span>
+      </div>
+    </div>
+  )}
+
+  {tur === 'round-planner' && (
+    <div class="ti-blok">
+      <div class="ti-muddat-royxat" data-ti-reja-royxat></div>
+      <div class="ti-qoshish-qator">
+        <button type="button" class="t-tugma t-tugma--ikkinchi" data-ti-reja-qosh>
+          Reja qo‘shish
+        </button>
+        <span class="kd-sust" data-ti-reja-chegara></span>
+      </div>
+      <div class="ti-natija-quti" data-ti-reja-ogoh hidden aria-live="polite"></div>
+    </div>
+  )}
+
   <div class="ti-amallar">
     <button type="button" class="t-tugma t-tugma--ikkinchi" data-ti-nusxa>Natijani nusxalash</button>
     <button type="button" class="t-tugma t-tugma--ikkinchi" data-ti-tozala>Tozalash</button>
@@ -224,6 +257,8 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
     hujjatSanoq,
     MAX_MUDDATLAR,
     MAX_PORTALLAR,
+    MAX_REJA_QATOR,
+    MAX_UNI_ROYXAT,
     MAX_YORDAM_QATOR,
     MUDDAT_HOLAT_NOM,
     MUDDAT_TURI_NOM,
@@ -233,9 +268,13 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
     offerSolishtir,
     PORTAL_HOLAT_NOM,
     portalSanoq,
+    QABUL_REJA_NOM,
     raqamFormat,
+    rejaSanoq,
     topshirishMashqniTozala,
     topshirishMatniniYig,
+    UNI_GURUH_NOM,
+    uniRoyxatSanoq,
     YORDAM_SIYOSAT_NOM,
     YORDAM_TURI_NOM,
     yordamSanoq,
@@ -245,8 +284,10 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
     type OfferQator,
     type OfferTuri,
     type PortalHolat,
+    type QabulReja,
     type TopshirishInteraktivTur,
     type TopshirishMashqHolat,
+    type UniGuruh,
     type Valyuta,
     type YordamSiyosat,
     type YordamTuri,
@@ -983,6 +1024,336 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
       chiz();
     }
 
+    if (tur === 'uni-list-builder') {
+      const royxatEl = ildiz.querySelector<HTMLElement>('[data-ti-uni-royxat]')!;
+      const qoshBtn = ildiz.querySelector<HTMLButtonElement>('[data-ti-uni-qosh]')!;
+      const chegaraEl = ildiz.querySelector<HTMLElement>('[data-ti-uni-chegara]')!;
+
+      const chizSanoq = () => {
+        const s = uniRoyxatSanoq(holat.uniRoyxat);
+        if (sanoqEl) {
+          sanoqEl.textContent = s.jami === 0 ? '0 ta universitet' : `${s.mos} mos / ${s.tayyorgarlik} tayyorlanish / ${s.tekshirish} tekshirish`;
+        }
+        qoshBtn.disabled = s.jami >= MAX_UNI_ROYXAT;
+        chegaraEl.textContent = s.jami >= MAX_UNI_ROYXAT ? `Maksimum ${MAX_UNI_ROYXAT} ta universitet kiritildi.` : `${s.jami}/${MAX_UNI_ROYXAT}`;
+      };
+
+      const chiz = () => {
+        chizSanoq();
+        royxatEl.replaceChildren();
+
+        if (holat.uniRoyxat.length === 0) {
+          const bosh = document.createElement('div');
+          bosh.className = 'ti-natija-quti';
+          const p = document.createElement('p');
+          p.className = 'kd-sust';
+          p.style.margin = '0';
+          p.textContent = 'Hali universitet qo‘shilmagan. «Universitet qo‘shish» tugmasini bosing va attestat, til/test hamda yordam talablarini yozing.';
+          bosh.append(p);
+          royxatEl.append(bosh);
+          return;
+        }
+
+        holat.uniRoyxat.forEach((ur) => {
+          const karta = document.createElement('div');
+          karta.className = 'ti-qator-karta';
+
+          const grid1 = document.createElement('div');
+          grid1.className = 'ti-grid-ikki';
+
+          const nomLbl = document.createElement('label');
+          nomLbl.className = 'ti-maydon';
+          const nomSpan = document.createElement('span');
+          nomSpan.textContent = 'Universitet va yo‘nalish';
+          const nomInp = document.createElement('input');
+          nomInp.type = 'text';
+          nomInp.maxLength = 120;
+          nomInp.value = ur.nom;
+          nomInp.placeholder = 'Masalan: Universitet X — Computer Science';
+          nomInp.addEventListener('input', () => {
+            ur.nom = nomInp.value;
+            saqla();
+          });
+          nomLbl.append(nomSpan, nomInp);
+
+          const guruhLbl = document.createElement('label');
+          guruhLbl.className = 'ti-maydon';
+          const guruhSpan = document.createElement('span');
+          guruhSpan.textContent = 'Guruh';
+          const guruhSel = document.createElement('select');
+          (Object.keys(UNI_GURUH_NOM) as UniGuruh[]).forEach((gk) => {
+            const opt = document.createElement('option');
+            opt.value = gk;
+            opt.textContent = UNI_GURUH_NOM[gk];
+            if (ur.guruh === gk) opt.selected = true;
+            guruhSel.append(opt);
+          });
+          guruhSel.addEventListener('change', () => {
+            ur.guruh = guruhSel.value as UniGuruh;
+            saqla();
+            chizSanoq();
+          });
+          guruhLbl.append(guruhSpan, guruhSel);
+
+          grid1.append(nomLbl, guruhLbl);
+
+          const grid2 = document.createElement('div');
+          grid2.className = 'ti-grid-uch';
+
+          const attLbl = document.createElement('label');
+          attLbl.className = 'ti-maydon';
+          const attSpan = document.createElement('span');
+          attSpan.textContent = 'Attestat qabuli';
+          const attInp = document.createElement('input');
+          attInp.type = 'text';
+          attInp.maxLength = 80;
+          attInp.value = ur.attestat;
+          attInp.placeholder = 'Masalan: Qabul qilinadi / aniqlanmoqda';
+          attInp.addEventListener('input', () => {
+            ur.attestat = attInp.value;
+            saqla();
+          });
+          attLbl.append(attSpan, attInp);
+
+          const tilLbl = document.createElement('label');
+          tilLbl.className = 'ti-maydon';
+          const tilSpan = document.createElement('span');
+          tilSpan.textContent = 'Til va test talabi';
+          const tilInp = document.createElement('input');
+          tilInp.type = 'text';
+          tilInp.maxLength = 80;
+          tilInp.value = ur.tilTest;
+          tilInp.placeholder = 'Masalan: IELTS 6.5, SAT ixtiyoriy';
+          tilInp.addEventListener('input', () => {
+            ur.tilTest = tilInp.value;
+            saqla();
+          });
+          tilLbl.append(tilSpan, tilInp);
+
+          const yordLbl = document.createElement('label');
+          yordLbl.className = 'ti-maydon';
+          const yordSpan = document.createElement('span');
+          yordSpan.textContent = 'Moliyaviy yordam';
+          const yordInp = document.createElement('input');
+          yordInp.type = 'text';
+          yordInp.maxLength = 80;
+          yordInp.value = ur.yordam;
+          yordInp.placeholder = 'Masalan: Need-based / merit / yo‘q';
+          yordInp.addEventListener('input', () => {
+            ur.yordam = yordInp.value;
+            saqla();
+          });
+          yordLbl.append(yordSpan, yordInp);
+
+          grid2.append(attLbl, tilLbl, yordLbl);
+
+          const manbaLbl = document.createElement('label');
+          manbaLbl.className = 'ti-maydon';
+          const manbaSpan = document.createElement('span');
+          manbaSpan.textContent = 'Rasmiy manba havolasi va tekshirilgan sana';
+          const manbaInp = document.createElement('input');
+          manbaInp.type = 'text';
+          manbaInp.maxLength = 160;
+          manbaInp.value = ur.manba;
+          manbaInp.placeholder = 'https://... (2027-01)';
+          manbaInp.addEventListener('input', () => {
+            ur.manba = manbaInp.value;
+            saqla();
+          });
+          manbaLbl.append(manbaSpan, manbaInp);
+
+          const past = document.createElement('div');
+          past.className = 'ti-qator-past';
+          const bo = document.createElement('span');
+          bo.className = 'kd-sust';
+          bo.textContent = 'Minimal talabga moslik qabul ehtimolini kafolatlamaydi.';
+          const ochirBtn = document.createElement('button');
+          ochirBtn.type = 'button';
+          ochirBtn.className = 't-tugma t-tugma--ikkinchi ti-ochir';
+          ochirBtn.textContent = 'O‘chirish';
+          ochirBtn.addEventListener('click', () => {
+            holat.uniRoyxat = holat.uniRoyxat.filter((x) => x.id !== ur.id);
+            saqla();
+            chiz();
+          });
+          past.append(bo, ochirBtn);
+
+          karta.append(grid1, grid2, manbaLbl, past);
+          royxatEl.append(karta);
+        });
+      };
+
+      qoshBtn.addEventListener('click', () => {
+        if (holat.uniRoyxat.length >= MAX_UNI_ROYXAT) return;
+        holat.uniRoyxat.push({
+          id: `u-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+          nom: '',
+          guruh: 'tekshirish',
+          attestat: '',
+          tilTest: '',
+          yordam: '',
+          manba: '',
+        });
+        saqla();
+        chiz();
+      });
+
+      chiz();
+    }
+
+    if (tur === 'round-planner') {
+      const royxatEl = ildiz.querySelector<HTMLElement>('[data-ti-reja-royxat]')!;
+      const qoshBtn = ildiz.querySelector<HTMLButtonElement>('[data-ti-reja-qosh]')!;
+      const chegaraEl = ildiz.querySelector<HTMLElement>('[data-ti-reja-chegara]')!;
+      const ogohEl = ildiz.querySelector<HTMLElement>('[data-ti-reja-ogoh]')!;
+
+      const chizSanoq = () => {
+        const s = rejaSanoq(holat.rejalar);
+        if (sanoqEl) {
+          sanoqEl.textContent = s.jami === 0 ? '0 ta universitet' : `${s.ed} ED / ${s.ea} EA / ${s.rd} RD`;
+        }
+        qoshBtn.disabled = s.jami >= MAX_REJA_QATOR;
+        chegaraEl.textContent = s.jami >= MAX_REJA_QATOR ? `Maksimum ${MAX_REJA_QATOR} ta qator kiritildi.` : `${s.jami}/${MAX_REJA_QATOR}`;
+        if (s.ed > 1) {
+          ogohEl.hidden = false;
+          ogohEl.replaceChildren();
+          const sar = document.createElement('p');
+          sar.className = 'ti-natija-sarlavha';
+          sar.textContent = 'Diqqat: birdan ortiq ED tanlangan';
+          const p = document.createElement('p');
+          p.className = 'kd-sust';
+          p.style.margin = '0';
+          p.textContent = 'ED majburiy kelishuv: odatda bir vaqtda faqat bitta universitetga ED topshirish mumkin. Qolganlarini EA yoki RD ga o‘tkazing.';
+          ogohEl.append(sar, p);
+        } else {
+          ogohEl.hidden = true;
+        }
+      };
+
+      const chiz = () => {
+        chizSanoq();
+        royxatEl.replaceChildren();
+
+        if (holat.rejalar.length === 0) {
+          const bosh = document.createElement('div');
+          bosh.className = 'ti-natija-quti';
+          const p = document.createElement('p');
+          p.className = 'kd-sust';
+          p.style.margin = '0';
+          p.textContent = 'Hali qabul rejasi qo‘shilmagan. «Reja qo‘shish» tugmasini bosing va har universitet uchun ED, EA, REA, RD yoki Rolling tanlang.';
+          bosh.append(p);
+          royxatEl.append(bosh);
+          return;
+        }
+
+        holat.rejalar.forEach((rj) => {
+          const karta = document.createElement('div');
+          karta.className = 'ti-qator-karta';
+
+          const grid = document.createElement('div');
+          grid.className = 'ti-grid-uch';
+
+          const nomLbl = document.createElement('label');
+          nomLbl.className = 'ti-maydon';
+          const nomSpan = document.createElement('span');
+          nomSpan.textContent = 'Universitet nomi';
+          const nomInp = document.createElement('input');
+          nomInp.type = 'text';
+          nomInp.maxLength = 120;
+          nomInp.value = rj.nom;
+          nomInp.placeholder = 'Masalan: Universitet X';
+          nomInp.addEventListener('input', () => {
+            rj.nom = nomInp.value;
+            saqla();
+          });
+          nomLbl.append(nomSpan, nomInp);
+
+          const rejaLbl = document.createElement('label');
+          rejaLbl.className = 'ti-maydon';
+          const rejaSpan = document.createElement('span');
+          rejaSpan.textContent = 'Qabul rejasi';
+          const rejaSel = document.createElement('select');
+          (Object.keys(QABUL_REJA_NOM) as QabulReja[]).forEach((rk) => {
+            const opt = document.createElement('option');
+            opt.value = rk;
+            opt.textContent = QABUL_REJA_NOM[rk];
+            if (rj.reja === rk) opt.selected = true;
+            rejaSel.append(opt);
+          });
+          rejaSel.addEventListener('change', () => {
+            rj.reja = rejaSel.value as QabulReja;
+            saqla();
+            chizSanoq();
+          });
+          rejaLbl.append(rejaSpan, rejaSel);
+
+          const muddatLbl = document.createElement('label');
+          muddatLbl.className = 'ti-maydon';
+          const muddatSpan = document.createElement('span');
+          muddatSpan.textContent = 'Ariza muddati';
+          const muddatInp = document.createElement('input');
+          muddatInp.type = 'date';
+          muddatInp.value = rj.muddat;
+          muddatInp.addEventListener('change', () => {
+            rj.muddat = muddatInp.value;
+            saqla();
+          });
+          muddatLbl.append(muddatSpan, muddatInp);
+
+          grid.append(nomLbl, rejaLbl, muddatLbl);
+
+          const sababLbl = document.createElement('label');
+          sababLbl.className = 'ti-maydon';
+          const sababSpan = document.createElement('span');
+          sababSpan.textContent = 'Tanlash sababi / cheklov eslatmasi';
+          const sababInp = document.createElement('input');
+          sababInp.type = 'text';
+          sababInp.maxLength = 160;
+          sababInp.value = rj.sabab;
+          sababInp.placeholder = 'Masalan: Yordam takliflarini solishtirish uchun RD tanlandi';
+          sababInp.addEventListener('input', () => {
+            rj.sabab = sababInp.value;
+            saqla();
+          });
+          sababLbl.append(sababSpan, sababInp);
+
+          const past = document.createElement('div');
+          past.className = 'ti-qator-past';
+          const bo = document.createElement('span');
+          bo.className = 'kd-sust';
+          bo.textContent = 'Common App muddati mahalliy vaqt bilan 23:59 gacha.';
+          const ochirBtn = document.createElement('button');
+          ochirBtn.type = 'button';
+          ochirBtn.className = 't-tugma t-tugma--ikkinchi ti-ochir';
+          ochirBtn.textContent = 'O‘chirish';
+          ochirBtn.addEventListener('click', () => {
+            holat.rejalar = holat.rejalar.filter((x) => x.id !== rj.id);
+            saqla();
+            chiz();
+          });
+          past.append(bo, ochirBtn);
+
+          karta.append(grid, sababLbl, past);
+          royxatEl.append(karta);
+        });
+      };
+
+      qoshBtn.addEventListener('click', () => {
+        if (holat.rejalar.length >= MAX_REJA_QATOR) return;
+        holat.rejalar.push({
+          id: `r-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+          nom: '',
+          reja: 'rd',
+          muddat: '',
+          sabab: '',
+        });
+        saqla();
+        chiz();
+      });
+
+      chiz();
+    }
+
     // Umumiy tugmalar: Nusxalash & Tozalash
     nusxaBtn?.addEventListener('click', async () => {
       const matn = topshirishMatniniYig(tur, holat);
@@ -1013,7 +1384,9 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
       } else if (tur === 'deadline-tracker') holat.muddatlar = [];
       else if (tur === 'doc-tracker') holat.hujjatlar = boshHujjatlar();
       else if (tur === 'portal-tracker') holat.portallar = [];
-      else holat.yordam = [];
+      else if (tur === 'aid-fit-table') holat.yordam = [];
+      else if (tur === 'uni-list-builder') holat.uniRoyxat = [];
+      else holat.rejalar = [];
       saqla();
       window.location.reload();
     });

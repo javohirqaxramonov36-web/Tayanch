@@ -1,11 +1,14 @@
 // Top Admission "Topshirish yo'llari": interaktiv byudjet kalkulyatori, offer solishtirish,
-// muddatlar kuzatuvchisi, hujjatlar holati, portal kuzatuvchisi va grant moslik jadvali.
+// muddatlar kuzatuvchisi, hujjatlar holati, portal kuzatuvchisi, grant moslik jadvali,
+// universitetlar ro'yxati va ED/EA/RD strategiya rejalashtirgichi.
 // Saqlash faqat brauzerda: `tayanch:top-admission-topshirish-mashq` (mavjud progress kalitlariga tegilmaydi).
 
 export const TOPSHIRISH_MASHQ_KALIT = 'tayanch:top-admission-topshirish-mashq';
 export const MAX_MUDDATLAR = 8;
 export const MAX_PORTALLAR = 8;
 export const MAX_YORDAM_QATOR = 8;
+export const MAX_UNI_ROYXAT = 12;
+export const MAX_REJA_QATOR = 10;
 
 export type TopshirishInteraktivTur =
   | 'budget-calc'
@@ -13,7 +16,9 @@ export type TopshirishInteraktivTur =
   | 'deadline-tracker'
   | 'doc-tracker'
   | 'portal-tracker'
-  | 'aid-fit-table';
+  | 'aid-fit-table'
+  | 'uni-list-builder'
+  | 'round-planner';
 
 export type Valyuta = 'USD' | 'EUR' | 'GBP' | 'UZS';
 export type OfferTuri = 'shartsiz' | 'shartli';
@@ -25,6 +30,8 @@ export type HujjatHolat = 'kutilmoqda' | 'jarayonda' | 'tayyor';
 export type PortalHolat = 'hisob-ochilmagan' | 'jarayonda' | 'topshirildi';
 export type YordamTuri = 'need-based' | 'merit' | 'ikkalasi' | 'yoq' | 'noma-lum';
 export type YordamSiyosat = 'need-blind' | 'need-aware' | 'noma-lum';
+export type UniGuruh = 'mos' | 'tayyorgarlik' | 'tekshirish';
+export type QabulReja = 'ed' | 'ea' | 'rea' | 'rd' | 'rolling';
 
 export interface ByudjetHolat {
   valyuta: Valyuta;
@@ -76,6 +83,24 @@ export interface YordamQator {
   eslatma: string;
 }
 
+export interface UniRoyxatQator {
+  id: string;
+  nom: string;
+  guruh: UniGuruh;
+  attestat: string;
+  tilTest: string;
+  yordam: string;
+  manba: string;
+}
+
+export interface RejaQator {
+  id: string;
+  nom: string;
+  reja: QabulReja;
+  muddat: string;
+  sabab: string;
+}
+
 export interface TopshirishMashqHolat {
   byudjet: ByudjetHolat;
   offerA: OfferQator;
@@ -84,6 +109,8 @@ export interface TopshirishMashqHolat {
   hujjatlar: HujjatQator[];
   portallar: PortalQator[];
   yordam: YordamQator[];
+  uniRoyxat: UniRoyxatQator[];
+  rejalar: RejaQator[];
 }
 
 export const BOSH_HUJJATLAR: ReadonlyArray<{ id: string; nom: string }> = [
@@ -135,6 +162,20 @@ export const YORDAM_SIYOSAT_NOM: Record<YordamSiyosat, string> = {
   'noma-lum': 'Tekshirilmoqda',
 };
 
+export const UNI_GURUH_NOM: Record<UniGuruh, string> = {
+  mos: 'Talabga mos',
+  tayyorgarlik: 'Tayyorgarlik kerak',
+  tekshirish: 'Tekshirish kerak',
+};
+
+export const QABUL_REJA_NOM: Record<QabulReja, string> = {
+  ed: 'ED (Majburiy)',
+  ea: 'EA (Erkin)',
+  rea: 'REA / SCEA (Cheklovli)',
+  rd: 'RD (Oddiy)',
+  rolling: 'Rolling (Ochiq)',
+};
+
 export function boshHujjatlar(): HujjatQator[] {
   return BOSH_HUJJATLAR.map((h) => ({ id: h.id, nom: h.nom, holat: 'kutilmoqda', eslatma: '' }));
 }
@@ -148,6 +189,8 @@ export function boshTopshirishHolat(): TopshirishMashqHolat {
     hujjatlar: boshHujjatlar(),
     portallar: [],
     yordam: [],
+    uniRoyxat: [],
+    rejalar: [],
   };
 }
 
@@ -276,6 +319,38 @@ export function yordamSanoq(royxat: YordamQator[]): {
   };
 }
 
+export function uniRoyxatSanoq(royxat: UniRoyxatQator[]): {
+  jami: number;
+  mos: number;
+  tayyorgarlik: number;
+  tekshirish: number;
+} {
+  return {
+    jami: royxat.length,
+    mos: royxat.filter((u) => u.guruh === 'mos').length,
+    tayyorgarlik: royxat.filter((u) => u.guruh === 'tayyorgarlik').length,
+    tekshirish: royxat.filter((u) => u.guruh === 'tekshirish').length,
+  };
+}
+
+export function rejaSanoq(royxat: RejaQator[]): {
+  jami: number;
+  ed: number;
+  ea: number;
+  rea: number;
+  rd: number;
+  rolling: number;
+} {
+  return {
+    jami: royxat.length,
+    ed: royxat.filter((r) => r.reja === 'ed').length,
+    ea: royxat.filter((r) => r.reja === 'ea').length,
+    rea: royxat.filter((r) => r.reja === 'rea').length,
+    rd: royxat.filter((r) => r.reja === 'rd').length,
+    rolling: royxat.filter((r) => r.reja === 'rolling').length,
+  };
+}
+
 function qator(v: unknown, max = 120): string {
   return typeof v === 'string' ? v.slice(0, max) : '';
 }
@@ -311,6 +386,14 @@ function yordamTuriToza(v: unknown): YordamTuri {
 
 function yordamSiyosatToza(v: unknown): YordamSiyosat {
   return v === 'need-blind' || v === 'need-aware' ? v : 'noma-lum';
+}
+
+function uniGuruhToza(v: unknown): UniGuruh {
+  return v === 'mos' || v === 'tayyorgarlik' ? v : 'tekshirish';
+}
+
+function qabulRejaToza(v: unknown): QabulReja {
+  return v === 'ed' || v === 'ea' || v === 'rea' || v === 'rolling' ? v : 'rd';
 }
 
 function offerToza(v: unknown, defTur: OfferTuri): OfferQator {
@@ -409,6 +492,46 @@ function yordamToza(v: unknown): YordamQator[] {
   return chiqish;
 }
 
+function uniRoyxatToza(v: unknown): UniRoyxatQator[] {
+  if (!Array.isArray(v)) return [];
+  const chiqish: UniRoyxatQator[] = [];
+  for (let i = 0; i < v.length && chiqish.length < MAX_UNI_ROYXAT; i++) {
+    const x = v[i];
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const o = x as Record<string, unknown>;
+    const id = qator(o.id, 32).trim() || `u-${i + 1}`;
+    chiqish.push({
+      id,
+      nom: qator(o.nom, 120),
+      guruh: uniGuruhToza(o.guruh),
+      attestat: qator(o.attestat, 80),
+      tilTest: qator(o.tilTest, 80),
+      yordam: qator(o.yordam, 80),
+      manba: qator(o.manba, 160),
+    });
+  }
+  return chiqish;
+}
+
+function rejalarToza(v: unknown): RejaQator[] {
+  if (!Array.isArray(v)) return [];
+  const chiqish: RejaQator[] = [];
+  for (let i = 0; i < v.length && chiqish.length < MAX_REJA_QATOR; i++) {
+    const x = v[i];
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const o = x as Record<string, unknown>;
+    const id = qator(o.id, 32).trim() || `r-${i + 1}`;
+    chiqish.push({
+      id,
+      nom: qator(o.nom, 120),
+      reja: qabulRejaToza(o.reja),
+      muddat: sanaToza(o.muddat),
+      sabab: qator(o.sabab, 160),
+    });
+  }
+  return chiqish;
+}
+
 export function topshirishMashqniTozala(x: unknown): TopshirishMashqHolat {
   const b = boshTopshirishHolat();
   if (!x || typeof x !== 'object' || Array.isArray(x)) return b;
@@ -428,6 +551,8 @@ export function topshirishMashqniTozala(x: unknown): TopshirishMashqHolat {
   b.hujjatlar = hujjatlarToza(o.hujjatlar);
   b.portallar = portallarToza(o.portallar);
   b.yordam = yordamToza(o.yordam);
+  b.uniRoyxat = uniRoyxatToza(o.uniRoyxat);
+  b.rejalar = rejalarToza(o.rejalar);
   return b;
 }
 
@@ -508,6 +633,43 @@ export function topshirishMatniniYig(
         return qismlar.join(' — ');
       }),
     ].join('\n');
+  }
+
+  if (tur === 'uni-list-builder') {
+    if (h.uniRoyxat.length === 0) return 'Universitetlar ro‘yxati hali bo‘sh.';
+    const s = uniRoyxatSanoq(h.uniRoyxat);
+    return [
+      `Universitetlar ro‘yxati (${s.jami} ta: ${s.mos} mos, ${s.tayyorgarlik} tayyorgarlik, ${s.tekshirish} tekshirish):`,
+      ...h.uniRoyxat.map((u, i) => {
+        const qismlar = [
+          `${i + 1}. ${u.nom || 'Nomsiz universitet'} [${UNI_GURUH_NOM[u.guruh]}]`,
+          u.attestat.trim() ? `attestat: ${u.attestat.trim()}` : '',
+          u.tilTest.trim() ? `til/test: ${u.tilTest.trim()}` : '',
+          u.yordam.trim() ? `yordam: ${u.yordam.trim()}` : '',
+          u.manba.trim() ? `manba: ${u.manba.trim()}` : '',
+        ].filter(Boolean);
+        return qismlar.join(' — ');
+      }),
+    ].join('\n');
+  }
+
+  if (tur === 'round-planner') {
+    if (h.rejalar.length === 0) return 'ED/EA/RD strategiya rejasi hali bo‘sh.';
+    const s = rejaSanoq(h.rejalar);
+    const ogoh = s.ed > 1 ? '\nDiqqat: birdan ortiq ED tanlangan — ED majburiy kelishuv.' : '';
+    return (
+      [
+        `ED/EA/RD strategiya rejasi (${s.jami} ta: ${s.ed} ED, ${s.ea} EA, ${s.rd} RD):`,
+        ...h.rejalar.map((r, i) => {
+          const qismlar = [
+            `${i + 1}. ${r.nom || 'Nomsiz universitet'} — ${QABUL_REJA_NOM[r.reja]}`,
+            r.muddat ? `muddat: ${r.muddat}` : '',
+            r.sabab.trim() ? `sabab: ${r.sabab.trim()}` : '',
+          ].filter(Boolean);
+          return qismlar.join(' — ');
+        }),
+      ].join('\n') + ogoh
+    );
   }
 
   const s = offerSolishtir(h.offerA, h.offerB);

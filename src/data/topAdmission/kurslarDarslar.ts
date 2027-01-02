@@ -96,6 +96,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { nom: 'Universitetlar katalogi', url: '/uz/top-admission/universitetlar/', ichki: true },
       { nom: 'Davlatlar', url: '/uz/top-admission/davlatlar/', ichki: true },
     ],
+    topshirishInteraktiv: 'uni-list-builder',
     tekshirildi: '2026-12-11',
   },
   'topshirish/0-3': {
@@ -318,6 +319,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     keyingi: "Oxirgi darsda arizani topshirasiz va universitet portallarini kuzatasiz.",
     havolalar: [CA_XALQARO, CA_BIRINCHI, { nom: "Common App: Early Decision requirements", url: "https://appsupport.commonapp.org/applicantsupport/s/article/What-are-the-Early-Decision-requirements" }],
+    topshirishInteraktiv: 'round-planner',
     tekshirildi: '2026-12-11',
   },
   'topshirish/1-7': {
