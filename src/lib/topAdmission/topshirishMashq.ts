@@ -1,11 +1,23 @@
-// Top Admission "Topshirish yo'llari": interaktiv byudjet kalkulyatori va offer solishtirish uchun sof funksiyalar.
+// Top Admission "Topshirish yo'llari": interaktiv byudjet kalkulyatori, offer solishtirish,
+// muddatlar kuzatuvchisi va hujjatlar holati uchun sof funksiyalar.
 // Saqlash faqat brauzerda: `tayanch:top-admission-topshirish-mashq` (mavjud progress kalitlariga tegilmaydi).
 
 export const TOPSHIRISH_MASHQ_KALIT = 'tayanch:top-admission-topshirish-mashq';
+export const MAX_MUDDATLAR = 8;
 
-export type TopshirishInteraktivTur = 'budget-calc' | 'offer-compare';
+export type TopshirishInteraktivTur =
+  | 'budget-calc'
+  | 'offer-compare'
+  | 'deadline-tracker'
+  | 'doc-tracker';
+
 export type Valyuta = 'USD' | 'EUR' | 'GBP' | 'UZS';
 export type OfferTuri = 'shartsiz' | 'shartli';
+
+export type MuddatTuri = 'ariza' | 'grant' | 'tavsiyanoma' | 'test' | 'hujjat';
+export type MuddatHolat = 'rejada' | 'jarayonda' | 'topshirildi';
+
+export type HujjatHolat = 'kutilmoqda' | 'jarayonda' | 'tayyor';
 
 export interface ByudjetHolat {
   valyuta: Valyuta;
@@ -22,10 +34,60 @@ export interface OfferQator {
   muddat: string;
 }
 
+export interface MuddatQator {
+  id: string;
+  nom: string;
+  turi: MuddatTuri;
+  sana: string;
+  holat: MuddatHolat;
+}
+
+export interface HujjatQator {
+  id: string;
+  nom: string;
+  holat: HujjatHolat;
+  eslatma: string;
+}
+
 export interface TopshirishMashqHolat {
   byudjet: ByudjetHolat;
   offerA: OfferQator;
   offerB: OfferQator;
+  muddatlar: MuddatQator[];
+  hujjatlar: HujjatQator[];
+}
+
+export const BOSH_HUJJATLAR: ReadonlyArray<{ id: string; nom: string }> = [
+  { id: 'pasport', nom: 'Pasport (skan va amal qilish muddati)' },
+  { id: 'attestat', nom: 'Attestat / baholar ko‘chirmasi (transkript)' },
+  { id: 'tarjima', nom: 'Tasdiqlangan inglizcha tarjima / notarius' },
+  { id: 'til-testi', nom: 'Til sertifikati (IELTS / TOEFL / DET)' },
+  { id: 'tavsiya', nom: 'Tavsiyanoma xatlari va School Report' },
+  { id: 'moliya', nom: 'Moliyaviy hujjatlar (bank / daromad)' },
+];
+
+export const MUDDAT_TURI_NOM: Record<MuddatTuri, string> = {
+  ariza: 'Ariza',
+  grant: 'Grant / Yordam',
+  tavsiyanoma: 'Tavsiyanoma',
+  test: 'Test',
+  hujjat: 'Hujjat',
+};
+
+export const MUDDAT_HOLAT_NOM: Record<MuddatHolat, string> = {
+  rejada: 'Rejada',
+  jarayonda: 'Jarayonda',
+  topshirildi: 'Topshirildi',
+};
+
+export const HUJJAT_HOLAT_NOM: Record<HujjatHolat, string> = {
+  kutilmoqda: 'Kutilmoqda',
+  jarayonda: 'Tayyorlanmoqda',
+  tayyor: 'Tayyor',
+};
+
+export function boshHujjatlar(): HujjatQator[] {
+  return BOSH_HUJJATLAR.map((h) => ({ id: h.id, nom: h.nom, holat: 'kutilmoqda', eslatma: '' }));
 }
 
 export function boshTopshirishHolat(): TopshirishMashqHolat {
@@ -33,6 +95,8 @@ export function boshTopshirishHolat(): TopshirishMashqHolat {
     byudjet: { valyuta: 'USD', xarajat: '', grant: '', oila: '' },
     offerA: { nom: '', turi: 'shartsiz', xarajat: '', grant: '', muddat: '' },
     offerB: { nom: '', turi: 'shartli', xarajat: '', grant: '', muddat: '' },
+    muddatlar: [],
+    hujjatlar: boshHujjatlar(),
   };
 }
 
@@ -90,12 +154,75 @@ export function offerSolishtir(a: OfferQator, b: OfferQator): {
   return { aNet, bNet, arzonroq: 'teng', farq: 0 };
 }
 
+function sanaParse(sana: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(sana)) return null;
+  const [y, m, d] = sana.split('-').map(Number);
+  const ms = Date.UTC(y, m - 1, d);
+  const dt = new Date(ms);
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+    return null;
+  }
+  return ms;
+}
+
+export function bugunIso(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const k = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${k}`;
+}
+
+export function muddatKunFarqi(sana: string, bugun = bugunIso()): number | null {
+  const maqsadMs = sanaParse(sana);
+  const bugunMs = sanaParse(bugun);
+  if (maqsadMs === null || bugunMs === null) return null;
+  return Math.round((maqsadMs - bugunMs) / 86_400_000);
+}
+
+export function muddatHolatMatni(sana: string, holat: MuddatHolat, bugun = bugunIso()): string {
+  if (holat === 'topshirildi') return 'Topshirildi';
+  const kun = muddatKunFarqi(sana, bugun);
+  if (kun === null) return 'Sana kiritilmagan';
+  if (kun < 0) return `${Math.abs(kun)} kun o‘tib ketdi`;
+  if (kun === 0) return 'Bugun oxirgi kun';
+  return `${kun} kun qoldi`;
+}
+
+export function muddatSarala(royxat: MuddatQator[]): MuddatQator[] {
+  return [...royxat].sort((a, b) => {
+    if (a.holat === 'topshirildi' && b.holat !== 'topshirildi') return 1;
+    if (b.holat === 'topshirildi' && a.holat !== 'topshirildi') return -1;
+    const sa = a.sana || '9999-99-99';
+    const sb = b.sana || '9999-99-99';
+    return sa.localeCompare(sb);
+  });
+}
+
+export function hujjatSanoq(royxat: HujjatQator[]): { tayyor: number; jarayonda: number; jami: number } {
+  const tayyor = royxat.filter((h) => h.holat === 'tayyor').length;
+  const jarayonda = royxat.filter((h) => h.holat === 'jarayonda').length;
+  return { tayyor, jarayonda, jami: royxat.length };
+}
+
 function qator(v: unknown, max = 120): string {
   return typeof v === 'string' ? v.slice(0, max) : '';
 }
 
 function valyutaToza(v: unknown): Valyuta {
   return v === 'EUR' || v === 'GBP' || v === 'UZS' ? v : 'USD';
+}
+
+function muddatTuriToza(v: unknown): MuddatTuri {
+  return v === 'grant' || v === 'tavsiyanoma' || v === 'test' || v === 'hujjat' ? v : 'ariza';
+}
+
+function muddatHolatToza(v: unknown): MuddatHolat {
+  return v === 'jarayonda' || v === 'topshirildi' ? v : 'rejada';
+}
+
+function hujjatHolatToza(v: unknown): HujjatHolat {
+  return v === 'jarayonda' || v === 'tayyor' ? v : 'kutilmoqda';
 }
 
 function offerToza(v: unknown, defTur: OfferTuri): OfferQator {
@@ -110,6 +237,47 @@ function offerToza(v: unknown, defTur: OfferTuri): OfferQator {
     grant: qator(o.grant, 24),
     muddat: qator(o.muddat, 40),
   };
+}
+
+function muddatlarToza(v: unknown): MuddatQator[] {
+  if (!Array.isArray(v)) return [];
+  const chiqish: MuddatQator[] = [];
+  for (let i = 0; i < v.length && chiqish.length < MAX_MUDDATLAR; i++) {
+    const x = v[i];
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const o = x as Record<string, unknown>;
+    const id = qator(o.id, 32).trim() || `m-${i + 1}`;
+    const sana = qator(o.sana, 10);
+    chiqish.push({
+      id,
+      nom: qator(o.nom, 120),
+      turi: muddatTuriToza(o.turi),
+      sana: /^\d{4}-\d{2}-\d{2}$/.test(sana) ? sana : '',
+      holat: muddatHolatToza(o.holat),
+    });
+  }
+  return chiqish;
+}
+
+function hujjatlarToza(v: unknown): HujjatQator[] {
+  const asos = boshHujjatlar();
+  if (!Array.isArray(v)) return asos;
+  const xarita = new Map<string, Record<string, unknown>>();
+  for (const x of v) {
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const o = x as Record<string, unknown>;
+    if (typeof o.id === 'string') xarita.set(o.id, o);
+  }
+  return asos.map((h) => {
+    const top = xarita.get(h.id);
+    if (!top) return h;
+    return {
+      id: h.id,
+      nom: h.nom,
+      holat: hujjatHolatToza(top.holat),
+      eslatma: qator(top.eslatma, 160),
+    };
+  });
 }
 
 export function topshirishMashqniTozala(x: unknown): TopshirishMashqHolat {
@@ -127,10 +295,16 @@ export function topshirishMashqniTozala(x: unknown): TopshirishMashqHolat {
   }
   b.offerA = offerToza(o.offerA, 'shartsiz');
   b.offerB = offerToza(o.offerB, 'shartli');
+  b.muddatlar = muddatlarToza(o.muddatlar);
+  b.hujjatlar = hujjatlarToza(o.hujjatlar);
   return b;
 }
 
-export function topshirishMatniniYig(tur: TopshirishInteraktivTur, h: TopshirishMashqHolat): string {
+export function topshirishMatniniYig(
+  tur: TopshirishInteraktivTur,
+  h: TopshirishMashqHolat,
+  bugun = bugunIso(),
+): string {
   if (tur === 'budget-calc') {
     const r = byudjetHisobla(h.byudjet);
     if (!r.toldimi) return 'Byudjet hisob-kitobi hali bo‘sh.';
@@ -142,6 +316,31 @@ export function topshirishMatniniYig(tur: TopshirishInteraktivTur, h: Topshirish
       r.yetarlimi
         ? `Natija: byudjetga sig‘adi (zaxira: ${raqamFormat(Math.abs(r.farq), h.byudjet.valyuta)}).`
         : `Qo‘shimcha kerak bo‘ladigan summa: ${raqamFormat(Math.max(0, r.farq), h.byudjet.valyuta)}.`,
+    ].join('\n');
+  }
+
+  if (tur === 'deadline-tracker') {
+    if (h.muddatlar.length === 0) return 'Muddatlar ro‘yxati hali bo‘sh.';
+    const saralangan = muddatSarala(h.muddatlar);
+    return [
+      'Muddatlar va taqvim:',
+      ...saralangan.map((m, i) => {
+        const nom = m.nom || 'Nomsiz muddat';
+        const sana = m.sana || 'sana yo‘q';
+        const izoh = muddatHolatMatni(m.sana, m.holat, bugun);
+        return `${i + 1}. ${nom} (${MUDDAT_TURI_NOM[m.turi]}) — ${sana} [${MUDDAT_HOLAT_NOM[m.holat]}, ${izoh}]`;
+      }),
+    ].join('\n');
+  }
+
+  if (tur === 'doc-tracker') {
+    const s = hujjatSanoq(h.hujjatlar);
+    return [
+      `Hujjatlar papkasi (${s.tayyor}/${s.jami} tayyor):`,
+      ...h.hujjatlar.map((d) => {
+        const eslatma = d.eslatma.trim() ? ` — ${d.eslatma.trim()}` : '';
+        return `- ${d.nom}: ${HUJJAT_HOLAT_NOM[d.holat]}${eslatma}`;
+      }),
     ].join('\n');
   }
 

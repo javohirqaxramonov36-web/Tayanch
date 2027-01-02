@@ -1,8 +1,10 @@
 ---
-// Top Admission "Topshirish yo'llari": interaktiv byudjet kalkulyatori va offer solishtirish komponenti.
+// Top Admission "Topshirish yo'llari": interaktiv byudjet kalkulyatori, offer solishtirish,
+// muddatlar kuzatuvchisi va hujjatlar holati komponenti.
 // Faqat mavjud adm.css / ta-kurs.css tokenlari ishlatiladi (yangi rang, gradient yoki emoji yo'q).
 // Saqlash: localStorage `tayanch:top-admission-topshirish-mashq` (try/catch). JS'siz statik ko'rsatma ishlaydi.
 import {
+  MAX_MUDDATLAR,
   TOPSHIRISH_MASHQ_KALIT,
   type TopshirishInteraktivTur,
 } from '../../lib/topAdmission/topshirishMashq';
@@ -15,11 +17,15 @@ const { tur } = Astro.props;
 const sarlavha: Record<TopshirishInteraktivTur, string> = {
   'budget-calc': 'Interaktiv vosita: Byudjet va grant farqi kalkulyatori',
   'offer-compare': 'Interaktiv vosita: Qabul takliflarini (Offer) solishtirish',
+  'deadline-tracker': 'Interaktiv vosita: Muddatlar va taqvim kuzatuvchisi',
+  'doc-tracker': 'Interaktiv vosita: Hujjatlar papkasi holati',
 };
 
 const izoh: Record<TopshirishInteraktivTur, string> = {
   'budget-calc': 'Yillik xarajat, tasdiqlangan grant va oila to‘lay oladigan summani bir valyutada kiriting — farq shu yerda hisoblanadi.',
   'offer-compare': 'Ikki qabul taklifini bir xil valyuta va bir o‘quv yilida yonma-yon solishtiring.',
+  'deadline-tracker': `Eng yaqin muddatlarni (8 tagacha) qo‘shing — qolgan kunlar avtomatik hisoblanadi va nusxalashda sana bo‘yicha tartiblanadi.`,
+  'doc-tracker': 'Asosiy 6 ta ariza hujjatining tayyorligini va eslatmalarini (masalan, amal qilish muddati) bir joyda belgilang.',
 };
 ---
 
@@ -28,6 +34,7 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
   aria-labelledby={`ti-sarlavha-${tur}`}
   data-topshirish-interaktiv={tur}
   data-topshirish-kalit={TOPSHIRISH_MASHQ_KALIT}
+  data-ti-max-muddat={MAX_MUDDATLAR}
 >
   <div class="ti-bosh">
     <div class="ti-bosh-matn">
@@ -142,6 +149,24 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
     </div>
   )}
 
+  {tur === 'deadline-tracker' && (
+    <div class="ti-blok">
+      <div class="ti-muddat-royxat" data-ti-muddat-royxat></div>
+      <div class="ti-qoshish-qator">
+        <button type="button" class="t-tugma t-tugma--ikkinchi" data-ti-muddat-qosh>
+          Muddat qo‘shish
+        </button>
+        <span class="kd-sust" data-ti-muddat-chegara></span>
+      </div>
+    </div>
+  )}
+
+  {tur === 'doc-tracker' && (
+    <div class="ti-blok">
+      <div class="ti-hujjat-royxat" data-ti-hujjat-royxat></div>
+    </div>
+  )}
+
   <div class="ti-amallar">
     <button type="button" class="t-tugma t-tugma--ikkinchi" data-ti-nusxa>Natijani nusxalash</button>
     <button type="button" class="t-tugma t-tugma--ikkinchi" data-ti-tozala>Tozalash</button>
@@ -160,12 +185,24 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
 <script>
   import { holatOqi, holatYoz } from '../../lib/holat';
   import {
+    boshHujjatlar,
     boshTopshirishHolat,
     byudjetHisobla,
+    HUJJAT_HOLAT_NOM,
+    hujjatSanoq,
+    MAX_MUDDATLAR,
+    MUDDAT_HOLAT_NOM,
+    MUDDAT_TURI_NOM,
+    muddatHolatMatni,
+    muddatKunFarqi,
+    muddatSarala,
     offerSolishtir,
     raqamFormat,
     topshirishMashqniTozala,
     topshirishMatniniYig,
+    type HujjatHolat,
+    type MuddatHolat,
+    type MuddatTuri,
     type OfferQator,
     type OfferTuri,
     type TopshirishInteraktivTur,
@@ -328,6 +365,229 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
       chiz();
     }
 
+    if (tur === 'deadline-tracker') {
+      const royxatEl = ildiz.querySelector<HTMLElement>('[data-ti-muddat-royxat]')!;
+      const qoshBtn = ildiz.querySelector<HTMLButtonElement>('[data-ti-muddat-qosh]')!;
+      const chegaraEl = ildiz.querySelector<HTMLElement>('[data-ti-muddat-chegara]')!;
+
+      const chizSanoq = () => {
+        const jami = holat.muddatlar.length;
+        const topshirildi = holat.muddatlar.filter((m) => m.holat === 'topshirildi').length;
+        if (sanoqEl) {
+          sanoqEl.textContent = jami === 0 ? '0 ta muddat' : `${topshirildi}/${jami} topshirildi`;
+        }
+        qoshBtn.disabled = jami >= MAX_MUDDATLAR;
+        chegaraEl.textContent = jami >= MAX_MUDDATLAR ? `Maksimum ${MAX_MUDDATLAR} ta muddat kiritildi.` : `${jami}/${MAX_MUDDATLAR}`;
+      };
+
+      const chiz = () => {
+        chizSanoq();
+        royxatEl.replaceChildren();
+
+        if (holat.muddatlar.length === 0) {
+          const bosh = document.createElement('div');
+          bosh.className = 'ti-natija-quti';
+          const p = document.createElement('p');
+          p.className = 'kd-sust';
+          p.style.margin = '0';
+          p.textContent = 'Hali muddat qo‘shilmagan. «Muddat qo‘shish» tugmasini bosing (masalan: UDST Amiri Scholarship, 2027-03-31).';
+          bosh.append(p);
+          royxatEl.append(bosh);
+          return;
+        }
+
+        const saralangan = muddatSarala(holat.muddatlar);
+        saralangan.forEach((m) => {
+          const karta = document.createElement('div');
+          karta.className = 'ti-qator-karta';
+
+          const grid = document.createElement('div');
+          grid.className = 'ti-muddat-grid';
+
+          const nomLbl = document.createElement('label');
+          nomLbl.className = 'ti-maydon';
+          const nomSpan = document.createElement('span');
+          nomSpan.textContent = 'Universitet / grant / vazifa';
+          const nomInp = document.createElement('input');
+          nomInp.type = 'text';
+          nomInp.maxLength = 120;
+          nomInp.value = m.nom;
+          nomInp.placeholder = 'Masalan: UDST (Amiri Scholarship)';
+          nomInp.addEventListener('input', () => {
+            m.nom = nomInp.value;
+            saqla();
+          });
+          nomLbl.append(nomSpan, nomInp);
+
+          const turLbl = document.createElement('label');
+          turLbl.className = 'ti-maydon';
+          const turSpan = document.createElement('span');
+          turSpan.textContent = 'Turi';
+          const turSel = document.createElement('select');
+          (Object.keys(MUDDAT_TURI_NOM) as MuddatTuri[]).forEach((t) => {
+            const opt = document.createElement('option');
+            opt.value = t;
+            opt.textContent = MUDDAT_TURI_NOM[t];
+            if (m.turi === t) opt.selected = true;
+            turSel.append(opt);
+          });
+          turSel.addEventListener('change', () => {
+            m.turi = turSel.value as MuddatTuri;
+            saqla();
+          });
+          turLbl.append(turSpan, turSel);
+
+          const sanaLbl = document.createElement('label');
+          sanaLbl.className = 'ti-maydon';
+          const sanaSpan = document.createElement('span');
+          sanaSpan.textContent = 'Muddat (sana)';
+          const sanaInp = document.createElement('input');
+          sanaInp.type = 'date';
+          sanaInp.value = m.sana;
+          sanaLbl.append(sanaSpan, sanaInp);
+
+          const holatLbl = document.createElement('label');
+          holatLbl.className = 'ti-maydon';
+          const holatSpan = document.createElement('span');
+          holatSpan.textContent = 'Holat';
+          const holatSel = document.createElement('select');
+          (Object.keys(MUDDAT_HOLAT_NOM) as MuddatHolat[]).forEach((hk) => {
+            const opt = document.createElement('option');
+            opt.value = hk;
+            opt.textContent = MUDDAT_HOLAT_NOM[hk];
+            if (m.holat === hk) opt.selected = true;
+            holatSel.append(opt);
+          });
+          holatLbl.append(holatSpan, holatSel);
+
+          grid.append(nomLbl, turLbl, sanaLbl, holatLbl);
+
+          const past = document.createElement('div');
+          past.className = 'ti-qator-past';
+          const qolganEl = document.createElement('span');
+          qolganEl.className = 'kd-sust ti-muddat-holat';
+
+          const yangilaQolgan = () => {
+            const matn = muddatHolatMatni(m.sana, m.holat);
+            const kun = muddatKunFarqi(m.sana);
+            qolganEl.textContent =
+              m.holat !== 'topshirildi' && kun !== null && kun >= 0 && kun <= 14
+                ? `Yaqinlashmoqda: ${matn}`
+                : matn;
+            chizSanoq();
+          };
+          yangilaQolgan();
+
+          sanaInp.addEventListener('change', () => {
+            m.sana = sanaInp.value;
+            saqla();
+            yangilaQolgan();
+          });
+
+          holatSel.addEventListener('change', () => {
+            m.holat = holatSel.value as MuddatHolat;
+            saqla();
+            yangilaQolgan();
+          });
+
+          const ochirBtn = document.createElement('button');
+          ochirBtn.type = 'button';
+          ochirBtn.className = 't-tugma t-tugma--ikkinchi ti-ochir';
+          ochirBtn.textContent = 'O‘chirish';
+          ochirBtn.addEventListener('click', () => {
+            holat.muddatlar = holat.muddatlar.filter((x) => x.id !== m.id);
+            saqla();
+            chiz();
+          });
+
+          past.append(qolganEl, ochirBtn);
+          karta.append(grid, past);
+          royxatEl.append(karta);
+        });
+      };
+
+      qoshBtn.addEventListener('click', () => {
+        if (holat.muddatlar.length >= MAX_MUDDATLAR) return;
+        holat.muddatlar.push({
+          id: `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+          nom: '',
+          turi: 'ariza',
+          sana: '',
+          holat: 'rejada',
+        });
+        saqla();
+        chiz();
+      });
+
+      chiz();
+    }
+
+    if (tur === 'doc-tracker') {
+      const royxatEl = ildiz.querySelector<HTMLElement>('[data-ti-hujjat-royxat]')!;
+
+      const chizSanoq = () => {
+        const s = hujjatSanoq(holat.hujjatlar);
+        if (sanoqEl) sanoqEl.textContent = `${s.tayyor}/${s.jami} tayyor`;
+      };
+
+      const chiz = () => {
+        chizSanoq();
+        royxatEl.replaceChildren();
+
+        holat.hujjatlar.forEach((d) => {
+          const karta = document.createElement('div');
+          karta.className = 'ti-qator-karta';
+
+          const nom = document.createElement('p');
+          nom.className = 'ti-hujjat-nom';
+          nom.textContent = d.nom;
+
+          const grid = document.createElement('div');
+          grid.className = 'ti-hujjat-grid';
+
+          const holatLbl = document.createElement('label');
+          holatLbl.className = 'ti-maydon';
+          const holatSpan = document.createElement('span');
+          holatSpan.textContent = 'Holat';
+          const holatSel = document.createElement('select');
+          (Object.keys(HUJJAT_HOLAT_NOM) as HujjatHolat[]).forEach((hk) => {
+            const opt = document.createElement('option');
+            opt.value = hk;
+            opt.textContent = HUJJAT_HOLAT_NOM[hk];
+            if (d.holat === hk) opt.selected = true;
+            holatSel.append(opt);
+          });
+          holatSel.addEventListener('change', () => {
+            d.holat = holatSel.value as HujjatHolat;
+            saqla();
+            chizSanoq();
+          });
+          holatLbl.append(holatSpan, holatSel);
+
+          const eslatmaLbl = document.createElement('label');
+          eslatmaLbl.className = 'ti-maydon';
+          const eslatmaSpan = document.createElement('span');
+          eslatmaSpan.textContent = 'Eslatma / fayl nomi / amal qilish muddati';
+          const eslatmaInp = document.createElement('input');
+          eslatmaInp.type = 'text';
+          eslatmaInp.maxLength = 160;
+          eslatmaInp.value = d.eslatma;
+          eslatmaInp.placeholder = 'Masalan: 01-pasport_2027.pdf (2032 gacha)';
+          eslatmaInp.addEventListener('input', () => {
+            d.eslatma = eslatmaInp.value;
+            saqla();
+          });
+          eslatmaLbl.append(eslatmaSpan, eslatmaInp);
+
+          grid.append(holatLbl, eslatmaLbl);
+          karta.append(nom, grid);
+          royxatEl.append(karta);
+        });
+      };
+
+      chiz();
+    }
+
     // Umumiy tugmalar: Nusxalash & Tozalash
     nusxaBtn?.addEventListener('click', async () => {
       const matn = topshirishMatniniYig(tur, holat);
@@ -352,10 +612,11 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
     tasdiqHa?.addEventListener('click', () => {
       const yangi = boshTopshirishHolat();
       if (tur === 'budget-calc') holat.byudjet = yangi.byudjet;
-      else {
+      else if (tur === 'offer-compare') {
         holat.offerA = yangi.offerA;
         holat.offerB = yangi.offerB;
-      }
+      } else if (tur === 'deadline-tracker') holat.muddatlar = [];
+      else holat.hujjatlar = boshHujjatlar();
       saqla();
       window.location.reload();
     });
@@ -375,9 +636,21 @@ const izoh: Record<TopshirishInteraktivTur, string> = {
   .ti-offer { margin: 0; padding: var(--space-4); border: var(--border-width-1) solid var(--color-adm-line); border-radius: var(--radius-md); display: grid; gap: var(--space-3); min-width: 0; }
   .ti-offer legend { font-weight: var(--font-weight-bold); padding-inline: var(--space-1); }
   .ti-offer-net { margin: 0; font-weight: var(--font-weight-semibold); }
+  .ti-muddat-royxat, .ti-hujjat-royxat { display: grid; gap: var(--space-3); }
+  .ti-qator-karta { display: grid; gap: var(--space-3); padding: var(--space-4); border: var(--border-width-1) solid var(--color-adm-line); border-radius: var(--radius-md); background: var(--color-adm-surface); min-width: 0; }
+  .ti-muddat-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); }
+  @media (max-width: 780px) { .ti-muddat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .ti-muddat-grid { grid-template-columns: minmax(0, 1fr); } }
+  .ti-hujjat-nom { margin: 0; font-weight: var(--font-weight-bold); }
+  .ti-hujjat-grid { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: var(--space-3); }
+  @media (max-width: 640px) { .ti-hujjat-grid { grid-template-columns: minmax(0, 1fr); } }
+  .ti-qator-past { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); }
+  .ti-muddat-holat { font-weight: var(--font-weight-semibold); }
+  .ti-qoshish-qator { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .ti-ochir { min-height: 44px; }
   .ti-maydon { display: grid; gap: var(--space-2); min-width: 0; }
   .ti-maydon span { font-weight: var(--font-weight-semibold); font-size: var(--text-small-size); }
-  .ti input[type='text'], .ti select {
+  .ti input[type='text'], .ti input[type='date'], .ti select {
     width: 100%;
     box-sizing: border-box;
     padding: var(--space-2) var(--space-3);

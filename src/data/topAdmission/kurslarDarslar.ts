@@ -152,6 +152,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'orqaga', matn: "Har muddat uchun test, tavsiyanoma, hujjat va esse sanalari belgilangan." },
       { id: 'oyma-oy', matn: "Har oyda 2–4 aniq, tugallanadigan ish bor." },
     ],
+    topshirishInteraktiv: 'deadline-tracker',
     keyingi: "0-modul tugadi. Endi tanlagan yo'lingiz modulini oching (AQSH uchun Common App).",
     havolalar: [
       { nom: "UCAS: Dates and deadlines", url: "https://www.ucas.com/applying/applying-to-university/dates-and-deadlines-for-uni-applications" },
@@ -588,6 +589,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'ism', matn: "Ism yozilishi hamma hujjatda tekshirilgan." },
       { id: 'muddat', matn: "Amal qilish muddati bor hujjatlar belgilangan." },
     ],
+    topshirishInteraktiv: 'doc-tracker',
     keyingi: "Hujjatlar moduli tugadi. Keyingi: Qabul xatidan keyin moduli (offer, I-20/CAS, viza).",
     havolalar: [{ nom: 'Hujjat chamadoni', url: '/uz/top-admission/vosita/hujjat-chamadoni/', ichki: true }, { nom: "GOV.UK: Financial evidence for Student visa", url: "https://www.gov.uk/guidance/financial-evidence-for-student-and-child-student-route-applicants" }],
     tekshirildi: '2026-12-11',
