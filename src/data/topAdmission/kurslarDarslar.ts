@@ -124,6 +124,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     keyingi: "Keyingi darsda hammasini oyma-oy taqvimga joylaysiz.",
     havolalar: [
       { nom: "Common App: Paying for college", url: "https://www.commonapp.org/plan/paying-for-college/" },
+      { nom: "UDST: Tuition and fees", url: "https://www.udst.edu.qa/admissions/admissions-information/tuition-and-fees" },
       { nom: 'Grantlar', url: '/uz/top-admission/grantlar/', ichki: true },
       { nom: "Arzon yo'llar", url: '/uz/top-admission/arzon-yollar/', ichki: true },
     ],
@@ -437,7 +438,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       "Grant esselari (scholarship essay) alohida yoziladi: ularni 2-kurs \"Yozish va hujjatlar\"dagi \"Scholarship va grant esselari\" darsida o'rganasiz.",
     ],
     misol: {
-      matn: "Türkiye Bursları: bakalavr, ariza [rasmiy muddat], qoplaydi: o'qish, yotoqxona, oylik (rasmiy sahifa). Stipendium Hungaricum: [rasmiy muddat], avval O'zbekiston nomzodligi kerakmi → tekshirish kerak. X jamg'armasi: faqat magistratura → mos emas.",
+      matn: "Türkiye Bursları: bakalavr, ariza [rasmiy muddat], qoplaydi: o'qish, yotoqxona, oylik (rasmiy sahifa). Stipendium Hungaricum: [rasmiy muddat], avval O'zbekiston nomzodligi kerakmi → tekshirish kerak. UDST Amiri Scholarship (Qatar): bakalavr, 2027-01-10–2027-03-31 (odatiy qabul 2027-02-28 gacha), xalqaro g'oliblarga kontrakt, stipendiya, darslik, sug'urta, turar joy, transport, viza va yillik aviachipta.",
       izoh: "Kvadrat qavsdagi muddatlar rasmiy sahifadan to'ldiriladi.",
     },
     mashq: "Sizga mos 3–5 grant yoki stipendiyani toping. Har biri uchun rasmiy sayt, talablar, muddat va qoplanadigan xarajatlarni yozing.",
@@ -453,7 +454,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     keyingi: "Moliyaviy yordam moduli tugadi. Keyingi: Hujjatlar moduli (transkript, tarjima, apostil, WES).",
     havolalar: [
-      { nom: "Common App: Paying for college", url: "https://www.commonapp.org/plan/paying-for-college/" }, { nom: "Stipendium Hungaricum: How to apply", url: "https://stipendiumhungaricum.hu/apply/" },
+      { nom: "Common App: Paying for college", url: "https://www.commonapp.org/plan/paying-for-college/" }, { nom: "Stipendium Hungaricum: How to apply", url: "https://stipendiumhungaricum.hu/apply/" }, { nom: "UDST: Amiri Scholarship", url: "https://www.udst.edu.qa/amirischolarship" },
       { nom: 'Grantlar katalogi', url: '/uz/top-admission/grantlar/', ichki: true },
       { nom: 'Türkiye Bursları', url: '/uz/top-admission/turkiye-burslari/', ichki: true },
     ],
