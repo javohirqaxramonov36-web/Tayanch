@@ -10,7 +10,7 @@ import { yol } from '../lib/yol';
 interface Props { id?: string; sarlavhaDarajasi?: 2 | 3 }
 const { id = 'tarif', sarlavhaDarajasi = 2 } = Astro.props;
 const H = `h${sarlavhaDarajasi}` as 'h2' | 'h3';
-const Hk = `h${sarlavhaDarajasi + 1}` as 'h3' | 'h4';
+const Hk = 'h3' as const; // karta nomlari sarlavhaDarajasi=3 da ham h2 dan keyin h4 sakramasin
 const standart = tarifKartalar.findIndex((k) => k.tavsiya);
 const katakMatn = (k: Katak) => (k === true ? 'Bor' : k === false ? 'Yoʻq' : k);
 ---

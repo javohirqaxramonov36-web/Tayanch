@@ -72,7 +72,7 @@ const mavzuBandlari = joriyMavzu ? kursMavzulari.filter((mavzu) => mavzu.domainS
       ) : <span class="fokus-oraliq" aria-hidden="true"></span>}
       <slot name="amal" />
     </section>
-    <main id="asosiy" class:list={['fokus-asosiy sat', !imtihonStandarti && 't-fon']}>
+    <main id="asosiy" tabindex="-1" class:list={['fokus-asosiy sat', !imtihonStandarti && 't-fon']}>
       {!imtihonStandarti && <div class="fokus-yol"><QavatYoli bandlar={bandlar} sahifaNomi={title.split(' · ')[0]} ota={yopish?.href} /></div>}
       {joriyMavzu ? (
         <div class="fokus-kurs">

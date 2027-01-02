@@ -339,7 +339,8 @@ def markdown_check(text, lesson=False):
                 html = render(body[:uz]) + '<div lang="uz">' + render(body[uz:examples]) + '</div>' + render(body[examples:])
             else:
                 html = MARKDOWN.renderer.render(body, MARKDOWN.options, {})
-            rendered.append(html)
+            # Sahifadagi h1 dan keyin h2 kelishi uchun dars sarlavhalarini bir daraja ko'taramiz.
+            rendered.append(re.sub(r"<(/?)h([34])>", lambda m: f"<{m.group(1)}h{int(m.group(2)) - 1}>", html))
         return {"images": images, "sections": rendered}
     return {}
 
