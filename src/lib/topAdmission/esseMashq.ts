@@ -1,0 +1,378 @@
+// Top Admission "Yozish va hujjatlar": Sawyer metodikasiga asoslangan interaktiv mashqlar uchun sof ma'lumot va funksiyalar.
+// Saqlash faqat brauzerda: `tayanch:top-admission-esse-mashq` (mavjud progress kalitlariga tegilmaydi).
+// Matnlar to'liq original, Ethan Sawyer'ning "College Essay Essentials" (2016) metodikasidan ilhomlanib yozilgan.
+
+export const ESSE_MASHQ_KALIT = 'tayanch:top-admission-esse-mashq';
+
+export type EsseInteraktivTur =
+  | 'essence-objects'
+  | 'core-values-type'
+  | 'great-essay-test'
+  | 'feelings-needs';
+
+export type EsseYoli = 'A' | 'B' | 'C' | 'D';
+
+export interface EsseTuriTavsif {
+  kod: EsseYoli;
+  nom: string;
+  tuzilish: string;
+  shior: string;
+  reja: string[];
+  maslahat: string;
+}
+
+export const ESSE_TURLARI: Record<EsseYoli, EsseTuriTavsif> = {
+  A: {
+    kod: 'A',
+    nom: 'Type A — Qiyinchilik + aniq yo‘nalish',
+    tuzilish: 'Voqeali (Narrative)',
+    shior: 'Muammo va sizning qiziqishingiz bitta o‘zgarish hikoyasida birlashadi.',
+    reja: [
+      'Qiyinchilik va u sizga qanday ta’sir qilgani (hajmning ~1/3 qismi)',
+      'Nimani o‘zgartirdingiz: harakatlar va qarorlar (~1/3 qismi)',
+      'Bu tajribadan qaysi qadriyatlar shakllandi va nega shu sohani tanladingiz (~1/3 qismi)',
+    ],
+    maslahat: 'Kutilmagan qadriyatni qidiring: masalan, texnik loyiha faqat aniqlikni emas, tinglashni ham o‘rgatgan bo‘lishi mumkin.',
+  },
+  B: {
+    kod: 'B',
+    nom: 'Type B — Katta qiyinchilik yo‘q + aniq yo‘nalish',
+    tuzilish: 'Montaj (yoki Voqeali + Montaj)',
+    shior: 'Orqadan oldinga yozing: yaxshi mutaxassis qadriyatlaridan boshlab, ularni o‘zingizdagi sahnalarga bog‘lang.',
+    reja: [
+      'Sohangizdagi kuchli mutaxassisga xos 3–4 muhim qadriyatni tanlang',
+      'Har bir qadriyatni kundalik hayotingizdagi kichik sahna bilan bog‘lang',
+      'Har sahnadan «xo‘sh, bu nimani anglatadi?» degan yangi fikr chiqaring',
+    ],
+    maslahat: 'Faqat yutuqlarni sanab o‘tmang: har sahna sizning fikrlash uslubingiz qanday o‘sganini ko‘rsatsin.',
+  },
+  C: {
+    kod: 'C',
+    nom: 'Type C — Qiyinchilik bor + yo‘nalish hali noaniq',
+    tuzilish: 'Voqeali (Narrative)',
+    shior: 'Qiyinchilikning qurboni emas, undan o‘sib chiqqan inson sifatida yozing.',
+    reja: [
+      'Vaziyat va uning sizga qanday ta’sir qilgani (zarur kontekst)',
+      'Ichki burilish: qanday qadamlar qo‘ydingiz va nimani tushundingiz',
+      'Bugungi siz: bu tajriba hozirgi qarorlaringiz va qarashingizni qanday o‘zgartirdi',
+    ],
+    maslahat: 'Hali ichida yashayotgan og‘ir mavzudan ko‘ra, xulosa chiqara oladigan va yozishga tayyor bo‘lgan tajribani tanlang.',
+  },
+  D: {
+    kod: 'D',
+    nom: 'Type D — Katta qiyinchilik yo‘q + yo‘nalish hali noaniq',
+    tuzilish: 'Montaj (mavzuviy)',
+    shior: 'Bir nechta yorqin sahnani umumiy ko‘zoynak (g‘oya, buyum yoki ziddiyat) atrofida birlashtiring.',
+    reja: [
+      'Sizni turli tomondan ochadigan 4–5 xil sahna yoki detal yig‘ing',
+      'Ularni birlashtiruvchi g‘oya toping (masalan, qadriyat, qarama-qarshilik yoki sevimli mashg‘ulot)',
+      'Har bir paragraf siz haqingizda yangi qadriyatni ochsin va yakunda umumiy xulosaga kelsin',
+    ],
+    maslahat: 'Bitta sohani majburan tanlash shart emas — qiziqishlaringiz va qadriyatlar xilma-xilligi kuchingiz bo‘lishi mumkin.',
+  },
+};
+
+export const QADRIYATLAR_ROYXATI: readonly string[] = [
+  'Qiziquvchanlik',
+  'Adolat',
+  'Mas’uliyat',
+  'Ijodkorlik',
+  'Mustaqillik',
+  'Hamkorlik',
+  'Jasorat',
+  'Halollik',
+  'G‘amxo‘rlik',
+  'Qat’iyat',
+  'Ochiqlik',
+  'Aniqlik',
+  'Ustozlik',
+  'Hamjamiyat',
+  'Ozodlik',
+  'Soddalik',
+  'Tahlil',
+  'Hurmat',
+  'Sadoqat',
+  'Ishonch',
+  'Sabr',
+  'Tashabbus',
+  'Muvozanat',
+  'Rivojlanish',
+];
+
+export const BUYUM_GOYALARI: readonly string[] = [
+  'Har kuni ishlatadigan buyumingiz',
+  'Oilaviy yoki bolalik xotirasi',
+  'Qiyinchilikni eslatadigan detal',
+  'Sizni kuldiradigan kichik narsa',
+  'O‘qish yoki loyihangiz bilan bog‘liq buyum',
+  'Odamlar sizni ko‘pincha nima bilan eslashadi',
+];
+
+export const HISSIYOTLAR_ROYXATI: readonly string[] = [
+  'Xavotir',
+  'Charchoq',
+  'Hayajon',
+  'Ranjish',
+  'Tushunmovchilik',
+  'Qo‘rquv',
+  'Umid',
+  'Qoniqish',
+  'Hayrat',
+  'G‘urur',
+  'Yolg‘izlik',
+  'Qiziqish',
+];
+
+export const EHTIYOJLAR_ROYXATI: readonly string[] = [
+  'Tushunilish',
+  'Xavfsizlik',
+  'Mustaqillik',
+  'Hurmat',
+  'O‘sish',
+  'Qo‘llab-quvvatlash',
+  'Aniqlik',
+  'Daxldorlik',
+  'Halollik',
+  'Ijod erkinligi',
+  'Dam olish',
+  'Ta’sir o‘tkazish',
+];
+
+export interface MezonBahosi {
+  id: 'values' | 'vulnerability' | 'sowhat' | 'craft';
+  nom: string;
+  savol: string;
+  maslahat: string;
+}
+
+export const BUYUK_ESSE_MEZONLARI: readonly MezonBahosi[] = [
+  {
+    id: 'values',
+    nom: 'Qadriyatlar (Core Values)',
+    savol: 'Esseda kamida 4–5 xil shaxsiy qadriyatingiz harakat orqali ko‘rinadimi?',
+    maslahat: 'Sifatlarni shunchaki sanash o‘rniga, qaroringiz ko‘ringan bitta qisqa sahna qo‘shing.',
+  },
+  {
+    id: 'vulnerability',
+    nom: 'Ochiqlik (Vulnerability)',
+    savol: 'Xato, ichki ziddiyat yoki haligacha o‘ylantirayotgan savol halol ochilganmi?',
+    maslahat: 'Ideal «hammasi yaxshi tugadi» yakunidan qochib, hali nimani o‘rganayotganingizni yozing.',
+  },
+  {
+    id: 'sowhat',
+    nom: '“Xo‘sh, nima bo‘libdi?” (“So What”)',
+    savol: 'Kamida 3 joyda voqeadan chuqurroq fikr yoki o‘zgargan qarashga o‘tilganmi?',
+    maslahat: 'Har muhim paragrafdan keyin «Bu meni qanday o‘zgartirdi?» savoliga bir gap javob yozing.',
+  },
+  {
+    id: 'craft',
+    nom: 'Uslub va mahorat (Craft)',
+    savol: 'Ovoz chiqarib o‘qiganda tabiiy eshitiladimi, ortiqcha so‘zlar qisqartirilganmi?',
+    maslahat: 'Har paragrafning birinchi gapini alohida o‘qib, mantiqiy zanjirni tekshiring.',
+  },
+];
+
+export interface BuyumQator {
+  buyum: string;
+  izoh: string;
+}
+
+export interface FeelingsNeedsHolat {
+  qiyinchilik: string;
+  tasir: string;
+  hissiyot: string;
+  ehtiyoj: string;
+  harakat: string;
+  qadriyat: string;
+}
+
+export interface EsseMashqHolat {
+  buyumlar: BuyumQator[];
+  q10: string[];
+  q5: string[];
+  q3: string[];
+  q1: string;
+  qiyinchilik: boolean | null;
+  yonalish: boolean | null;
+  baholar: Partial<Record<MezonBahosi['id'], 0 | 1 | 2>>;
+  nvc: FeelingsNeedsHolat;
+}
+
+export function boshEsseMashqHolat(): EsseMashqHolat {
+  return {
+    buyumlar: Array.from({ length: 5 }, () => ({ buyum: '', izoh: '' })),
+    q10: [],
+    q5: [],
+    q3: [],
+    q1: '',
+    qiyinchilik: null,
+    yonalish: null,
+    baholar: {},
+    nvc: {
+      qiyinchilik: '',
+      tasir: '',
+      hissiyot: '',
+      ehtiyoj: '',
+      harakat: '',
+      qadriyat: '',
+    },
+  };
+}
+
+export function esseTuriniTop(qiyinchilik: boolean, yonalish: boolean): EsseYoli {
+  if (qiyinchilik && yonalish) return 'A';
+  if (!qiyinchilik && yonalish) return 'B';
+  if (qiyinchilik && !yonalish) return 'C';
+  return 'D';
+}
+
+function qator(v: unknown, max = 300): string {
+  return typeof v === 'string' ? v.slice(0, max) : '';
+}
+
+function royxat(v: unknown, limit: number): string[] {
+  if (!Array.isArray(v)) return [];
+  const toza = v.filter((x): x is string => typeof x === 'string' && x.length > 0);
+  return [...new Set(toza)].slice(0, limit);
+}
+
+/** Buzilgan yoki eski localStorage qiymatini xavfsiz shaklga keltiradi. */
+export function esseMashqniTozala(x: unknown): EsseMashqHolat {
+  const b = boshEsseMashqHolat();
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return b;
+  const o = x as Record<string, unknown>;
+
+  if (Array.isArray(o.buyumlar) && o.buyumlar.length > 0) {
+    b.buyumlar = o.buyumlar.slice(0, 20).map((item) => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return { buyum: '', izoh: '' };
+      const r = item as Record<string, unknown>;
+      return { buyum: qator(r.buyum, 120), izoh: qator(r.izoh, 240) };
+    });
+    while (b.buyumlar.length < 5) b.buyumlar.push({ buyum: '', izoh: '' });
+  }
+
+  b.q10 = royxat(o.q10, 10);
+  b.q5 = royxat(o.q5, 5).filter((q) => b.q10.includes(q));
+  b.q3 = royxat(o.q3, 3).filter((q) => b.q5.includes(q));
+  b.q1 = typeof o.q1 === 'string' && b.q3.includes(o.q1) ? o.q1 : '';
+
+  b.qiyinchilik = typeof o.qiyinchilik === 'boolean' ? o.qiyinchilik : null;
+  b.yonalish = typeof o.yonalish === 'boolean' ? o.yonalish : null;
+
+  if (o.baholar && typeof o.baholar === 'object' && !Array.isArray(o.baholar)) {
+    const bm = o.baholar as Record<string, unknown>;
+    for (const m of BUYUK_ESSE_MEZONLARI) {
+      const v = bm[m.id];
+      if (v === 0 || v === 1 || v === 2) b.baholar[m.id] = v;
+    }
+  }
+
+  if (o.nvc && typeof o.nvc === 'object' && !Array.isArray(o.nvc)) {
+    const n = o.nvc as Record<string, unknown>;
+    b.nvc = {
+      qiyinchilik: qator(n.qiyinchilik),
+      tasir: qator(n.tasir),
+      hissiyot: qator(n.hissiyot, 80),
+      ehtiyoj: qator(n.ehtiyoj, 80),
+      harakat: qator(n.harakat),
+      qadriyat: qator(n.qadriyat, 120),
+    };
+  }
+
+  return b;
+}
+
+export function bahoXulosasi(baholar: EsseMashqHolat['baholar']): {
+  jami: number;
+  max: number;
+  bajarildi: number;
+  engZaif: MezonBahosi | null;
+  matn: string;
+} {
+  const max = BUYUK_ESSE_MEZONLARI.length * 2;
+  let jami = 0;
+  let bajarildi = 0;
+  let engZaif: MezonBahosi | null = null;
+  let minVal = 3;
+
+  for (const m of BUYUK_ESSE_MEZONLARI) {
+    const v = baholar[m.id];
+    if (v === 0 || v === 1 || v === 2) {
+      jami += v;
+      bajarildi++;
+      if (v < minVal) {
+        minVal = v;
+        engZaif = m;
+      }
+    }
+  }
+
+  if (bajarildi < BUYUK_ESSE_MEZONLARI.length) {
+    return {
+      jami,
+      max,
+      bajarildi,
+      engZaif: null,
+      matn: `${BUYUK_ESSE_MEZONLARI.length} ta mezondan ${bajarildi} tasiga baho qo‘yildi.`,
+    };
+  }
+  if (jami >= 7) {
+    return { jami, max, bajarildi, engZaif: null, matn: 'Kuchli asos bor. Endi ovoz chiqarib o‘qib, oxirgi sayqallashni bajaring.' };
+  }
+  if (jami >= 4) {
+    return { jami, max, bajarildi, engZaif, matn: `Yaxshi yo‘nalish. Avvalo «${engZaif?.nom}» mezonini kuchaytiring.` };
+  }
+  return { jami, max, bajarildi, engZaif, matn: `Qoralamani chuqurlashtirish kerak. Birinchi qadam: «${engZaif?.nom}».` };
+}
+
+export function nvcGapYasa(nvc: FeelingsNeedsHolat): string {
+  const q = nvc.qiyinchilik.trim();
+  const h = nvc.hissiyot.trim();
+  const e = nvc.ehtiyoj.trim();
+  if (!q && !h && !e) return '';
+  return `«${q || '...'}» bilan yuzlashganimda, o‘zimni ${h.toLowerCase() || '...'} his qildim, chunki menga ${e.toLowerCase() || '...'} kerak edi.`;
+}
+
+/** Nusxalash tugmasi uchun toza matn tayyorlaydi. */
+export function esseMatniniYig(tur: EsseInteraktivTur, holat: EsseMashqHolat): string {
+  if (tur === 'essence-objects') {
+    const toldirilgan = holat.buyumlar.filter((x) => x.buyum.trim() || x.izoh.trim());
+    if (!toldirilgan.length) return 'Essence Objects ro‘yxati hali bo‘sh.';
+    const qatorlar = toldirilgan.map((x, i) => `${i + 1}. ${x.buyum.trim() || '—'}${x.izoh.trim() ? ` — ${x.izoh.trim()}` : ''}`);
+    return ['Essence Objects (Muhim buyumlar ro‘yxati):', ...qatorlar].join('\n');
+  }
+
+  if (tur === 'core-values-type') {
+    const qismlar: string[] = [];
+    if (holat.q10.length) qismlar.push(`Top 10 qadriyat: ${holat.q10.join(', ')}`);
+    if (holat.q5.length) qismlar.push(`Top 5 qadriyat: ${holat.q5.join(', ')}`);
+    if (holat.q3.length) qismlar.push(`Top 3 qadriyat: ${holat.q3.join(', ')}`);
+    if (holat.q1) qismlar.push(`#1 asosiy qadriyat: ${holat.q1}`);
+    if (holat.qiyinchilik !== null && holat.yonalish !== null) {
+      const yol = ESSE_TURLARI[esseTuriniTop(holat.qiyinchilik, holat.yonalish)];
+      qismlar.push('', `Tavsiya etilgan esse turi: ${yol.nom}`, `Tuzilish: ${yol.tuzilish}`, ...yol.reja.map((r, i) => `${i + 1}. ${r}`));
+    }
+    return qismlar.length ? qismlar.join('\n') : 'Qadriyatlar va esse turi hali tanlanmagan.';
+  }
+
+  if (tur === 'great-essay-test') {
+    const xulosa = bahoXulosasi(holat.baholar);
+    const javobNomi = (v: 0 | 1 | 2 | undefined) => (v === 2 ? 'Aniq' : v === 1 ? 'Qisman' : v === 0 ? 'Yo‘q' : '—');
+    const qatorlar = BUYUK_ESSE_MEZONLARI.map((m) => `- ${m.nom}: ${javobNomi(holat.baholar[m.id])}`);
+    return ['Great College Essay Test (O‘z-o‘zini tekshiruv):', ...qatorlar, `Natija: ${xulosa.jami}/${xulosa.max} — ${xulosa.matn}`].join('\n');
+  }
+
+  const n = holat.nvc;
+  const qatorlar = [
+    'Feelings & Needs (6 ustunli tahlil):',
+    `1. Qiyinchilik: ${n.qiyinchilik.trim() || '—'}`,
+    `2. Ta’sir: ${n.tasir.trim() || '—'}`,
+    `3. Hissiyot: ${n.hissiyot.trim() || '—'}`,
+    `4. Ehtiyoj: ${n.ehtiyoj.trim() || '—'}`,
+    `5. Nima qildim: ${n.harakat.trim() || '—'}`,
+    `6. Qadriyat / saboq: ${n.qadriyat.trim() || '—'}`,
+  ];
+  const gap = nvcGapYasa(n);
+  if (gap) qatorlar.push('', `Gap shabloni: ${gap}`);
+  return qatorlar.join('\n');
+}
