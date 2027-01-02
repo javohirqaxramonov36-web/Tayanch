@@ -6,6 +6,8 @@
 // Common App manbalari (2026-12-07 tekshirilgan): commonapp.org/apply/first-time-students, "What's new 2026–2027" webinar,
 // "Activities" va "International" resurslari (PDF), essay-prompts sahifasi.
 
+import type { EsseInteraktivTur } from '../../lib/topAdmission/esseMashq';
+
 export interface DarsHavola { nom: string; url: string; ichki?: boolean }
 export interface DarsMezon { id: string; matn: string }
 export interface DarsMazmun {
@@ -14,6 +16,7 @@ export interface DarsMazmun {
   misol: { matn: string; izoh?: string; til?: 'en' };
   mashq: string;
   mashqQadamlari?: string[];
+  interaktiv?: EsseInteraktivTur;
   mezonlar: DarsMezon[];
   keyingi: string;
   havolalar?: DarsHavola[];
@@ -1076,6 +1079,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'soni', matn: "Har qatorga harakat va qaror qo‘shildi." },
       { id: 'aniq', matn: "Shaxsiy qadriyatni ochadigan uchta dalil tanlandi." },
     ],
+    interaktiv: 'essence-objects',
     keyingi: "Tanlagan uch qatoringizni keyingi darsda mavzu nomzodlari sifatida solishtiring.",
     havolalar: [SAWYER_ESSE],
     tekshirildi: '2026-12-11',
@@ -1103,6 +1107,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'sinov', matn: "Tanlangan g‘oyada mening qarorim ko‘rinadi." },
       { id: 'sahna', matn: "Ikki gaplik g‘oya arizaga qanday yangi ma’lumot qo‘shishini ko‘rsatadi." },
     ],
+    interaktiv: 'core-values-type',
     keyingi: "Tanlangan g‘oya asosida bir paragraf yozing. Keyingi mashqda shu paragrafdagi umumiy gaplarni aniqlashtirasiz.",
     havolalar: [SAWYER_ESSE],
     tekshirildi: '2026-12-11',
@@ -1161,6 +1166,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'tuzilish', matn: "Tahrirda kamida bitta takror yoki mantiqiy uzilish hal qilindi." },
       { id: 'fikr', matn: "Qoralamaga aniq savol bilan fikr olindi yoki shu savol bilan qayta o‘qildi." },
     ],
+    interaktiv: 'great-essay-test',
     keyingi: "Qoralamaning ikki xil tuzilishini chizing.",
     havolalar: [SAWYER_ESSE],
     tekshirildi: '2026-12-11',
@@ -1191,6 +1197,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'tuzilish', matn: "Voqeali va montaj variantlari yozildi, mos tuzilish tanlandi." },
       { id: 'ovoz', matn: "Kirish va yakun ovoz chiqarib o‘qildi, matn o‘z uslubimda yozildi." },
     ],
+    interaktiv: 'feelings-needs',
     keyingi: "AQSH arizasini tayyorlayotgan bo‘lsangiz, Common App savoliga qaytib mosligini tekshiring. UCAS yo‘li uchun navbatdagi darsdagi uch savolga o‘ting.",
     havolalar: [CA_ESSE, CA_ESSE_TALAB, SAWYER_ESSE, { nom: 'Common App: Personal essay word limit', url: 'https://www.commonapp.org/files/Common-App-UI-updates.pdf#page=11' }, { nom: 'Common App: Application fraud', url: 'https://appsupport.commonapp.org/applicantsupport/s/article/How-does-Common-App-handle-fraud' }],
     tekshirildi: '2026-12-11',

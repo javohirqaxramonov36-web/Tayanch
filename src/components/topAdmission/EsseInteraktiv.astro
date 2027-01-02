@@ -1,0 +1,636 @@
+---
+// Top Admission "Yozish va hujjatlar": Sawyer metodikasiga asoslangan interaktiv mashq komponenti.
+// Faqat mavjud adm.css / ta-kurs.css tokenlari ishlatiladi (yangi rang, gradient yoki emoji yo'q).
+// Saqlash: localStorage `tayanch:top-admission-esse-mashq` (try/catch). JS'siz statik ko'rsatma ishlaydi.
+import {
+  BUYUM_GOYALARI,
+  BUYUK_ESSE_MEZONLARI,
+  EHTIYOJLAR_ROYXATI,
+  ESSE_MASHQ_KALIT,
+  HISSIYOTLAR_ROYXATI,
+  QADRIYATLAR_ROYXATI,
+  type EsseInteraktivTur,
+} from '../../lib/topAdmission/esseMashq';
+
+interface Props {
+  tur: EsseInteraktivTur;
+}
+const { tur } = Astro.props;
+
+const sarlavha: Record<EsseInteraktivTur, string> = {
+  'essence-objects': 'Interaktiv mashq: Essence Objects (20 tagacha muhim detal)',
+  'core-values-type': 'Interaktiv mashq: Core Values va Type A–D tanlov',
+  'great-essay-test': 'Interaktiv mashq: Great College Essay Test (4 mezon)',
+  'feelings-needs': 'Interaktiv mashq: Feelings & Needs (6 ustunli NVC jadvali)',
+};
+
+const izoh: Record<EsseInteraktivTur, string> = {
+  'essence-objects': 'Kundalik buyum, joy yoki kichik tafsilotlarni yozing. Yoniga u siz haqingizda nimani ochishini qo‘shing.',
+  'core-values-type': 'Avval qadriyatlaringizni 10 → 5 → 3 → 1 tartibida saralang. Keyin ikki savolga javob berib, mos esse tuzilishini aniqlang.',
+  'great-essay-test': 'Qoralamangizni 4 mezon bo‘yicha tekshiring. Tizim eng zaif joyni ko‘rsatib, keyingi tahrir qadamini taklif qiladi.',
+  'feelings-needs': 'Vaziyatning ichki ma’nosini ochish uchun 6 qadamni to‘ldiring. Pastda tayyor aks ettiruvchi gap shakllanadi.',
+};
+---
+
+<section
+  class="kd-bolak ei"
+  aria-labelledby={`ei-sarlavha-${tur}`}
+  data-esse-interaktiv={tur}
+  data-esse-kalit={ESSE_MASHQ_KALIT}
+>
+  <div class="ei-bosh">
+    <div class="ei-bosh-matn">
+      <h2 id={`ei-sarlavha-${tur}`}>{sarlavha[tur]}</h2>
+      <p class="kd-sust">{izoh[tur]}</p>
+    </div>
+    <span class="ks-teg ks-teg-urgu" data-ei-sanoq aria-live="polite"></span>
+  </div>
+
+  {tur === 'essence-objects' && (
+    <div class="ei-blok">
+      <div class="ei-goyalar" aria-label="G‘oya uchun yo‘nalishlar">
+        {BUYUM_GOYALARI.map((g) => <span class="ks-teg">{g}</span>)}
+      </div>
+      <div class="ei-buyumlar" data-ei-buyumlar></div>
+      <div class="ei-qator-amallar">
+        <button type="button" class="t-tugma t-tugma--ikkinchi" data-ei-qoshish>Yana qator qo‘shish</button>
+      </div>
+    </div>
+  )}
+
+  {tur === 'core-values-type' && (
+    <div class="ei-blok ei-ikkili">
+      <div class="ei-qism">
+        <h3>1-qism: Core Values saralagich (10 → 5 → 3 → 1)</h3>
+        <div class="ei-bosqichlar" role="tablist" aria-label="Qadriyat saralash bosqichlari">
+          <button type="button" class="ei-bosqich" role="tab" aria-selected="true" data-ei-bosqich="q10">Top 10</button>
+          <button type="button" class="ei-bosqich" role="tab" aria-selected="false" data-ei-bosqich="q5">Top 5</button>
+          <button type="button" class="ei-bosqich" role="tab" aria-selected="false" data-ei-bosqich="q3">Top 3</button>
+          <button type="button" class="ei-bosqich" role="tab" aria-selected="false" data-ei-bosqich="q1">#1</button>
+        </div>
+        <p class="kd-sust ei-korsatma" data-ei-bosqich-izoh aria-live="polite"></p>
+        <div class="ei-chiplar" data-ei-chiplar data-barcha={JSON.stringify(QADRIYATLAR_ROYXATI)}></div>
+        <div class="ei-natija-quti" data-ei-qadriyat-natija aria-live="polite"></div>
+      </div>
+
+      <div class="ei-qism ei-ajratgich">
+        <h3>2-qism: Type A–D esse yo‘li tanlovi</h3>
+        <fieldset class="ei-savol">
+          <legend>1. Arizada yozishga tayyor jiddiy qiyinchiligingiz bormi?</legend>
+          <div class="ei-tanlovlar">
+            <button type="button" class="ei-chip" data-ei-savol="qiyinchilik" data-qiymat="true" aria-pressed="false">Ha, bor</button>
+            <button type="button" class="ei-chip" data-ei-savol="qiyinchilik" data-qiymat="false" aria-pressed="false">Yo‘q (yoki yozmayman)</button>
+          </div>
+        </fieldset>
+        <fieldset class="ei-savol">
+          <legend>2. Qaysi yo‘nalish yoki kasbni o‘rganishni aniq bilasizmi?</legend>
+          <div class="ei-tanlovlar">
+            <button type="button" class="ei-chip" data-ei-savol="yonalish" data-qiymat="true" aria-pressed="false">Ha, aniq</button>
+            <button type="button" class="ei-chip" data-ei-savol="yonalish" data-qiymat="false" aria-pressed="false">Hali noaniq</button>
+          </div>
+        </fieldset>
+        <div class="ei-natija-quti" data-ei-tur-natija aria-live="polite"></div>
+      </div>
+    </div>
+  )}
+
+  {tur === 'great-essay-test' && (
+    <div class="ei-blok">
+      <div class="ei-mezonlar">
+        {BUYUK_ESSE_MEZONLARI.map((m) => (
+          <fieldset class="ei-mezon" data-ei-mezon={m.id}>
+            <legend>{m.nom}</legend>
+            <p class="kd-sust">{m.savol}</p>
+            <div class="ei-tanlovlar" role="group" aria-label={m.nom}>
+              <button type="button" class="ei-chip" data-ei-baho="0" aria-pressed="false">Hali yo‘q</button>
+              <button type="button" class="ei-chip" data-ei-baho="1" aria-pressed="false">Qisman</button>
+              <button type="button" class="ei-chip" data-ei-baho="2" aria-pressed="false">Aniq ko‘rinadi</button>
+            </div>
+          </fieldset>
+        ))}
+      </div>
+      <div class="ei-natija-quti" data-ei-baho-natija aria-live="polite"></div>
+    </div>
+  )}
+
+  {tur === 'feelings-needs' && (
+    <div class="ei-blok">
+      <div class="ei-nvc-set">
+        <label class="ei-maydon">
+          <span>1. Qiyinchilik (nima sodir bo‘ldi?)</span>
+          <textarea rows="2" maxlength="300" data-ei-nvc="qiyinchilik" placeholder="Masalan: Maktab o‘zgarganda yangi jamoada o‘zimni begona his qildim"></textarea>
+        </label>
+        <label class="ei-maydon">
+          <span>2. Ta’sir (bu kundalik hayotingizga qanday ta’sir qildi?)</span>
+          <textarea rows="2" maxlength="300" data-ei-nvc="tasir" placeholder="Masalan: Darslarda savol berishga tortinadigan bo‘lib qoldim"></textarea>
+        </label>
+        <div class="ei-maydon">
+          <label for="ei-nvc-hissiyot">3. Hissiyot (nimani his qildingiz?)</label>
+          <input id="ei-nvc-hissiyot" type="text" maxlength="80" data-ei-nvc="hissiyot" placeholder="Ro‘yxatdan tanlang yoki o‘zingiz yozing" />
+          <div class="ei-chiplar ei-chiplar--kichik">
+            {HISSIYOTLAR_ROYXATI.map((h) => (
+              <button type="button" class="ei-chip ei-chip--kichik" data-ei-nvc-chip="hissiyot" data-qiymat={h}>{h}</button>
+            ))}
+          </div>
+        </div>
+        <div class="ei-maydon">
+          <label for="ei-nvc-ehtiyoj">4. Ehtiyoj (sizga nima yetishmasdi?)</label>
+          <input id="ei-nvc-ehtiyoj" type="text" maxlength="80" data-ei-nvc="ehtiyoj" placeholder="Ro‘yxatdan tanlang yoki o‘zingiz yozing" />
+          <div class="ei-chiplar ei-chiplar--kichik">
+            {EHTIYOJLAR_ROYXATI.map((e) => (
+              <button type="button" class="ei-chip ei-chip--kichik" data-ei-nvc-chip="ehtiyoj" data-qiymat={e}>{e}</button>
+            ))}
+          </div>
+        </div>
+        <label class="ei-maydon">
+          <span>5. Nima qildim? (qo‘ygan aniq qadamingiz)</span>
+          <textarea rows="2" maxlength="300" data-ei-nvc="harakat" placeholder="Masalan: Loyiha guruhiga qo‘shilib, kichik vazifani o‘z zimmamga oldim"></textarea>
+        </label>
+        <label class="ei-maydon">
+          <span>6. Qadriyat / saboq (nimani o‘rgandingiz?)</span>
+          <input type="text" maxlength="120" data-ei-nvc="qadriyat" placeholder="Masalan: Tashabbus va ishonch" />
+        </label>
+      </div>
+      <div class="ei-natija-quti" data-ei-nvc-gap aria-live="polite"></div>
+    </div>
+  )}
+
+  <div class="ei-amallar">
+    <button type="button" class="t-tugma t-tugma--ikkinchi" data-ei-nusxa>Natijani nusxalash</button>
+    <button type="button" class="t-tugma t-tugma--ikkinchi" data-ei-tozala>Tozalash</button>
+    <div class="ei-tasdiq" data-ei-tasdiq hidden>
+      <span class="kd-sust">Shu mashq yozuvlari tozalansinmi?</span>
+      <button type="button" class="t-tugma adm-tugma--urgu" data-ei-tasdiq-ha>Ha, tozalansin</button>
+      <button type="button" class="t-tugma t-tugma--ikkinchi" data-ei-tasdiq-yoq>Bekor</button>
+    </div>
+    <p class="kd-sust ei-holat" data-ei-holat aria-live="polite"></p>
+  </div>
+  <p class="kd-sust ei-saqlanmaydi" data-ei-saqlanmaydi hidden>
+    Brauzer saqlashga ruxsat bermadi: natijalar faqat shu sahifa ochiq turganda saqlanadi. Nusxalash tugmasidan foydalaning.
+  </p>
+</section>
+
+<script>
+  import { holatOqi, holatYoz } from '../../lib/holat';
+  import {
+    bahoXulosasi,
+    boshEsseMashqHolat,
+    ESSE_TURLARI,
+    esseMashqniTozala,
+    esseMatniniYig,
+    esseTuriniTop,
+    nvcGapYasa,
+    QADRIYATLAR_ROYXATI,
+    type EsseInteraktivTur,
+    type EsseMashqHolat,
+  } from '../../lib/topAdmission/esseMashq';
+
+  document.querySelectorAll<HTMLElement>('[data-esse-interaktiv]').forEach((ildiz) => {
+    const tur = ildiz.dataset.esseInteraktiv as EsseInteraktivTur;
+    const kalit = ildiz.dataset.esseKalit!;
+    const sanoqEl = ildiz.querySelector<HTMLElement>('[data-ei-sanoq]');
+    const holatEl = ildiz.querySelector<HTMLElement>('[data-ei-holat]');
+    const saqlanmaydiEl = ildiz.querySelector<HTMLElement>('[data-ei-saqlanmaydi]');
+    const nusxaBtn = ildiz.querySelector<HTMLButtonElement>('[data-ei-nusxa]');
+    const tozalaBtn = ildiz.querySelector<HTMLButtonElement>('[data-ei-tozala]');
+    const tasdiqEl = ildiz.querySelector<HTMLElement>('[data-ei-tasdiq]');
+    const tasdiqHa = ildiz.querySelector<HTMLButtonElement>('[data-ei-tasdiq-ha]');
+    const tasdiqYoq = ildiz.querySelector<HTMLButtonElement>('[data-ei-tasdiq-yoq]');
+
+    let holat: EsseMashqHolat = esseMashqniTozala(holatOqi<unknown>(kalit, null));
+    type QadriyatBosqich = 'q10' | 'q5' | 'q3' | 'q1';
+    let joriyBosqich: QadriyatBosqich = 'q10';
+
+    const saqla = () => {
+      const ok = holatYoz(kalit, holat);
+      if (saqlanmaydiEl) saqlanmaydiEl.hidden = ok;
+    };
+
+    const habar = (matn: string) => {
+      if (holatEl) holatEl.textContent = matn;
+    };
+
+    const yangila = () => {
+      if (tur === 'essence-objects') {
+        const toldi = holat.buyumlar.filter((x) => x.buyum.trim() || x.izoh.trim()).length;
+        if (sanoqEl) sanoqEl.textContent = `${toldi} / 20 detal`;
+      } else if (tur === 'core-values-type') {
+        if (sanoqEl) sanoqEl.textContent = holat.q1 ? `#1: ${holat.q1}` : `${holat.q10.length} / 10 qadriyat`;
+      } else if (tur === 'great-essay-test') {
+        const x = bahoXulosasi(holat.baholar);
+        if (sanoqEl) sanoqEl.textContent = `${x.jami} / ${x.max}`;
+      } else {
+        const n = holat.nvc;
+        const soni = [n.qiyinchilik, n.tasir, n.hissiyot, n.ehtiyoj, n.harakat, n.qadriyat].filter((s) => s.trim()).length;
+        if (sanoqEl) sanoqEl.textContent = `${soni} / 6 qadam`;
+      }
+    };
+
+    // 1. Essence Objects
+    if (tur === 'essence-objects') {
+      const quti = ildiz.querySelector<HTMLElement>('[data-ei-buyumlar]')!;
+      const qoshBtn = ildiz.querySelector<HTMLButtonElement>('[data-ei-qoshish]')!;
+
+      const chizBuyumlar = () => {
+        quti.replaceChildren();
+        holat.buyumlar.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'ei-buyum-qator';
+
+          const raqam = document.createElement('span');
+          raqam.className = 'ei-raqam';
+          raqam.textContent = String(idx + 1);
+
+          const inpBuyum = document.createElement('input');
+          inpBuyum.type = 'text';
+          inpBuyum.maxLength = 120;
+          inpBuyum.value = item.buyum;
+          inpBuyum.placeholder = 'Buyum yoki detal (masalan: eski kompas)';
+          inpBuyum.setAttribute('aria-label', `${idx + 1}-buyum yoki detal`);
+          inpBuyum.addEventListener('input', () => {
+            holat.buyumlar[idx].buyum = inpBuyum.value;
+            saqla();
+            yangila();
+          });
+
+          const inpIzoh = document.createElement('input');
+          inpIzoh.type = 'text';
+          inpIzoh.maxLength = 240;
+          inpIzoh.value = item.izoh;
+          inpIzoh.placeholder = 'Bu siz haqingizda nimani ochadi?';
+          inpIzoh.setAttribute('aria-label', `${idx + 1}-buyum izohi`);
+          inpIzoh.addEventListener('input', () => {
+            holat.buyumlar[idx].izoh = inpIzoh.value;
+            saqla();
+            yangila();
+          });
+
+          row.append(raqam, inpBuyum, inpIzoh);
+          quti.append(row);
+        });
+        qoshBtn.disabled = holat.buyumlar.length >= 20;
+      };
+
+      qoshBtn.addEventListener('click', () => {
+        if (holat.buyumlar.length < 20) {
+          holat.buyumlar.push({ buyum: '', izoh: '' });
+          saqla();
+          chizBuyumlar();
+          yangila();
+        }
+      });
+
+      chizBuyumlar();
+    }
+
+    // 2. Core Values + Type A–D
+    if (tur === 'core-values-type') {
+      const tablar = [...ildiz.querySelectorAll<HTMLButtonElement>('[data-ei-bosqich]')];
+      const bosqichIzoh = ildiz.querySelector<HTMLElement>('[data-ei-bosqich-izoh]')!;
+      const chiplarQuti = ildiz.querySelector<HTMLElement>('[data-ei-chiplar]')!;
+      const qNatija = ildiz.querySelector<HTMLElement>('[data-ei-qadriyat-natija]')!;
+      const turNatija = ildiz.querySelector<HTMLElement>('[data-ei-tur-natija]')!;
+      const savolTugmalar = [...ildiz.querySelectorAll<HTMLButtonElement>('[data-ei-savol]')];
+
+      const bosqichMatn: Record<QadriyatBosqich, string> = {
+        q10: '24 ta qadriyatdan sizga eng yaqin 10 tasini tanlang.',
+        q5: 'Tanlangan 10 tadan eng muhim 5 tasini qoldiring.',
+        q3: 'Tanlangan 5 tadan eng kuchli 3 tasini tanlang.',
+        q1: 'Tanlangan 3 tadan asosiy #1 qadriyatingizni belgilang.',
+      };
+
+      const chizQadriyatlar = () => {
+        tablar.forEach((t) => {
+          t.setAttribute('aria-selected', t.dataset.eiBosqich === joriyBosqich ? 'true' : 'false');
+        });
+        bosqichIzoh.textContent = bosqichMatn[joriyBosqich];
+
+        const nomzodlar: readonly string[] =
+          joriyBosqich === 'q10'
+            ? QADRIYATLAR_ROYXATI
+            : joriyBosqich === 'q5'
+              ? holat.q10
+              : joriyBosqich === 'q3'
+                ? holat.q5
+                : holat.q3;
+
+        chiplarQuti.replaceChildren();
+        if (!nomzodlar.length) {
+          const p = document.createElement('p');
+          p.className = 'kd-sust';
+          p.textContent = 'Avvalgi bosqichda kamida bitta qadriyat tanlang.';
+          chiplarQuti.append(p);
+        } else {
+          nomzodlar.forEach((nom) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ei-chip';
+            const tanlangan =
+              joriyBosqich === 'q1'
+                ? holat.q1 === nom
+                : holat[joriyBosqich].includes(nom);
+            btn.setAttribute('aria-pressed', tanlangan ? 'true' : 'false');
+            btn.textContent = nom;
+            btn.addEventListener('click', () => {
+              if (joriyBosqich === 'q1') {
+                holat.q1 = holat.q1 === nom ? '' : nom;
+              } else {
+                const limit = joriyBosqich === 'q10' ? 10 : joriyBosqich === 'q5' ? 5 : 3;
+                const joriy = holat[joriyBosqich];
+                if (joriy.includes(nom)) {
+                  holat[joriyBosqich] = joriy.filter((x) => x !== nom);
+                } else if (joriy.length < limit) {
+                  holat[joriyBosqich] = [...joriy, nom];
+                } else {
+                  habar(`Bu bosqichda ko‘pi bilan ${limit} ta tanlash mumkin.`);
+                  return;
+                }
+                // Quyi bosqichlarni moslashtirish
+                holat.q5 = holat.q5.filter((x) => holat.q10.includes(x));
+                holat.q3 = holat.q3.filter((x) => holat.q5.includes(x));
+                if (!holat.q3.includes(holat.q1)) holat.q1 = '';
+              }
+              habar('');
+              saqla();
+              chizQadriyatlar();
+              yangila();
+            });
+            chiplarQuti.append(btn);
+          });
+        }
+
+        qNatija.replaceChildren();
+        const sar = document.createElement('p');
+        sar.className = 'ei-natija-sarlavha';
+        sar.textContent = holat.q1
+          ? `Asosiy #1 qadriyat: ${holat.q1}`
+          : `Tanlov holati: Top 10 (${holat.q10.length}) → Top 5 (${holat.q5.length}) → Top 3 (${holat.q3.length})`;
+        qNatija.append(sar);
+        if (holat.q3.length) {
+          const p = document.createElement('p');
+          p.className = 'kd-sust';
+          p.textContent = `Top 3: ${holat.q3.join(', ')}`;
+          qNatija.append(p);
+        }
+      };
+
+      const chizTur = () => {
+        savolTugmalar.forEach((b) => {
+          const k = b.dataset.eiSavol as 'qiyinchilik' | 'yonalish';
+          const val = b.dataset.qiymat === 'true';
+          b.setAttribute('aria-pressed', holat[k] === val ? 'true' : 'false');
+        });
+        turNatija.replaceChildren();
+        if (holat.qiyinchilik === null || holat.yonalish === null) {
+          const p = document.createElement('p');
+          p.className = 'kd-sust';
+          p.textContent = 'Ikkala savolga javob bering — mos esse turi va rejasi shu yerda chiqadi.';
+          turNatija.append(p);
+          return;
+        }
+        const yol = ESSE_TURLARI[esseTuriniTop(holat.qiyinchilik, holat.yonalish)];
+        const h = document.createElement('p');
+        h.className = 'ei-natija-sarlavha';
+        h.textContent = `${yol.nom} · ${yol.tuzilish}`;
+        const sh = document.createElement('p');
+        sh.textContent = yol.shior;
+        const ol = document.createElement('ol');
+        ol.className = 'kd-mashq-qadamlar';
+        yol.reja.forEach((r) => {
+          const li = document.createElement('li');
+          li.textContent = r;
+          ol.append(li);
+        });
+        const mas = document.createElement('p');
+        mas.className = 'kd-sust';
+        mas.textContent = `Maslahat: ${yol.maslahat}`;
+        turNatija.append(h, sh, ol, mas);
+      };
+
+      tablar.forEach((t) =>
+        t.addEventListener('click', () => {
+          joriyBosqich = t.dataset.eiBosqich as QadriyatBosqich;
+          chizQadriyatlar();
+        }),
+      );
+      savolTugmalar.forEach((b) =>
+        b.addEventListener('click', () => {
+          const k = b.dataset.eiSavol as 'qiyinchilik' | 'yonalish';
+          holat[k] = b.dataset.qiymat === 'true';
+          saqla();
+          chizTur();
+          yangila();
+        }),
+      );
+
+      chizQadriyatlar();
+      chizTur();
+    }
+
+    // 3. Great College Essay Test
+    if (tur === 'great-essay-test') {
+      const bloklar = [...ildiz.querySelectorAll<HTMLElement>('[data-ei-mezon]')];
+      const natijaEl = ildiz.querySelector<HTMLElement>('[data-ei-baho-natija]')!;
+
+      const chizBaho = () => {
+        bloklar.forEach((blk) => {
+          const id = blk.dataset.eiMezon as keyof EsseMashqHolat['baholar'];
+          blk.querySelectorAll<HTMLButtonElement>('[data-ei-baho]').forEach((btn) => {
+            const v = Number(btn.dataset.eiBaho);
+            btn.setAttribute('aria-pressed', holat.baholar[id] === v ? 'true' : 'false');
+          });
+        });
+        const x = bahoXulosasi(holat.baholar);
+        natijaEl.replaceChildren();
+        const sar = document.createElement('p');
+        sar.className = 'ei-natija-sarlavha';
+        sar.textContent = `Natija: ${x.jami} / ${x.max} ball`;
+        const matn = document.createElement('p');
+        matn.textContent = x.matn;
+        natijaEl.append(sar, matn);
+        if (x.engZaif) {
+          const mas = document.createElement('p');
+          mas.className = 'kd-sust';
+          mas.textContent = `Tavsiya: ${x.engZaif.maslahat}`;
+          natijaEl.append(mas);
+        }
+      };
+
+      bloklar.forEach((blk) => {
+        const id = blk.dataset.eiMezon as keyof EsseMashqHolat['baholar'];
+        blk.querySelectorAll<HTMLButtonElement>('[data-ei-baho]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            holat.baholar[id] = Number(btn.dataset.eiBaho) as 0 | 1 | 2;
+            saqla();
+            chizBaho();
+            yangila();
+          });
+        });
+      });
+
+      chizBaho();
+    }
+
+    // 4. Feelings & Needs
+    if (tur === 'feelings-needs') {
+      const maydonlar = [...ildiz.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-ei-nvc]')];
+      const chiplar = [...ildiz.querySelectorAll<HTMLButtonElement>('[data-ei-nvc-chip]')];
+      const gapEl = ildiz.querySelector<HTMLElement>('[data-ei-nvc-gap]')!;
+
+      const chizNvc = () => {
+        maydonlar.forEach((m) => {
+          const k = m.dataset.eiNvc as keyof EsseMashqHolat['nvc'];
+          if (m.value !== holat.nvc[k]) m.value = holat.nvc[k];
+        });
+        chiplar.forEach((c) => {
+          const k = c.dataset.eiNvcChip as 'hissiyot' | 'ehtiyoj';
+          c.setAttribute('aria-pressed', holat.nvc[k] === c.dataset.qiymat ? 'true' : 'false');
+        });
+        const gap = nvcGapYasa(holat.nvc);
+        gapEl.replaceChildren();
+        const sar = document.createElement('p');
+        sar.className = 'ei-natija-sarlavha';
+        sar.textContent = 'Tayyor aks ettiruvchi gap shabloni';
+        const p = document.createElement('p');
+        p.className = gap ? '' : 'kd-sust';
+        p.textContent = gap || 'Qiyinchilik, hissiyot va ehtiyojni kiritsangiz, gap shu yerda shakllanadi.';
+        gapEl.append(sar, p);
+      };
+
+      maydonlar.forEach((m) => {
+        const k = m.dataset.eiNvc as keyof EsseMashqHolat['nvc'];
+        m.addEventListener('input', () => {
+          holat.nvc[k] = m.value;
+          saqla();
+          chizNvc();
+          yangila();
+        });
+      });
+
+      chiplar.forEach((c) => {
+        c.addEventListener('click', () => {
+          const k = c.dataset.eiNvcChip as 'hissiyot' | 'ehtiyoj';
+          holat.nvc[k] = c.dataset.qiymat ?? '';
+          saqla();
+          chizNvc();
+          yangila();
+        });
+      });
+
+      chizNvc();
+    }
+
+    // Umumiy tugmalar: Nusxalash & Tozalash
+    nusxaBtn?.addEventListener('click', async () => {
+      const matn = esseMatniniYig(tur, holat);
+      try {
+        await navigator.clipboard.writeText(matn);
+        habar('Matn nusxalandi.');
+      } catch {
+        habar('Nusxalab bo‘lmadi — brauzer ruxsat bermadi.');
+      }
+    });
+
+    tozalaBtn?.addEventListener('click', () => {
+      if (tasdiqEl) tasdiqEl.hidden = false;
+      tozalaBtn.hidden = true;
+    });
+
+    tasdiqYoq?.addEventListener('click', () => {
+      if (tasdiqEl) tasdiqEl.hidden = true;
+      if (tozalaBtn) tozalaBtn.hidden = false;
+    });
+
+    tasdiqHa?.addEventListener('click', () => {
+      const yangi = boshEsseMashqHolat();
+      if (tur === 'essence-objects') holat.buyumlar = yangi.buyumlar;
+      else if (tur === 'core-values-type') {
+        holat.q10 = [];
+        holat.q5 = [];
+        holat.q3 = [];
+        holat.q1 = '';
+        holat.qiyinchilik = null;
+        holat.yonalish = null;
+      } else if (tur === 'great-essay-test') holat.baholar = {};
+      else holat.nvc = yangi.nvc;
+      saqla();
+      window.location.reload();
+    });
+
+    yangila();
+  });
+</script>
+
+<style>
+  .ei { display: grid; gap: var(--space-4); }
+  .ei-bosh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+  .ei-bosh-matn { display: grid; gap: var(--space-1); }
+  .ei-blok { display: grid; gap: var(--space-4); }
+  .ei-goyalar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .ei-buyumlar { display: grid; gap: var(--space-2); }
+  .ei-buyum-qator { display: grid; grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--space-2); align-items: center; }
+  @media (max-width: 640px) {
+    .ei-buyum-qator { grid-template-columns: 28px minmax(0, 1fr); }
+    .ei-buyum-qator input:last-child { grid-column: 2; }
+  }
+  .ei-raqam { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--color-adm-sunken); font-size: var(--text-small-size); font-weight: var(--font-weight-bold); color: var(--color-adm-text-muted); }
+  .ei input[type='text'], .ei textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width-1) solid var(--color-adm-line);
+    border-radius: var(--radius-md);
+    background: var(--color-adm-surface);
+    color: var(--color-adm-text);
+    font: inherit;
+    min-height: 44px;
+  }
+  .ei textarea { resize: vertical; }
+  .ei-qism { display: grid; gap: var(--space-3); }
+  .ei-qism h3 { margin: 0; font-size: var(--text-body-size); font-weight: var(--font-weight-bold); }
+  .ei-ajratgich { padding-top: var(--space-4); border-top: var(--border-width-1) solid var(--color-adm-line); }
+  .ei-bosqichlar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .ei-bosqich {
+    min-height: 40px;
+    padding: 0 var(--space-4);
+    border: var(--border-width-1) solid var(--color-adm-line);
+    border-radius: var(--radius-full);
+    background: var(--color-adm-sunken);
+    color: var(--color-adm-text-muted);
+    font: inherit;
+    font-size: var(--text-small-size);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+  }
+  .ei-bosqich[aria-selected='true'] { background: var(--color-adm-accent); border-color: var(--color-adm-accent); color: var(--color-adm-on-accent); }
+  .ei-korsatma { margin: 0; }
+  .ei-chiplar, .ei-tanlovlar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .ei-chip {
+    min-height: 40px;
+    padding: var(--space-1) var(--space-3);
+    border: var(--border-width-1) solid var(--color-adm-line);
+    border-radius: var(--radius-full);
+    background: var(--color-adm-surface);
+    color: var(--color-adm-text);
+    font: inherit;
+    font-size: var(--text-small-size);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+  }
+  .ei-chip--kichik { min-height: 36px; font-size: var(--text-caption-size); }
+  .ei-chip[aria-pressed='true'] { background: var(--color-adm-accent-subtle); border-color: var(--color-adm-accent); color: var(--color-adm-accent-text); }
+  .ei-savol, .ei-mezon { margin: 0; padding: var(--space-3); border: var(--border-width-1) solid var(--color-adm-line); border-radius: var(--radius-md); display: grid; gap: var(--space-2); }
+  .ei-savol legend, .ei-mezon legend { font-weight: var(--font-weight-semibold); padding-inline: var(--space-1); }
+  .ei-mezonlar { display: grid; gap: var(--space-3); }
+  .ei-nvc-set { display: grid; gap: var(--space-3); }
+  .ei-maydon { display: grid; gap: var(--space-2); }
+  .ei-maydon span, .ei-maydon label { font-weight: var(--font-weight-semibold); font-size: var(--text-small-size); }
+  .ei-natija-quti { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-adm-sunken); border: var(--border-width-1) solid var(--color-adm-line); }
+  .ei-natija-sarlavha { margin: 0; font-weight: var(--font-weight-bold); }
+  .ei-qator-amallar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .ei-amallar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-top: var(--space-2); }
+  .ei-tasdiq { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .ei-tasdiq[hidden], .ei-saqlanmaydi[hidden] { display: none; }
+  .ei-holat { margin: 0; min-height: 1.4em; }
+  .ei-saqlanmaydi { margin: 0; font-size: var(--text-small-size); }
+</style>
