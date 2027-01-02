@@ -8,6 +8,7 @@
 import BolimQobiq from '../../../../../layouts/BolimQobiq.astro';
 import AdmRoyxat from '../../../../../components/topAdmission/AdmRoyxat.astro';
 import EsseInteraktiv from '../../../../../components/topAdmission/EsseInteraktiv.astro';
+import TopshirishInteraktiv from '../../../../../components/topAdmission/TopshirishInteraktiv.astro';
 import { KURSLAR, type Kurs, type Modul, type Dars } from '../../../../../data/topAdmission/kurslar';
 import type { DarsMazmun } from '../../../../../data/topAdmission/kurslarDarslar';
 import { KURSLAR_KALIT } from '../../../../../lib/topAdmission/kursProgress';
@@ -76,6 +77,7 @@ const sana = new Intl.DateTimeFormat('uz-Latn', { day: 'numeric', month: 'long',
         </section>
 
         {mz.interaktiv && <EsseInteraktiv tur={mz.interaktiv} />}
+        {mz.topshirishInteraktiv && <TopshirishInteraktiv tur={mz.topshirishInteraktiv} />}
 
         <section class="kd-bolak" aria-labelledby="kd-mezon">
           <h2 id="kd-mezon">Tekshiruv mezonlari</h2>

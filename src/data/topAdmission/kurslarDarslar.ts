@@ -7,6 +7,7 @@
 // "Activities" va "International" resurslari (PDF), essay-prompts sahifasi.
 
 import type { EsseInteraktivTur } from '../../lib/topAdmission/esseMashq';
+import type { TopshirishInteraktivTur } from '../../lib/topAdmission/topshirishMashq';
 
 export interface DarsHavola { nom: string; url: string; ichki?: boolean }
 export interface DarsMezon { id: string; matn: string }
@@ -17,6 +18,7 @@ export interface DarsMazmun {
   mashq: string;
   mashqQadamlari?: string[];
   interaktiv?: EsseInteraktivTur;
+  topshirishInteraktiv?: TopshirishInteraktivTur;
   mezonlar: DarsMezon[];
   keyingi: string;
   havolalar?: DarsHavola[];
@@ -94,6 +96,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { nom: 'Universitetlar katalogi', url: '/uz/top-admission/universitetlar/', ichki: true },
       { nom: 'Davlatlar', url: '/uz/top-admission/davlatlar/', ichki: true },
     ],
+    topshirishInteraktiv: 'uni-list-builder',
     tekshirildi: '2026-12-11',
   },
   'topshirish/0-3': {
@@ -118,9 +121,11 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'yordam', matn: "Yordam turi (need-based, merit yoki yo'q) belgilangan." },
       { id: 'grant', matn: "Kamida bitta davlat granti yoki arzon yo'l ko'rib chiqilgan." },
     ],
+    topshirishInteraktiv: 'budget-calc',
     keyingi: "Keyingi darsda hammasini oyma-oy taqvimga joylaysiz.",
     havolalar: [
       { nom: "Common App: Paying for college", url: "https://www.commonapp.org/plan/paying-for-college/" },
+      { nom: "UDST: Tuition and fees", url: "https://www.udst.edu.qa/admissions/admissions-information/tuition-and-fees" },
       { nom: 'Grantlar', url: '/uz/top-admission/grantlar/', ichki: true },
       { nom: "Arzon yo'llar", url: '/uz/top-admission/arzon-yollar/', ichki: true },
     ],
@@ -148,6 +153,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'orqaga', matn: "Har muddat uchun test, tavsiyanoma, hujjat va esse sanalari belgilangan." },
       { id: 'oyma-oy', matn: "Har oyda 2–4 aniq, tugallanadigan ish bor." },
     ],
+    topshirishInteraktiv: 'deadline-tracker',
     keyingi: "0-modul tugadi. Endi tanlagan yo'lingiz modulini oching (AQSH uchun Common App).",
     havolalar: [
       { nom: "UCAS: Dates and deadlines", url: "https://www.ucas.com/applying/applying-to-university/dates-and-deadlines-for-uni-applications" },
@@ -313,6 +319,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     keyingi: "Oxirgi darsda arizani topshirasiz va universitet portallarini kuzatasiz.",
     havolalar: [CA_XALQARO, CA_BIRINCHI, { nom: "Common App: Early Decision requirements", url: "https://appsupport.commonapp.org/applicantsupport/s/article/What-are-the-Early-Decision-requirements" }],
+    topshirishInteraktiv: 'round-planner',
     tekshirildi: '2026-12-11',
   },
   'topshirish/1-7': {
@@ -367,6 +374,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     keyingi: "Keyingi darsda eng ko'p so'raladigan ikki shakl: CSS Profile va xalqaro moliyaviy yordam arizasi.",
     havolalar: [{ nom: 'Cornell: International first-year and transfer students (financial aid)', url: 'https://finaid.cornell.edu/first-year-and-transfer-students-international' }, { nom: "Common App: Paying for college", url: "https://www.commonapp.org/plan/paying-for-college/" }, { nom: "Common App: Understanding your financial aid offer", url: "https://www.commonapp.org/static/35f24f6577494fafc5a5ff5ec3e5a11b/Understanding-Financial-Aid-Offer.pdf" }],
+    topshirishInteraktiv: 'aid-fit-table',
     tekshirildi: '2026-12-11',
   },
   'topshirish/5-2': {
@@ -392,6 +400,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'taqvim', matn: "Muddatlar taqvimga kiritilgan." },
     ],
     keyingi: "Keyingi darsda shu shakllar uchun oiladan qanday hujjatlar kerakligini tayyorlaysiz.",
+    topshirishInteraktiv: 'aid-form-tracker',
     havolalar: [
       { nom: "College Board: Service status and deadlines", url: "https://newsroom.collegeboard.org/securityupdate" },
       { nom: 'CSS Profile: Frequently asked questions', url: 'https://cssprofile.collegeboard.org/frequently-asked-questions' },
@@ -423,6 +432,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'moslik', matn: "Ariza raqamlari hujjatlar bilan solishtirilgan." },
     ],
     keyingi: "Keyingi darsda universitetdan tashqari grant va stipendiyalarni qidirasiz.",
+    topshirishInteraktiv: 'fin-doc-tracker',
     havolalar: [{ nom: 'Cornell: International financial aid (IDOC)', url: 'https://finaid.cornell.edu/first-year-and-transfer-students-international' }, { nom: "College Board: Currency for CSS Profile", url: "https://cssprofile.collegeboard.org/help-center/do-i-complete-css-profile-my-home-countrys-currency" }],
     tekshirildi: '2026-12-11',
   },
@@ -434,7 +444,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       "Grant esselari (scholarship essay) alohida yoziladi: ularni 2-kurs \"Yozish va hujjatlar\"dagi \"Scholarship va grant esselari\" darsida o'rganasiz.",
     ],
     misol: {
-      matn: "Türkiye Bursları: bakalavr, ariza [rasmiy muddat], qoplaydi: o'qish, yotoqxona, oylik (rasmiy sahifa). Stipendium Hungaricum: [rasmiy muddat], avval O'zbekiston nomzodligi kerakmi → tekshirish kerak. X jamg'armasi: faqat magistratura → mos emas.",
+      matn: "Türkiye Bursları: bakalavr, ariza [rasmiy muddat], qoplaydi: o'qish, yotoqxona, oylik (rasmiy sahifa). Stipendium Hungaricum: [rasmiy muddat], avval O'zbekiston nomzodligi kerakmi → tekshirish kerak. UDST Amiri Scholarship (Qatar): bakalavr, 2027-01-10–2027-03-31 (odatiy qabul 2027-02-28 gacha), xalqaro g'oliblarga kontrakt, stipendiya, darslik, sug'urta, turar joy, transport, viza va yillik aviachipta.",
       izoh: "Kvadrat qavsdagi muddatlar rasmiy sahifadan to'ldiriladi.",
     },
     mashq: "Sizga mos 3–5 grant yoki stipendiyani toping. Har biri uchun rasmiy sayt, talablar, muddat va qoplanadigan xarajatlarni yozing.",
@@ -450,7 +460,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     keyingi: "Moliyaviy yordam moduli tugadi. Keyingi: Hujjatlar moduli (transkript, tarjima, apostil, WES).",
     havolalar: [
-      { nom: "Common App: Paying for college", url: "https://www.commonapp.org/plan/paying-for-college/" }, { nom: "Stipendium Hungaricum: How to apply", url: "https://stipendiumhungaricum.hu/apply/" },
+      { nom: "Common App: Paying for college", url: "https://www.commonapp.org/plan/paying-for-college/" }, { nom: "Stipendium Hungaricum: How to apply", url: "https://stipendiumhungaricum.hu/apply/" }, { nom: "UDST: Amiri Scholarship", url: "https://www.udst.edu.qa/amirischolarship" },
       { nom: 'Grantlar katalogi', url: '/uz/top-admission/grantlar/', ichki: true },
       { nom: 'Türkiye Bursları', url: '/uz/top-admission/turkiye-burslari/', ichki: true },
     ],
@@ -584,6 +594,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'ism', matn: "Ism yozilishi hamma hujjatda tekshirilgan." },
       { id: 'muddat', matn: "Amal qilish muddati bor hujjatlar belgilangan." },
     ],
+    topshirishInteraktiv: 'doc-tracker',
     keyingi: "Hujjatlar moduli tugadi. Keyingi: Qabul xatidan keyin moduli (offer, I-20/CAS, viza).",
     havolalar: [{ nom: 'Hujjat chamadoni', url: '/uz/top-admission/vosita/hujjat-chamadoni/', ichki: true }, { nom: "GOV.UK: Financial evidence for Student visa", url: "https://www.gov.uk/guidance/financial-evidence-for-student-and-child-student-route-applicants" }],
     tekshirildi: '2026-12-11',
@@ -612,6 +623,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'pul', matn: "Har offer uchun oila to'laydigan qolgan summa hisoblangan." },
       { id: 'qaror', matn: "Tanlov sababi bilan yozilgan." },
     ],
+    topshirishInteraktiv: 'offer-compare',
     keyingi: "Keyingi darsda tanlovni rasmiylashtirasiz: depozit va qolgan universitetlarga javob.",
     havolalar: [{ nom: "Common App: Understanding your financial aid offer", url: "https://www.commonapp.org/static/35f24f6577494fafc5a5ff5ec3e5a11b/Understanding-Financial-Aid-Offer.pdf" }, { nom: "UCAS: Types of offers", url: "https://www.ucas.com/applying/after-you-apply/types-of-offers" }],
     tekshirildi: '2026-12-11',
@@ -990,6 +1002,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     keyingi: "Keyingi darsda ikki katta davlat granti: Türkiye Bursları va Stipendium Hungaricum.",
     havolalar: [{ nom: 'Platformalar xaritasi', url: '/uz/top-admission/platformalar/', ichki: true }],
+    topshirishInteraktiv: 'portal-tracker',
     tekshirildi: '2026-12-11',
   },
   'topshirish/4-2': {
@@ -1284,6 +1297,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'boglanish', matn: "Qoralama eng kuchli imkoniyatni tajribam va rejamga bog‘laydi." },
       { id: 'sinov', matn: "Universitetga xos tafsilot boshqa nom bilan almashtirib tekshirildi." },
     ],
+    interaktiv: 'why-swap-test',
     keyingi: "Shu universitet haqida yozmasdan turib, sohaning o‘zi sizni nima uchun qiziqtirishini tushuntirib ko‘ring.",
     tekshirildi: '2026-12-11',
   },
@@ -1452,6 +1466,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'sana', matn: "So'rash sanasi taqvimda." },
     ],
     keyingi: "Keyingi darsda o'qituvchiga yordam beradigan \"brag sheet\" tayyorlaysiz.",
+    interaktiv: 'rec-request-builder',
     havolalar: [CA_BIRINCHI, { nom: 'Common App: Assign a recommender', url: 'https://appsupport.commonapp.org/applicantsupport/articles/Knowledge/How-do-I-assign-my-recommenders' }],
     tekshirildi: '2026-12-11',
   },
@@ -1478,6 +1493,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'til', matn: "Tavsiya tili va tarjima masalasi hal qilingan." },
     ],
     keyingi: "Keyingi darsda counselor xati va School Report.",
+    interaktiv: 'brag-sheet-builder',
     havolalar: [{ nom: 'Common App: Teacher and counselor brag sheet templates', url: 'https://www.commonapp.org/apply/fy-toolkit/' }],
     tekshirildi: '2026-12-11',
   },
@@ -1532,6 +1548,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'raqam', matn: "Tavsiflarda natija yoki ish ko‘lami ishonchli dalil bilan ko‘rsatilgan." },
       { id: 'chegara', matn: "Hech bir tavsif 150 belgidan oshmaydi." },
     ],
+    interaktiv: 'activities-counter',
     keyingi: "Keyingi darsda Honors va mukofotlar.",
     havolalar: [CA_ACTIVITIES],
     tekshirildi: '2026-12-11',
@@ -1559,6 +1576,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'daraja', matn: "Har mukofot darajasi to'g'ri belgilangan." },
       { id: 'nom', matn: "Nomlar tushunarli inglizchada." },
     ],
+    interaktiv: 'honors-builder',
     keyingi: "Keyingi darsda bakalavr uchun resume.",
     havolalar: [CA_BIRINCHI, { nom: 'Common App: Gather your materials', url: 'https://www.commonapp.org/static/72c7fb82f0c0c0b7832c341d2d5cb486/Gather-Materials-First-Year_3.pdf' }],
     tekshirildi: '2026-12-11',
@@ -1586,6 +1604,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'bolim', matn: "Resume arizaga mos bo‘lim va ma’lumotlardan tuzilgan." },
       { id: 'talab', matn: "Resume qayerga kerakligi aniqlangan." },
     ],
+    interaktiv: 'resume-builder',
     keyingi: "Activities moduli tugadi. Keyingi: Suhbat moduli.",
     havolalar: [{ nom: 'Duke Admissions: Application materials and resumes', url: 'https://admissions.duke.edu/apply/' }],
     tekshirildi: '2026-12-11',
@@ -1614,6 +1633,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'voqea', matn: "Asosiy javoblarda aniq voqea bor." },
       { id: 'teskari', matn: "Suhbatdoshga 3 ta savol tayyor." },
     ],
+    interaktiv: 'interview-prep',
     keyingi: "Keyingi darsda onlayn suhbat texnikasi.",
     havolalar: [{ nom: 'Yale Admissions: Interviews by invitation', url: 'https://admissions.yale.edu/interviews' }, { nom: 'MIT Admissions: What if an interview is unavailable?', url: 'https://mitadmissions.org/help/faq/interview-waived/' }],
     tekshirildi: '2026-12-11',
