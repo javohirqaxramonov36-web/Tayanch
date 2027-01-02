@@ -7,6 +7,7 @@
 // "Activities" va "International" resurslari (PDF), essay-prompts sahifasi.
 
 import type { EsseInteraktivTur } from '../../lib/topAdmission/esseMashq';
+import type { TopshirishInteraktivTur } from '../../lib/topAdmission/topshirishMashq';
 
 export interface DarsHavola { nom: string; url: string; ichki?: boolean }
 export interface DarsMezon { id: string; matn: string }
@@ -17,6 +18,7 @@ export interface DarsMazmun {
   mashq: string;
   mashqQadamlari?: string[];
   interaktiv?: EsseInteraktivTur;
+  topshirishInteraktiv?: TopshirishInteraktivTur;
   mezonlar: DarsMezon[];
   keyingi: string;
   havolalar?: DarsHavola[];
@@ -118,6 +120,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'yordam', matn: "Yordam turi (need-based, merit yoki yo'q) belgilangan." },
       { id: 'grant', matn: "Kamida bitta davlat granti yoki arzon yo'l ko'rib chiqilgan." },
     ],
+    topshirishInteraktiv: 'budget-calc',
     keyingi: "Keyingi darsda hammasini oyma-oy taqvimga joylaysiz.",
     havolalar: [
       { nom: "Common App: Paying for college", url: "https://www.commonapp.org/plan/paying-for-college/" },
@@ -612,6 +615,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
       { id: 'pul', matn: "Har offer uchun oila to'laydigan qolgan summa hisoblangan." },
       { id: 'qaror', matn: "Tanlov sababi bilan yozilgan." },
     ],
+    topshirishInteraktiv: 'offer-compare',
     keyingi: "Keyingi darsda tanlovni rasmiylashtirasiz: depozit va qolgan universitetlarga javob.",
     havolalar: [{ nom: "Common App: Understanding your financial aid offer", url: "https://www.commonapp.org/static/35f24f6577494fafc5a5ff5ec3e5a11b/Understanding-Financial-Aid-Offer.pdf" }, { nom: "UCAS: Types of offers", url: "https://www.ucas.com/applying/after-you-apply/types-of-offers" }],
     tekshirildi: '2026-12-11',

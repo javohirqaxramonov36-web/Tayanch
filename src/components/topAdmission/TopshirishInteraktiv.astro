@@ -1,0 +1,398 @@
+---
+// Top Admission "Topshirish yo'llari": interaktiv byudjet kalkulyatori va offer solishtirish komponenti.
+// Faqat mavjud adm.css / ta-kurs.css tokenlari ishlatiladi (yangi rang, gradient yoki emoji yo'q).
+// Saqlash: localStorage `tayanch:top-admission-topshirish-mashq` (try/catch). JS'siz statik ko'rsatma ishlaydi.
+import {
+  TOPSHIRISH_MASHQ_KALIT,
+  type TopshirishInteraktivTur,
+} from '../../lib/topAdmission/topshirishMashq';
+
+interface Props {
+  tur: TopshirishInteraktivTur;
+}
+const { tur } = Astro.props;
+
+const sarlavha: Record<TopshirishInteraktivTur, string> = {
+  'budget-calc': 'Interaktiv vosita: Byudjet va grant farqi kalkulyatori',
+  'offer-compare': 'Interaktiv vosita: Qabul takliflarini (Offer) solishtirish',
+};
+
+const izoh: Record<TopshirishInteraktivTur, string> = {
+  'budget-calc': 'Yillik xarajat, tasdiqlangan grant va oila to‘lay oladigan summani bir valyutada kiriting — farq shu yerda hisoblanadi.',
+  'offer-compare': 'Ikki qabul taklifini bir xil valyuta va bir o‘quv yilida yonma-yon solishtiring.',
+};
+---
+
+<section
+  class="kd-bolak ti"
+  aria-labelledby={`ti-sarlavha-${tur}`}
+  data-topshirish-interaktiv={tur}
+  data-topshirish-kalit={TOPSHIRISH_MASHQ_KALIT}
+>
+  <div class="ti-bosh">
+    <div class="ti-bosh-matn">
+      <h2 id={`ti-sarlavha-${tur}`}>{sarlavha[tur]}</h2>
+      <p class="kd-sust">{izoh[tur]}</p>
+    </div>
+    <span class="ks-teg ks-teg-urgu" data-ti-sanoq aria-live="polite"></span>
+  </div>
+
+  {tur === 'budget-calc' && (
+    <div class="ti-blok">
+      <div class="ti-grid-ikki">
+        <label class="ti-maydon">
+          <span>Valyuta</span>
+          <select data-ti-byudjet="valyuta">
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+            <option value="UZS">UZS</option>
+          </select>
+        </label>
+        <label class="ti-maydon">
+          <span>Yillik umumiy xarajat (cost of attendance)</span>
+          <input type="text" inputmode="decimal" maxlength="24" data-ti-byudjet="xarajat" placeholder="Masalan: 45000" />
+        </label>
+        <label class="ti-maydon">
+          <span>Tasdiqlangan grant / stipendiya</span>
+          <input type="text" inputmode="decimal" maxlength="24" data-ti-byudjet="grant" placeholder="Masalan: 25000" />
+        </label>
+        <label class="ti-maydon">
+          <span>Oila yiliga to‘lay oladigan summa</span>
+          <input type="text" inputmode="decimal" maxlength="24" data-ti-byudjet="oila" placeholder="Masalan: 15000" />
+        </label>
+      </div>
+      <div class="ti-natija-quti" data-ti-byudjet-natija aria-live="polite"></div>
+    </div>
+  )}
+
+  {tur === 'offer-compare' && (
+    <div class="ti-blok">
+      <div class="ti-valyuta-qator">
+        <label class="ti-maydon">
+          <span>Solishtirish valyutasi</span>
+          <select data-ti-offer-valyuta>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+            <option value="UZS">UZS</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="ti-offerlar">
+        <fieldset class="ti-offer">
+          <legend>Taklif A</legend>
+          <label class="ti-maydon">
+            <span>Universitet nomi</span>
+            <input type="text" maxlength="120" data-ti-offer="A" data-maydon="nom" placeholder="Masalan: Universitet X" />
+          </label>
+          <label class="ti-maydon">
+            <span>Taklif turi</span>
+            <select data-ti-offer="A" data-maydon="turi">
+              <option value="shartsiz">Shartsiz (Unconditional)</option>
+              <option value="shartli">Shartli (Conditional)</option>
+            </select>
+          </label>
+          <label class="ti-maydon">
+            <span>Yillik umumiy xarajat</span>
+            <input type="text" inputmode="decimal" maxlength="24" data-ti-offer="A" data-maydon="xarajat" placeholder="Masalan: 40000" />
+          </label>
+          <label class="ti-maydon">
+            <span>Yillik grant / stipendiya</span>
+            <input type="text" inputmode="decimal" maxlength="24" data-ti-offer="A" data-maydon="grant" placeholder="Masalan: 25000" />
+          </label>
+          <label class="ti-maydon">
+            <span>Javob berish muddati</span>
+            <input type="text" maxlength="40" data-ti-offer="A" data-maydon="muddat" placeholder="Masalan: 2027-05-01" />
+          </label>
+          <p class="kd-sust ti-offer-net" data-ti-offer-net="A" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="ti-offer">
+          <legend>Taklif B</legend>
+          <label class="ti-maydon">
+            <span>Universitet nomi</span>
+            <input type="text" maxlength="120" data-ti-offer="B" data-maydon="nom" placeholder="Masalan: Universitet Y" />
+          </label>
+          <label class="ti-maydon">
+            <span>Taklif turi</span>
+            <select data-ti-offer="B" data-maydon="turi">
+              <option value="shartsiz">Shartsiz (Unconditional)</option>
+              <option value="shartli">Shartli (Conditional)</option>
+            </select>
+          </label>
+          <label class="ti-maydon">
+            <span>Yillik umumiy xarajat</span>
+            <input type="text" inputmode="decimal" maxlength="24" data-ti-offer="B" data-maydon="xarajat" placeholder="Masalan: 38000" />
+          </label>
+          <label class="ti-maydon">
+            <span>Yillik grant / stipendiya</span>
+            <input type="text" inputmode="decimal" maxlength="24" data-ti-offer="B" data-maydon="grant" placeholder="Masalan: 18000" />
+          </label>
+          <label class="ti-maydon">
+            <span>Javob berish muddati</span>
+            <input type="text" maxlength="40" data-ti-offer="B" data-maydon="muddat" placeholder="Masalan: 2027-05-01" />
+          </label>
+          <p class="kd-sust ti-offer-net" data-ti-offer-net="B" aria-live="polite"></p>
+        </fieldset>
+      </div>
+
+      <div class="ti-natija-quti" data-ti-offer-natija aria-live="polite"></div>
+    </div>
+  )}
+
+  <div class="ti-amallar">
+    <button type="button" class="t-tugma t-tugma--ikkinchi" data-ti-nusxa>Natijani nusxalash</button>
+    <button type="button" class="t-tugma t-tugma--ikkinchi" data-ti-tozala>Tozalash</button>
+    <div class="ti-tasdiq" data-ti-tasdiq hidden>
+      <span class="kd-sust">Shu vosita yozuvlari tozalansinmi?</span>
+      <button type="button" class="t-tugma adm-tugma--urgu" data-ti-tasdiq-ha>Ha, tozalansin</button>
+      <button type="button" class="t-tugma t-tugma--ikkinchi" data-ti-tasdiq-yoq>Bekor</button>
+    </div>
+    <p class="kd-sust ti-holat" data-ti-holat aria-live="polite"></p>
+  </div>
+  <p class="kd-sust ti-saqlanmaydi" data-ti-saqlanmaydi hidden>
+    Brauzer saqlashga ruxsat bermadi: natijalar faqat shu sahifa ochiq turganda saqlanadi. Nusxalash tugmasidan foydalaning.
+  </p>
+</section>
+
+<script>
+  import { holatOqi, holatYoz } from '../../lib/holat';
+  import {
+    boshTopshirishHolat,
+    byudjetHisobla,
+    offerSolishtir,
+    raqamFormat,
+    topshirishMashqniTozala,
+    topshirishMatniniYig,
+    type OfferQator,
+    type OfferTuri,
+    type TopshirishInteraktivTur,
+    type TopshirishMashqHolat,
+    type Valyuta,
+  } from '../../lib/topAdmission/topshirishMashq';
+
+  document.querySelectorAll<HTMLElement>('[data-topshirish-interaktiv]').forEach((ildiz) => {
+    const tur = ildiz.dataset.topshirishInteraktiv as TopshirishInteraktivTur;
+    const kalit = ildiz.dataset.topshirishKalit!;
+    const sanoqEl = ildiz.querySelector<HTMLElement>('[data-ti-sanoq]');
+    const holatEl = ildiz.querySelector<HTMLElement>('[data-ti-holat]');
+    const saqlanmaydiEl = ildiz.querySelector<HTMLElement>('[data-ti-saqlanmaydi]');
+    const nusxaBtn = ildiz.querySelector<HTMLButtonElement>('[data-ti-nusxa]');
+    const tozalaBtn = ildiz.querySelector<HTMLButtonElement>('[data-ti-tozala]');
+    const tasdiqEl = ildiz.querySelector<HTMLElement>('[data-ti-tasdiq]');
+    const tasdiqHa = ildiz.querySelector<HTMLButtonElement>('[data-ti-tasdiq-ha]');
+    const tasdiqYoq = ildiz.querySelector<HTMLButtonElement>('[data-ti-tasdiq-yoq]');
+
+    let holat: TopshirishMashqHolat = topshirishMashqniTozala(holatOqi<unknown>(kalit, null));
+
+    const saqla = () => {
+      const ok = holatYoz(kalit, holat);
+      if (saqlanmaydiEl) saqlanmaydiEl.hidden = ok;
+    };
+
+    const habar = (matn: string) => {
+      if (holatEl) holatEl.textContent = matn;
+    };
+
+    if (tur === 'budget-calc') {
+      const maydonlar = [...ildiz.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-ti-byudjet]')];
+      const natijaEl = ildiz.querySelector<HTMLElement>('[data-ti-byudjet-natija]')!;
+
+      const chiz = () => {
+        maydonlar.forEach((m) => {
+          const k = m.dataset.tiByudjet as keyof TopshirishMashqHolat['byudjet'];
+          if (m.value !== holat.byudjet[k]) m.value = holat.byudjet[k];
+        });
+        const r = byudjetHisobla(holat.byudjet);
+        if (sanoqEl) {
+          sanoqEl.textContent = !r.toldimi
+            ? 'Kiritilmagan'
+            : r.yetarlimi
+              ? 'Byudjetga sig‘adi'
+              : `Farq: ${raqamFormat(Math.max(0, r.farq), holat.byudjet.valyuta)}`;
+        }
+        natijaEl.replaceChildren();
+        const sar = document.createElement('p');
+        sar.className = 'ti-natija-sarlavha';
+        if (!r.toldimi) {
+          sar.textContent = 'Hisob-kitob natijasi shu yerda chiqadi';
+          const p = document.createElement('p');
+          p.className = 'kd-sust';
+          p.textContent = 'Yillik xarajat, tasdiqlangan grant va oila byudjetini kiriting.';
+          natijaEl.append(sar, p);
+          return;
+        }
+        if (r.xarajat === 0) {
+          sar.textContent = 'Yillik umumiy xarajatni kiriting';
+          natijaEl.append(sar);
+          return;
+        }
+        sar.textContent = r.yetarlimi
+          ? `Byudjetga sig‘adi (zaxira: ${raqamFormat(Math.abs(r.farq), holat.byudjet.valyuta)})`
+          : `Qo‘shimcha kerak bo‘ladigan summa: ${raqamFormat(r.farq, holat.byudjet.valyuta)}`;
+        const p1 = document.createElement('p');
+        p1.className = 'kd-sust';
+        p1.textContent = `Grantdan keyin qoladigan yillik xarajat: ${raqamFormat(r.qolgan, holat.byudjet.valyuta)}.`;
+        const p2 = document.createElement('p');
+        p2.className = 'kd-sust';
+        p2.textContent = `Oila to‘lay oladigan summa: ${raqamFormat(r.oila, holat.byudjet.valyuta)}.`;
+        natijaEl.append(sar, p1, p2);
+      };
+
+      maydonlar.forEach((m) => {
+        const k = m.dataset.tiByudjet as keyof TopshirishMashqHolat['byudjet'];
+        const ev = m.tagName === 'SELECT' ? 'change' : 'input';
+        m.addEventListener(ev, () => {
+          if (k === 'valyuta') holat.byudjet.valyuta = m.value as Valyuta;
+          else holat.byudjet[k] = m.value;
+          saqla();
+          chiz();
+        });
+      });
+
+      chiz();
+    }
+
+    if (tur === 'offer-compare') {
+      const valyutaSel = ildiz.querySelector<HTMLSelectElement>('[data-ti-offer-valyuta]')!;
+      const maydonlar = [...ildiz.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-ti-offer]')];
+      const netA = ildiz.querySelector<HTMLElement>('[data-ti-offer-net="A"]')!;
+      const netB = ildiz.querySelector<HTMLElement>('[data-ti-offer-net="B"]')!;
+      const natijaEl = ildiz.querySelector<HTMLElement>('[data-ti-offer-natija]')!;
+
+      const chiz = () => {
+        valyutaSel.value = holat.byudjet.valyuta;
+        maydonlar.forEach((m) => {
+          const target = m.dataset.tiOffer === 'A' ? holat.offerA : holat.offerB;
+          const k = m.dataset.maydon as keyof OfferQator;
+          if (m.value !== target[k]) m.value = target[k];
+        });
+        const v = holat.byudjet.valyuta;
+        const s = offerSolishtir(holat.offerA, holat.offerB);
+        netA.textContent = `Grantdan keyingi summa: ${raqamFormat(s.aNet, v)}`;
+        netB.textContent = `Grantdan keyingi summa: ${raqamFormat(s.bNet, v)}`;
+
+        if (sanoqEl) {
+          sanoqEl.textContent =
+            s.arzonroq === 'A'
+              ? 'Arzonroq: A'
+              : s.arzonroq === 'B'
+                ? 'Arzonroq: B'
+                : s.arzonroq === 'teng'
+                  ? 'Teng'
+                  : 'Solishtirilmoqda';
+        }
+
+        natijaEl.replaceChildren();
+        const sar = document.createElement('p');
+        sar.className = 'ti-natija-sarlavha';
+        const p = document.createElement('p');
+        p.className = 'kd-sust';
+
+        if (s.arzonroq === 'A') {
+          sar.textContent = `${holat.offerA.nom || 'Taklif A'} yiliga ${raqamFormat(s.farq, v)} arzonroq`;
+          p.textContent = 'Moliyaviy farqdan tashqari taklif shartlari (shartsiz/shartli), grantni yangilash talabi va javob muddatini ham solishtiring.';
+        } else if (s.arzonroq === 'B') {
+          sar.textContent = `${holat.offerB.nom || 'Taklif B'} yiliga ${raqamFormat(s.farq, v)} arzonroq`;
+          p.textContent = 'Moliyaviy farqdan tashqari taklif shartlari (shartsiz/shartli), grantni yangilash talabi va javob muddatini ham solishtiring.';
+        } else if (s.arzonroq === 'teng') {
+          sar.textContent = 'Ikkala taklifning qolgan yillik summasi teng';
+          p.textContent = 'Qarorni shartlar, grantni yangilash qoidasi va dastur mosligiga qarab qabul qiling.';
+        } else {
+          sar.textContent = 'Solishtirish uchun ikkala taklifning yillik xarajatini kiriting';
+          p.textContent = 'Raqamlar bir xil valyutada va bir o‘quv yili uchun bo‘lsin.';
+        }
+        natijaEl.append(sar, p);
+      };
+
+      valyutaSel.addEventListener('change', () => {
+        holat.byudjet.valyuta = valyutaSel.value as Valyuta;
+        saqla();
+        chiz();
+      });
+
+      maydonlar.forEach((m) => {
+        const target = m.dataset.tiOffer === 'A' ? holat.offerA : holat.offerB;
+        const k = m.dataset.maydon as keyof OfferQator;
+        const ev = m.tagName === 'SELECT' ? 'change' : 'input';
+        m.addEventListener(ev, () => {
+          if (k === 'turi') target.turi = m.value as OfferTuri;
+          else target[k] = m.value;
+          saqla();
+          chiz();
+        });
+      });
+
+      chiz();
+    }
+
+    // Umumiy tugmalar: Nusxalash & Tozalash
+    nusxaBtn?.addEventListener('click', async () => {
+      const matn = topshirishMatniniYig(tur, holat);
+      try {
+        await navigator.clipboard.writeText(matn);
+        habar('Matn nusxalandi.');
+      } catch {
+        habar('Nusxalab bo‘lmadi — brauzer ruxsat bermadi.');
+      }
+    });
+
+    tozalaBtn?.addEventListener('click', () => {
+      if (tasdiqEl) tasdiqEl.hidden = false;
+      tozalaBtn.hidden = true;
+    });
+
+    tasdiqYoq?.addEventListener('click', () => {
+      if (tasdiqEl) tasdiqEl.hidden = true;
+      if (tozalaBtn) tozalaBtn.hidden = false;
+    });
+
+    tasdiqHa?.addEventListener('click', () => {
+      const yangi = boshTopshirishHolat();
+      if (tur === 'budget-calc') holat.byudjet = yangi.byudjet;
+      else {
+        holat.offerA = yangi.offerA;
+        holat.offerB = yangi.offerB;
+      }
+      saqla();
+      window.location.reload();
+    });
+  });
+</script>
+
+<style>
+  .ti { display: grid; gap: var(--space-4); }
+  .ti-bosh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+  .ti-bosh-matn { display: grid; gap: var(--space-1); }
+  .ti-blok { display: grid; gap: var(--space-4); }
+  .ti-grid-ikki { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  @media (max-width: 640px) { .ti-grid-ikki { grid-template-columns: minmax(0, 1fr); } }
+  .ti-valyuta-qator { max-width: 220px; }
+  .ti-offerlar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  @media (max-width: 720px) { .ti-offerlar { grid-template-columns: minmax(0, 1fr); } }
+  .ti-offer { margin: 0; padding: var(--space-4); border: var(--border-width-1) solid var(--color-adm-line); border-radius: var(--radius-md); display: grid; gap: var(--space-3); min-width: 0; }
+  .ti-offer legend { font-weight: var(--font-weight-bold); padding-inline: var(--space-1); }
+  .ti-offer-net { margin: 0; font-weight: var(--font-weight-semibold); }
+  .ti-maydon { display: grid; gap: var(--space-2); min-width: 0; }
+  .ti-maydon span { font-weight: var(--font-weight-semibold); font-size: var(--text-small-size); }
+  .ti input[type='text'], .ti select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width-1) solid var(--color-adm-line);
+    border-radius: var(--radius-md);
+    background: var(--color-adm-surface);
+    color: var(--color-adm-text);
+    font: inherit;
+    min-height: 44px;
+  }
+  .ti-natija-quti { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-adm-sunken); border: var(--border-width-1) solid var(--color-adm-line); }
+  .ti-natija-sarlavha { margin: 0; font-weight: var(--font-weight-bold); }
+  .ti-amallar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-top: var(--space-2); }
+  .ti-tasdiq { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .ti-tasdiq[hidden], .ti-saqlanmaydi[hidden] { display: none; }
+  .ti-holat { margin: 0; min-height: 1.4em; }
+  .ti-saqlanmaydi { margin: 0; font-size: var(--text-small-size); }
+</style>
