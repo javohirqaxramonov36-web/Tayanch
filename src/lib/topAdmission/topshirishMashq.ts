@@ -1,15 +1,19 @@
 // Top Admission "Topshirish yo'llari": interaktiv byudjet kalkulyatori, offer solishtirish,
-// muddatlar kuzatuvchisi va hujjatlar holati uchun sof funksiyalar.
+// muddatlar kuzatuvchisi, hujjatlar holati, portal kuzatuvchisi va grant moslik jadvali.
 // Saqlash faqat brauzerda: `tayanch:top-admission-topshirish-mashq` (mavjud progress kalitlariga tegilmaydi).
 
 export const TOPSHIRISH_MASHQ_KALIT = 'tayanch:top-admission-topshirish-mashq';
 export const MAX_MUDDATLAR = 8;
+export const MAX_PORTALLAR = 8;
+export const MAX_YORDAM_QATOR = 8;
 
 export type TopshirishInteraktivTur =
   | 'budget-calc'
   | 'offer-compare'
   | 'deadline-tracker'
-  | 'doc-tracker';
+  | 'doc-tracker'
+  | 'portal-tracker'
+  | 'aid-fit-table';
 
 export type Valyuta = 'USD' | 'EUR' | 'GBP' | 'UZS';
 export type OfferTuri = 'shartsiz' | 'shartli';
@@ -18,6 +22,9 @@ export type MuddatTuri = 'ariza' | 'grant' | 'tavsiyanoma' | 'test' | 'hujjat';
 export type MuddatHolat = 'rejada' | 'jarayonda' | 'topshirildi';
 
 export type HujjatHolat = 'kutilmoqda' | 'jarayonda' | 'tayyor';
+export type PortalHolat = 'hisob-ochilmagan' | 'jarayonda' | 'topshirildi';
+export type YordamTuri = 'need-based' | 'merit' | 'ikkalasi' | 'yoq' | 'noma-lum';
+export type YordamSiyosat = 'need-blind' | 'need-aware' | 'noma-lum';
 
 export interface ByudjetHolat {
   valyuta: Valyuta;
@@ -49,12 +56,34 @@ export interface HujjatQator {
   eslatma: string;
 }
 
+export interface PortalQator {
+  id: string;
+  nom: string;
+  havola: string;
+  muddat: string;
+  tolov: string;
+  hujjatlar: string;
+  holat: PortalHolat;
+}
+
+export interface YordamQator {
+  id: string;
+  nom: string;
+  tur: YordamTuri;
+  siyosat: YordamSiyosat;
+  shakl: string;
+  muddat: string;
+  eslatma: string;
+}
+
 export interface TopshirishMashqHolat {
   byudjet: ByudjetHolat;
   offerA: OfferQator;
   offerB: OfferQator;
   muddatlar: MuddatQator[];
   hujjatlar: HujjatQator[];
+  portallar: PortalQator[];
+  yordam: YordamQator[];
 }
 
 export const BOSH_HUJJATLAR: ReadonlyArray<{ id: string; nom: string }> = [
@@ -86,6 +115,26 @@ export const HUJJAT_HOLAT_NOM: Record<HujjatHolat, string> = {
   tayyor: 'Tayyor',
 };
 
+export const PORTAL_HOLAT_NOM: Record<PortalHolat, string> = {
+  'hisob-ochilmagan': 'Hisob ochilmagan',
+  jarayonda: 'Jarayonda',
+  topshirildi: 'Topshirildi',
+};
+
+export const YORDAM_TURI_NOM: Record<YordamTuri, string> = {
+  'need-based': 'Need-based',
+  merit: 'Merit',
+  ikkalasi: 'Ikkalasi',
+  yoq: 'Yordam yo‘q',
+  'noma-lum': 'Tekshirilmoqda',
+};
+
+export const YORDAM_SIYOSAT_NOM: Record<YordamSiyosat, string> = {
+  'need-blind': 'Need-blind',
+  'need-aware': 'Need-aware',
+  'noma-lum': 'Tekshirilmoqda',
+};
+
 export function boshHujjatlar(): HujjatQator[] {
   return BOSH_HUJJATLAR.map((h) => ({ id: h.id, nom: h.nom, holat: 'kutilmoqda', eslatma: '' }));
 }
@@ -97,6 +146,8 @@ export function boshTopshirishHolat(): TopshirishMashqHolat {
     offerB: { nom: '', turi: 'shartli', xarajat: '', grant: '', muddat: '' },
     muddatlar: [],
     hujjatlar: boshHujjatlar(),
+    portallar: [],
+    yordam: [],
   };
 }
 
@@ -205,8 +256,33 @@ export function hujjatSanoq(royxat: HujjatQator[]): { tayyor: number; jarayonda:
   return { tayyor, jarayonda, jami: royxat.length };
 }
 
+export function portalSanoq(royxat: PortalQator[]): { topshirildi: number; jarayonda: number; jami: number } {
+  const topshirildi = royxat.filter((p) => p.holat === 'topshirildi').length;
+  const jarayonda = royxat.filter((p) => p.holat === 'jarayonda').length;
+  return { topshirildi, jarayonda, jami: royxat.length };
+}
+
+export function yordamSanoq(royxat: YordamQator[]): {
+  jami: number;
+  needBlind: number;
+  needAware: number;
+  shaklli: number;
+} {
+  return {
+    jami: royxat.length,
+    needBlind: royxat.filter((y) => y.siyosat === 'need-blind').length,
+    needAware: royxat.filter((y) => y.siyosat === 'need-aware').length,
+    shaklli: royxat.filter((y) => y.shakl.trim().length > 0).length,
+  };
+}
+
 function qator(v: unknown, max = 120): string {
   return typeof v === 'string' ? v.slice(0, max) : '';
+}
+
+function sanaToza(v: unknown): string {
+  const s = qator(v, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
 }
 
 function valyutaToza(v: unknown): Valyuta {
@@ -223,6 +299,18 @@ function muddatHolatToza(v: unknown): MuddatHolat {
 
 function hujjatHolatToza(v: unknown): HujjatHolat {
   return v === 'jarayonda' || v === 'tayyor' ? v : 'kutilmoqda';
+}
+
+function portalHolatToza(v: unknown): PortalHolat {
+  return v === 'jarayonda' || v === 'topshirildi' ? v : 'hisob-ochilmagan';
+}
+
+function yordamTuriToza(v: unknown): YordamTuri {
+  return v === 'need-based' || v === 'merit' || v === 'ikkalasi' || v === 'yoq' ? v : 'noma-lum';
+}
+
+function yordamSiyosatToza(v: unknown): YordamSiyosat {
+  return v === 'need-blind' || v === 'need-aware' ? v : 'noma-lum';
 }
 
 function offerToza(v: unknown, defTur: OfferTuri): OfferQator {
@@ -247,12 +335,11 @@ function muddatlarToza(v: unknown): MuddatQator[] {
     if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
     const o = x as Record<string, unknown>;
     const id = qator(o.id, 32).trim() || `m-${i + 1}`;
-    const sana = qator(o.sana, 10);
     chiqish.push({
       id,
       nom: qator(o.nom, 120),
       turi: muddatTuriToza(o.turi),
-      sana: /^\d{4}-\d{2}-\d{2}$/.test(sana) ? sana : '',
+      sana: sanaToza(o.sana),
       holat: muddatHolatToza(o.holat),
     });
   }
@@ -280,6 +367,48 @@ function hujjatlarToza(v: unknown): HujjatQator[] {
   });
 }
 
+function portallarToza(v: unknown): PortalQator[] {
+  if (!Array.isArray(v)) return [];
+  const chiqish: PortalQator[] = [];
+  for (let i = 0; i < v.length && chiqish.length < MAX_PORTALLAR; i++) {
+    const x = v[i];
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const o = x as Record<string, unknown>;
+    const id = qator(o.id, 32).trim() || `p-${i + 1}`;
+    chiqish.push({
+      id,
+      nom: qator(o.nom, 120),
+      havola: qator(o.havola, 240),
+      muddat: sanaToza(o.muddat),
+      tolov: qator(o.tolov, 60),
+      hujjatlar: qator(o.hujjatlar, 160),
+      holat: portalHolatToza(o.holat),
+    });
+  }
+  return chiqish;
+}
+
+function yordamToza(v: unknown): YordamQator[] {
+  if (!Array.isArray(v)) return [];
+  const chiqish: YordamQator[] = [];
+  for (let i = 0; i < v.length && chiqish.length < MAX_YORDAM_QATOR; i++) {
+    const x = v[i];
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const o = x as Record<string, unknown>;
+    const id = qator(o.id, 32).trim() || `y-${i + 1}`;
+    chiqish.push({
+      id,
+      nom: qator(o.nom, 120),
+      tur: yordamTuriToza(o.tur),
+      siyosat: yordamSiyosatToza(o.siyosat),
+      shakl: qator(o.shakl, 80),
+      muddat: sanaToza(o.muddat),
+      eslatma: qator(o.eslatma, 160),
+    });
+  }
+  return chiqish;
+}
+
 export function topshirishMashqniTozala(x: unknown): TopshirishMashqHolat {
   const b = boshTopshirishHolat();
   if (!x || typeof x !== 'object' || Array.isArray(x)) return b;
@@ -297,6 +426,8 @@ export function topshirishMashqniTozala(x: unknown): TopshirishMashqHolat {
   b.offerB = offerToza(o.offerB, 'shartli');
   b.muddatlar = muddatlarToza(o.muddatlar);
   b.hujjatlar = hujjatlarToza(o.hujjatlar);
+  b.portallar = portallarToza(o.portallar);
+  b.yordam = yordamToza(o.yordam);
   return b;
 }
 
@@ -340,6 +471,41 @@ export function topshirishMatniniYig(
       ...h.hujjatlar.map((d) => {
         const eslatma = d.eslatma.trim() ? ` — ${d.eslatma.trim()}` : '';
         return `- ${d.nom}: ${HUJJAT_HOLAT_NOM[d.holat]}${eslatma}`;
+      }),
+    ].join('\n');
+  }
+
+  if (tur === 'portal-tracker') {
+    if (h.portallar.length === 0) return 'Universitet portallari ro‘yxati hali bo‘sh.';
+    const s = portalSanoq(h.portallar);
+    return [
+      `Universitet portallari (${s.topshirildi}/${s.jami} topshirildi):`,
+      ...h.portallar.map((p, i) => {
+        const qismlar = [
+          `${i + 1}. ${p.nom || 'Nomsiz universitet'} [${PORTAL_HOLAT_NOM[p.holat]}]`,
+          p.muddat ? `muddat: ${p.muddat}` : '',
+          p.tolov.trim() ? `to‘lov: ${p.tolov.trim()}` : '',
+          p.hujjatlar.trim() ? `hujjatlar: ${p.hujjatlar.trim()}` : '',
+          p.havola.trim() ? `portal: ${p.havola.trim()}` : '',
+        ].filter(Boolean);
+        return qismlar.join(' — ');
+      }),
+    ].join('\n');
+  }
+
+  if (tur === 'aid-fit-table') {
+    if (h.yordam.length === 0) return 'Moliyaviy yordam jadvali hali bo‘sh.';
+    const s = yordamSanoq(h.yordam);
+    return [
+      `Moliyaviy yordam va grant mosligi (${s.jami} ta universitet, ${s.needBlind} ta need-blind, ${s.needAware} ta need-aware):`,
+      ...h.yordam.map((y, i) => {
+        const qismlar = [
+          `${i + 1}. ${y.nom || 'Nomsiz universitet'} — ${YORDAM_TURI_NOM[y.tur]} / ${YORDAM_SIYOSAT_NOM[y.siyosat]}`,
+          y.shakl.trim() ? `shakl: ${y.shakl.trim()}` : '',
+          y.muddat ? `muddat: ${y.muddat}` : '',
+          y.eslatma.trim() ? `eslatma: ${y.eslatma.trim()}` : '',
+        ].filter(Boolean);
+        return qismlar.join(' — ');
       }),
     ].join('\n');
   }

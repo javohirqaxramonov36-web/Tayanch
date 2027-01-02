@@ -372,6 +372,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     keyingi: "Keyingi darsda eng ko'p so'raladigan ikki shakl: CSS Profile va xalqaro moliyaviy yordam arizasi.",
     havolalar: [{ nom: 'Cornell: International first-year and transfer students (financial aid)', url: 'https://finaid.cornell.edu/first-year-and-transfer-students-international' }, { nom: "Common App: Paying for college", url: "https://www.commonapp.org/plan/paying-for-college/" }, { nom: "Common App: Understanding your financial aid offer", url: "https://www.commonapp.org/static/35f24f6577494fafc5a5ff5ec3e5a11b/Understanding-Financial-Aid-Offer.pdf" }],
+    topshirishInteraktiv: 'aid-fit-table',
     tekshirildi: '2026-12-11',
   },
   'topshirish/5-2': {
@@ -997,6 +998,7 @@ export const DARS_MAZMUNI: Record<string, DarsMazmun> = {
     ],
     keyingi: "Keyingi darsda ikki katta davlat granti: Türkiye Bursları va Stipendium Hungaricum.",
     havolalar: [{ nom: 'Platformalar xaritasi', url: '/uz/top-admission/platformalar/', ichki: true }],
+    topshirishInteraktiv: 'portal-tracker',
     tekshirildi: '2026-12-11',
   },
   'topshirish/4-2': {

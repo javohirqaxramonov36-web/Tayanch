@@ -5,13 +5,17 @@ import {
   byudjetHisobla,
   hujjatSanoq,
   MAX_MUDDATLAR,
+  MAX_PORTALLAR,
+  MAX_YORDAM_QATOR,
   muddatHolatMatni,
   muddatKunFarqi,
   muddatSarala,
   offerSolishtir,
+  portalSanoq,
   raqamFormat,
   topshirishMashqniTozala,
   topshirishMatniniYig,
+  yordamSanoq,
 } from '../topshirishMashq.ts';
 
 test('byudjetHisobla: farq va holatni to‘g‘ri hisoblaydi', () => {
@@ -69,6 +73,26 @@ test('topshirishMashqniTozala va topshirishMatniniYig xavfsiz ishlaydi', () => {
     holat: i === 0 ? 'jarayonda' : 'boshqa',
   }));
 
+  const kopPortal = Array.from({ length: MAX_PORTALLAR + 3 }, (_, i) => ({
+    id: `p-${i}`,
+    nom: `Portal ${i}`,
+    havola: 'https://example.edu/apply',
+    muddat: i === 0 ? '2027-02-28' : 'xato-sana',
+    tolov: '50 EUR',
+    hujjatlar: 'PDF, IELTS',
+    holat: i === 0 ? 'topshirildi' : i === 1 ? 'jarayonda' : 'boshqa',
+  }));
+
+  const kopYordam = Array.from({ length: MAX_YORDAM_QATOR + 2 }, (_, i) => ({
+    id: `y-${i}`,
+    nom: `Grant Uni ${i}`,
+    tur: i === 0 ? 'need-based' : i === 1 ? 'merit' : 'xato',
+    siyosat: i === 0 ? 'need-aware' : i === 1 ? 'need-blind' : 'xato',
+    shakl: i === 0 ? 'CSS Profile' : '',
+    muddat: i === 0 ? '2027-01-15' : 'noto-gri',
+    eslatma: i === 0 ? 'Rasmiy sahifa' : '',
+  }));
+
   const h = topshirishMashqniTozala({
     byudjet: { valyuta: 'GBP', xarajat: '30000', grant: '10000', oila: '12000' },
     offerA: { nom: 'Uni A', turi: 'shartsiz', xarajat: '30000', grant: '20000' },
@@ -79,6 +103,8 @@ test('topshirishMashqniTozala va topshirishMatniniYig xavfsiz ishlaydi', () => {
       { id: 'tarjima', holat: 'jarayonda', eslatma: 'Notariusga topshirildi' },
       { id: 'noma-lum', holat: 'tayyor', eslatma: 'Ignore' },
     ],
+    portallar: kopPortal,
+    yordam: kopYordam,
   });
   assert.equal(h.byudjet.valyuta, 'GBP');
   assert.equal(h.offerB.turi, 'shartli');
@@ -93,9 +119,27 @@ test('topshirishMashqniTozala va topshirishMatniniYig xavfsiz ishlaydi', () => {
   assert.equal(hs.jarayonda, 1);
   assert.equal(hs.jami, 6);
 
+  assert.equal(h.portallar.length, MAX_PORTALLAR);
+  assert.equal(h.portallar[0].holat, 'topshirildi');
+  assert.equal(h.portallar[1].muddat, '');
+  assert.equal(h.portallar[2].holat, 'hisob-ochilmagan');
+  assert.deepEqual(portalSanoq(h.portallar), { topshirildi: 1, jarayonda: 1, jami: MAX_PORTALLAR });
+
+  assert.equal(h.yordam.length, MAX_YORDAM_QATOR);
+  assert.equal(h.yordam[0].tur, 'need-based');
+  assert.equal(h.yordam[0].siyosat, 'need-aware');
+  assert.equal(h.yordam[1].muddat, '');
+  assert.equal(h.yordam[2].tur, 'noma-lum');
+  assert.equal(h.yordam[2].siyosat, 'noma-lum');
+  assert.deepEqual(yordamSanoq(h.yordam), { jami: MAX_YORDAM_QATOR, needBlind: 1, needAware: 1, shaklli: 1 });
+
   assert.match(topshirishMatniniYig('budget-calc', h), /8 000 GBP/);
   assert.match(topshirishMatniniYig('offer-compare', h), /Arzonroq: A/);
   assert.match(topshirishMatniniYig('deadline-tracker', h, '2027-02-18'), /Uni 0 \(Ariza\) — 2027-02-28 \[Jarayonda, 10 kun qoldi\]/);
   assert.match(topshirishMatniniYig('doc-tracker', h), /1\/6 tayyor/);
   assert.match(topshirishMatniniYig('doc-tracker', h), /2032 gacha amal qiladi/);
+  assert.match(topshirishMatniniYig('portal-tracker', h), /1\/8 topshirildi/);
+  assert.match(topshirishMatniniYig('portal-tracker', h), /Portal 0 \[Topshirildi\] — muddat: 2027-02-28/);
+  assert.match(topshirishMatniniYig('aid-fit-table', h), /1 ta need-blind, 1 ta need-aware/);
+  assert.match(topshirishMatniniYig('aid-fit-table', h), /Grant Uni 0 — Need-based \/ Need-aware — shakl: CSS Profile/);
 });
