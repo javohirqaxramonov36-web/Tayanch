@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  activitiesTekshir,
   bahoXulosasi,
   boshEsseMashqHolat,
   esseMashqniTozala,
   esseMatniniYig,
   esseTuriniTop,
   nvcGapYasa,
+  whySwapGapYasa,
 } from '../esseMashq.ts';
 
 test('esseTuriniTop: 4 ta Type A–D kombinatsiyasi to‘g‘ri qaytadi', () => {
@@ -30,6 +32,9 @@ test('esseMashqniTozala: buzilgan qiymatlar xavfsiz tozalanadi', () => {
     yonalish: 'yoq',
     baholar: { values: 2, craft: 5 },
     nvc: { qiyinchilik: 'Til to‘sig‘i', hissiyot: 'Xavotir', ehtiyoj: 'Aniqlik' },
+    whySwap: { universitet: 'MIT', imkoniyat: 'UROP' },
+    activity: { lavozim: 'Founder', tashkilot: 'Math Club', tavsif: 'Led 15 students' },
+    suhbat: { self: 'Toshkentdanman', nomalum: 'x' },
   });
 
   assert.equal(natija.buyumlar.length, 5);
@@ -42,6 +47,10 @@ test('esseMashqniTozala: buzilgan qiymatlar xavfsiz tozalanadi', () => {
   assert.equal(natija.yonalish, null);
   assert.deepEqual(natija.baholar, { values: 2 });
   assert.equal(natija.nvc.hissiyot, 'Xavotir');
+  assert.equal(natija.whySwap.universitet, 'MIT');
+  assert.equal(natija.activity.lavozim, 'Founder');
+  assert.equal(natija.suhbat.self, 'Toshkentdanman');
+  assert.equal(natija.suhbat.nomalum, undefined);
 });
 
 test('bahoXulosasi va nvcGapYasa kutilgan natija beradi', () => {
@@ -63,7 +72,23 @@ test('bahoXulosasi va nvcGapYasa kutilgan natija beradi', () => {
   assert.equal(nvcGapYasa({ qiyinchilik: '', tasir: '', hissiyot: '', ehtiyoj: '', harakat: '', qadriyat: '' }), '');
 });
 
-test('esseMatniniYig: barcha 4 mashq turi uchun nusxa matni hosil bo‘ladi', () => {
+test('activitiesTekshir va whySwapGapYasa to‘g‘ri ishlaydi', () => {
+  const a1 = activitiesTekshir({ lavozim: 'Founder, Math Club', tashkilot: 'School 12', tavsif: 'Led 18 students; wrote 40 sets.' });
+  assert.equal(a1.ok, true);
+  assert.equal(a1.raqamBor, true);
+
+  const a2 = activitiesTekshir({ lavozim: 'a'.repeat(55), tashkilot: 'School', tavsif: 'No numbers here' });
+  assert.equal(a2.ok, false);
+  assert.equal(a2.raqamBor, false);
+
+  const gap = whySwapGapYasa(
+    { universitet: 'Alpha U', imkoniyat: 'Design Lab', tajriba: 'Kutubxona sinovi', reja: '2 qidiruv usulini solishtirish', boshqaNom: 'Beta U' },
+    true,
+  );
+  assert.match(gap, /Beta U/);
+});
+
+test('esseMatniniYig: barcha 7 mashq turi uchun nusxa matni hosil bo‘ladi', () => {
   const h = boshEsseMashqHolat();
   h.buyumlar[0] = { buyum: 'Eski kompas', izoh: 'Yo‘l qidirish' };
   assert.match(esseMatniniYig('essence-objects', h), /1\. Eski kompas — Yo‘l qidirish/);
@@ -83,4 +108,13 @@ test('esseMatniniYig: barcha 4 mashq turi uchun nusxa matni hosil bo‘ladi', ()
   h.nvc.hissiyot = 'Ranjish';
   h.nvc.ehtiyoj = 'Aniqlik';
   assert.match(esseMatniniYig('feelings-needs', h), /Gap shabloni:/);
+
+  h.whySwap = { universitet: 'Alpha U', imkoniyat: 'Design Lab', tajriba: 'Sinov', reja: 'Tadqiqot', boshqaNom: 'Beta U' };
+  assert.match(esseMatniniYig('why-swap-test', h), /Why this college/);
+
+  h.activity = { lavozim: 'Founder', tashkilot: 'Club', tavsif: 'Organized 5 events' };
+  assert.match(esseMatniniYig('activities-counter', h), /Position \(7\/50\)/);
+
+  h.suhbat = { self: 'Matematika va kod' };
+  assert.match(esseMatniniYig('interview-prep', h), /Matematika va kod/);
 });

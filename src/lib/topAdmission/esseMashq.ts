@@ -8,7 +8,10 @@ export type EsseInteraktivTur =
   | 'essence-objects'
   | 'core-values-type'
   | 'great-essay-test'
-  | 'feelings-needs';
+  | 'feelings-needs'
+  | 'why-swap-test'
+  | 'activities-counter'
+  | 'interview-prep';
 
 export type EsseYoli = 'A' | 'B' | 'C' | 'D';
 
@@ -172,6 +175,15 @@ export const BUYUK_ESSE_MEZONLARI: readonly MezonBahosi[] = [
   },
 ];
 
+export const SUHBAT_SAVOLLARI: readonly { id: string; savol: string; izoh: string }[] = [
+  { id: 'self', savol: '1. O‘zingiz haqingizda gapirib bering (Tell me about yourself).', izoh: '3 ta qisqa nuqta: kimligingiz, asosiy qiziqishingiz va 1 ta aniq loyiha.' },
+  { id: 'college', savol: '2. Nega aynan shu universitet? (Why this university?)', izoh: 'Bitta aniq imkoniyatni o‘z tajribangiz bilan bog‘lang.' },
+  { id: 'major', savol: '3. Nima o‘qimoqchisiz va nega? (Why this major?)', izoh: 'Qiziqishni tekshirgan bitta amaliy ishingizni eslang.' },
+  { id: 'outside', savol: '4. Darsdan tashqari sizni nima qiziqtiradi?', izoh: 'Qaysi mashg‘ulotda o‘zingiz tashabbus ko‘rsatgansiz?' },
+  { id: 'challenge', savol: '5. Qiyinchilikni qanday yengdingiz?', izoh: 'Xato yoki to‘siq → qo‘ygan qadam → o‘zgargan odat.' },
+  { id: 'questions', savol: '6. Bizga savolingiz bormi?', izoh: 'Saytdan darrov topilmaydigan 2–3 ta jonli savol yozing.' },
+];
+
 export interface BuyumQator {
   buyum: string;
   izoh: string;
@@ -186,6 +198,20 @@ export interface FeelingsNeedsHolat {
   qadriyat: string;
 }
 
+export interface WhySwapHolat {
+  universitet: string;
+  imkoniyat: string;
+  tajriba: string;
+  reja: string;
+  boshqaNom: string;
+}
+
+export interface ActivityHolat {
+  lavozim: string;
+  tashkilot: string;
+  tavsif: string;
+}
+
 export interface EsseMashqHolat {
   buyumlar: BuyumQator[];
   q10: string[];
@@ -196,6 +222,9 @@ export interface EsseMashqHolat {
   yonalish: boolean | null;
   baholar: Partial<Record<MezonBahosi['id'], 0 | 1 | 2>>;
   nvc: FeelingsNeedsHolat;
+  whySwap: WhySwapHolat;
+  activity: ActivityHolat;
+  suhbat: Record<string, string>;
 }
 
 export function boshEsseMashqHolat(): EsseMashqHolat {
@@ -216,6 +245,19 @@ export function boshEsseMashqHolat(): EsseMashqHolat {
       harakat: '',
       qadriyat: '',
     },
+    whySwap: {
+      universitet: '',
+      imkoniyat: '',
+      tajriba: '',
+      reja: '',
+      boshqaNom: '',
+    },
+    activity: {
+      lavozim: '',
+      tashkilot: '',
+      tavsif: '',
+    },
+    suhbat: {},
   };
 }
 
@@ -279,6 +321,34 @@ export function esseMashqniTozala(x: unknown): EsseMashqHolat {
     };
   }
 
+  if (o.whySwap && typeof o.whySwap === 'object' && !Array.isArray(o.whySwap)) {
+    const w = o.whySwap as Record<string, unknown>;
+    b.whySwap = {
+      universitet: qator(w.universitet, 120),
+      imkoniyat: qator(w.imkoniyat, 200),
+      tajriba: qator(w.tajriba, 300),
+      reja: qator(w.reja, 300),
+      boshqaNom: qator(w.boshqaNom, 120),
+    };
+  }
+
+  if (o.activity && typeof o.activity === 'object' && !Array.isArray(o.activity)) {
+    const a = o.activity as Record<string, unknown>;
+    b.activity = {
+      lavozim: qator(a.lavozim, 100),
+      tashkilot: qator(a.tashkilot, 160),
+      tavsif: qator(a.tavsif, 240),
+    };
+  }
+
+  if (o.suhbat && typeof o.suhbat === 'object' && !Array.isArray(o.suhbat)) {
+    const s = o.suhbat as Record<string, unknown>;
+    for (const q of SUHBAT_SAVOLLARI) {
+      const v = qator(s[q.id], 400);
+      if (v) b.suhbat[q.id] = v;
+    }
+  }
+
   return b;
 }
 
@@ -333,6 +403,34 @@ export function nvcGapYasa(nvc: FeelingsNeedsHolat): string {
   return `«${q || '...'}» bilan yuzlashganimda, o‘zimni ${h.toLowerCase() || '...'} his qildim, chunki menga ${e.toLowerCase() || '...'} kerak edi.`;
 }
 
+export function whySwapGapYasa(w: WhySwapHolat, almashtir = false): string {
+  const nom = (almashtir ? w.boshqaNom : w.universitet).trim();
+  const imk = w.imkoniyat.trim();
+  const taj = w.tajriba.trim();
+  const reja = w.reja.trim();
+  if (!nom && !imk && !taj && !reja) return '';
+  return `${taj || '[Avvalgi tajribangiz]'} dan so‘ng, ${nom || '[Universitet]'} dagi ${imk || '[aniq kurs/loyiha]'} orqali ${reja || '[u yerda qilmoqchi bo‘lgan ishingiz]'}.`;
+}
+
+export function activitiesTekshir(a: ActivityHolat): {
+  lavozimLen: number;
+  tashkilotLen: number;
+  tavsifLen: number;
+  ok: boolean;
+  raqamBor: boolean;
+} {
+  const lavozimLen = a.lavozim.length;
+  const tashkilotLen = a.tashkilot.length;
+  const tavsifLen = a.tavsif.length;
+  return {
+    lavozimLen,
+    tashkilotLen,
+    tavsifLen,
+    ok: lavozimLen <= 50 && tashkilotLen <= 100 && tavsifLen <= 150,
+    raqamBor: /\d/.test(a.tavsif),
+  };
+}
+
 /** Nusxalash tugmasi uchun toza matn tayyorlaydi. */
 export function esseMatniniYig(tur: EsseInteraktivTur, holat: EsseMashqHolat): string {
   if (tur === 'essence-objects') {
@@ -362,17 +460,42 @@ export function esseMatniniYig(tur: EsseInteraktivTur, holat: EsseMashqHolat): s
     return ['Great College Essay Test (O‘z-o‘zini tekshiruv):', ...qatorlar, `Natija: ${xulosa.jami}/${xulosa.max} — ${xulosa.matn}`].join('\n');
   }
 
-  const n = holat.nvc;
-  const qatorlar = [
-    'Feelings & Needs (6 ustunli tahlil):',
-    `1. Qiyinchilik: ${n.qiyinchilik.trim() || '—'}`,
-    `2. Ta’sir: ${n.tasir.trim() || '—'}`,
-    `3. Hissiyot: ${n.hissiyot.trim() || '—'}`,
-    `4. Ehtiyoj: ${n.ehtiyoj.trim() || '—'}`,
-    `5. Nima qildim: ${n.harakat.trim() || '—'}`,
-    `6. Qadriyat / saboq: ${n.qadriyat.trim() || '—'}`,
-  ];
-  const gap = nvcGapYasa(n);
-  if (gap) qatorlar.push('', `Gap shabloni: ${gap}`);
-  return qatorlar.join('\n');
+  if (tur === 'feelings-needs') {
+    const n = holat.nvc;
+    const qatorlar = [
+      'Feelings & Needs (6 ustunli tahlil):',
+      `1. Qiyinchilik: ${n.qiyinchilik.trim() || '—'}`,
+      `2. Ta’sir: ${n.tasir.trim() || '—'}`,
+      `3. Hissiyot: ${n.hissiyot.trim() || '—'}`,
+      `4. Ehtiyoj: ${n.ehtiyoj.trim() || '—'}`,
+      `5. Nima qildim: ${n.harakat.trim() || '—'}`,
+      `6. Qadriyat / saboq: ${n.qadriyat.trim() || '—'}`,
+    ];
+    const gap = nvcGapYasa(n);
+    if (gap) qatorlar.push('', `Gap shabloni: ${gap}`);
+    return qatorlar.join('\n');
+  }
+
+  if (tur === 'why-swap-test') {
+    const asl = whySwapGapYasa(holat.whySwap, false);
+    return [
+      'Why this college (Swap Test):',
+      asl || 'Maydonlar hali to‘ldirilmagan.',
+      holat.whySwap.boshqaNom.trim() ? `Almashtirib ko‘rilgan universitet: ${holat.whySwap.boshqaNom.trim()}` : '',
+    ].filter(Boolean).join('\n');
+  }
+
+  if (tur === 'activities-counter') {
+    const a = holat.activity;
+    const t = activitiesTekshir(a);
+    return [
+      'Common App Activity qoralamasi:',
+      `Position (${t.lavozimLen}/50): ${a.lavozim.trim() || '—'}`,
+      `Organization (${t.tashkilotLen}/100): ${a.tashkilot.trim() || '—'}`,
+      `Description (${t.tavsifLen}/150): ${a.tavsif.trim() || '—'}`,
+    ].join('\n');
+  }
+
+  const javoblar = SUHBAT_SAVOLLARI.map((q) => `${q.savol}\n${holat.suhbat[q.id]?.trim() || '—'}`);
+  return ['Suhbat tayyorgarligi (6 asosiy savol):', '', ...javoblar].join('\n\n');
 }
