@@ -40,7 +40,7 @@
   .ks-h2 { margin: 0; font-size: var(--text-h2-size); letter-spacing: -0.02em; }
   .ks-segment { display: inline-flex; padding: 4px; border-radius: var(--radius-full); background: var(--color-adm-sunken); border: var(--border-width-1) solid var(--color-adm-line); }
   .ks-segment[hidden] { display: none; }
-  .ks-segment button { min-height: 40px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-adm-text-muted); font: inherit; font-size: var(--text-small-size); font-weight: var(--font-weight-semibold); cursor: pointer; }
+  .ks-segment button { min-height: var(--size-touch-min); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-adm-text-muted); font: inherit; font-size: var(--text-small-size); font-weight: var(--font-weight-semibold); cursor: pointer; }
   .ks-segment button[aria-pressed='true'] { background: var(--color-adm-surface); color: var(--color-adm-text); box-shadow: var(--shadow-glass); }
   .ks-filtr-holat:empty { display: none; }
 
